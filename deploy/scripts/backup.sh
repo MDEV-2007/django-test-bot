@@ -20,6 +20,12 @@ MEDIA_VOLUME="${MEDIA_VOLUME:-ilmildizi_media}"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 ALLOW_UNENCRYPTED_BACKUP="${ALLOW_UNENCRYPTED_BACKUP:-0}"
 
+# Passphrase file default: the server keeps it at $PROJECT_DIR/.backup_passphrase (gitignored).
+# Without this, cron (which sets no env) failed every night with "BACKUP_PASSPHRASE ... required".
+if [ -z "${BACKUP_PASSPHRASE_FILE:-}" ] && [ -z "${BACKUP_PASSPHRASE:-}" ] && [ -s "$PROJECT_DIR/.backup_passphrase" ]; then
+    BACKUP_PASSPHRASE_FILE="$PROJECT_DIR/.backup_passphrase"
+fi
+
 # 0. Single-instance lock to prevent concurrent backup jobs
 LOCK_FILE="${BACKUP_LOCK_FILE:-/tmp/ilmildizi-backup.lock}"
 if command -v flock >/dev/null 2>&1; then

@@ -22,6 +22,12 @@ TARGET_DB="ilmildizi_restore_test"
 ALLOW_PROD="false"
 MEDIA_VOLUME="${MEDIA_VOLUME:-ilmildizi_media}"
 
+# Passphrase file default: the server keeps it at $PROJECT_DIR/.backup_passphrase (gitignored).
+# Without this, cron (which sets no env) failed every night with "BACKUP_PASSPHRASE ... required".
+if [ -z "${BACKUP_PASSPHRASE_FILE:-}" ] && [ -z "${BACKUP_PASSPHRASE:-}" ] && [ -s "$PROJECT_DIR/.backup_passphrase" ]; then
+    BACKUP_PASSPHRASE_FILE="$PROJECT_DIR/.backup_passphrase"
+fi
+
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --db-file)
