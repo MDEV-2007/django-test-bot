@@ -49,6 +49,12 @@ class Profile(models.Model):
     is_premium = models.BooleanField(default=False, help_text="Video/audio darslar oylik obunasi")
     premium_expires_at = models.DateTimeField(null=True, blank=True)
     premium_mock_test_unlocked = models.BooleanField(default=False, help_text="Mock test tizimi uchun bir martalik xarid")
+    # 2026-11 dan PRO obuna mock testlarni ochmaydi (Mock = PRO MAX krediti yoki alohida
+    # xarid). Shu sanagacha PRO olganlar to'lagan muddati tugaguncha eski huquqni saqlaydi.
+    legacy_pro_mock_until = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Eski PRO obunasi barcha mocklarni shu vaqtgacha ochadi (o'zgarish oldidagi obunachilar)",
+    )
     
     # Customizations
     biography = models.TextField(blank=True)

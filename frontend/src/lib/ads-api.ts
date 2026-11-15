@@ -39,8 +39,14 @@ export type CampaignMetrics = {
   enrolled: number;
   conversion_rate: number | null;
   remaining_leads: number | null;
-  spend: null;
-  cpl: null;
+  // Pul metrikalari faqat billing kampaniyasida; aks holda null (UI "N/A").
+  spend: string | null;
+  cpl: string | null;
+  cpc?: string | null;
+  cpm?: string | null;
+  remaining_budget?: string | null;
+  billing_model?: '' | 'cpm' | 'cpc' | 'cpl';
+  reach?: number;
 };
 
 export type Objective = 'leads' | 'course' | 'center' | 'event' | 'other';
@@ -89,7 +95,7 @@ export type PeriodMetrics = {
 
 export type SeriesPoint = { date: string; impressions: number; reach: number; clicks: number; leads: number; enrolled: number };
 
-export type LeadStatus = 'NEW' | 'CONTACTED' | 'ENROLLED' | 'REJECTED';
+export type LeadStatus = 'NEW' | 'CONTACTED' | 'ENROLLED' | 'REJECTED' | 'INVALID' | 'DUPLICATE';
 
 export type Lead = {
   id: number;
@@ -217,7 +223,13 @@ export const adsApi = {
     apiFetchBlob(`${BASE}/leads/export/${qs({ ...params, confirm: 1 })}`),
   analytics: (params: { from?: string; to?: string; campaign?: string | number }) =>
     apiFetch<AnalyticsData>(`${BASE}/analytics/${qs(params)}`),
-  billing: () => apiFetch<{ available: boolean; reason: string; budget_model: string; budget_help: string }>(`${BASE}/billing/`),
+  billing: () => apiFetch<BillingData>(`${BASE}/billing/`),
+  requestDeposit: (amount: string, screenshot: File) => {
+    const fd = new FormData();
+    fd.append('amount', amount);
+    fd.append('screenshot', screenshot);
+    return apiUpload<{ id: number; status: string }>(`${BASE}/billing/`, fd);
+  },
 };
 
 // ─── Formatlash ────────────────────────────────────────────────────────────────
@@ -263,6 +275,8 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   CONTACTED: "Bog'lanildi",
   ENROLLED: "Ro'yxatdan o'tdi",
   REJECTED: 'Rad etildi',
+  INVALID: "Noto'g'ri",
+  DUPLICATE: 'Takroriy',
 };
 
 export const OBJECTIVE_LABEL: Record<Objective, string> = {
@@ -271,4 +285,20 @@ export const OBJECTIVE_LABEL: Record<Objective, string> = {
   center: "Markazni targ'ib qilish",
   event: 'Tadbir',
   other: 'Boshqa',
+};
+
+export type WalletTx = {
+  id: number; kind: 'deposit' | 'charge' | 'refund' | 'adjustment'; event: string; campaign_id: number | null;
+  amount: string; balance_after: string; refunded: boolean; note: string; created_at: string;
+};
+
+export type BillingData = {
+  available: boolean;
+  balance: string;
+  transactions: WalletTx[];
+  deposits: { id: number; amount: string; status: 'pending' | 'approved' | 'rejected'; admin_note: string; created_at: string }[];
+  daily_spend: { day: string; spend: string }[];
+  pricing: { billing_model: 'cpm' | 'cpc' | 'cpl'; price: string; min_campaign_budget: string }[];
+  card_number: string;
+  card_holder: string;
 };

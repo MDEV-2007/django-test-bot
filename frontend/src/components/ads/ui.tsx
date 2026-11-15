@@ -78,6 +78,8 @@ const LEAD_TONE: Record<LeadStatus, string> = {
   CONTACTED: 'bg-[var(--warning-soft)] text-[var(--warning-text)]',
   ENROLLED: 'bg-[var(--success-soft)] text-[var(--success-text)]',
   REJECTED: 'bg-[var(--surface-hover)] text-[var(--text-muted)]',
+  INVALID: 'bg-[var(--surface-hover)] text-[var(--text-muted)]',
+  DUPLICATE: 'bg-[var(--surface-hover)] text-[var(--text-muted)]',
 };
 
 export function LeadStatusBadge({ status }: { status: LeadStatus }) {

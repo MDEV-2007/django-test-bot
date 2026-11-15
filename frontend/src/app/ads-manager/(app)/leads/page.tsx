@@ -10,7 +10,7 @@ import { EmptyState, ErrorNote, Field, LeadStatusBadge, PageTitle, Panel, Skelet
 import { LEAD_STATUS_LABEL, adsApi, fmtDate, type Campaign, type Lead, type LeadStatus } from '@/lib/ads-api';
 import { cn } from '@/lib/utils';
 
-const STATUSES: LeadStatus[] = ['NEW', 'CONTACTED', 'ENROLLED', 'REJECTED'];
+const STATUSES: LeadStatus[] = ['NEW', 'CONTACTED', 'ENROLLED', 'REJECTED', 'INVALID'];
 
 function LeadsInner() {
   const params = useSearchParams();

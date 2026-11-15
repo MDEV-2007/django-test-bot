@@ -17,7 +17,7 @@ TARIF MAZMUNI HAQIDA
 --------------------
 Ro'yxatdagi matnlar ataylab faqat HOZIR ishlaydigan narsalarni sanaydi:
 
-  - mock testlar   -> tests_app/api.py, `has_active_premium_lessons` tekshiruvi
+  - PRO MAX Mock kreditlari -> premium/entitlements.py
   - AI Mentor 50/kun -> learning/services.py, MENTOR_AI_DAILY_LIMIT_PRO
 
 Video/audio darslar VA'DA QILINMAYDI: baza deyarli bo'sh, ularni sotish — bitta
@@ -32,8 +32,8 @@ def _pro_features():
     # darajasidagi import aylanma bog'lanish hosil qilardi.
     from learning.services import MENTOR_AI_DAILY_LIMIT_FREE, MENTOR_AI_DAILY_LIMIT_PRO
 
+    # PRO mock testlarni OCHMAYDI (2026-11 qarori): mock = PRO MAX krediti yoki alohida xarid.
     return [
-        "Barcha mock testlar — cheklovsiz kirish",
         f"AI Mentor: kuniga {MENTOR_AI_DAILY_LIMIT_PRO} savol "
         f"(obunasiz: {MENTOR_AI_DAILY_LIMIT_FREE} ta)",
         "Video va audio darslar tayyor bo'lgach — qo'shimcha to'lovsiz ochiladi",
@@ -47,8 +47,10 @@ def plans():
         {
             'plan_type': 'lessons', 'duration_days': 30, 'order': 1,
             'name': 'PRO — Oylik',
-            'description': "Barcha mock testlar va kengaytirilgan AI Mentor. Istalgan vaqtda to'xtatasiz.",
-            'price': Decimal('25000'),
+            'description': "Kengaytirilgan AI Mentor va PRO imkoniyatlari. Istalgan vaqtda to'xtatasiz.",
+            # bizness.md 6.1 ishchi narxi. Narx admin panelda o'zgartiriladi; bu yerdagi
+            # qiymat faqat yangi baza va `seed_premium_plans` komandasi uchun.
+            'price': Decimal('29900'),
             'features': pro + ["30 kun amal qiladi"],
         },
         {
@@ -74,13 +76,26 @@ def plans():
             'plan_type': 'mock_test', 'duration_days': 0, 'order': 4,
             'name': 'Alohida test — bir martalik',
             'description': "Faqat tanlangan bitta premium mock test uchun to'lov. Shu bitta testga muddatsiz (umrbod) kirish.",
-            'price': Decimal('15000'),
+            'price': Decimal('9000'),
+            'monthly_mock_credits': 0,
             'features': [
                 "Faqat tanlangan 1 ta premium mock test",
                 "Ushbu testga muddatsiz (umrbod) kirish",
                 "Batafsil natijalar va xatolar tahlili",
                 "Rasmiy sertifikat",
                 "Boshqa testlar va AI Mentor kirmaydi",
+            ],
+        },
+        {
+            'plan_type': 'pro_max', 'duration_days': 30, 'order': 5,
+            'name': 'PRO MAX — Oylik',
+            'description': "PRO imkoniyatlari va har oy 8 ta standart Mock imtihon.",
+            'price': Decimal('89000'),
+            'monthly_mock_credits': 8,
+            'features': pro + [
+                "Oyiga 8 ta standart Mock krediti (keyingi oyga o'tmaydi)",
+                "Maxsus Respublika Mock tadbirlari kreditga kirmaydi",
+                "30 kun amal qiladi",
             ],
         },
     ]
@@ -116,6 +131,7 @@ def sync_plans(update_existing=False):
                 plan_type=spec['plan_type'], duration_days=spec['duration_days'],
                 name=spec['name'], description=spec['description'],
                 price=spec['price'], features_list=features_list,
+                monthly_mock_credits=spec.get('monthly_mock_credits', 0),
                 order=spec['order'], is_active=True,
             )
             created.append(spec['name'])
@@ -129,12 +145,14 @@ def sync_plans(update_existing=False):
             or plan.description != spec['description']
             or plan.price != spec['price']
             or plan.features_list != features_list
+            or plan.monthly_mock_credits != spec.get('monthly_mock_credits', 0)
         )
         if changed:
             plan.name = spec['name']
             plan.description = spec['description']
             plan.price = spec['price']
             plan.features_list = features_list
+            plan.monthly_mock_credits = spec.get('monthly_mock_credits', 0)
             plan.order = spec['order']
             plan.is_active = True
             plan.save()

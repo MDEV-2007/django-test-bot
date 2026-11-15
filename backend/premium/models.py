@@ -6,6 +6,7 @@ class SubscriptionPlan(models.Model):
     PLAN_TYPE_CHOICES = [
         ('lessons', "Video/Audio darslar (oylik obuna)"),
         ('mock_test', "Mock test tizimi (bir martalik)"),
+        ('pro_max', "PRO MAX (PRO + oylik Mock kreditlari)"),
     ]
     plan_type = models.CharField(max_length=20, choices=PLAN_TYPE_CHOICES, default='lessons')
     name = models.CharField(max_length=100)
@@ -13,6 +14,11 @@ class SubscriptionPlan(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     duration_days = models.IntegerField(default=30, help_text="0 = muddatsiz (bir martalik xarid uchun)")
     features_list = models.TextField(blank=True, help_text="Har bir qatorda bitta xususiyat")
+    monthly_mock_credits = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="Har 30 kunlik davr uchun beriladigan standart Mock kreditlari (PRO MAX: 8). "
+                  "Keyingi davrga o'tmaydi.",
+    )
     is_active = models.BooleanField(default=True)
     order = models.IntegerField(default=0)
 
@@ -141,6 +147,10 @@ class Payment(models.Model):
                         },
                     )
             # Single test unlocked and MockRegistration confirmed above
+            from mockevents.services import record_entry_revenue
+            from partners.services import record_commission
+            record_entry_revenue(self)
+            record_commission(self)
             return
         # Fresh, locked row: the cached self.profile may be stale, and a full save() of a
         # stale instance reverted concurrent coin/XP changes (audit ECON-003).
@@ -155,7 +165,14 @@ class Payment(models.Model):
                 profile.is_premium = True
                 profile.premium_expires_at = base + timezone.timedelta(days=self.plan.duration_days)
                 profile.save(update_fields=['is_premium', 'premium_expires_at'])
+                if self.plan.monthly_mock_credits:
+                    from .entitlements import grant_mock_credits
+                    # Kreditlar obuna davri bilan bir vaqtda boshlanadi: uzaytirishda yangi
+                    # kreditlar eski davr tugagach ochiladi (non-rollover, ustma-ust emas).
+                    grant_mock_credits(self, starts_at=base)
         self.profile = profile
+        from partners.services import record_commission
+        record_commission(self)
         from tests_app.models import MockRegistration
         MockRegistration.objects.filter(
             profile_id=self.profile_id,
@@ -174,6 +191,10 @@ def unlocked_test_ids(profile) -> set:
         Payment.objects
         .filter(profile=profile, status='approved', plan__plan_type='mock_test', test__isnull=False)
         .values_list('test_id', flat=True)
+    ) | set(
+        MockCreditRedemption.objects
+        .filter(profile=profile, status=MockCreditRedemption.ACTIVE)
+        .values_list('test_id', flat=True)
     )
     if False:
         return set(
@@ -181,3 +202,90 @@ def unlocked_test_ids(profile) -> set:
         .filter(profile=profile, status='approved', plan__plan_type='mock_test', test__isnull=False)
         .values_list('test_id', flat=True)
     )
+
+
+# ── PRO MAX Mock kreditlari ─────────────────────────────────────────────────
+# Uchta jadval, uchta vazifa:
+#   MockCreditPeriod      — 30 kunlik davr va undagi kreditlar soni (balans manbai).
+#   MockCreditRedemption  — qaysi test qaysi kredit bilan ochilgani (o'quvchi+test unikal).
+#   MockCreditTransaction — o'zgarmas ledger: har bir berish/sarflash/qaytarish yozuvi.
+# Biznes qoidalari premium/entitlements.py da; bu yerda faqat ma'lumot shakli.
+
+class MockCreditPeriod(models.Model):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='mock_credit_periods')
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name='mock_credit_periods')
+    period_index = models.PositiveSmallIntegerField(default=0, help_text="To'lov ichidagi 30 kunlik davr tartibi")
+    starts_at = models.DateTimeField(db_index=True)
+    ends_at = models.DateTimeField(db_index=True)
+    credits_total = models.PositiveSmallIntegerField()
+    credits_used = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['starts_at']
+        constraints = [
+            # Bitta to'lov bitta davrni ikki marta bera olmaydi (takroriy approve/webhook).
+            models.UniqueConstraint(fields=['payment', 'period_index'], name='uniq_credit_period_per_payment'),
+            models.CheckConstraint(condition=models.Q(credits_used__lte=models.F('credits_total')),
+                                   name='credit_used_lte_total'),
+        ]
+        verbose_name = "Mock kredit davri"
+        verbose_name_plural = "Mock kredit davrlari"
+
+    def __str__(self):
+        return f"{self.profile_id}: {self.credits_used}/{self.credits_total} ({self.starts_at:%Y-%m-%d} - {self.ends_at:%Y-%m-%d})"
+
+    @property
+    def credits_left(self):
+        return self.credits_total - self.credits_used
+
+
+class MockCreditRedemption(models.Model):
+    ACTIVE = 'active'
+    REFUNDED = 'refunded'
+    STATUS_CHOICES = [(ACTIVE, 'Ishlatilgan'), (REFUNDED, 'Qaytarilgan')]
+
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='mock_credit_redemptions')
+    test = models.ForeignKey('tests_app.TestSet', on_delete=models.PROTECT, related_name='mock_credit_redemptions')
+    period = models.ForeignKey(MockCreditPeriod, on_delete=models.PROTECT, related_name='redemptions')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=ACTIVE, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            # Parallel so'rovlar bitta test uchun ikkita kredit sarflay olmaydi.
+            models.UniqueConstraint(fields=['profile', 'test'], name='uniq_credit_redemption_per_test'),
+        ]
+        verbose_name = "Mock kredit ishlatilishi"
+        verbose_name_plural = "Mock kredit ishlatilishlari"
+
+    def __str__(self):
+        return f"{self.profile_id} -> test {self.test_id} ({self.status})"
+
+
+class MockCreditTransaction(models.Model):
+    KIND_CHOICES = [
+        ('grant', 'Berildi'),
+        ('consume', 'Sarflandi'),
+        ('refund', 'Qaytarildi'),
+    ]
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='mock_credit_transactions')
+    period = models.ForeignKey(MockCreditPeriod, on_delete=models.PROTECT, related_name='transactions')
+    redemption = models.ForeignKey(MockCreditRedemption, on_delete=models.PROTECT, null=True, blank=True,
+                                   related_name='transactions')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    amount = models.SmallIntegerField(help_text="+ berildi/qaytarildi, - sarflandi")
+    actor = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True,
+                              related_name='mock_credit_actions')
+    note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Mock kredit tranzaksiyasi"
+        verbose_name_plural = "Mock kredit tranzaksiyalari"
+
+    def __str__(self):
+        return f"{self.get_kind_display()} {self.amount:+d} ({self.profile_id})"

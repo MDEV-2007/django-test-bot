@@ -387,7 +387,36 @@ class FeatureFlag(models.Model):
                 'target_route': '/tests',
                 'icon_name': 'FileCheck2',
             },
-        ]
+        ] + cls.monetization_flag_items()
+
+    # Monetizatsiya bayroqlari (bizness.md 16-bo'lim). Ular faqat YANGI xaridlarni
+    # yoqadi/o'chiradi: bayroq o'chirilganda mavjud to'lov, obuna va Mock kreditlar
+    # yo'qolmaydi. Menyu sahifasi emas, shuning uchun target_route bo'sh.
+    MONETIZATION_FLAGS = (
+        ('premium_enabled', "PRO obuna sotuvi", "PRO tarifini sotib olish.", True),
+        ('pro_max_enabled', "PRO MAX sotuvi", "PRO MAX tarifi (oyiga Mock kreditlari bilan).", False),
+        ('mock_single_purchase_enabled', "Bitta Mock xaridi", "Bitta standart Mockni alohida sotib olish.", True),
+        ('mock_credit_system_enabled', "Mock kredit tizimi",
+         "Yangi Mock kreditlari berilishi. O'chirilsa ham allaqachon berilgan kreditlar ishlaydi.", False),
+        ('republic_mock_enabled', "Respublika Mock ro'yxati",
+         "Jonli Mock tadbirlariga yangi ro'yxatdan o'tish. Mavjud ro'yxatlar saqlanadi.", True),
+        ('organizer_platform_enabled', "Tashkilotchi kabineti",
+         "Hamkor tashkilotchilar o'z tadbirlari hisobotini ko'radi.", False),
+        ('ads_cpm_enabled', "Reklama: CPM billing", "Yangi kampaniyalar CPM bo'yicha to'lashi.", False),
+        ('ads_cpc_enabled', "Reklama: CPC billing", "Yangi kampaniyalar CPC bo'yicha to'lashi.", False),
+        ('ads_cpl_enabled', "Reklama: CPL billing", "Yangi kampaniyalar CPL bo'yicha to'lashi.", False),
+        ('partner_program_enabled', "Markaz hamkorlik dasturi",
+         "Markaz havolasi orqali kelgan o'quvchilar xaridlaridan komissiya.", False),
+        ('b2b_insights_enabled', "B2B anonim analitika", "Markazlar uchun agregat talab va hududiy qiziqish.", False),
+    )
+
+    @classmethod
+    def monetization_flag_items(cls):
+        return [{
+            'key': key, 'name': name, 'description': desc, 'category': 'core',
+            'is_enabled': enabled, 'admin_only': False, 'badge_text': '',
+            'target_route': '', 'icon_name': 'Wallet',
+        } for key, name, desc, enabled in cls.MONETIZATION_FLAGS]
 
     @classmethod
     def seed_default_flags(cls):

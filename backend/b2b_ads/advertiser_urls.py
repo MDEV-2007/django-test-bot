@@ -19,6 +19,7 @@ urlpatterns = [
     path('creatives/', api.creatives_api, name='creatives'),
     path('creatives/<int:pk>/', api.creative_delete_api, name='creative_delete'),
     path('audiences/', api.audiences_api, name='audiences'),
+    path('insights/', api.insights_api, name='insights'),
     path('leads/', api.leads_api, name='leads'),
     path('leads/export/', api.leads_export_api, name='leads_export'),
     path('leads/<int:pk>/', api.lead_detail_api, name='lead_detail'),

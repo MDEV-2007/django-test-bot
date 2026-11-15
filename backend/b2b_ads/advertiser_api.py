@@ -21,6 +21,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
+from django.db.models import Sum as models_Sum
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.utils import timezone
@@ -40,7 +41,9 @@ MAX_RANGE_DAYS = 366
 IMAGE_MAX_BYTES = 5 * 1024 * 1024
 VIDEO_MAX_BYTES = 50 * 1024 * 1024
 AUDIENCE_MIN_BUCKET = 50  # bundan kichik segment soni oshkor qilinmaydi (k-anonimlik)
-LEAD_STATUSES = {'NEW', 'CONTACTED', 'ENROLLED', 'REJECTED'}
+# DUPLICATE — faqat tizim qo'yadi (takroriy telefon). INVALID — advertiser belgilaydi;
+# pulni qaytarish faqat Super Admin qarori bilan (refund ledger yozuvi).
+LEAD_STATUSES = {'NEW', 'CONTACTED', 'ENROLLED', 'REJECTED', 'INVALID'}
 ANY_TARGET = 'ALL'
 
 # Tasdiqlangan kampaniyada shu maydonlar o'zgarsa kampaniya qayta moderatsiyaga tushadi
@@ -132,9 +135,11 @@ def _campaign_row(c, detail=False):
             'enrolled': enrolled,
             'conversion_rate': _rate(enrolled, leads),
             'remaining_leads': max(0, c.max_leads - leads) if c.max_leads is not None else None,
-            'spend': None,
-            'cpl': None,
+            **_billing_metrics(c),
         },
+        'billing_model': c.billing_model,
+        'budget_total': str(c.budget_total) if c.budget_total is not None else None,
+        'daily_budget': str(c.daily_budget) if c.daily_budget is not None else None,
     }
     if detail:
         row.update({
@@ -330,6 +335,13 @@ def _resolve_creative(center, raw, kind):
     return creative.file.url
 
 
+def _billing_metrics(c):
+    from b2b_ads.billing import billing_metrics
+    m = billing_metrics(c)
+    # Eski kalit nomi (frontend `spend` ni o'qiydi).
+    return {**m, 'spend': m.get('spend')}
+
+
 def _apply_campaign_fields(campaign, data, center):
     """So'rovdagi maydonlarni tekshirib kampaniyaga yozadi. Qaytaradi: o'zgargan maydonlar."""
     changed = set()
@@ -404,6 +416,16 @@ def _apply_campaign_fields(campaign, data, center):
         if chat and not chat.lstrip('-').isdigit():
             raise ValueError("Telegram chat ID faqat raqam bo'lishi kerak.")
         put('telegram_webhook_or_chat_id', chat)
+    if 'billing_model' in data:
+        from b2b_ads.billing import BillingError, configure_campaign_billing
+        before = (campaign.billing_model, campaign.unit_price, campaign.budget_total, campaign.daily_budget)
+        try:
+            configure_campaign_billing(campaign, str(data.get('billing_model') or ''),
+                                       data.get('budget_total'), data.get('daily_budget'))
+        except BillingError as e:
+            raise ValueError(str(e))
+        if before != (campaign.billing_model, campaign.unit_price, campaign.budget_total, campaign.daily_budget):
+            changed.update({'billing_model', 'pricing', 'unit_price', 'budget_total', 'daily_budget'})
     return changed
 
 
@@ -726,6 +748,79 @@ def audiences_api(request):
     return Response(payload)
 
 
+INSIGHTS_MIN_CAMPAIGNS = 5
+
+
+@api_view(['GET'])
+@permission_classes([IsApprovedAdvertiser])
+def insights_api(request):
+    """bizness.md 11.3 — faqat agregat, shaxsni aniqlamaydigan ko'rsatkichlar.
+
+    - Har bir guruh `_bucket` bilan yaxlitlanadi; AUDIENCE_MIN_BUCKET dan kichik guruh
+      umuman qaytarilmaydi (kichik guruh orqali shaxsni aniqlashning oldini olish).
+    - Platforma bo'yicha konversiya faqat kamida INSIGHTS_MIN_CAMPAIGNS ta boshqa markaz
+      kampaniyasi bo'lsa ko'rsatiladi — aks holda raqobatchining natijasi oshkor bo'ladi.
+    - Hech qanday o'quvchi identifikatori, ism yoki aniq son yo'q."""
+    from premium.entitlements import flag_enabled
+    if not flag_enabled('b2b_insights_enabled'):
+        return _bad("Anonim analitika hozircha yopiq.", status=403)
+    center = request.ad_center
+    key = f'ads_insights_v1:{center.pk}'
+    cached = cache.get(key)
+    if cached is not None:
+        return Response(cached)
+    from accounts.models import Profile
+    from tests_app.models import Attempt
+    since = timezone.now() - timedelta(days=30)
+
+    regions = []
+    for row in (Profile.objects.filter(role='student', last_seen_at__gte=since).exclude(region='')
+                .values('region').annotate(n=Count('id')).order_by('-n')[:40]):
+        size = _bucket(row['n'])
+        if size is not None:
+            regions.append({'region': row['region'], 'approx_active_students': size})
+
+    subjects = []
+    for row in (Attempt.objects.filter(started_at__gte=since, test__subject__isnull=False)
+                .values('test__subject__name').annotate(n=Count('profile', distinct=True)).order_by('-n')[:30]):
+        size = _bucket(row['n'])
+        if size is not None:
+            subjects.append({'subject': row['test__subject__name'], 'approx_learners': size})
+
+    others = (EduCenterCampaign.objects.filter(review_status='approved', center__isnull=False)
+              .exclude(center=center))
+    platform = None
+    if others.values('center').distinct().count() >= INSIGHTS_MIN_CAMPAIGNS:
+        agg = others.aggregate(imp=models_Sum('impressions_count'), clk=models_Sum('clicks_count'))
+        leads = StudentLeadSubmission.objects.filter(campaign__in=others).exclude(status__in=['INVALID', 'DUPLICATE'])
+        n_leads = leads.count()
+        platform = {
+            'avg_ctr': _rate(agg['clk'] or 0, agg['imp'] or 0),
+            'avg_click_to_lead': _rate(n_leads, agg['clk'] or 0),
+            'avg_lead_to_enrolled': _rate(leads.filter(status='ENROLLED').count(), n_leads),
+        }
+
+    own = _campaigns_qs(center)
+    own_agg = own.aggregate(imp=models_Sum('impressions_count'), clk=models_Sum('clicks_count'))
+    own_leads = StudentLeadSubmission.objects.filter(campaign__center=center)
+    payload = {
+        'window_days': 30,
+        'min_group_size': AUDIENCE_MIN_BUCKET,
+        'regional_interest': regions,
+        'subject_demand': subjects,
+        'platform_benchmarks': platform,
+        'platform_benchmarks_note': (None if platform else
+                                     "Taqqoslash uchun boshqa markazlar kampaniyalari yetarli emas."),
+        'your_engagement': {
+            'ctr': _rate(own_agg['clk'] or 0, own_agg['imp'] or 0),
+            'click_to_lead': _rate(own_leads.count(), own_agg['clk'] or 0),
+            'lead_to_enrolled': _rate(own_leads.filter(status='ENROLLED').count(), own_leads.count()),
+        },
+    }
+    cache.set(key, payload, 60 * 30)
+    return Response(payload)
+
+
 # ─── Lidlar (CRM) ─────────────────────────────────────────────────────────────
 
 def _leads_qs(request):
@@ -784,7 +879,7 @@ def lead_status_api(request, pk):
     new_status = str(request.data.get('status') or '').upper()
     note = request.data.get('note')
     if new_status and new_status not in LEAD_STATUSES:
-        return _bad("Status: NEW, CONTACTED, ENROLLED yoki REJECTED.")
+        return _bad("Status: NEW, CONTACTED, ENROLLED, REJECTED yoki INVALID.")
     with transaction.atomic():
         lead = (StudentLeadSubmission.objects.select_for_update()
                 .filter(pk=pk, campaign__center=request.ad_center).first())
@@ -917,7 +1012,7 @@ def dashboard_api(request):
         'recent_leads': [lead_row(l) for l in recent_leads],
         'top_campaigns': top,
         'tracking_since': _tracking_since(),
-        'billing_available': False,
+        'billing_available': True,
     })
 
 
@@ -960,12 +1055,42 @@ def analytics_api(request):
     })
 
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 @permission_classes([IsApprovedAdvertiser])
+@parser_classes([MultiPartParser, ObjectJSONParser])
 def billing_api(request):
+    """GET — hamyon balansi, tranzaksiyalar, depozitlar, kunlik xarajat, faol narxlar.
+    POST — karta orqali to'ldirish so'rovi (summa + chek skrinshoti), Super Admin tasdiqlaydi."""
+    from django.conf import settings
+    from b2b_ads.billing import pricing_table, wallet_summary
+    from b2b_ads.models import AdDeposit
+    center = request.ad_center
+    if request.method == 'POST':
+        from decimal import Decimal, InvalidOperation
+        from premium.services import validate_screenshot
+        try:
+            amount = Decimal(str(request.data.get('amount')))
+        except (InvalidOperation, TypeError):
+            return _bad("Summa noto'g'ri.")
+        if amount <= 0 or amount > Decimal('100000000'):
+            return _bad("Summa noto'g'ri.")
+        if AdDeposit.objects.filter(center=center, status='pending').count() >= 3:
+            return _bad("Tekshirilayotgan so'rovlar bor. Tasdiqlanishini kuting.", status=429)
+        shot = request.FILES.get('screenshot')
+        if not shot:
+            return _bad("To'lov cheki skrinshotini yuklang.")
+        error, ext = validate_screenshot(shot)
+        if error:
+            return _bad(error)
+        shot.name = f"deposit_{center.pk}_{int(timezone.now().timestamp())}.{ext}"
+        d = AdDeposit.objects.create(center=center, amount=amount, screenshot=shot, created_by=request.user)
+        audit(request.user, 'create', 'AdDeposit', d.pk, str(d.amount), {'amount': str(amount)})
+        return Response({'id': d.pk, 'status': d.status}, status=201)
     return Response({
-        'available': False,
-        'reason': "To'lov tizimi reklama uchun hali ulanmagan. Kampaniyalar uchun pul yechilmaydi.",
-        'budget_model': 'lead_cap',
-        'budget_help': "Kampaniya byudjeti hozircha lid limiti bilan cheklanadi: limitga yetganda kampaniya avtomatik to'xtaydi.",
+        'available': True,
+        'budget_model': 'wallet',
+        **wallet_summary(center),
+        'pricing': pricing_table(),
+        'card_number': settings.PREMIUM_CARD_NUMBER,
+        'card_holder': settings.PREMIUM_CARD_HOLDER,
     })

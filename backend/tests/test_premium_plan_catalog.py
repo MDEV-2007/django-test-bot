@@ -69,7 +69,7 @@ class PlanCatalogTests(TestCase):
 
         plan.refresh_from_db()
         self.assertEqual(plan.name, 'PRO — Oylik')
-        self.assertEqual(int(plan.price), 25000)
+        self.assertEqual(int(plan.price), 29900)
 
     def test_no_plan_advertises_lessons_that_do_not_exist_yet(self):
         """Darslar bazasi bo'sh ekan, hech bir tarif ularni MAVJUD deb sotmasligi kerak.
@@ -88,7 +88,8 @@ class PlanCatalogTests(TestCase):
         """Narx zinapoyasi: uzoqroq muddat — arzonroq kunlik narx. Aks holda uzoq
         muddatni tanlashning sababi qolmaydi (ilgari 12 oylik 6 oylikdan qimmat edi)."""
         subs = sorted(
-            (p for p in plans() if p['duration_days'] > 0),
+            # Faqat bitta mahsulot (PRO) ichidagi zinapoya; PRO MAX boshqa mahsulot.
+            (p for p in plans() if p['duration_days'] > 0 and p['plan_type'] == 'lessons'),
             key=lambda p: p['duration_days'],
         )
         per_day = [float(p['price']) / p['duration_days'] for p in subs]
@@ -96,9 +97,11 @@ class PlanCatalogTests(TestCase):
 
     def test_plans_endpoint_returns_exactly_the_catalog(self):
         data = self.client.get('/api/premium/plans/').json()
+        # PRO MAX `pro_max_enabled` bayrog'i yoqilmaguncha sotuvda emas (default o'chiq).
+        on_sale = [p for p in plans() if p['plan_type'] != 'pro_max']
 
-        self.assertEqual(len(data['plans']), len(plans()))
+        self.assertEqual(len(data['plans']), len(on_sale))
         self.assertEqual(
             {p['name'] for p in data['plans']},
-            {p['name'] for p in plans()},
+            {p['name'] for p in on_sale},
         )

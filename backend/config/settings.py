@@ -200,6 +200,8 @@ INSTALLED_APPS = [
     'learning.apps.LearningConfig',
     'panel.apps.PanelConfig',
     'premium.apps.PremiumConfig',
+    'mockevents.apps.MockEventsConfig',
+    'partners.apps.PartnersConfig',
     'shop.apps.ShopConfig',
     'teacher.apps.TeacherConfig',
     'telegrambot.apps.TelegramBotConfig',

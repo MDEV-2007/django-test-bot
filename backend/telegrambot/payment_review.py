@@ -106,7 +106,7 @@ def send_payment_review_notification(payment):
 
         email_str = html.escape(getattr(user, 'email', '') or "Kiritilmagan")
 
-        is_course_or_pro = bool(payment.plan and payment.plan.plan_type == 'lessons' and not payment.test_id)
+        is_course_or_pro = bool(payment.plan and payment.plan.plan_type in ('lessons', 'pro_max') and not payment.test_id)
         raw_title = (
             payment.test.title
             if payment.test
@@ -314,7 +314,7 @@ def handle_payment_callback(chat_id, message_id, callback_query_id, admin_user, 
             answer_callback(callback_query_id, "⚠️ Bu to'lov hali ko'rib chiqishga tayyor emas.")
         return
 
-    is_course_or_pro = bool(payment.plan and payment.plan.plan_type == 'lessons' and not payment.test_id)
+    is_course_or_pro = bool(payment.plan and payment.plan.plan_type in ('lessons', 'pro_max') and not payment.test_id)
     raw_test_title = (
         payment.test.title
         if payment.test

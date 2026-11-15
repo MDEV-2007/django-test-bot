@@ -135,6 +135,8 @@ def _build_upcoming_mocks(profile, user, subject=None):
 
     mock_ids = [m.id for m in active_upcoming]
     unlocked_ids = unlocked_test_ids(profile)
+    from premium.entitlements import pro_unlocks_all_mocks
+    mock_all = pro_unlocks_all_mocks(profile)
     mock_plan = SubscriptionPlan.objects.filter(plan_type='mock_test', is_active=True).order_by('order').first()
     regs_by_test = {
         r.test_id: r
@@ -155,7 +157,7 @@ def _build_upcoming_mocks(profile, user, subject=None):
     for m in active_upcoming:
         effective_price = float(m.price) if m.price is not None else (float(mock_plan.price) if (m.is_premium and mock_plan) else 0.0)
         is_free = (not m.is_premium) or effective_price <= 0
-        is_unlocked = is_free or profile.is_vip_active or profile.premium_mock_test_unlocked or (m.id in unlocked_ids)
+        is_unlocked = is_free or mock_all or profile.premium_mock_test_unlocked or (m.id in unlocked_ids)
 
         reg = regs_by_test.get(m.id)
         if reg and reg.status == 'PENDING_PAYMENT' and is_unlocked:

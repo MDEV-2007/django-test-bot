@@ -88,6 +88,11 @@ def apply_referral(new_profile: Profile, code: str) -> Profile | None:
     farm bonuses by "discovering" a code after the fact.
     """
     code = (code or '').strip().upper()
+    if code.startswith('P-'):
+        # Ta'lim markazi hamkorlik havolasi (partners app) — o'quvchi-o'quvchi bonusi emas.
+        from partners.services import attribute_signup
+        attribute_signup(new_profile, code)
+        return None
     if not code or new_profile.referred_by_id is not None:
         return None
 

@@ -92,14 +92,10 @@ class PerTestUnlockTests(TestCase):
         self.assertEqual(info['test']['id'], self.paid_test.id)
         self.assertEqual(info['test']['title'], 'Sotib olingan test')
 
-    def test_active_pro_subscription_unlocks_every_mock_test(self):
-        """PRO obuna BARCHA mock testlarni ochadi.
-
-        Ilgari obuna faqat video/audio darslarni ochardi — darslar esa hali
-        deyarli yo'q edi, ya'ni obunachi to'lab hech narsa olmasdi. Endi obuna
-        ochadigan asosiy narsa aynan mock testlar."""
+    def test_new_pro_subscription_does_not_unlock_mocks(self):
+        """2026-11 qarori: PRO mock testlarni ochmaydi (mock = PRO MAX krediti yoki xarid)."""
         sub_plan = SubscriptionPlan.objects.create(
-            name='PRO — Oylik', plan_type='lessons', price=Decimal('25000'), duration_days=30,
+            name='PRO — Oylik', plan_type='lessons', price=Decimal('29900'), duration_days=30,
         )
         payment = Payment.objects.create(
             profile=self.profile, plan=sub_plan, amount=sub_plan.price, status='approved',
@@ -109,10 +105,27 @@ class PerTestUnlockTests(TestCase):
 
         data = self.client.get('/api/tests/').json()
 
+        self.assertFalse(data['has_mock_test_access'])
+        self.assertEqual(self.client.post(f'/api/tests/{self.other_test.id}/start/').status_code, 403)
+
+    def test_legacy_pro_subscription_still_unlocks_every_mock_test(self):
+        """O'zgarishdan oldin PRO olganlar to'lagan muddati tugaguncha barcha mocklarni ochadi.
+        Katalog "ochiq" desa, start ham ruxsat berishi shart."""
+        sub_plan = SubscriptionPlan.objects.create(
+            name='PRO — Oylik', plan_type='lessons', price=Decimal('25000'), duration_days=30,
+        )
+        payment = Payment.objects.create(
+            profile=self.profile, plan=sub_plan, amount=sub_plan.price, status='approved',
+        )
+        payment.apply_to_profile()
+        self.profile.refresh_from_db()
+        self.profile.legacy_pro_mock_until = self.profile.premium_expires_at
+        self.profile.save(update_fields=['legacy_pro_mock_until'])
+
+        data = self.client.get('/api/tests/').json()
+
         self.assertTrue(data['has_mock_test_access'])
         self.assertTrue(all(t['is_unlocked'] for t in data['tests'] if t['is_premium']))
-        # Katalog "ochiq" desa, start ham ruxsat berishi shart — ikkalasi bir qoidaga
-        # tayanmasa, o'quvchi ochiq ko'ringan testni bosib 403 olardi.
         self.assertEqual(self.client.post(f'/api/tests/{self.other_test.id}/start/').status_code, 200)
 
     def test_expired_subscription_does_not_unlock_mock_tests(self):

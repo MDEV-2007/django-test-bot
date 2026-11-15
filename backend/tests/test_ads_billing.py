@@ -1,0 +1,175 @@
+"""Phase 3: Ads billing — narx versiyasi, hamyon, atomik yechish, takroriy/bot hodisa, metrikalar."""
+from decimal import Decimal
+
+from django.core.cache import cache
+from django.test import TestCase
+
+from b2b_ads import billing
+from b2b_ads.models import AdPricing, AdWallet, AdWalletTransaction, EduCenterCampaign
+from b2b_ads.services import live_campaigns, submit_lead, track_event
+from panel.models import FeatureFlag
+
+from .factories import make_subject, make_user
+from .test_ads_manager import API, client_for, make_center
+
+
+def _enable(*keys):
+    FeatureFlag.get_all_cached()
+    FeatureFlag.objects.filter(key__in=keys).update(is_enabled=True)
+
+
+class AdsBillingTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        make_subject('Tarix', 'tarix')
+        self.adv, _ = make_user('adv')
+        self.center = make_center(self.adv)
+        self.admin, _ = make_user('boss', role='superadmin')
+        self.students = [make_user(f'st{i}')[0] for i in range(5)]
+        AdPricing.objects.create(billing_model='cpc', price=Decimal('500'), min_campaign_budget=Decimal('1000'))
+        AdPricing.objects.create(billing_model='cpm', price=Decimal('2000'), min_campaign_budget=Decimal('1000'))
+        AdPricing.objects.create(billing_model='cpl', price=Decimal('3000'), min_campaign_budget=Decimal('1000'))
+
+    def _campaign(self, model, budget='1000', daily=None):
+        c = EduCenterCampaign(center=self.center, center_name='M', title='Kurs', description='d',
+                              banner_url='/x.png', review_status='draft')
+        billing.configure_campaign_billing(c, model, budget, daily)
+        c.review_status = 'approved'
+        c.save()
+        return c
+
+    def _fund(self, amount):
+        billing.adjust_wallet(self.center, amount, self.admin, 'test')
+
+    def test_billing_model_requires_flag_and_pricing_snapshot(self):
+        c = EduCenterCampaign(center=self.center, center_name='M', title='K', review_status='draft')
+        with self.assertRaises(billing.BillingError):
+            billing.configure_campaign_billing(c, 'cpc', '5000')
+        _enable('ads_cpc_enabled')
+        with self.assertRaises(billing.BillingError):
+            billing.configure_campaign_billing(c, 'cpc', '500')  # minimal budjetdan kam
+        billing.configure_campaign_billing(c, 'cpc', '5000')
+        self.assertEqual(c.unit_price, Decimal('500'))
+        AdPricing.objects.create(billing_model='cpc', price=Decimal('900'))
+        c.save()
+        c.refresh_from_db()
+        self.assertEqual(c.unit_price, Decimal('500'))  # yangi narx eski snapshotga ta'sir qilmaydi
+
+    def test_click_charged_once_and_only_after_impression(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '5000')
+        self._fund(5000)
+        s = self.students[0]
+        track_event(c, 'click', s.id)  # ko'rsatilmagan reklamaga bosish — billable emas
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='charge').count(), 0)
+        s2 = self.students[1]
+        track_event(c, 'impression', s2.id)
+        track_event(c, 'click', s2.id)
+        track_event(c, 'click', s2.id)  # takroriy
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='charge').count(), 1)
+        c.refresh_from_db()
+        self.assertEqual(c.budget_spent, Decimal('500'))
+        self.assertEqual(AdWallet.objects.get(center=self.center).balance, Decimal('4500'))
+
+    def test_budget_exhausted_stops_delivery_and_never_overspends(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '1000')
+        self._fund(10000)
+        for st in self.students:
+            track_event(c, 'impression', st.id)
+            track_event(c, 'click', st.id)
+        c.refresh_from_db()
+        self.assertEqual(c.budget_spent, Decimal('1000'))
+        self.assertEqual(c.lifecycle_status(), 'exhausted')
+        self.assertFalse(live_campaigns().filter(pk=c.pk).exists())
+
+    def test_wallet_never_negative(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '10000')
+        self._fund(700)
+        for st in self.students:
+            track_event(c, 'impression', st.id)
+            track_event(c, 'click', st.id)
+        self.center.ad_wallet.refresh_from_db()
+        self.assertEqual(self.center.ad_wallet.balance, Decimal('200'))
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='charge').count(), 1)
+
+    def test_daily_limit(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '10000', daily='1000')
+        self._fund(10000)
+        for st in self.students:
+            track_event(c, 'impression', st.id)
+            track_event(c, 'click', st.id)
+        c.refresh_from_db()
+        self.assertEqual(c.spent_today, Decimal('1000'))
+        self.assertFalse(live_campaigns().filter(pk=c.pk).exists())
+
+    def test_cpm_charges_per_impression_not_clicks(self):
+        _enable('ads_cpm_enabled')
+        c = self._campaign('cpm', '1000')
+        self._fund(1000)
+        st = self.students[0]
+        track_event(c, 'impression', st.id)
+        track_event(c, 'click', st.id)
+        tx = AdWalletTransaction.objects.get(kind='charge')
+        self.assertEqual(tx.billable_event, 'impression')
+        self.assertEqual(-tx.amount, Decimal('2'))
+        c.refresh_from_db()
+        m = billing.billing_metrics(c)
+        self.assertEqual(m['cpm'], '2000.00')
+        self.assertIsNone(m['cpc'])
+
+    def test_cpl_duplicate_phone_not_charged(self):
+        _enable('ads_cpl_enabled')
+        c1 = self._campaign('cpl', '10000')
+        c2 = self._campaign('cpl', '10000')
+        self._fund(10000)
+        p0 = self.students[0].profile
+        kw = dict(full_name='Ali Valiyev', phone_number='+998901234567', consent=True, guardian_confirmed=True)
+        submit_lead(p0, c1.id, **kw)
+        submit_lead(self.students[1].profile, c2.id, **kw)  # shu markaz, shu telefon
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='charge', billable_event='lead').count(), 1)
+        self.assertTrue(c2.leads.filter(status='DUPLICATE').exists())
+
+    def test_refund_restores_wallet_and_budget_once(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '5000')
+        self._fund(1000)
+        st = self.students[0]
+        track_event(c, 'impression', st.id)
+        track_event(c, 'click', st.id)
+        tx = AdWalletTransaction.objects.get(kind='charge')
+        billing.refund_charge(tx, self.admin, 'bot')
+        with self.assertRaises(billing.BillingError):
+            billing.refund_charge(tx, self.admin, 'bot')
+        self.center.ad_wallet.refresh_from_db()
+        c.refresh_from_db()
+        self.assertEqual(self.center.ad_wallet.balance, Decimal('1000'))
+        self.assertEqual(c.budget_spent, Decimal('0'))
+
+    def test_deposit_flow_and_admin_only_approval(self):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (8, 8), 'white').save(buf, format='PNG')
+        shot = SimpleUploadedFile('c.png', buf.getvalue(), content_type='image/png')
+        a = client_for(self.adv)
+        r = a.post(API + 'billing/', {'amount': '50000', 'screenshot': shot}, format='multipart')
+        self.assertEqual(r.status_code, 201, r.content)
+        dep_id = r.json()['id']
+        self.assertEqual(a.post(f'/api/v1/ads-admin/deposits/{dep_id}/approve/').status_code, 403)
+        boss = client_for(self.admin)
+        self.assertEqual(boss.post(f'/api/v1/ads-admin/deposits/{dep_id}/approve/').status_code, 200)
+        boss.post(f'/api/v1/ads-admin/deposits/{dep_id}/approve/')  # takroriy
+        data = a.get(API + 'billing/').json()
+        self.assertEqual(Decimal(data['balance']), Decimal('50000'))
+        self.assertEqual([t['kind'] for t in data['transactions']], ['deposit'])
+
+    def test_other_advertiser_cannot_see_wallet(self):
+        other, _ = make_user('adv2')
+        make_center(other, name='B')
+        self._fund(1000)
+        data = client_for(other).get(API + 'billing/').json()
+        self.assertEqual(Decimal(data['balance']), Decimal('0'))

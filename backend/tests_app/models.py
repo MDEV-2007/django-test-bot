@@ -337,6 +337,11 @@ class TestSet(models.Model):
         help_text="Test katalogida ko'rinmaydi, lekin o'chirilmaydi — foydalanuvchilarning bu "
                    "testga oid eski urinishlari (Attempt) va ballari to'liq saqlanib qoladi.",
     )
+    mock_credit_allowed = models.BooleanField(
+        default=False,
+        help_text="Jonli (maxsus) Respublika Mock'ga PRO MAX krediti bilan kirishga ruxsat. "
+                  "Oddiy premium testlar uchun kredit doim ishlaydi.",
+    )
     is_live_mock = models.BooleanField(
         default=False,
         help_text="Belgilangan vaqtda o'tkaziladigan katta jonli mock imtihon.",

@@ -194,6 +194,12 @@ def center_api(request):
     # Faol PRO obuna barcha mock testlarni ochadi. Ilgari obuna FAQAT darslarni ochardi
     # (ular esa hali yo'q edi) — ya'ni o'quvchi obuna sotib olib ham hech narsa olmasdi.
     has_sub = profile.is_vip_active
+    # PRO endi mocklarni ochmaydi (eski obunachilar va staff bundan mustasno);
+    # PRO MAX krediti bor bo'lsa, kreditga mos test "ochiq" ko'rinadi va start'da kredit sarflanadi.
+    from premium.entitlements import pro_unlocks_all_mocks, credit_eligible, credit_summary
+    mock_all = pro_unlocks_all_mocks(profile)
+    credits = credit_summary(profile)
+    has_credit = credits['available'] > 0
 
     # Pinned Katta Mock Imtihon: tanlangan fan va kategoriya bo'yicha eng yaqin yoki hozir ketayotgan jonli imtihon
     now = timezone.now()
@@ -252,7 +258,8 @@ def center_api(request):
             'is_premium': pinned_mock.is_premium,
             'price': float(pinned_mock.price) if pinned_mock.price is not None else (float(mock_plan.price) if mock_plan else 0.0),
             'prize_description': getattr(pinned_mock, 'prize_description', '') or '',
-            'is_unlocked': (not pinned_mock.is_premium) or (pinned_mock.price is not None and float(pinned_mock.price) <= 0) or has_sub or profile.premium_mock_test_unlocked or (pinned_mock.id in unlocked_ids),
+            'is_unlocked': (not pinned_mock.is_premium) or (pinned_mock.price is not None and float(pinned_mock.price) <= 0) or mock_all or profile.premium_mock_test_unlocked or (pinned_mock.id in unlocked_ids) or (has_credit and credit_eligible(pinned_mock)),
+            'unlock_with_credit': has_credit and credit_eligible(pinned_mock) and pinned_mock.id not in unlocked_ids and not mock_all,
             'author': _author_payload(getattr(pinned_mock, 'created_by', None)),
         }
 
@@ -268,7 +275,8 @@ def center_api(request):
         'tests': [
             _test_payload(
                 t, social_by_test.get(t.id),
-                unlocked=(has_sub or profile.premium_mock_test_unlocked or t.id in unlocked_ids),
+                unlocked=(mock_all or profile.premium_mock_test_unlocked or t.id in unlocked_ids
+                          or (has_credit and credit_eligible(t))),
             ) for t in tests
         ],
         'subjects': [
@@ -290,7 +298,8 @@ def center_api(request):
         'search_query': search_query,
         'total_attempts': stats['total'] or 0,
         'avg_score': stats['avg'] or 0,
-        'has_mock_test_access': has_sub or profile.premium_mock_test_unlocked,
+        'has_mock_test_access': mock_all or profile.premium_mock_test_unlocked,
+        'mock_credits': credits,
         'has_lessons_access': has_sub,
         # Qulflangan kartadan to'g'ridan-to'g'ri to'lovga o'tish uchun.
         'mock_plan': {'id': mock_plan.id, 'price': str(mock_plan.price)} if mock_plan else None,
@@ -364,15 +373,11 @@ def start_test_api(request, test_id):
     if completed_attempt and test.is_live_mock:
         return Response({'attempt_id': completed_attempt.id, 'completed': True, 'mode': 'feedback'})
 
-    from premium.models import unlocked_test_ids as _unlocked_ids
-    # PRO obuna ham, bir martalik mock-test xaridi ham ochadi (yuqoridagi center_api bilan
-    # bir xil qoida — ikkalasi ajralib qolsa, katalogda "ochiq" ko'ringan test start'da
-    # 403 berardi).
-    is_free_price = test.price is not None and float(test.price) <= 0
-    if (test.is_premium and not is_free_price
-            and not profile.is_vip_active
-            and not profile.premium_mock_test_unlocked
-            and test.id not in _unlocked_ids(profile)):
+    # Katalog bilan bir xil qoida (premium.entitlements): eski PRO, bir martalik xarid,
+    # sotib olingan test yoki PRO MAX krediti — kredit shu yerda, start paytida sarflanadi.
+    from premium.entitlements import unlock_test
+    unlocked, _credit_used = unlock_test(profile, test)
+    if not unlocked:
         track_event(profile, 'paywall_view', feature='mock')
         return Response({'error': "Bu test PRO obuna yoki mock test xaridi bilan ochiladi.", 'code': 'PAYMENT_REQUIRED'}, status=403)
     if False and (test.is_premium
@@ -463,13 +468,22 @@ def _unused_decorator_target_for_mock_lobby(request):
     return Response({})
 
 
+def _sponsor_name(test):
+    """Homiy markaz nomi — homiylik o'quvchiga ochiq ko'rsatiladi (bizness.md 11.2)."""
+    from mockevents.models import MockEvent
+    ev = MockEvent.objects.select_related('sponsor').filter(test=test, sponsor__isnull=False).first()
+    return ev.sponsor.name if ev else None
+
+
 def _mock_lobby_extra_payload(test, profile, now, active_attempt, completed_attempt):
     from premium.models import SubscriptionPlan, Payment, unlocked_test_ids
     mock_plan = SubscriptionPlan.objects.filter(plan_type='mock_test', is_active=True).order_by('order').first()
     effective_price = float(test.price) if test.price is not None else (float(mock_plan.price) if (test.is_premium and mock_plan) else 0.0)
     is_free = (not test.is_premium) or effective_price <= 0
+    from premium.entitlements import pro_unlocks_all_mocks, credit_eligible as _credit_eligible
+    from premium.entitlements import available_mock_credits as _available_mock_credits
     unlocked_ids = unlocked_test_ids(profile)
-    is_unlocked = is_free or profile.is_vip_active or profile.premium_mock_test_unlocked or (test.id in unlocked_ids)
+    is_unlocked = is_free or pro_unlocks_all_mocks(profile) or profile.premium_mock_test_unlocked or (test.id in unlocked_ids)
 
     reg = MockRegistration.objects.select_related('payment').filter(profile=profile, test=test).first()
     if reg and reg.status == 'PENDING_PAYMENT' and is_unlocked:
@@ -529,6 +543,10 @@ def _mock_lobby_extra_payload(test, profile, now, active_attempt, completed_atte
         'price': effective_price,
         'prize_description': getattr(test, 'prize_description', '') or '',
         'is_unlocked': is_unlocked,
+        # PRO MAX: yopiq, lekin kreditga mos bo'lsa — ro'yxatdan o'tishda 1 kredit sarflanadi.
+        'sponsor_name': _sponsor_name(test),
+        'can_use_mock_credit': (not is_unlocked and _credit_eligible(test)
+                                and _available_mock_credits(profile) > 0),
         'is_started': is_started,
         'is_ended': is_ended,
         'can_start': can_start,
@@ -551,6 +569,13 @@ def mock_register_api(request, test_id):
     test = get_object_or_404(TestSet, id=test_id, is_published=True, is_archived=False)
     profile = ensure_profile_for_user(request.user)
     data = request.data or {}
+    from mockevents.models import MockEvent
+    from premium.entitlements import flag_enabled
+    if MockEvent.objects.filter(test=test, status='cancelled').exists():
+        return Response({'error': "Bu Mock tadbiri bekor qilingan.", 'code': 'EVENT_CANCELLED'}, status=410)
+    if (test.is_live_mock and not flag_enabled('republic_mock_enabled')
+            and not MockRegistration.objects.filter(profile=profile, test=test).exists()):
+        return Response({'error': "Ro'yxatdan o'tish hozircha yopiq.", 'code': 'REGISTRATION_CLOSED'}, status=403)
 
     raw_name = (
         data.get('full_name')
@@ -582,12 +607,8 @@ def mock_register_api(request, test_id):
         if profile_updates:
             locked_profile.save(update_fields=profile_updates)
 
-        is_unlocked = (
-            is_free
-            or locked_profile.is_vip_active
-            or locked_profile.premium_mock_test_unlocked
-            or (test.id in unlocked_test_ids(locked_profile))
-        )
+        from premium.entitlements import unlock_test
+        is_unlocked = is_free or unlock_test(locked_profile, test)[0]
         existing_payment = Payment.objects.filter(profile=locked_profile, test=test).order_by('-created_at').first()
 
         reg = MockRegistration.objects.select_for_update().filter(profile=locked_profile, test=test).first()
@@ -1783,14 +1804,13 @@ def start_stress_test_api(request):
                     or ((not test.is_published or test.is_archived)
                         and test.created_by_id != request.user.id and not profile.is_superadmin)):
                 return Response({'error': 'Test topilmadi'}, status=404)
-            is_free_price = test.price is not None and float(test.price) <= 0
-            if (test.is_premium and not is_free_price and not has_pro
-                    and not profile.premium_mock_test_unlocked
-                    and test.id not in _unlocked_ids(profile)):
+            from premium.entitlements import unlock_test
+            if not unlock_test(profile, test)[0]:
                 return Response({'error': "Bu test PRO obuna yoki mock test xaridi bilan ochiladi."}, status=403)
         else:
             qs = TestSet.objects.filter(is_published=True, is_archived=False, is_live_mock=False)
-            if not has_pro and not profile.premium_mock_test_unlocked:
+            from premium.entitlements import pro_unlocks_all_mocks
+            if not pro_unlocks_all_mocks(profile) and not profile.premium_mock_test_unlocked:
                 qs = qs.filter(Q(is_premium=False) | Q(id__in=_unlocked_ids(profile)))
             if subject_slug and subject_slug != 'all':
                 qs = qs.filter(subject__slug=subject_slug)

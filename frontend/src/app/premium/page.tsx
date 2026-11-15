@@ -24,6 +24,14 @@ type Plan = {
   price: string;
   duration_days: number;
   features: string[];
+  monthly_mock_credits?: number;
+};
+
+type MockCredits = {
+  available: number;
+  period_total: number;
+  period_used: number;
+  period_ends_at: string | null;
 };
 
 type PlansData = {
@@ -32,6 +40,8 @@ type PlansData = {
   has_active_premium_lessons: boolean;
   premium_mock_test_unlocked: boolean;
   premium_expires_at: string | null;
+  pro_unlocks_all_mocks?: boolean;
+  mock_credits?: MockCredits;
 };
 
 const MARKETING_CONFIG: Record<
@@ -144,6 +154,7 @@ export default function PremiumPage() {
     if (!data) return false;
     if (plan.plan_type === 'lessons') return data.has_active_premium_lessons;
     if (plan.plan_type === 'mock_test') return data.premium_mock_test_unlocked;
+    if (plan.plan_type === 'pro_max') return (data.mock_credits?.period_total ?? 0) > 0;
     return false;
   }
 
@@ -244,7 +255,7 @@ export default function PremiumPage() {
           </section>
 
           {/* 3. Faol obuna holati */}
-          {data && (data.has_active_premium_lessons || data.premium_mock_test_unlocked) && (
+          {data && (data.has_active_premium_lessons || data.premium_mock_test_unlocked || (data.mock_credits?.period_total ?? 0) > 0) && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 {
@@ -254,11 +265,22 @@ export default function PremiumPage() {
                     ? `Faol${data.premium_expires_at ? ` — ${new Date(data.premium_expires_at).toLocaleDateString('uz-UZ')} gacha` : ''}`
                     : 'Faol emas',
                 },
-                {
-                  label: 'Mock imtihon ruxsati',
-                  on: data.premium_mock_test_unlocked,
-                  note: data.premium_mock_test_unlocked ? 'Ochilgan (muddatsiz)' : 'Qulflangan',
-                },
+                (data.mock_credits?.period_total ?? 0) > 0
+                  ? {
+                      // Faqat backend qaytargan haqiqiy balans ko'rsatiladi.
+                      label: 'PRO MAX Mock kreditlari',
+                      on: (data.mock_credits?.available ?? 0) > 0,
+                      note: `${data.mock_credits?.available ?? 0} / ${data.mock_credits?.period_total ?? 0} qoldi${
+                        data.mock_credits?.period_ends_at
+                          ? ` — ${new Date(data.mock_credits.period_ends_at).toLocaleDateString('uz-UZ')} gacha`
+                          : ''
+                      }`,
+                    }
+                  : {
+                      label: 'Mock imtihon ruxsati',
+                      on: data.premium_mock_test_unlocked || !!data.pro_unlocks_all_mocks,
+                      note: data.premium_mock_test_unlocked || data.pro_unlocks_all_mocks ? 'Ochilgan' : 'Qulflangan',
+                    },
               ].map((s) => (
                 <div
                   key={s.label}

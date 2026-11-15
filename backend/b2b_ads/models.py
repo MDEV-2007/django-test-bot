@@ -58,6 +58,20 @@ class EduCenterCampaign(models.Model):
     # Advertiser kampaniyani butunlay yakunlagan (qayta yoqib bo'lmaydi). O'chirish o'rniga —
     # lidlar va statistika saqlanadi.
     ended_manually_at = models.DateTimeField(null=True, blank=True)
+
+    # ── Pul billing (bizness.md 8.8-8.10). billing_model bo'sh — eski "lid limiti" rejimi
+    # (Super Admin kampaniyalari va billingdan oldingi kampaniyalar), pul yechilmaydi.
+    BILLING_CHOICES = [('', "Billingsiz (lid limiti)"), ('cpm', 'CPM'), ('cpc', 'CPC'), ('cpl', 'CPL')]
+    billing_model = models.CharField(max_length=3, choices=BILLING_CHOICES, blank=True, default='')
+    pricing = models.ForeignKey('b2b_ads.AdPricing', on_delete=models.PROTECT, null=True, blank=True,
+                                related_name='campaigns', help_text="Yuborilgan paytdagi narx versiyasi")
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+                                     help_text="Snapshot: CPM uchun 1000 ko'rsatish narxi, CPC/CPL uchun bitta hodisa")
+    budget_total = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    daily_budget = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    budget_spent = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    spent_day = models.DateField(null=True, blank=True)
+    spent_today = models.DecimalField(max_digits=16, decimal_places=4, default=0)
     updated_at = models.DateTimeField(auto_now=True, null=True)
 
     class Meta:
@@ -87,6 +101,8 @@ class EduCenterCampaign(models.Model):
             count = leads_count if leads_count is not None else self.leads.count()
             if count >= self.max_leads:
                 return 'exhausted'
+        if self.billing_model and self.budget_total is not None and self.budget_spent >= self.budget_total:
+            return 'exhausted'
         return 'active'
 
 
@@ -106,6 +122,8 @@ class StudentLeadSubmission(models.Model):
             ('CONTACTED', "Bog'lanildi"),
             ('ENROLLED', "Ro'yxatdan o'tdi"),
             ('REJECTED', 'Rad etildi'),
+            ('INVALID', "Noto'g'ri lid"),
+            ('DUPLICATE', 'Takroriy lid'),
         ],
         db_index=True,
     )
@@ -179,3 +197,87 @@ def existing_lead(profile, campaign):
     if profile is None:
         return None
     return StudentLeadSubmission.objects.filter(student_profile=profile, campaign=campaign).first()
+
+
+# ── Ads billing ─────────────────────────────────────────────────────────────
+
+class AdPricing(models.Model):
+    """Versiyalangan narx: qator yaratilgandan keyin o'zgartirilmaydi — yangi narx = yangi
+    qator. Kampaniya yuborilganda shu qator va narx snapshot qilinadi, keyingi narx
+    o'zgarishi ishlayotgan kampaniyaga ta'sir qilmaydi."""
+    MODEL_CHOICES = [('cpm', 'CPM'), ('cpc', 'CPC'), ('cpl', 'CPL')]
+    billing_model = models.CharField(max_length=3, choices=MODEL_CHOICES, db_index=True)
+    price = models.DecimalField(max_digits=12, decimal_places=2,
+                                help_text="CPM: 1000 ko'rsatish narxi; CPC: bitta bosish; CPL: bitta lid (so'm)")
+    min_campaign_budget = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    region = models.CharField(max_length=100, blank=True, help_text="Bo'sh — barcha hududlar")
+    valid_from = models.DateTimeField(default=timezone.now, db_index=True)
+    is_active = models.BooleanField(default=True)
+    note = models.CharField(max_length=255, blank=True, help_text="Masalan: promo, maxsus kelishuv")
+    created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-valid_from']
+        verbose_name = "Reklama narxi (versiya)"
+        verbose_name_plural = "Reklama narxlari (versiyalar)"
+
+    def __str__(self):
+        return f"{self.get_billing_model_display()} {self.price} so'm {self.region or '(hammasi)'} @ {self.valid_from:%Y-%m-%d}"
+
+
+class AdWallet(models.Model):
+    center = models.OneToOneField('core.EducationCenter', on_delete=models.PROTECT, related_name='ad_wallet')
+    balance = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(balance__gte=0), name='ad_wallet_non_negative')]
+        verbose_name = "Reklama hamyoni"
+        verbose_name_plural = "Reklama hamyonlari"
+
+    def __str__(self):
+        return f"{self.center}: {self.balance:.2f}"
+
+
+class AdWalletTransaction(models.Model):
+    """O'zgarmas ledger. amount: + kirim (deposit/refund/adjustment), - chiqim (charge)."""
+    KIND_CHOICES = [('deposit', "To'ldirish"), ('charge', 'Yechildi'), ('refund', 'Qaytarildi'),
+                    ('adjustment', 'Tuzatish')]
+    wallet = models.ForeignKey(AdWallet, on_delete=models.PROTECT, related_name='transactions')
+    campaign = models.ForeignKey(EduCenterCampaign, on_delete=models.PROTECT, null=True, blank=True,
+                                 related_name='wallet_transactions')
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES, db_index=True)
+    billable_event = models.CharField(max_length=12, blank=True, help_text="impression / click / lead")
+    amount = models.DecimalField(max_digits=16, decimal_places=4)
+    balance_after = models.DecimalField(max_digits=16, decimal_places=4)
+    idempotency_key = models.CharField(max_length=100, unique=True)
+    refunded = models.BooleanField(default=False)
+    actor = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['campaign', 'kind', 'billable_event'])]
+        verbose_name = "Hamyon tranzaksiyasi"
+        verbose_name_plural = "Hamyon tranzaksiyalari"
+
+
+class AdDeposit(models.Model):
+    """Karta orqali to'ldirish: advertiser chek yuklaydi, Super Admin tasdiqlaydi."""
+    STATUS_CHOICES = [('pending', "Ko'rib chiqilmoqda"), ('approved', 'Tasdiqlandi'), ('rejected', 'Rad etildi')]
+    center = models.ForeignKey('core.EducationCenter', on_delete=models.PROTECT, related_name='ad_deposits')
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    screenshot = models.ImageField(upload_to='ads/deposits/%Y/%m/')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending', db_index=True)
+    created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, related_name='+')
+    reviewed_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    admin_note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Hamyon to'ldirish so'rovi"
+        verbose_name_plural = "Hamyon to'ldirish so'rovlari"

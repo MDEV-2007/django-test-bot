@@ -335,8 +335,16 @@ class TrackingAnalyticsTests(_Base):
         self.assertIsNone(totals['ctr'])
         self.assertIsNone(totals['conversion_rate'])
 
-    def test_billing_reports_unavailable(self):
-        self.assertFalse(self.a.get(API + 'billing/').json()['available'])
+    def test_billing_returns_real_wallet_without_fake_spend(self):
+        data = self.a.get(API + 'billing/').json()
+        self.assertTrue(data['available'])
+        self.assertEqual(data['balance'], '0.00')
+        self.assertEqual(data['transactions'], [])
+        # Billingsiz kampaniyada pul metrikalari soxta raqam emas, None (N/A).
+        camp = self.approved_campaign()
+        row = self.a.get(f"{API}campaigns/{camp.id}/").json()['campaign']
+        self.assertIsNone(row['metrics']['spend'])
+        self.assertIsNone(row['metrics']['cpl'])
 
 
 @override_settings(MEDIA_ROOT='test_media_ads')

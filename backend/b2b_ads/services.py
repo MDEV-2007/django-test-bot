@@ -108,7 +108,13 @@ def live_campaigns():
             .filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now))
             .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
             .annotate(_leads=Count('leads'))
-            .filter(Q(max_leads__isnull=True) | Q(_leads__lt=F('max_leads'))))
+            .filter(Q(max_leads__isnull=True) | Q(_leads__lt=F('max_leads')))
+            .filter(_deliverable_q()))
+
+
+def _deliverable_q():
+    from b2b_ads.billing import deliverable_q
+    return deliverable_q()
 
 
 def campaign_payload(campaign: EduCenterCampaign) -> dict:
@@ -154,13 +160,28 @@ def track_event(campaign: EduCenterCampaign, event: str, user_id: int) -> bool:
         return False
     try:
         with transaction.atomic():
-            AdEvent.objects.create(campaign_id=campaign.pk, user_id=user_id, event=event, day=day)
+            ad_event = AdEvent.objects.create(campaign_id=campaign.pk, user_id=user_id, event=event, day=day)
             EduCenterCampaign.objects.filter(pk=campaign.pk).update(**{field: F(field) + 1})
     except IntegrityError:
         cache.set(key, 1, 26 * 60 * 60)
         return False
     cache.set(key, 1, 26 * 60 * 60)
+    _bill_event(campaign, event, ad_event, user_id, day)
     return True
+
+
+def _bill_event(campaign, event, ad_event, user_id, day):
+    """Hodisa hisoblandi — endi billing. Bosish faqat shu kuni shu foydalanuvchiga
+    ko'rsatish bo'lgan bo'lsa valid (ko'rsatilmagan reklamani 'bosish' — bot/soxta so'rov)."""
+    from b2b_ads.billing import charge
+    from b2b_ads.models import AdEvent
+    if event == 'click' and not AdEvent.objects.filter(
+            campaign_id=campaign.pk, user_id=user_id, event='impression', day=day).exists():
+        return
+    try:
+        charge(campaign, event, f'{event}:{ad_event.pk}')
+    except Exception:
+        logger.exception("Ads charge xatosi: campaign=%s event=%s", campaign.pk, ad_event.pk)
 
 
 def campaign_metrics(campaign: EduCenterCampaign, leads_count: int, enrolled_count: int) -> dict:
@@ -310,6 +331,15 @@ def submit_lead(
         )
         Profile.objects.filter(pk=locked.pk).update(coins=F('coins') + LEAD_REWARD_COINS)
         locked.refresh_from_db(fields=['coins'])
+
+        # Shu markazga shu telefon bilan avval lid kelgan bo'lsa — takroriy, pul yechilmaydi.
+        is_duplicate = bool(campaign.center_id) and StudentLeadSubmission.objects.filter(
+            campaign__center_id=campaign.center_id, phone_number=phone).exclude(pk=lead.pk).exists()
+        if is_duplicate:
+            StudentLeadSubmission.objects.filter(pk=lead.pk).update(status='DUPLICATE')
+        else:
+            from b2b_ads.billing import charge
+            charge(campaign, 'lead', f'lead:{lead.pk}')
 
         from core import background
         lead_id = lead.id

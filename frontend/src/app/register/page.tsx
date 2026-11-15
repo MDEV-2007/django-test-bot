@@ -1,10 +1,10 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Gift, AlertCircle, Sparkles, TrendingUp, Users, ArrowRight, Loader2, User, Lock, AtSign } from 'lucide-react';
-import { register, ApiError } from '@/lib/api-client';
+import { register, ApiError, apiFetch } from '@/lib/api-client';
 import SocialLogin from '@/components/SocialLogin';
 import AuthShell from '@/components/auth/AuthShell';
 import type { Profile } from '@/lib/auth-store';
@@ -36,6 +36,15 @@ function RegisterPageInner() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Markaz hamkorlik kodi (P-...): kim taklif qilgani va komissiya ochiq aytiladi.
+  const isPartnerCode = refCode.toUpperCase().startsWith('P-');
+  const [partner, setPartner] = useState<{ center_name: string; disclosure: string } | null>(null);
+  useEffect(() => {
+    if (!isPartnerCode) return;
+    apiFetch<{ center_name: string; disclosure: string }>(`/api/v1/partners/resolve/${encodeURIComponent(refCode)}/`)
+      .then(setPartner)
+      .catch(() => setPartner(null));
+  }, [isPartnerCode, refCode]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,7 +82,13 @@ function RegisterPageInner() {
       }
     >
       <div className="space-y-5">
-        {refCode && (
+        {partner && (
+          <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--ps-paper)] p-3.5 text-[13px] leading-snug text-[var(--text-primary)]">
+            <Users className="mt-0.5 size-4 shrink-0" />
+            <span><strong>Hamkor havolasi:</strong> {partner.disclosure}</span>
+          </div>
+        )}
+        {refCode && !isPartnerCode && (
           <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[#080808]">
             <Gift className="mt-0.5 size-4 shrink-0" />
             <span>

@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from accounts.models import ensure_profile_for_user
 from .models import Payment, SubscriptionPlan
+from .entitlements import credit_summary, plan_on_sale, plans_on_sale, pro_unlocks_all_mocks
 from .services import ALLOWED_IMAGE_FORMATS, seed_plans_if_needed, validate_screenshot
 
 logger = logging.getLogger(__name__)
@@ -34,11 +35,12 @@ def public_plans_api(request):
     tariflar o'zgargach eskirib qoldi — sayt 25 000 so'mga "barcha video va audio
     darslar"ni va'da qilib turaverdi. Endi manba bitta: premium/plan_catalog.py."""
     seed_plans_if_needed()
-    plans = SubscriptionPlan.objects.filter(is_active=True)
+    plans = plans_on_sale(SubscriptionPlan.objects.filter(is_active=True))
     return Response({
         'plans': [{
             'id': p.id, 'plan_type': p.plan_type, 'name': p.name, 'description': p.description,
             'price': str(p.price), 'duration_days': p.duration_days, 'features': p.features,
+            'monthly_mock_credits': p.monthly_mock_credits,
         } for p in plans],
     })
 
@@ -46,17 +48,20 @@ def public_plans_api(request):
 @api_view(['GET'])
 def plans_api(request):
     seed_plans_if_needed()
-    plans = SubscriptionPlan.objects.filter(is_active=True)
+    plans = plans_on_sale(SubscriptionPlan.objects.filter(is_active=True))
     profile = request.user.profile
     return Response({
         'plans': [{
             'id': p.id, 'plan_type': p.plan_type, 'name': p.name, 'description': p.description,
             'price': str(p.price), 'duration_days': p.duration_days, 'features': p.features,
+            'monthly_mock_credits': p.monthly_mock_credits,
         } for p in plans],
         'is_premium': profile.is_premium,
         'has_active_premium_lessons': profile.has_active_premium_lessons,
         'premium_mock_test_unlocked': profile.premium_mock_test_unlocked,
         'premium_expires_at': profile.premium_expires_at,
+        'pro_unlocks_all_mocks': pro_unlocks_all_mocks(profile),
+        'mock_credits': credit_summary(profile),
     })
 
 
@@ -69,6 +74,8 @@ class CheckoutAPI(APIView):
             plan = SubscriptionPlan.objects.get(id=plan_id, is_active=True)
         except SubscriptionPlan.DoesNotExist:
             return Response({'error': 'Reja topilmadi.'}, status=404)
+        if not plan_on_sale(plan):
+            return Response({'error': "Bu tarif hozir sotuvda emas."}, status=403)
 
         screenshot = request.FILES.get('screenshot')
         if not screenshot:
@@ -137,7 +144,9 @@ class ParentCheckoutAPI(APIView):
     @staticmethod
     def _resolve(token):
         from .services import read_parent_checkout_token
-        return read_parent_checkout_token(token)
+        resolved = read_parent_checkout_token(token)
+        # Sotuvdan olingan tarifga eski havola orqali ham to'lov qilinmasin.
+        return resolved if resolved and plan_on_sale(resolved[1]) else None
 
     def get(self, request, token):
         resolved = self._resolve(token)
