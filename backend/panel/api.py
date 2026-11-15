@@ -1485,6 +1485,16 @@ def attempts_export_api(request):
 
 
 # ============================================================ PAYMENTS
+def _campaign_region(raw):
+    """Kampaniya hududi profil hududlari bilan bir xil ro'yxatda bo'lsin (accounts.regions);
+    noma'lum yoki bo'sh — barcha hududlar."""
+    from accounts.regions import normalize_region
+    raw = str(raw or '').strip()
+    if raw in ('', 'ALL', 'Onlayn', 'Barchasi'):
+        return raw or 'ALL'
+    return normalize_region(raw) or 'ALL'
+
+
 def _payment_row(p):
     username = p.profile.user.username if (p.profile and getattr(p.profile, 'user', None)) else '-'
     plan_name = p.plan.name if p.plan else 'Mock/Maxsus'
@@ -5084,7 +5094,7 @@ def panel_campaign_create_api(request):
         description=request.data.get('description', ''),
         offer_badge=request.data.get('offer_badge') or "1-dars BEPUL + 20% chegirma",
         target_subject=request.data.get('target_subject') or "Tarix",
-        target_region=request.data.get('target_region') or "Toshkent",
+        target_region=_campaign_region(request.data.get('target_region')),
         max_score_threshold=int(request.data.get('max_score_threshold', 65)),
         rating=float(request.data.get('rating', 4.9)),
         story_video_url=request.data.get('story_video_url', ''),
@@ -5125,7 +5135,7 @@ def panel_campaign_edit_api(request, campaign_id):
     if 'target_subject' in request.data:
         campaign.target_subject = request.data['target_subject'].strip()
     if 'target_region' in request.data:
-        campaign.target_region = request.data['target_region'].strip()
+        campaign.target_region = _campaign_region(request.data['target_region'])
     if 'max_score_threshold' in request.data:
         campaign.max_score_threshold = int(request.data['max_score_threshold'])
     if 'rating' in request.data:

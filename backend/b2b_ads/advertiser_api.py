@@ -376,7 +376,15 @@ def _apply_campaign_fields(campaign, data, center):
             raise ValueError("Bunday fan platformada yo'q.")
         put('target_subject', subject)
     if 'target_region' in data:
-        put('target_region', _clean_text(data.get('target_region'), 100) or ANY_TARGET)
+        from accounts.regions import normalize_region
+        raw_region = _clean_text(data.get('target_region'), 100)
+        if not raw_region or raw_region == ANY_TARGET:
+            put('target_region', ANY_TARGET)
+        else:
+            region = normalize_region(raw_region)
+            if not region:
+                raise ValueError("Hududni ro'yxatdan tanlang.")
+            put('target_region', region)
     if 'max_score_threshold' in data:
         try:
             threshold = int(data.get('max_score_threshold'))
@@ -720,18 +728,17 @@ def audiences_api(request):
     """Mavjud nishonlash segmentlari: fan, hudud, natija chegarasi. Faqat agregat va
     yaxlitlangan soni; alohida o'quvchini ajratib bo'ladigan filtr yo'q, sezgir
     shaxsiy xususiyatlar (yosh, jins, sog'liq va h.k.) bo'yicha nishonlash yo'q."""
-    cached = cache.get('ads_audiences_v1')
+    cached = cache.get('ads_audiences_v2')
     if cached is not None:
         return Response(cached)
     from accounts.models import Profile
     since = timezone.now() - timedelta(days=30)
     active = Profile.objects.filter(role='student', last_seen_at__gte=since)
     total = active.count()
-    regions = []
-    for row in (active.exclude(region='').values('region').annotate(n=Count('id')).order_by('-n')[:40]):
-        size = _bucket(row['n'])
-        if size is not None:
-            regions.append({'value': row['region'], 'approx_size': size})
+    # Barcha 14 hudud tanlanadi; o'quvchi soni faqat kichik guruh bo'lmasa ko'rsatiladi (None — "N/A").
+    from accounts.regions import REGIONS
+    counts = dict(active.exclude(region='').values('region').annotate(n=Count('id')).values_list('region', 'n'))
+    regions = [{'value': r, 'approx_size': _bucket(counts.get(r, 0))} for r in REGIONS]
     payload = {
         'active_students_30d': _bucket(total),
         'subjects': [{'value': s} for s in _target_options()],
@@ -747,7 +754,7 @@ def audiences_api(request):
         ],
         'min_bucket': AUDIENCE_MIN_BUCKET,
     }
-    cache.set('ads_audiences_v1', payload, 60 * 30)
+    cache.set('ads_audiences_v2', payload, 60 * 30)
     return Response(payload)
 
 

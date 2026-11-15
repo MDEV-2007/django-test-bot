@@ -1,5 +1,6 @@
 'use client';
 
+import { REGIONS } from '@/lib/regions';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -673,22 +674,7 @@ export default function MockLobbyPage() {
                               onChange={(e) => setRegRegion(e.target.value)}
                               className="w-full rounded-xl border border-[var(--border-card)] bg-[var(--surface-hover)]/50 px-3 py-2 text-xs sm:text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                             >
-                              {[
-                                'Toshkent shahri',
-                                'Toshkent viloyati',
-                                'Samarqand',
-                                "Farg'ona",
-                                'Andijon',
-                                'Namangan',
-                                'Buxoro',
-                                'Navoiy',
-                                'Qashqadaryo',
-                                'Surxondaryo',
-                                'Jizzax',
-                                'Sirdaryo',
-                                'Xorazm',
-                                "Qoraqalpog'iston",
-                              ].map((r) => (
+                              {REGIONS.map((r) => (
                                 <option key={r} value={r}>
                                   {r}
                                 </option>

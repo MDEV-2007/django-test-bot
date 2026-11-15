@@ -26,6 +26,7 @@ import Celebration from '@/components/student/Celebration';
 import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChestModal';
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
+import RegionPrompt from '@/components/dashboard/RegionPrompt';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import PremiumIcon from '@/components/ui/premium-icon';
 import { Card } from '@/components/ui/card';
@@ -388,6 +389,7 @@ export default function DashboardPage() {
 
         <InView>
           <MagneticLoopCard userName={firstName} userStreak={p.streak} />
+          <RegionPrompt />
         </InView>
 
         {/* Gamifikatsiya: Dinamik DTM & Do'stlik Zanjiri */}

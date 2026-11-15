@@ -26,6 +26,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from core.parsers import ObjectJSONParser
 
 from .models import Profile, ensure_profile_for_user
+from .regions import REGION_REWARD_COINS
 from .referrals import apply_referral
 from .throttles import AuthThrottle, RefreshThrottle, RegisterThrottle
 from analytics.tracking import record_signup_source
@@ -126,7 +127,8 @@ def register_api(request):
     profile = ensure_profile_for_user(user)
     profile.avatar_url = f'https://api.dicebear.com/7.x/adventurer/svg?seed={username}'
     if request.data.get('region'):
-        profile.region = str(request.data.get('region')).strip()[:100]
+        from .regions import normalize_region
+        profile.region = normalize_region(request.data.get('region'))
     if request.data.get('district'):
         profile.district = str(request.data.get('district')).strip()[:100]
     if request.data.get('school'):
@@ -375,6 +377,7 @@ def subscription_check_api(request):
 def profile_api(request):
     from battles.models import Battle
     from django.db.models import Q as _Q
+    region_rewarded = False
 
     from core.achievements import BADGE_DEFS, TOTAL_BADGES, evaluate_badges
 
@@ -401,7 +404,10 @@ def profile_api(request):
                 profile.exam_track = track
                 updated_profile_fields.append('exam_track')
         if 'region' in request.data:
-            profile.region = str(request.data.get('region', '')).strip()[:100]
+            from .regions import set_profile_region
+            error, region_rewarded = set_profile_region(profile, request.data.get('region'))
+            if error:
+                return Response({'error': error}, status=400)
             updated_profile_fields.append('region')
         if 'district' in request.data:
             profile.district = str(request.data.get('district', '')).strip()[:100]
@@ -492,9 +498,12 @@ def profile_api(request):
                        .select_related('player1__user', 'player2__user', 'winner')
                        .order_by('-created_at')[:5])
     badges = profile.badges.select_related('badge')
+    if region_rewarded:
+        profile.refresh_from_db(fields=['coins'])
 
     return Response({
         'ok': True,
+        'region_reward': REGION_REWARD_COINS if region_rewarded else 0,
         'profile': ProfileSerializer(profile).data,
         'solved_today': solved_today,
         'referral_code': ensure_referral_code(profile),

@@ -601,8 +601,11 @@ def mock_register_api(request, test_id):
     with transaction.atomic():
         locked_profile = Profile.objects.select_for_update().get(pk=profile.pk)
         profile_updates = []
-        if raw_region and getattr(locked_profile, 'region', '') != raw_region[:64]:
-            locked_profile.region = raw_region[:64]
+        # Mock ro'yxatidagi hudud profilga faqat bo'sh bo'lsa va ro'yxatdagi hududga mos kelsa yoziladi.
+        from accounts.regions import normalize_region
+        canonical_region = normalize_region(raw_region)
+        if canonical_region and not getattr(locked_profile, 'region', ''):
+            locked_profile.region = canonical_region
             profile_updates.append('region')
         if profile_updates:
             locked_profile.save(update_fields=profile_updates)

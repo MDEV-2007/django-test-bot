@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, ArrowRight, ArrowLeft, Sprout, Swords, Target, Sparkles, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { apiFetch } from '@/lib/api-client';
+import { REGIONS, REGION_REWARD_COINS } from '@/lib/regions';
 import { BrandMark } from '@/components/BrandMark';
 import type { SprintSubject } from '@/types/sprint';
 import { cn } from '@/lib/utils';
@@ -62,6 +63,8 @@ export default function OnboardingPage() {
   // Diagnostika qaysi fandan bo'lishi — foydalanuvchi o'zi tanlaydi (hamma ham Tarixdan emas).
   const [subjects, setSubjects] = useState<SprintSubject[]>([]);
   const [chosenSubject, setChosenSubject] = useState<string>(searchParams.get('subject') || '');
+  // Ixtiyoriy: viloyat — viloyat reytingi va hududiy takliflar uchun. Server ro'yxatdan tashqari qiymatni rad etadi.
+  const [chosenRegion, setChosenRegion] = useState<string>('');
 
   useEffect(() => {
     apiFetch<{ ok: boolean; subjects: SprintSubject[] }>('/api/v1/sprint/subjects/')
@@ -91,6 +94,9 @@ export default function OnboardingPage() {
     if (currentStep < STEPS.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
+      if (chosenRegion) {
+        apiFetch('/api/auth/profile/', { method: 'PATCH', body: JSON.stringify({ region: chosenRegion }) }).catch(() => {});
+      }
       setShowBlitz(true);
     }
   }
@@ -241,6 +247,26 @@ export default function OnboardingPage() {
                     })}
                   </div>
                 )}
+                <p className="mt-6 text-[12px] font-black uppercase tracking-wider text-[var(--text-muted)]">
+                  Qaysi viloyatdansiz? <span className="normal-case tracking-normal">(ixtiyoriy · +{REGION_REWARD_COINS} tanga)</span>
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {REGIONS.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setChosenRegion(chosenRegion === r ? '' : r)}
+                      className={cn(
+                        'cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-all',
+                        chosenRegion === r
+                          ? 'bg-[var(--ps-green)] text-white'
+                          : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5'
+                      )}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
