@@ -95,6 +95,13 @@ class Payment(models.Model):
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='awaiting_screenshot', db_index=True)
     source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default='web')
+    # classroom.Payment bilan bir xil: Click/Payme ulanganda provider shu yerga yoziladi.
+    PROVIDER_CHOICES = [('card', "Karta o'tkazmasi"), ('click', 'Click'), ('payme', 'Payme')]
+    provider = models.CharField(max_length=10, choices=PROVIDER_CHOICES, default='card')
+    provider_transaction_id = models.CharField(
+        max_length=100, blank=True,
+        help_text="Chek / tranzaksiya raqami. Bir xil chek ikkinchi marta qabul qilinmaydi (rad etilgani bundan mustasno).",
+    )
     screenshot = models.ImageField(upload_to='payment_screenshots/', null=True, blank=True)
     admin_note = models.TextField(blank=True)
     reviewed_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='reviewed_payments')
@@ -103,6 +110,14 @@ class Payment(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            # bizness.md 14.3 duplicate payment: bitta chek — bitta to'lov.
+            models.UniqueConstraint(
+                fields=['provider', 'provider_transaction_id'],
+                condition=~models.Q(provider_transaction_id='') & ~models.Q(status='rejected'),
+                name='uniq_premium_provider_transaction',
+            ),
+        ]
 
     def __str__(self):
         return f"Payment {self.id}: {self.profile.user.username} - {self.plan.name} ({self.get_status_display()})"

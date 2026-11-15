@@ -559,3 +559,15 @@ def onboarding_complete_api(request):
 
     profile.save(update_fields=update_fields)
     return Response({'ok': True})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def delete_account_api(request):
+    """O'quvchi o'z akkauntini o'chiradi (anonimlashtirish, qaytarib bo'lmaydi)."""
+    from .deletion import DeletionError, delete_account
+    try:
+        delete_account(request.user, str(request.data.get('password') or ''), str(request.data.get('confirm') or ''))
+    except DeletionError as e:
+        return Response({'error': str(e)}, status=400)
+    return Response({'ok': True})

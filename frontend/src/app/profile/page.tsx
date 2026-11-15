@@ -16,6 +16,7 @@ import AppShell from '@/components/AppShell';
 import { cn, formatCompact } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
 import ScriptToggle from '@/components/ScriptToggle';
+import DeleteAccount from '@/components/student/DeleteAccount';
 import KnowledgeTree from '@/components/student/KnowledgeTree';
 import StudentSpiderRadar, { type SkillRadar } from '@/components/student/StudentSpiderRadar';
 import { AudioToggle, ThemeToggle } from '@/components/SettingsToggles';
@@ -1601,6 +1602,8 @@ export default function ProfilePage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <DeleteAccount />
 
         {/* ── Tizimdan chiqish (mobil va Telegram Web App'da yon panel yo'q — shu yerda) ── */}
         <section className="ps-card flex flex-col gap-3 !rounded-[28px] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

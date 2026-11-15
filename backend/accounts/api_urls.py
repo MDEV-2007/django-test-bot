@@ -13,6 +13,7 @@ urlpatterns = [
     path('refresh/', api.SafeTokenRefreshView.as_view(), name='refresh'),
     path('logout/', api.logout_api, name='logout'),
     path('me/', api.me_api, name='me'),
+    path('delete-account/', api.delete_account_api, name='delete_account'),
     path('profile/', api.profile_api, name='profile'),
     path('subscription/', api.subscription_api, name='subscription'),
     path('subscription/check/', api.subscription_check_api, name='subscription_check'),

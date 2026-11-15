@@ -33,6 +33,7 @@ function CheckoutPageInner() {
   const { access, authReady } = useAuthStore();
   const [info, setInfo] = useState<CheckoutInfo | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [receiptId, setReceiptId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -65,6 +66,7 @@ function CheckoutPageInner() {
     try {
       const form = new FormData();
       form.append('screenshot', file);
+      form.append('receipt_id', receiptId);
       if (testId) form.append('test', testId);
       const res = await apiUpload<{ payment_id: number }>(`/api/premium/checkout/${planId}/`, form);
       router.push(`/premium/payment/${res.payment_id}`);
@@ -190,11 +192,21 @@ function CheckoutPageInner() {
               onChange={(e) => setFile(e.target.files?.[0] || null)}
             />
           </label>
+          <label className="mt-3 block space-y-1.5">
+            <span className="text-[13px] font-semibold text-foreground">Chek (tranzaksiya) raqami</span>
+            <input
+              value={receiptId}
+              onChange={(e) => setReceiptId(e.target.value)}
+              placeholder="Masalan: 1234567890"
+              className="h-11 w-full rounded-xl border border-border bg-card px-3 text-[14px]"
+            />
+            <span className="block text-[11.5px] text-[#8E8E93]">Bank ilovasidagi to&apos;lov chekida ko&apos;rsatilgan raqam. Bir chek faqat bir marta qabul qilinadi.</span>
+          </label>
         </div>
 
         <button
           onClick={submit}
-          disabled={submitting}
+          disabled={submitting || receiptId.trim().length < 4}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#007AFF] px-6 text-[15px] font-semibold text-white shadow-[0_8px_20px_-4px_rgba(0,122,255,0.45)] hover:bg-[#0071EB] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
         >
           <Upload className="size-4" />

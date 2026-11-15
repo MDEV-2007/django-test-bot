@@ -133,7 +133,7 @@ class PremiumApiTests(TestCase):
 
     def test_checkout_creates_a_pending_payment(self):
         response = self.client.post(f'/api/premium/checkout/{self.plan.id}/', {
-            'screenshot': self._fake_screenshot(),
+            'screenshot': self._fake_screenshot(), 'receipt_id': 'TX-100 200',
         }, format='multipart')
         self.assertEqual(response.status_code, 200)
         payment_id = response.json()['payment_id']
@@ -141,13 +141,26 @@ class PremiumApiTests(TestCase):
         status_resp = self.client.get(f'/api/premium/payments/{payment_id}/')
         self.assertEqual(status_resp.json()['status'], 'pending')
 
+    def test_checkout_requires_receipt_id_and_rejects_duplicates(self):
+        url = f'/api/premium/checkout/{self.plan.id}/'
+        self.assertEqual(self.client.post(url, {'screenshot': self._fake_screenshot()}, format='multipart').status_code, 400)
+        ok = self.client.post(url, {'screenshot': self._fake_screenshot(), 'receipt_id': 'ab-1234'}, format='multipart')
+        self.assertEqual(ok.status_code, 200)
+        # Xuddi shu chek boshqacha yozilsa ham — takror.
+        dup = self.client.post(url, {'screenshot': self._fake_screenshot(), 'receipt_id': 'AB 1234'}, format='multipart')
+        self.assertEqual(dup.status_code, 409)
+        from premium.models import Payment
+        Payment.objects.filter(pk=ok.json()['payment_id']).update(status='rejected')
+        again = self.client.post(url, {'screenshot': self._fake_screenshot(), 'receipt_id': 'AB1234'}, format='multipart')
+        self.assertEqual(again.status_code, 200)  # rad etilgan chekni qayta yuborish mumkin
+
     def test_checkout_without_a_screenshot_is_rejected(self):
         response = self.client.post(f'/api/premium/checkout/{self.plan.id}/', {}, format='multipart')
         self.assertEqual(response.status_code, 400)
 
     def test_payment_screenshot_requires_auth_header_and_ownership(self):
         checkout = self.client.post(f'/api/premium/checkout/{self.plan.id}/', {
-            'screenshot': self._fake_screenshot(),
+            'screenshot': self._fake_screenshot(), 'receipt_id': 'TX300',
         }, format='multipart')
         payment_id = checkout.json()['payment_id']
         url = f'/api/premium/payments/{payment_id}/screenshot/'

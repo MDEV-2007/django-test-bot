@@ -46,6 +46,24 @@ def validate_screenshot(screenshot):
     return None, ALLOWED_IMAGE_FORMATS[fmt][0]
 
 
+def clean_receipt_id(raw):
+    """Chek / tranzaksiya raqami: bo'shliq va tire olib tashlanadi, katta harf.
+    Qaytadi: (xato, raqam). Bir xil chekni turli yozilishda qayta yuborib bo'lmasin."""
+    import re
+    value = re.sub(r'[\s\-]', '', str(raw or '')).upper()
+    if not value:
+        return "Chek (tranzaksiya) raqamini kiriting — u to'lov chekida yoki bank ilovasida ko'rsatilgan.", ''
+    if len(value) < 4 or len(value) > 64 or not re.fullmatch(r'[0-9A-Z#/._]+', value):
+        return "Chek raqami noto'g'ri. Faqat raqam va harflar (4–64 belgi).", ''
+    return None, value
+
+
+def receipt_already_used(receipt_id, provider='card'):
+    from .models import Payment
+    return Payment.objects.filter(provider=provider, provider_transaction_id=receipt_id).exclude(
+        status='rejected').exists()
+
+
 def seed_plans_if_needed():
     """Yetishmayotgan tariflarni yaratadi (har `/api/premium/plans/` so'rovida chaqiriladi).
 

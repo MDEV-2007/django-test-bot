@@ -126,6 +126,7 @@ def send_payment_review_notification(payment):
             f"📧 <b>Email / ID:</b> {email_str} (Profil ID: {profile.id})\n"
             f"🎯 <b>{item_type_label}:</b> {item_title}\n"
             f"💰 <b>To'lov summasi:</b> <b>{amount_str} so'm</b>\n"
+            f"🧾 <b>Chek raqami:</b> <code>{html.escape(payment.provider_transaction_id or '—')}</code>\n"
             f"🌐 <b>Manba:</b> {source_str}\n"
             f"⏰ <b>Vaqt:</b> {created_time}\n\n"
             f"<i>Tasdiqlash yoki rad etish uchun quyidagi tugmani bosing:</i>"

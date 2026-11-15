@@ -25,6 +25,7 @@ const FILTERS: FilterConfig[] = [
 type PaymentRow = {
   id: number; username: string; plan_name: string; amount: string;
   status: string; status_display: string; status_tone: string; created_at: string;
+  receipt_id?: string;
 };
 
 export default function PanelPaymentsPage() {
@@ -76,6 +77,7 @@ export default function PanelPaymentsPage() {
     { key: 'user', label: 'Foydalanuvchi', render: (p) => <span className="font-medium">{p.username}</span> },
     { key: 'plan', label: 'Reja', render: (p) => p.plan_name },
     { key: 'amount', label: 'Summa', render: (p) => <span className="font-mono tabular-nums">{Number(p.amount).toLocaleString('uz-UZ')}</span> },
+    { key: 'receipt', label: 'Chek raqami', render: (p) => <span className="font-mono text-xs">{p.receipt_id || '—'}</span> },
     { key: 'status', label: 'Holat', render: (p) => <Badge text={p.status_display} tone={p.status_tone} /> },
     { key: 'date', label: 'Sana', render: (p) => <span className="text-muted-foreground">{new Date(p.created_at).toLocaleDateString('uz-UZ')}</span> },
     {

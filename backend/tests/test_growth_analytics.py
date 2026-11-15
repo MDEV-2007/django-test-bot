@@ -168,7 +168,7 @@ class ParentCheckoutTests(TestCase):
         self.assertEqual(info['student_name'], 'Ali V.')
         self.assertEqual(info['plan']['price'], '25000.00')
 
-        res = self.client.post(api, {'screenshot': self._png()})
+        res = self.client.post(api, {'screenshot': self._png(), 'receipt_id': 'P00001'})
         self.assertEqual(res.status_code, 200)
         pay = Payment.objects.get(profile=self.profile)
         self.assertEqual((pay.status, pay.amount), ('pending', Decimal('25000')))
@@ -180,7 +180,8 @@ class ParentCheckoutTests(TestCase):
     def test_open_payments_are_capped(self):
         token = self._link().rsplit('/pay/', 1)[1]
         api = f'/api/premium/parent-checkout/{token}/'
-        codes = [self.client.post(api, {'screenshot': self._png()}).status_code for _ in range(4)]
+        codes = [self.client.post(api, {'screenshot': self._png(), 'receipt_id': f'P0000{i}'}).status_code
+                 for i in range(4)]
         self.assertEqual(codes, [200, 200, 200, 429])
 
 

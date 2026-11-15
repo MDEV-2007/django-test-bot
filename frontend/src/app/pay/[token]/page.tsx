@@ -22,6 +22,7 @@ export default function ParentPayPage() {
   const [info, setInfo] = useState<ParentCheckout | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [receiptId, setReceiptId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -47,6 +48,7 @@ export default function ParentPayPage() {
     try {
       const form = new FormData();
       form.append('screenshot', file);
+      form.append('receipt_id', receiptId);
       const r = await fetch(endpoint, { method: 'POST', body: form });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(body.error || 'Xatolik yuz berdi');
@@ -138,11 +140,20 @@ export default function ParentPayPage() {
                   onChange={(e) => setFile(e.target.files?.[0] || null)}
                 />
               </label>
+              <label className="block space-y-1 text-sm">
+                <span className="font-medium text-foreground">Chek (tranzaksiya) raqami</span>
+                <input
+                  value={receiptId}
+                  onChange={(e) => setReceiptId(e.target.value)}
+                  placeholder="Masalan: 1234567890"
+                  className="min-h-11 w-full rounded-xl border border-border bg-card px-3"
+                />
+              </label>
               {error && <p className="text-sm text-[var(--danger-text)]">{error}</p>}
               <button
                 type="button"
                 onClick={submit}
-                disabled={submitting}
+                disabled={submitting || receiptId.trim().length < 4}
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-semibold text-[var(--on-brand)] hover:bg-[var(--brand-hover)] disabled:opacity-60"
               >
                 {submitting && <Loader2 className="size-4 animate-spin" />}

@@ -6,6 +6,7 @@ import logging
 import time
 
 from django.conf import settings
+from django.db import IntegrityError
 from django.http import FileResponse, Http404
 from PIL import Image, UnidentifiedImageError
 from rest_framework.decorators import api_view, permission_classes
@@ -17,7 +18,8 @@ from rest_framework.views import APIView
 from accounts.models import ensure_profile_for_user
 from .models import Payment, SubscriptionPlan
 from .entitlements import credit_summary, plan_on_sale, plans_on_sale, pro_unlocks_all_mocks
-from .services import ALLOWED_IMAGE_FORMATS, seed_plans_if_needed, validate_screenshot
+from .services import (ALLOWED_IMAGE_FORMATS, clean_receipt_id, receipt_already_used, seed_plans_if_needed,
+                       validate_screenshot)
 
 logger = logging.getLogger(__name__)
 
@@ -98,13 +100,22 @@ class CheckoutAPI(APIView):
         if error:
             return Response({'error': error}, status=400)
 
+        error, receipt_id = clean_receipt_id(request.data.get('receipt_id'))
+        if error:
+            return Response({'error': error}, status=400)
+        if receipt_already_used(receipt_id):
+            return Response({'error': "Bu chek raqami bilan to'lov allaqachon yuborilgan."}, status=409)
+
         screenshot.name = f"payment_{profile.id}_{int(time.time())}.{safe_ext}"
         target_test = self._target_test(plan, request.data.get('test'))
         amount = target_test.price if (target_test and target_test.price is not None) else plan.price
-        payment = Payment.objects.create(
-            profile=profile, plan=plan, amount=amount, status='pending', source='web',
-            screenshot=screenshot, test=target_test,
-        )
+        try:
+            payment = Payment.objects.create(
+                profile=profile, plan=plan, amount=amount, status='pending', source='web',
+                screenshot=screenshot, test=target_test, provider_transaction_id=receipt_id,
+            )
+        except IntegrityError:  # parallel so'rov xuddi shu chek bilan
+            return Response({'error': "Bu chek raqami bilan to'lov allaqachon yuborilgan."}, status=409)
         if target_test:
             from tests_app.models import MockRegistration
             MockRegistration.objects.filter(profile=profile, test=target_test).update(payment=payment)
@@ -192,11 +203,21 @@ class ParentCheckoutAPI(APIView):
         if error:
             return Response({'error': error}, status=400)
 
+        error, receipt_id = clean_receipt_id(request.data.get('receipt_id'))
+        if error:
+            return Response({'error': error}, status=400)
+        if receipt_already_used(receipt_id):
+            return Response({'error': "Bu chek raqami bilan to'lov allaqachon yuborilgan."}, status=409)
+
         screenshot.name = f"payment_{profile.id}_parent_{int(time.time())}.{safe_ext}"
-        payment = Payment.objects.create(
-            profile=profile, plan=plan, amount=plan.price, status='pending', source='web',
-            screenshot=screenshot, admin_note="Ota-ona to'lovi (havola orqali)",
-        )
+        try:
+            payment = Payment.objects.create(
+                profile=profile, plan=plan, amount=plan.price, status='pending', source='web',
+                screenshot=screenshot, admin_note="Ota-ona to'lovi (havola orqali)",
+                provider_transaction_id=receipt_id,
+            )
+        except IntegrityError:
+            return Response({'error': "Bu chek raqami bilan to'lov allaqachon yuborilgan."}, status=409)
         try:
             from telegrambot.payment_review import send_payment_review_notification
             send_payment_review_notification(payment)

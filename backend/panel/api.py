@@ -1493,6 +1493,7 @@ def _payment_row(p):
         'amount': str(p.amount), 'status': p.status, 'status_display': p.get_status_display(),
         'status_tone': {'pending': 'amber', 'approved': 'green', 'rejected': 'rose'}.get(p.status, 'slate'),
         'created_at': p.created_at,
+        'receipt_id': p.provider_transaction_id,
     }
 
 
