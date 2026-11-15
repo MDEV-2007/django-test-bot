@@ -75,6 +75,27 @@ const TONE_MAP: Record<string, PremiumIconTone> = {
   tests: 'emerald',
 };
 
+/* Har bir bayroq qaysi qismga ta'sir qiladi. Yangi bayroq qo'shilsa — shu yerga ham yozing,
+   aks holda u "Boshqa" guruhida chiqadi. */
+type Area = 'student' | 'payments' | 'ads' | 'b2b' | 'other';
+const AREAS: { key: Area; label: string; where: string; tone: string }[] = [
+  { key: 'student', label: "O'quvchi ilovasi", where: 'ilmildizi.uz — o\'quvchi menyusi va sahifalari', tone: 'bg-sky-500/15 text-sky-300' },
+  { key: 'payments', label: "To'lov va tariflar", where: "ilmildizi.uz — Premium, PRO MAX, Mock xaridi va ro'yxat", tone: 'bg-emerald-500/15 text-emerald-300' },
+  { key: 'ads', label: 'Reklama kabineti', where: 'ads.ilmildizi.uz — advertiserlar (o\'quv markazlari)', tone: 'bg-amber-500/15 text-amber-300' },
+  { key: 'b2b', label: 'Tashkilotchi va hamkorlar', where: 'Mock tashkilotchilari va hamkorlik dasturi', tone: 'bg-purple-500/15 text-purple-300' },
+  { key: 'other', label: 'Boshqa', where: '', tone: 'bg-slate-500/15 text-slate-300' },
+];
+const FLAG_AREA: Record<string, Area> = {
+  reels: 'student', study: 'student', flashcards: 'student', battles: 'student', learning: 'student',
+  library: 'student', sprint: 'student', games: 'student', ai_mentor: 'student', otm_predictor: 'student',
+  shop: 'student', leaderboard: 'student', tests: 'student',
+  premium_enabled: 'payments', pro_max_enabled: 'payments', mock_single_purchase_enabled: 'payments',
+  mock_credit_system_enabled: 'payments', republic_mock_enabled: 'payments',
+  ads_cpm_enabled: 'ads', ads_cpc_enabled: 'ads', ads_cpl_enabled: 'ads', b2b_insights_enabled: 'ads',
+  organizer_platform_enabled: 'b2b', partner_program_enabled: 'b2b',
+};
+const areaOf = (key: string): Area => FLAG_AREA[key] || 'other';
+
 export default function FeaturesManagementPage() {
   const [data, setData] = useState<FeaturesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -188,7 +209,7 @@ export default function FeaturesManagementPage() {
 
   const filteredFeatures = data?.features.filter((f) => {
     if (activeCategory === 'all') return true;
-    return f.category === activeCategory;
+    return areaOf(f.key) === activeCategory;
   }) ?? [];
 
   return (
@@ -287,13 +308,25 @@ export default function FeaturesManagementPage() {
         </div>
 
         {/* Kategoriya filter tablari */}
+        {/* Qaysi bayroq qayerga ta'sir qiladi */}
+        <div className="grid gap-2 rounded-xl border border-border/80 p-4 text-xs sm:grid-cols-2">
+          {AREAS.filter((a) => a.key !== 'other').map((a) => (
+            <div key={a.key} className="flex items-start gap-2">
+              <span className={`shrink-0 rounded-full px-2 py-0.5 font-bold ${a.tone}`}>{a.label}</span>
+              <span className="text-muted-foreground">{a.where}</span>
+            </div>
+          ))}
+          <p className="text-muted-foreground sm:col-span-2">
+            To&apos;lov va hamkorlik bayroqlari faqat YANGI xarid/berishni to&apos;xtatadi — mavjud obuna, kredit va to&apos;lovlar saqlanadi.
+            Yoqish tartibi: docs/monetization-rollout.md.
+          </p>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {[
             { key: 'all', label: 'Barchasi' },
-            { key: 'learning', label: "Ta'lim & O'rganish" },
-            { key: 'gamification', label: 'Geymifikatsiya & Arena' },
-            { key: 'analytics', label: 'Analitika' },
-            { key: 'core', label: 'Asosiy' },
+            ...AREAS.filter((a) => a.key === 'other' ? data?.features.some((f) => areaOf(f.key) === 'other') : true)
+              .map((a) => ({ key: a.key as string, label: a.label })),
           ].map((tab) => (
             <Button
               key={tab.key}
@@ -330,6 +363,10 @@ export default function FeaturesManagementPage() {
                     <div className="flex items-start justify-between gap-2">
                       <PremiumIcon icon={Icon} tone={tone} size="md" glow={feat.is_enabled} />
                       <div className="flex items-center gap-1.5">
+                        {(() => {
+                          const a = AREAS.find((x) => x.key === areaOf(feat.key))!;
+                          return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${a.tone}`}>{a.label}</span>;
+                        })()}
                         {feat.badge_text && (
                           <Badge variant="outline" className="text-[12px] font-bold">
                             {feat.badge_text}

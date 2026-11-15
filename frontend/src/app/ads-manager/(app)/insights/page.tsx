@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ErrorNote, Metric, PageTitle, Panel, PanelHeader, SkeletonRows } from '@/components/ads/ui';
-import { apiFetch } from '@/lib/api-client';
+import { ApiError, apiFetch } from '@/lib/api-client';
 
 type Insights = {
   window_days: number;
@@ -36,13 +36,28 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }) {
 export default function InsightsPage() {
   const [data, setData] = useState<Insights | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => { apiFetch<Insights>('/api/v1/advertiser/insights/').then(setData).catch((e) => setError(e.message)); }, []);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    apiFetch<Insights>('/api/v1/advertiser/insights/').then(setData).catch((e) => {
+      // 403 — bo'lim admin tomonidan hali yoqilmagan (b2b_insights_enabled): xato emas.
+      if (e instanceof ApiError && e.status === 403) setClosed(true);
+      else setError(e.message);
+    });
+  }, []);
 
   return (
     <>
       <PageTitle title="Insights" description="Faqat agregat va yaxlitlangan ko'rsatkichlar. Kichik guruhlar maxfiylik uchun ko'rsatilmaydi." />
       {error && <ErrorNote message={error} />}
-      {!data ? (!error && <SkeletonRows rows={4} />) : (
+      {closed && (
+        <Panel>
+          <PanelHeader title="Bu bo'lim tez orada ochiladi" />
+          <p className="px-5 py-4 text-[14px] text-[var(--text-secondary)]">
+            Hududiy qiziqish, fanlarga talab va platforma bo&apos;yicha taqqoslash shu yerda ko&apos;rinadi. Hozircha o&apos;z natijalaringizni Analitika bo&apos;limida ko&apos;ring.
+          </p>
+        </Panel>
+      )}
+      {!data ? (!error && !closed && <SkeletonRows rows={4} />) : (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
             <Metric label="Sizning CTR" value={pct(data.your_engagement.ctr)}
