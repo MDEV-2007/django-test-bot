@@ -27,6 +27,13 @@ tayyor bo'lgach obunaga qo'shilishi aytiladi — bu bor narsa haqidagi rost gap.
 from decimal import Decimal
 
 
+MONTHLY_PRO_PRICE = Decimal('29900')
+
+
+def _discount(per_month):
+    return int((1 - per_month / MONTHLY_PRO_PRICE) * 100)
+
+
 def _pro_features():
     # Import funksiya ichida: `learning` ilovasi `premium`ni import qilsa, modul
     # darajasidagi import aylanma bog'lanish hosil qilardi.
@@ -36,6 +43,11 @@ def _pro_features():
     return [
         f"AI Mentor: kuniga {MENTOR_AI_DAILY_LIMIT_PRO} savol "
         f"(obunasiz: {MENTOR_AI_DAILY_LIMIT_FREE} ta)",
+        # Quyidagilar kodda PRO bilan ochiladi: tests_app/api.py (stress), growth/models.py
+        # (UserUsageQuota.can_use_essay), tests_app/cefr_api.py (writing baholash).
+        "BMB Stress zali — cheksiz (obunasiz: 1 marta)",
+        "AI esse tekshiruvi — cheksiz (obunasiz: 1 ta)",
+        "CEFR Writing: AI baholash, daraja va xatolar tahlili",
         "Video va audio darslar tayyor bo'lgach — qo'shimcha to'lovsiz ochiladi",
     ]
 
@@ -50,7 +62,7 @@ def plans():
             'description': "Kengaytirilgan AI Mentor va PRO imkoniyatlari. Istalgan vaqtda to'xtatasiz.",
             # bizness.md 6.1 ishchi narxi. Narx admin panelda o'zgartiriladi; bu yerdagi
             # qiymat faqat yangi baza va `seed_premium_plans` komandasi uchun.
-            'price': Decimal('29900'),
+            'price': MONTHLY_PRO_PRICE,
             'features': pro + ["30 kun amal qiladi"],
         },
         {
@@ -60,7 +72,8 @@ def plans():
             # 15 000/oy — oylikka nisbatan 40% chegirma. Ilgari 120 000 (20 000/oy,
             # atigi 20%) edi: 6 barobar majburiyat uchun juda kichik sabab.
             'price': Decimal('90000'),
-            'features': pro + ["15 000 so'm/oy — oylikka nisbatan 40% arzon"],
+            # Chegirma foizi oylik narxdan hisoblanadi — narx o'zgarsa matn yolg'on bo'lib qolmasin.
+            'features': pro + [f"15 000 so'm/oy — oylikka nisbatan {_discount(Decimal('90000') / 6)}% arzon"],
         },
         {
             'plan_type': 'lessons', 'duration_days': 365, 'order': 3,

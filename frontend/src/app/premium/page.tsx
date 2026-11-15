@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Crown, CheckCircle2, ArrowRight, Lock, Receipt, Flame,
-  Clock, ShieldCheck, Zap, Sparkles, HelpCircle,
+  Crown, CheckCircle2, ArrowRight, Lock, Receipt,
+  ShieldCheck, Zap, Sparkles, HelpCircle,
   Award, Users, XCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -44,84 +44,33 @@ type PlansData = {
   mock_credits?: MockCredits;
 };
 
-const MARKETING_CONFIG: Record<
-  number,
-  {
-    originalPrice: string;
-    discountPercent: string;
-    ribbon: string;
-    isSuper: boolean;
-    perMonthText?: string;
-    accentColor: string;
+type CardStyle = { discountPercent: string; ribbon: string; isSuper: boolean; perMonthText?: string };
+
+/* Kartochka matni faqat backend narxlaridan hisoblanadi — "eski narx" yoki taxminiy chegirma yo'q
+   (bizness.md 21.1: frontendda soxta moliyaviy qiymat yo'q). Uzoq muddatli PRO chegirmasi
+   oylik PRO narxiga nisbatan haqiqiy hisob. */
+function cardStyle(p: Plan, plans: Plan[]): CardStyle {
+  const fmt = (n: number) => Math.round(n).toLocaleString('uz-UZ');
+  if (p.plan_type === 'mock_test' || p.duration_days === 0) {
+    return { discountPercent: '', ribbon: '1 TA IMTIHON UCHUN', isSuper: false };
   }
-> = {
-  365: {
-    originalPrice: '300,000',
-    discountPercent: '-50%',
-    ribbon: 'ENG FOYDALI YILLIK',
+  if (p.plan_type === 'pro_max') {
+    const credits = p.monthly_mock_credits || 0;
+    return {
+      discountPercent: '', ribbon: 'MOCK IMTIHONLAR BILAN', isSuper: true,
+      perMonthText: credits ? `${credits} ta Mock · har biri ≈ ${fmt(Number(p.price) / credits)} so'm` : undefined,
+    };
+  }
+  const months = Math.max(1, Math.round(p.duration_days / 30));
+  const perMonth = Number(p.price) / months;
+  const monthly = plans.find((x) => x.plan_type === 'lessons' && x.duration_days === 30);
+  const save = monthly && months > 1 ? Math.floor((1 - perMonth / Number(monthly.price)) * 100) : 0;
+  return {
+    discountPercent: save > 0 ? `-${save}%` : '',
+    ribbon: months > 1 ? (months >= 12 ? 'YILLIK' : `${Math.round(months)} OYLIK`) : 'OYLIK',
     isSuper: false,
-    perMonthText: 'Oyiga atigi 12,500 so\'m',
-    accentColor: '#34C759',
-  },
-  180: {
-    originalPrice: '150,000',
-    discountPercent: '-40%',
-    ribbon: 'ENG OMMABOP TANLOV',
-    isSuper: true,
-    perMonthText: 'Oyiga 15,000 so\'m • 40% tejamkor',
-    accentColor: '#007AFF',
-  },
-  30: {
-    originalPrice: '35,000',
-    discountPercent: '-28%',
-    ribbon: 'BOSHLANG\'ICH',
-    isSuper: false,
-    perMonthText: 'Oyiga 25,000 so\'m',
-    accentColor: '#5856D6',
-  },
-  0: {
-    originalPrice: '',
-    discountPercent: '',
-    ribbon: '1 TA IMTIHON UCHUN',
-    isSuper: false,
-    accentColor: '#8E8E93',
-  },
-};
-
-function DiscountCountdownPill() {
-  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number }>({
-    hours: 8,
-    minutes: 42,
-    seconds: 15,
-  });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return { hours: 11, minutes: 59, seconds: 59 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#080808] px-4 py-2.5 text-[#FFFCF7]">
-      <Clock className="size-4 text-[var(--ps-orange,#FFB82E)]" />
-      <div className="flex items-center gap-1 font-mono text-[14px] font-bold tabular-nums">
-        <span>{String(timeLeft.hours).padStart(2, '0')}</span>
-        <span className="text-white/40">:</span>
-        <span>{String(timeLeft.minutes).padStart(2, '0')}</span>
-        <span className="text-white/40">:</span>
-        <span className="text-[var(--ps-orange,#FFB82E)]">{String(timeLeft.seconds).padStart(2, '0')}</span>
-      </div>
-      <span className="text-[12px] font-semibold uppercase tracking-wider text-white/55">
-        qoldi
-      </span>
-    </div>
-  );
+    perMonthText: months > 1 ? `Oyiga ${fmt(perMonth)} so'm${save > 0 ? ` • oylikka nisbatan ${save}% arzon` : ''}` : undefined,
+  };
 }
 
 export default function PremiumPage() {
@@ -159,6 +108,9 @@ export default function PremiumPage() {
   }
 
   const planCount = data?.plans.length ?? 0;
+  const singlePlan = data?.plans.find((x) => x.plan_type === 'mock_test');
+  const proMaxPlan = data?.plans.find((x) => x.plan_type === 'pro_max');
+  const monthlyPro = data?.plans.find((x) => x.plan_type === 'lessons' && x.duration_days === 30);
   const planGridCols =
     planCount <= 1
       ? 'max-w-md mx-auto'
@@ -173,30 +125,6 @@ export default function PremiumPage() {
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
         <div className="mx-auto max-w-6xl space-y-6">
-          {/* 1. Aksiya banneri */}
-          <section className="relative overflow-hidden rounded-[32px] bg-[var(--ps-coral)] p-5 text-white sm:p-6">
-            <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />
-            <span aria-hidden className="absolute -bottom-14 -left-6 size-24 rounded-full bg-[var(--ps-orange)] opacity-70" />
-            <span aria-hidden className="ps-dots absolute bottom-0 right-1/4 h-14 w-32 opacity-25" />
-            <div className="relative flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-              <div className="flex flex-col items-center gap-3.5 sm:flex-row">
-                <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[var(--ps-coral)]">
-                  <Flame className="size-6" />
-                </span>
-                <div>
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <span className="text-[14px] font-black uppercase tracking-wider">Mavsumiy aksiya · 50% gacha</span>
-                    <span className="rounded-full bg-[#080808] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--ps-orange)]">Cheklangan vaqt</span>
-                  </div>
-                  <p className="mt-1 text-[13px] text-white/85">
-                    Barcha rasmiy Milliy Sertifikat va BBA mock testlari hamda 24/7 AI Mentor bitta obunada.
-                  </p>
-                </div>
-              </div>
-              <DiscountCountdownPill />
-            </div>
-          </section>
-
           {/* 2. Hero */}
           <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
             <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9">
@@ -216,7 +144,7 @@ export default function PremiumPage() {
                 ekotizim<span className="text-[var(--ps-coral)]">.</span>
               </h1>
               <p className="relative mt-5 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
-                Rasmiy formatdagi barcha mock testlar, cheklovsiz AI Mentor, chuqur xatolar tahlili va rasmiy sertifikatlar.
+                PRO — kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvi.{proMaxPlan ? ` ${proMaxPlan.name.split(' — ')[0]} — shularga qo'shimcha har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihon.` : ' Mock imtihonlar alohida sotib olinadi.'}
               </p>
               <div className="relative mt-6 flex flex-wrap items-center gap-3">
                 <a href="#tariflar" className="ps-btn ps-btn-ink">
@@ -311,7 +239,7 @@ export default function PremiumPage() {
                 </h2>
               </div>
               <span className="ps-chip">
-                <ShieldCheck className="size-3.5 text-[var(--ps-green)]" /> Xavfsiz to&apos;lov · Click, Payme, Uzum
+                <ShieldCheck className="size-3.5 text-[var(--ps-green)]" /> Kartaga o&apos;tkazma · chek orqali tasdiqlanadi
               </span>
             </div>
 
@@ -327,7 +255,7 @@ export default function PremiumPage() {
               {data?.plans.map((p) => {
                 const isSelected = selectedPlanId === p.id;
                 const active = isPlanActive(p);
-                const mConfig = MARKETING_CONFIG[p.duration_days] || MARKETING_CONFIG[0];
+                const mConfig = cardStyle(p, data.plans);
                 const isSingleTestPlan = p.plan_type === 'mock_test' || p.duration_days === 0;
                 const dark = mConfig.isSuper;
 
@@ -371,11 +299,6 @@ export default function PremiumPage() {
 
                       {/* Narx */}
                       <div>
-                        {mConfig.originalPrice && (
-                          <span className={cn('font-mono text-[12.5px] line-through', dark ? 'opacity-45' : 'text-[var(--text-faint)]')}>
-                            {mConfig.originalPrice} so&apos;m
-                          </span>
-                        )}
                         <div className="flex items-baseline gap-1.5">
                           <span className="ps-num text-[40px] leading-none">{Number(p.price).toLocaleString()}</span>
                           <span className={cn('text-[12.5px] font-semibold', dark ? 'opacity-65' : 'text-[var(--text-muted)]')}>
@@ -452,57 +375,63 @@ export default function PremiumPage() {
             </div>
           </section>
 
-          {/* 5. Taqqoslash */}
+          {/* 5. Taqqoslash — faqat backend narxlaridan */}
+          {singlePlan && (proMaxPlan || monthlyPro) && (
           <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9">
             <span aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
             <div className="relative mx-auto max-w-2xl text-center">
               <span className="ps-chip"><Sparkles className="size-3.5 text-[var(--ps-purple)]" /> Taqqoslash</span>
-              <h2 className="ps-display mt-4 text-[28px] sm:text-[38px]">
-                Nega PRO <span className="text-[var(--ps-green)]">10 barobar</span> tejamkor?
-              </h2>
-              <p className="mt-2 text-[13.5px] text-[var(--text-muted)]">An&apos;anaviy kurslar va bir martalik testlar bilan taqqoslang</p>
+              <h2 className="ps-display mt-4 text-[28px] sm:text-[38px]">Qaysi tarif sizga mos?</h2>
+              <p className="mt-2 text-[13.5px] text-[var(--text-muted)]">Narxlar to&apos;g&apos;ridan-to&apos;g&apos;ri tariflar ro&apos;yxatidan olinadi</p>
             </div>
-
-            <div className="relative mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3 md:items-end">
-              <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] p-6">
-                <p className="text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-coral)]">Oddiy repetitor</p>
-                <p className="ps-num mt-2 text-[30px] leading-none">400,000+</p>
-                <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">so&apos;m · har oy to&apos;lanadi</p>
-                <ul className="mt-4 space-y-2 border-t border-[var(--border-card)] pt-4 text-[12.5px] text-[var(--text-secondary)]">
-                  <li>• Haftada atigi 3 kun dars</li>
-                  <li>• Qog&apos;oz testlar sekin tekshiriladi</li>
-                  <li>• Yiliga 4,000,000+ so&apos;m xarajat</li>
-                </ul>
-              </div>
-
+            <div className="relative mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2 md:items-end">
               <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] p-6">
                 <p className="text-[11.5px] font-black uppercase tracking-wider text-[var(--text-muted)]">Alohida 1 ta test</p>
-                <p className="ps-num mt-2 text-[30px] leading-none">15,000</p>
+                <p className="ps-num mt-2 text-[30px] leading-none">{Number(singlePlan.price).toLocaleString('uz-UZ')}</p>
                 <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">so&apos;m · har bir imtihon uchun</p>
                 <ul className="mt-4 space-y-2 border-t border-[var(--border-card)] pt-4 text-[12.5px] text-[var(--text-secondary)]">
                   <li>• Faqat tanlangan 1 ta test ochiladi</li>
-                  <li>• Boshqa 50+ testlar yopiq qoladi</li>
-                  <li>• 24/7 AI Mentor kirmaydi</li>
+                  <li>• Kamdan-kam imtihon topshiradiganlar uchun</li>
+                  <li>• AI Mentor imtiyozlari kirmaydi</li>
                 </ul>
               </div>
-
-              <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
-                <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
-                <span className="absolute right-4 top-4 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[10.5px] font-black uppercase text-[#080808]">Eng to&apos;g&apos;ri tanlov</span>
-                <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">IlmIldizi PRO (yillik)</p>
-                <p className="ps-num relative mt-2 text-[30px] leading-none">12,500</p>
-                <p className="relative mt-1 text-[12px] font-semibold text-white/80">so&apos;m/oy · yiliga 150,000 so&apos;m</p>
-                <ul className="relative mt-4 space-y-2 border-t border-white/20 pt-4 text-[12.5px] font-semibold">
-                  {['Barcha 50+ rasmiy mock testlar', "Yangi qo'shiladigan testlar bepul", '24/7 AI Mentor va tahlillar'].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
-                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-white/25"><CheckCircle2 className="size-3" /></span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {proMaxPlan ? (
+                <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
+                  <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{proMaxPlan.name}</p>
+                  <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(proMaxPlan.price).toLocaleString('uz-UZ')}</p>
+                  <p className="relative mt-1 text-[12px] font-semibold text-white/80">
+                    so&apos;m / {proMaxPlan.duration_days} kun
+                    {proMaxPlan.monthly_mock_credits
+                      ? ` · har bir Mock ≈ ${Math.round(Number(proMaxPlan.price) / proMaxPlan.monthly_mock_credits).toLocaleString('uz-UZ')} so'm`
+                      : ''}
+                  </p>
+                  <ul className="relative mt-4 space-y-2 border-t border-white/20 pt-4 text-[12.5px] font-semibold">
+                    {proMaxPlan.features.slice(0, 4).map((t) => (
+                      <li key={t} className="flex items-center gap-2">
+                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/25"><CheckCircle2 className="size-3" /></span>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : monthlyPro && (
+                <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
+                  <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{monthlyPro.name}</p>
+                  <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(monthlyPro.price).toLocaleString('uz-UZ')}</p>
+                  <p className="relative mt-1 text-[12px] font-semibold text-white/80">so&apos;m / {monthlyPro.duration_days} kun · mock testlar kirmaydi</p>
+                  <ul className="relative mt-4 space-y-2 border-t border-white/20 pt-4 text-[12.5px] font-semibold">
+                    {monthlyPro.features.slice(0, 4).map((t) => (
+                      <li key={t} className="flex items-center gap-2">
+                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/25"><CheckCircle2 className="size-3" /></span>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </section>
+          )}
 
           {/* 6. FAQ */}
           <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
@@ -523,7 +452,8 @@ export default function PremiumPage() {
                 },
                 {
                   q: "Bir martalik test bilan PRO obunaning farqi nimada?",
-                  a: "Bir martalik to'lov faqat siz tanlagan 1 ta mock imtihonni ochadi. PRO obunada esa platformadagi barcha mavjud va yangi qo'shiladigan mock testlar hamda 24/7 AI Mentor to'liq ochiladi.",
+                  a: "Bir martalik to'lov faqat siz tanlagan 1 ta mock imtihonni ochadi. PRO obuna mock testlarni ochmaydi — u kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvini beradi."
+                    + (proMaxPlan ? ` PRO MAX esa PRO imkoniyatlari bilan birga har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihonni beradi (ishlatilmagan kredit keyingi oyga o'tmaydi).` : ''),
                 },
                 {
                   q: "Qanday usulda to'lov qilish mumkin?",

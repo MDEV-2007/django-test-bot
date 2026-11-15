@@ -379,7 +379,7 @@ def start_test_api(request, test_id):
     unlocked, _credit_used = unlock_test(profile, test)
     if not unlocked:
         track_event(profile, 'paywall_view', feature='mock')
-        return Response({'error': "Bu test PRO obuna yoki mock test xaridi bilan ochiladi.", 'code': 'PAYMENT_REQUIRED'}, status=403)
+        return Response({'error': "Bu test alohida xarid yoki PRO MAX krediti bilan ochiladi.", 'code': 'PAYMENT_REQUIRED'}, status=403)
     if False and (test.is_premium
             and not profile.is_vip_active
             and not profile.premium_mock_test_unlocked
@@ -1806,7 +1806,7 @@ def start_stress_test_api(request):
                 return Response({'error': 'Test topilmadi'}, status=404)
             from premium.entitlements import unlock_test
             if not unlock_test(profile, test)[0]:
-                return Response({'error': "Bu test PRO obuna yoki mock test xaridi bilan ochiladi."}, status=403)
+                return Response({'error': "Bu test alohida xarid yoki PRO MAX krediti bilan ochiladi."}, status=403)
         else:
             qs = TestSet.objects.filter(is_published=True, is_archived=False, is_live_mock=False)
             from premium.entitlements import pro_unlocks_all_mocks
