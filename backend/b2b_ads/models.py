@@ -301,3 +301,21 @@ class LeadDispute(models.Model):
         ordering = ['-created_at']
         verbose_name = "Lid e'tirozi"
         verbose_name_plural = "Lid e'tirozlari"
+
+
+class AdTeamMember(models.Model):
+    """Markaz xodimi (bizness.md 8.14). Egasi — `EducationCenter.owner`, bu jadvalda emas.
+    manager — kampaniya va lidlar bilan ishlaydi; billing, profil va jamoa — faqat egasi.
+    viewer  — faqat ko'radi; lidlarning ism/telefoni yashirin, eksport yo'q."""
+    ROLE_CHOICES = [('manager', 'Menejer'), ('viewer', 'Kuzatuvchi')]
+    center = models.ForeignKey('core.EducationCenter', on_delete=models.CASCADE, related_name='team_members')
+    # Bir foydalanuvchi faqat bitta markaz jamoasida bo'ladi — center_for() noaniq bo'lmasin.
+    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='ad_team_membership')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='viewer')
+    invited_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        verbose_name = "Reklama jamoasi a'zosi"
+        verbose_name_plural = "Reklama jamoasi a'zolari"

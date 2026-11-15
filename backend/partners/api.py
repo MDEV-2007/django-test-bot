@@ -33,6 +33,10 @@ def resolve_api(request, code):
 def my_program_api(request):
     center = request.ad_center
     if request.method == 'POST':
+        from b2b_ads.advertiser import owner_only
+        denied = owner_only(request)
+        if denied:
+            return denied
         if not services._flag():
             return Response({'error': "Hamkorlik dasturi hozircha yopiq."}, status=403)
         program = services.apply_for_program(center)

@@ -65,6 +65,11 @@ const Empty = ({ text }: { text: string }) => <p className="p-4 text-sm text-sla
 
 export default function PanelMonetizationPage() {
   const [tab, setTab] = useState<Tab>('deposits');
+  // Menyudagi `?tab=` havolalari (PanelShell) to'g'ri tabni ochadi.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t === 'deposits' || t === 'fraud' || t === 'partners' || t === 'events') setTab(t);
+  }, []);
   const [action, setAction] = useState<Action | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);

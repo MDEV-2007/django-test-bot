@@ -21,78 +21,82 @@ import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon'
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; tone?: PremiumIconTone };
 
-/* Bo'limlar guruhlangan: ilgari 13 ta havola bitta tekis qatorda turardi va qaysi biri
-   qayerga tegishli ekani ko'rinmasdi. Guruhlash admin uchun skanerlashni tezlashtiradi. */
-// Rejadagi 6 guruh. Hech bir sahifa olib tashlanmagan — faqat qayta guruhlangan.
+/* Bo'limlar bizness.md 13.1 dagi 12 guruh bo'yicha. Hech bir sahifa olib tashlanmagan —
+   faqat qayta guruhlangan. Monetizatsiya sahifasining tablariga to'g'ridan-to'g'ri havolalar
+   (`?tab=`) tegishli guruhda turadi. */
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
-  {
-    label: 'Dashboard',
-    items: [
-      { href: '/panel', label: 'Dashboard', icon: LayoutDashboard, tone: 'indigo' },
-    ],
-  },
-  {
-    label: 'Foydalanuvchilar va rollar',
-    items: [
-      { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users, tone: 'indigo' },
-      { href: '/panel/teachers', label: "O'qituvchilar", icon: GraduationCap, tone: 'emerald' },
-    ],
-  },
-  {
-    label: "Ta'lim kontenti",
-    items: [
-      { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked, tone: 'purple' },
-      { href: '/panel/tests', label: 'Testlar', icon: FileCheck2, tone: 'emerald' },
-      { href: '/panel/stress-exam', label: 'BMB Stress Simulyatori', icon: Flame, tone: 'rose' },
-      { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
-      { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
-      { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },
-      { href: '/panel/community', label: 'Hamjamiyat & Stories', icon: MessageSquareHeart, tone: 'rose' },
-      { href: '/panel/mocks', label: 'Mock Natijalari', icon: Award, tone: 'gold' },
-      { href: '/panel/attempts', label: 'Barcha Natijalar', icon: ClipboardList, tone: 'indigo' },
-      { href: '/panel/surveys', label: 'Sharhlar & Fikrlar', icon: MessageSquareHeart, tone: 'rose' },
-    ],
-  },
-  {
-    label: 'Growth va marketing',
-    items: [
-      { href: '/panel/marketing', label: 'Marketing & Voronka', icon: Flame, tone: 'rose' },
-      { href: '/panel/growth', label: "O'sish metrikalari", icon: Activity, tone: 'indigo' },
-      { href: '/panel/campaigns', label: "O'quv Markazlari (B2B Ads)", icon: Megaphone, tone: 'amber' },
-      { href: '/panel/broadcast', label: 'Xabarlar & Rejalashtirish', icon: Megaphone, tone: 'sky' },
-      { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent, tone: 'cyan' },
-      { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag, tone: 'purple' },
-    ],
-  },
-  {
-    label: 'Moliya',
-    items: [
-      { href: '/panel/finance', label: 'Moliya & Tushum', icon: TrendingUp, tone: 'emerald' },
-      { href: '/panel/payments', label: "To'lovlar", icon: CreditCard, tone: 'amber' },
-      { href: '/panel/monetization', label: 'Monetizatsiya', icon: TrendingUp, tone: 'gold' },
-    ],
-  },
-  {
-    label: 'Tizim va xavfsizlik',
-    items: [
-      { href: '/panel/system?tab=anticheat', label: 'Anti-Cheat Nazorati', icon: ShieldAlert, tone: 'amber' },
-      { href: '/panel/system?tab=backup', label: 'Baza Zaxirasi (Backup)', icon: HardDrive, tone: 'emerald' },
-      { href: '/panel/system?tab=ai', label: 'AI Token Monitor', icon: Bot, tone: 'purple' },
-      { href: '/panel/system?tab=health', label: 'Server & Logs', icon: Server, tone: 'cyan' },
-      { href: '/panel/telegram', label: 'Telegram Bot', icon: Send, tone: 'sky' },
-      { href: '/panel/audit-log', label: 'Audit', icon: ScrollText, tone: 'zinc' },
-      { href: '/panel/features', label: 'Funksiyalar (2.0)', icon: Sliders, tone: 'purple' },
-      { href: '/panel/settings', label: 'Sozlamalar', icon: Settings, tone: 'zinc' },
-    ],
-  },
+  { label: 'Dashboard', items: [
+    { href: '/panel', label: 'Dashboard', icon: LayoutDashboard, tone: 'indigo' },
+  ] },
+  { label: 'Foydalanuvchilar va rollar', items: [
+    { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users, tone: 'indigo' },
+    { href: '/panel/teachers', label: "O'qituvchilar", icon: GraduationCap, tone: 'emerald' },
+  ] },
+  { label: "Ta'lim kontenti", items: [
+    { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked, tone: 'purple' },
+    { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
+    { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
+    { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },
+    { href: '/panel/community', label: 'Hamjamiyat & Stories', icon: MessageSquareHeart, tone: 'rose' },
+  ] },
+  { label: 'Testlar va Mock', items: [
+    { href: '/panel/tests', label: 'Testlar', icon: FileCheck2, tone: 'emerald' },
+    { href: '/panel/stress-exam', label: 'BMB Stress Simulyatori', icon: Flame, tone: 'rose' },
+    { href: '/panel/mocks', label: 'Mock Natijalari', icon: Award, tone: 'gold' },
+    { href: '/panel/monetization?tab=events', label: 'Mock tadbirlar moliyasi', icon: Award, tone: 'gold' },
+    { href: '/panel/attempts', label: 'Barcha Natijalar', icon: ClipboardList, tone: 'indigo' },
+  ] },
+  { label: 'Growth va marketing', items: [
+    { href: '/panel/marketing', label: 'Marketing & Voronka', icon: Flame, tone: 'rose' },
+    { href: '/panel/growth', label: "O'sish metrikalari & KPI", icon: Activity, tone: 'indigo' },
+    { href: '/panel/broadcast', label: 'Xabarlar & Rejalashtirish', icon: Megaphone, tone: 'sky' },
+    { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag, tone: 'purple' },
+  ] },
+  { label: 'Reklama (Ads)', items: [
+    { href: '/panel/advertisers', label: 'Advertiser & kampaniya moderatsiyasi', icon: Megaphone, tone: 'amber' },
+    { href: '/panel/campaigns', label: "O'quv Markazlari (B2B Ads)", icon: Megaphone, tone: 'amber' },
+    { href: '/panel/monetization?tab=deposits', label: 'Ads depozitlar', icon: CreditCard, tone: 'emerald' },
+    { href: '/panel/monetization?tab=fraud', label: "Fraud & lid e'tirozlari", icon: ShieldAlert, tone: 'rose' },
+  ] },
+  { label: "Moliya va to'lovlar", items: [
+    { href: '/panel/finance', label: 'Moliya & Tushum', icon: TrendingUp, tone: 'emerald' },
+    { href: '/panel/payments', label: "To'lovlar", icon: CreditCard, tone: 'amber' },
+  ] },
+  { label: 'Premium va tariflar', items: [
+    { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent, tone: 'cyan' },
+    { href: '/admin/premium/subscriptionplan/', label: 'Tariflar (narxlar)', icon: TicketPercent, tone: 'gold' },
+  ] },
+  { label: 'Tashkilotlar va hamkorlar', items: [
+    { href: '/panel/monetization?tab=partners', label: 'Hamkorlik dasturi', icon: Users, tone: 'emerald' },
+  ] },
+  { label: 'Moderatsiya', items: [
+    { href: '/panel/system?tab=anticheat', label: 'Anti-Cheat Nazorati', icon: ShieldAlert, tone: 'amber' },
+    { href: '/panel/surveys', label: 'Sharhlar & Fikrlar', icon: MessageSquareHeart, tone: 'rose' },
+  ] },
+  { label: 'Tizim va xavfsizlik', items: [
+    { href: '/panel/system?tab=backup', label: 'Baza Zaxirasi (Backup)', icon: HardDrive, tone: 'emerald' },
+    { href: '/panel/system?tab=ai', label: 'AI Token Monitor', icon: Bot, tone: 'purple' },
+    { href: '/panel/system?tab=health', label: 'Server & Logs', icon: Server, tone: 'cyan' },
+    { href: '/panel/telegram', label: 'Telegram Bot', icon: Send, tone: 'sky' },
+    { href: '/panel/features', label: 'Funksiyalar (flaglar)', icon: Sliders, tone: 'purple' },
+    { href: '/panel/settings', label: 'Sozlamalar', icon: Settings, tone: 'zinc' },
+  ] },
+  { label: 'Audit', items: [
+    { href: '/panel/audit-log', label: 'Audit jurnali', icon: ScrollText, tone: 'zinc' },
+  ] },
 ];
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 function isActive(pathname: string, href: string) {
   if (href === '/panel') return pathname === '/panel';
-  const baseHref = href.split('?')[0];
-  return pathname === baseHref || pathname.startsWith(baseHref + '/');
+  const [baseHref, query] = href.split('?');
+  const pathOk = pathname === baseHref || pathname.startsWith(baseHref + '/');
+  // `?tab=` havolalari: bir sahifaning bir nechta tabi menyuda turadi — faqat ochilgani belgilanadi.
+  if (!pathOk || !query || typeof window === 'undefined') return pathOk;
+  const want = new URLSearchParams(query).get('tab');
+  const have = new URLSearchParams(window.location.search).get('tab');
+  return !have || want === have;
 }
 
 function SidebarContent({ onNavigate, onLockMfa }: { onNavigate?: () => void; onLockMfa?: () => void }) {

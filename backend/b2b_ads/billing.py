@@ -110,6 +110,9 @@ def is_self_traffic(campaign, user_id):
     from django.contrib.auth.models import User
     if campaign.center_id and campaign.center.owner_id == user_id:
         return True
+    from .models import AdTeamMember
+    if campaign.center_id and AdTeamMember.objects.filter(center_id=campaign.center_id, user_id=user_id).exists():
+        return True
     return User.objects.filter(pk=user_id).filter(Q(is_staff=True) | Q(is_superuser=True)
                                                   | Q(profile__role='superadmin')).exists()
 

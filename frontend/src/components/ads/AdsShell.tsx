@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
-  Handshake, Lightbulb,
+  Handshake, Lightbulb, LifeBuoy,
   BarChart3, CreditCard, Image as ImageIcon, LayoutDashboard, LogOut, Megaphone, Menu, Settings, Users, UsersRound, X,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
@@ -35,7 +35,9 @@ const NAV = [
   { href: '/billing', label: 'Billing', icon: CreditCard },
   { href: '/partner', label: 'Hamkorlik', icon: Handshake },
   { href: '/insights', label: 'Insights', icon: Lightbulb },
+  { href: '/team', label: 'Jamoa', icon: UsersRound },
   { href: '/settings', label: 'Sozlamalar', icon: Settings },
+  { href: '/help', label: 'Yordam va qoidalar', icon: LifeBuoy },
 ];
 
 export function adsLogout(router: ReturnType<typeof useRouter>) {

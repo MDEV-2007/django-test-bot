@@ -14,11 +14,27 @@ logger = logging.getLogger(__name__)
 
 
 def center_for(user):
-    """Foydalanuvchiga tegishli markaz (status qanday bo'lishidan qat'i nazar) yoki None."""
+    """Foydalanuvchiga tegishli markaz (status qanday bo'lishidan qat'i nazar) yoki None:
+    o'zi egasi bo'lgan markaz, bo'lmasa jamoa a'zosi bo'lgan markaz."""
     if not getattr(user, 'is_authenticated', False):
         return None
     from core.models import EducationCenter
-    return EducationCenter.objects.filter(owner=user).order_by('id').first()
+    owned = EducationCenter.objects.filter(owner=user).order_by('id').first()
+    if owned:
+        return owned
+    from b2b_ads.models import AdTeamMember
+    member = AdTeamMember.objects.select_related('center').filter(user=user).first()
+    return member.center if member else None
+
+
+def role_for(user, center):
+    """'owner' | 'manager' | 'viewer' | None."""
+    if center is None or not getattr(user, 'is_authenticated', False):
+        return None
+    if center.owner_id == user.id:
+        return 'owner'
+    from b2b_ads.models import AdTeamMember
+    return AdTeamMember.objects.filter(user=user, center=center).values_list('role', flat=True).first()
 
 
 class IsApprovedAdvertiser(BasePermission):
@@ -30,7 +46,20 @@ class IsApprovedAdvertiser(BasePermission):
         if center is None or not center.is_approved:
             return False
         request.ad_center = center
+        request.ad_role = role_for(request.user, center)
+        # Kuzatuvchi hech narsani o'zgartira olmaydi (serverda, menyu yashirishga ishonilmaydi).
+        if request.ad_role == 'viewer' and request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            self.message = "Kuzatuvchi roli faqat ko'rish huquqiga ega."
+            return False
         return True
+
+
+def owner_only(request):
+    """Billing, profil va jamoa — faqat markaz egasi. None yoki 403 Response."""
+    if getattr(request, 'ad_role', None) == 'owner':
+        return None
+    from rest_framework.response import Response
+    return Response({'error': "Bu amal faqat markaz egasi uchun."}, status=403)
 
 
 def audit(user, action, model_name, object_id, object_repr, changes=None):
@@ -68,10 +97,11 @@ def mask_name(name: str) -> str:
     return ' '.join(p[0] + '***' for p in parts)
 
 
-def lead_row(lead, detail=False) -> dict:
+def lead_row(lead, detail=False, mask=False) -> dict:
     """Advertiserga ko'rsatiladigan lid. O'quvchining ichki identifikatorlari (profil id,
     username) HECH QACHON qaytarilmaydi."""
-    allowed = lead_pii_allowed(lead)
+    # mask=True — kuzatuvchi roli: rozilik bo'lsa ham ism/telefon ko'rinmaydi.
+    allowed = lead_pii_allowed(lead) and not mask
     row = {
         'id': lead.id,
         'campaign_id': lead.campaign_id,

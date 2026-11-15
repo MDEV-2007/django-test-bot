@@ -24,3 +24,5 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 15 3 * * * /opt/ilmildizi/deploy/scripts/backup.sh >> /var/log/ilmildizi-backup.log 2>&1
 45 3 * * * flock -n /tmp/ilmildizi-cleanup_reward_claims.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web sh -c "python manage.py cleanup_reward_claims --days 30 --batch-size 1000 && python manage.py flushexpiredtokens"' >> /var/log/ilmildizi-cleanup.log 2>&1
 40 4,16 * * * /opt/ilmildizi/deploy/scripts/renew-cert.sh >> /var/log/ilmildizi-cert.log 2>&1
+# Ma'lumot saqlash muddati (docs/data-retention.md): har kuni 03:30.
+30 3 * * * flock -n /tmp/ilmildizi-purge_ad_personal_data.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py purge_ad_personal_data --apply' >> /var/log/data_retention.log 2>&1

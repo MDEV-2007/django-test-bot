@@ -32,7 +32,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from core.parsers import ObjectJSONParser
 
-from b2b_ads.advertiser import IsApprovedAdvertiser, audit, center_for, lead_row
+from b2b_ads.advertiser import IsApprovedAdvertiser, audit, center_for, lead_row, owner_only, role_for
 from b2b_ads.models import AdCreative, AdEvent, EduCenterCampaign, StudentLeadSubmission
 
 logger = logging.getLogger(__name__)
@@ -267,7 +267,8 @@ def apply_api(request):
 def me_api(request):
     """Kabinet holati: markaz yo'q (ariza kerak) / pending / approved / rejected / suspended."""
     center = center_for(request.user)
-    return Response({'user': _user_row(request.user), 'center': _center_row(center) if center else None})
+    return Response({'user': _user_row(request.user), 'center': _center_row(center) if center else None,
+                     'role': role_for(request.user, center)})
 
 
 PROFILE_FIELDS = {
@@ -284,6 +285,8 @@ def profile_api(request):
         return _bad("Markaz topilmadi.", status=404)
     if request.method == 'GET':
         return Response({'center': _center_row(center)})
+    if role_for(request.user, center) != 'owner':
+        return _bad("Markaz profilini faqat egasi o'zgartiradi.", status=403)
     if center.status == 'suspended':
         return _bad("Hisob to'xtatilgan — ma'lumotlarni o'zgartirib bo'lmaydi.", status=403)
     data = request.data or {}
@@ -764,6 +767,69 @@ def lead_dispute_api(request, pk):
     return Response({'id': d.pk, 'status': d.status}, status=201)
 
 
+TEAM_MAX = 10
+
+
+def _member_row(m):
+    return {'id': m.pk, 'username': m.user.username,
+            'name': f"{m.user.first_name} {m.user.last_name}".strip(), 'role': m.role,
+            'created_at': _iso(m.created_at)}
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsApprovedAdvertiser])
+def team_api(request):
+    """Jamoa (bizness.md 8.14). Ro'yxatni hamma a'zo ko'radi; qo'shishni faqat egasi qiladi.
+    A'zo — mavjud IlmIldizi foydalanuvchisi (login nomi bo'yicha)."""
+    from b2b_ads.models import AdTeamMember
+    center = request.ad_center
+    if request.method == 'POST':
+        denied = owner_only(request)
+        if denied:
+            return denied
+        username = _clean_text(request.data.get('username'), 150).lstrip('@')
+        role = str(request.data.get('role') or '')
+        if role not in dict(AdTeamMember.ROLE_CHOICES):
+            return _bad("Rol: manager yoki viewer.")
+        user = User.objects.filter(username__iexact=username, is_active=True).first()
+        if user is None:
+            return _bad("Bunday foydalanuvchi topilmadi.", status=404)
+        if user.pk == center.owner_id or center_for(user) is not None:
+            return _bad("Bu foydalanuvchi allaqachon markaz egasi yoki boshqa jamoa a'zosi.")
+        if center.team_members.count() >= TEAM_MAX:
+            return _bad(f"Jamoada ko'pi bilan {TEAM_MAX} kishi bo'ladi.")
+        m = AdTeamMember.objects.create(center=center, user=user, role=role, invited_by=request.user)
+        audit(request.user, 'create', 'AdTeamMember', m.pk, user.username, {'role': role})
+        return Response({'member': _member_row(m)}, status=201)
+    members = center.team_members.select_related('user')
+    return Response({'owner': center.owner.username if center.owner_id else None,
+                     'role': request.ad_role, 'members': [_member_row(m) for m in members]})
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsApprovedAdvertiser])
+def team_member_api(request, pk):
+    from b2b_ads.models import AdTeamMember
+    denied = owner_only(request)
+    if denied:
+        return denied
+    m = AdTeamMember.objects.select_related('user').filter(pk=pk, center=request.ad_center).first()
+    if m is None:
+        return _bad("A'zo topilmadi.", status=404)
+    if request.method == 'DELETE':
+        audit(request.user, 'delete', 'AdTeamMember', m.pk, m.user.username, {'role': m.role})
+        m.delete()
+        return Response({'ok': True})
+    role = str(request.data.get('role') or '')
+    if role not in dict(AdTeamMember.ROLE_CHOICES):
+        return _bad("Rol: manager yoki viewer.")
+    if role != m.role:
+        audit(request.user, 'update', 'AdTeamMember', m.pk, m.user.username, {'role': [m.role, role]})
+        m.role = role
+        m.save(update_fields=['role'])
+    return Response({'member': _member_row(m)})
+
+
 INSIGHTS_MIN_CAMPAIGNS = 5
 
 
@@ -872,7 +938,8 @@ def leads_api(request):
         page = 1
     size = 50
     total = qs.count()
-    rows = [lead_row(lead) for lead in qs[(page - 1) * size: page * size]]
+    mask = request.ad_role == 'viewer'
+    rows = [lead_row(lead, mask=mask) for lead in qs[(page - 1) * size: page * size]]
     counts = dict(StudentLeadSubmission.objects.filter(campaign__center=request.ad_center)
                   .values_list('status').annotate(n=Count('id')))
     return Response({'leads': rows, 'total': total, 'page': page, 'page_size': size,
@@ -886,7 +953,7 @@ def lead_detail_api(request, pk):
             .select_related('campaign').first())
     if lead is None:
         return _bad("Lid topilmadi.", status=404)
-    return Response({'lead': lead_row(lead, detail=True)})
+    return Response({'lead': lead_row(lead, detail=True, mask=request.ad_role == 'viewer')})
 
 
 @api_view(['POST'])
@@ -916,7 +983,7 @@ def lead_status_api(request, pk):
     if changes:
         audit(request.user, 'update', 'StudentLeadSubmission', lead.pk, f"Lid #{lead.pk}", changes)
     lead.campaign  # select_related bilan yuklangan
-    return Response({'lead': lead_row(lead, detail=True)})
+    return Response({'lead': lead_row(lead, detail=True, mask=request.ad_role == 'viewer')})
 
 
 @api_view(['GET'])
@@ -924,6 +991,8 @@ def lead_status_api(request, pk):
 def leads_export_api(request):
     """CSV — FAQAT roziligi bor lidlar (rozilik yo'q lidlar umuman kiritilmaydi). Har bir
     eksport audit jurnaliga yoziladi. `?confirm=1` majburiy (UI tasdiq oynasidan keyin)."""
+    if request.ad_role == 'viewer':
+        return _bad("Kuzatuvchi lidlarni eksport qila olmaydi.", status=403)
     if request.GET.get('confirm') != '1':
         return _bad("Eksportni tasdiqlang.")
     qs = _leads_qs(request).filter(consent_at__isnull=False, guardian_confirmed=True)[:5000]
@@ -1025,7 +1094,7 @@ def dashboard_api(request):
         'status_summary': status_summary,
         'remaining_leads': sum(remaining) if remaining else None,
         'series': _daily_series(ids, start, end),
-        'recent_leads': [lead_row(l) for l in recent_leads],
+        'recent_leads': [lead_row(l, mask=request.ad_role == 'viewer') for l in recent_leads],
         'top_campaigns': top,
         'tracking_since': _tracking_since(),
         'billing_available': True,
@@ -1082,6 +1151,9 @@ def billing_api(request):
     from b2b_ads.models import AdDeposit
     center = request.ad_center
     if request.method == 'POST':
+        denied = owner_only(request)
+        if denied:
+            return denied
         from decimal import Decimal, InvalidOperation
         from premium.services import validate_screenshot
         try:
