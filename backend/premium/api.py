@@ -22,6 +22,18 @@ from .services import ALLOWED_IMAGE_FORMATS, seed_plans_if_needed, validate_scre
 logger = logging.getLogger(__name__)
 
 
+def _students_total():
+    """Marketing uchun HAQIQIY son (bizness.md 21.1: soxta raqam yo'q). 100 gacha pastga
+    yaxlitlanadi va 10 daqiqa keshlanadi."""
+    from django.core.cache import cache
+    from accounts.models import Profile
+    n = cache.get('premium_students_total')
+    if n is None:
+        n = Profile.objects.filter(role='student', user__is_active=True).count()
+        cache.set('premium_students_total', n, 600)
+    return n - n % 100 if n >= 100 else n
+
+
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def public_plans_api(request):
@@ -61,6 +73,7 @@ def plans_api(request):
         'premium_mock_test_unlocked': profile.premium_mock_test_unlocked,
         'premium_expires_at': profile.premium_expires_at,
         'pro_unlocks_all_mocks': pro_unlocks_all_mocks(profile),
+        'students_total': _students_total(),
         'mock_credits': credit_summary(profile),
     })
 

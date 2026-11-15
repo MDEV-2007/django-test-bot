@@ -7,4 +7,5 @@ class AccountsConfig(AppConfig):
 
     def ready(self):
         from . import tokens  # noqa: F401 — installs Token.for_user revocation generation hook
+        from . import signals  # noqa: F401 — referral bonusi birinchi tugatilgan testda
 

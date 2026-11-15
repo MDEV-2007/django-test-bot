@@ -9,6 +9,7 @@ created and the card details are sent -> the user replies with a screenshot, whi
 attached to that Payment. Approval happens only in the web admin panel, so there is one
 consistent review path.
 """
+from accounts.referrals import REFERRAL_BONUS_COINS
 import json
 import logging
 
@@ -275,10 +276,11 @@ def handle_referral_info(chat_id, tg_user):
 
     send_message(
         chat_id,
-        "🎁 <b>Do'stlaringizni taklif qiling va bepul imtihon yuting!</b>\n\n"
-        "✨ <b>Qoidalar juda oddiy:</b>\n"
-        "• Havolangiz orqali ro'yxatdan o'tgan har bir do'st uchun — ikkalangiz ham <b>+15 tanga</b> olasiz.\n"
-        "• <b>3 ta do'stingizni taklif qilsangiz</b> — Yakshanba kungi Katta Respublika Mock Imtihoniga <b>100% BEPUL chipta</b> olasiz!\n\n"
+        "🎁 <b>Do'stlaringizni taklif qiling!</b>\n\n"
+        "✨ <b>Qoida:</b>\n"
+        # Bonus faqat do'st birinchi testini tugatganda (accounts.referrals.grant_referral_bonus).
+        f"• Havolangiz orqali ro'yxatdan o'tgan do'stingiz birinchi testini tugatganda — "
+        f"ikkalangiz ham <b>+{REFERRAL_BONUS_COINS} tanga</b> olasiz.\n\n"
         f"🔗 <b>Sizning shaxsiy havolangiz:</b>\n<code>{link}</code>\n\n"
         f"👥 Taklif qilganlaringiz: <b>{stats['referral_count']} nafar</b>\n"
         f"🪙 Ishlangan tangalar: <b>{stats['coins_earned']} ta</b>",

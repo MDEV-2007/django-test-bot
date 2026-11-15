@@ -171,13 +171,14 @@ def reject_payment(payment, reviewer=None, note='', moment=None):
 def has_class_access(student_profile, mock):
     """O'quvchi shu mock'ga kira oladimi.
 
-    Bepul reklama mock'iga hamma kiradi.
-    Platforma bo'yicha VIP (is_vip_active) bor foydalanuvchilar barcha mocklarga kira oladi.
-    Qolganiga — faqat SHU o'qituvchiga faol obunasi borlar.
+    Bepul reklama mock'iga hamma kiradi. Staff/superadmin — moderatsiya uchun.
+    Qolganiga — faqat SHU o'qituvchiga faol obunasi borlar. Platforma PRO obunasi sinf
+    mocklarini OCHMAYDI (2026-11 qarori): bu o'qituvchining pullik mahsuloti, PRO uni
+    bepul ochsa o'qituvchi daromadi yo'qoladi.
     """
     if mock.is_free_preview:
         return True
-    if getattr(student_profile, 'is_vip_active', False):
+    if getattr(student_profile, 'is_privileged', False):
         return True
     now = timezone.now()
     return Subscription.objects.filter(

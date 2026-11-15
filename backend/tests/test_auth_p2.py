@@ -156,6 +156,14 @@ class ReferralCapTests(TestCase):
         for i in range(limit + 5):
             APIClient().post('/api/auth/register/', {'username': f'sock{i:03d}', 'first_name': 'S',
                                                      'password': 'Kuchli-Parol-2026', 'ref': code}, format='json')
-        self.assertEqual(Profile.objects.get(pk=referrer.pk).coins, limit * REFERRAL_BONUS_COINS)
-        # every new account is still linked and gets its own welcome bonus
+        # Ro'yxatdan o'tishning o'zi bonus bermaydi (bizness.md 12.3) — faqat birinchi test.
+        self.assertEqual(Profile.objects.get(pk=referrer.pk).coins, 0)
         self.assertEqual(Profile.objects.filter(referred_by=referrer).count(), limit + 5)
+        from tests_app.models import Attempt
+        from tests.factories import make_question, make_subject, make_test_set
+        subject = make_subject()
+        test_set = make_test_set(subject=subject, questions=[make_question(subject=subject)])
+        for p in Profile.objects.filter(referred_by=referrer):
+            Attempt.objects.create(profile=p, test=test_set, is_completed=True)
+        # Taklif qiluvchiga kunlik limit saqlanadi (audit AUTH-009).
+        self.assertEqual(Profile.objects.get(pk=referrer.pk).coins, limit * REFERRAL_BONUS_COINS)

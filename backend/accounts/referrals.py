@@ -104,15 +104,8 @@ def apply_referral(new_profile: Profile, code: str) -> Profile | None:
 
     new_profile.referred_by = referrer
     new_profile.save(update_fields=['referred_by'])
-
-    # Taklif qiluvchiga bonus kunlik limit bilan: ro'yxatdan o'tish skript bilan cheksiz
-    # takrorlanib, tanga "farm" qilinardi (audit AUTH-009). Bog'lanish baribir saqlanadi.
-    from core.reward_caps import claim_daily_reward
-    if claim_daily_reward(referrer.pk, 'referral_bonus'):
-        referrer.add_coins(REFERRAL_BONUS_COINS)
-    new_profile.add_coins(REFERRAL_BONUS_COINS)
-
-    ReferralBonus.objects.create(referrer=referrer, referred=new_profile, coins_awarded=REFERRAL_BONUS_COINS)
+    # Tanga HOZIR berilmaydi (bizness.md 12.3): faqat taklif qilingan o'quvchi birinchi
+    # testini tugatganda — grant_referral_bonus(). Bo'sh akkaunt bilan tanga yig'ib bo'lmaydi.
 
     # O'qituvchi-orqali-sinf (Feature 1): agar taklif qilgan odam o'qituvchi bo'lsa,
     # o'quvchi avtomatik uning sinfiga bog'lanadi. Alohida "sinf kodi" o'ylab topilmadi —
@@ -123,6 +116,27 @@ def apply_referral(new_profile: Profile, code: str) -> Profile | None:
         TeacherStudent.objects.get_or_create(student=new_profile, defaults={'teacher': referrer})
 
     return referrer
+
+
+def grant_referral_bonus(referred: Profile) -> bool:
+    """Taklif qilingan o'quvchi birinchi testini tugatganda ikkala tomonga bonus. Bir marta
+    (ReferralBonus.referred OneToOne); taklif qiluvchiga kunlik limit (audit AUTH-009).
+    Qaytadi: bonus hozir berildimi."""
+    from django.db import IntegrityError
+    if referred.referred_by_id is None or ReferralBonus.objects.filter(referred=referred).exists():
+        return False
+    try:
+        with transaction.atomic():
+            ReferralBonus.objects.create(referrer_id=referred.referred_by_id, referred=referred,
+                                         coins_awarded=REFERRAL_BONUS_COINS)
+            from core.reward_caps import claim_daily_reward
+            referrer = Profile.objects.get(pk=referred.referred_by_id)
+            if claim_daily_reward(referrer.pk, 'referral_bonus'):
+                referrer.add_coins(REFERRAL_BONUS_COINS)
+            Profile.objects.get(pk=referred.pk).add_coins(REFERRAL_BONUS_COINS)
+    except IntegrityError:
+        return False  # parallel tugatish allaqachon bergan
+    return True
 
 
 def referral_stats(profile: Profile) -> dict:

@@ -40,6 +40,7 @@ type PlansData = {
   has_active_premium_lessons: boolean;
   premium_mock_test_unlocked: boolean;
   premium_expires_at: string | null;
+  students_total?: number;
   pro_unlocks_all_mocks?: boolean;
   mock_credits?: MockCredits;
 };
@@ -161,7 +162,7 @@ export default function PremiumPage() {
             <div className="grid grid-cols-2 gap-3">
               {[
                 { icon: ShieldCheck, title: '100% rasmiy format', sub: 'Milliy Sertifikat va BBA', tone: 'bg-[var(--ps-green)] text-white' },
-                { icon: Users, title: '4,300+ abituriyent', sub: 'Faol tayyorlanmoqda', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[#080808]' },
                 { icon: Zap, title: 'Tezkor faollashuv', sub: "To'lovdan so'ng 5 daqiqada", tone: 'bg-[var(--ps-blue)] text-[#080808]' },
                 { icon: Award, title: 'QR sertifikat', sub: 'Tasdiqlangan natija hujjati', tone: 'bg-[var(--ps-purple)] text-white' },
               ].map((item) => {

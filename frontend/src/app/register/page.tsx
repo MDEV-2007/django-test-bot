@@ -12,7 +12,7 @@ import type { Profile } from '@/lib/auth-store';
 const POINTS = [
   { icon: Sparkles, text: 'Bepul diagnostika — birinchi testdanoq A+/A/B darajangiz aniqlanadi' },
   { icon: TrendingUp, text: "Har kuni o'sishingiz shaxsiy Bilim Ildizi daraxtida aks etadi" },
-  { icon: Users, text: "4,300+ abituriyent bilan Jonli Mock imtihonlar va 1v1 Arena" },
+  { icon: Users, text: "Abituriyentlar bilan Jonli Mock imtihonlar va 1v1 Arena" },
 ];
 
 export default function RegisterPage() {
@@ -92,8 +92,8 @@ function RegisterPageInner() {
           <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[#080808]">
             <Gift className="mt-0.5 size-4 shrink-0" />
             <span>
-              <strong>Taklif bonusi:</strong> sizga va do&apos;stingizga ro&apos;yxatdan o&apos;tishda{' '}
-              <strong>bonus tanga</strong> taqdim etiladi.
+              <strong>Taklif bonusi:</strong> birinchi testingizni tugatganingizda sizga va do&apos;stingizga{' '}
+              <strong>bonus tanga</strong> beriladi.
             </span>
           </div>
         )}
