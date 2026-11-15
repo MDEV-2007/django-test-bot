@@ -281,3 +281,23 @@ class AdDeposit(models.Model):
         ordering = ['-created_at']
         verbose_name = "Hamyon to'ldirish so'rovi"
         verbose_name_plural = "Hamyon to'ldirish so'rovlari"
+
+
+class LeadDispute(models.Model):
+    """Advertiser to'langan lidni "noto'g'ri" deb e'tiroz bildiradi (bizness.md 8.15 lead
+    dispute). Pulni faqat Super Admin qaytaradi — advertiser o'zi qaytara olmaydi."""
+    STATUS_CHOICES = [('open', "Ko'rib chiqilmoqda"), ('accepted', 'Qabul qilindi'), ('rejected', 'Rad etildi')]
+    lead = models.OneToOneField(StudentLeadSubmission, on_delete=models.PROTECT, related_name='dispute')
+    center = models.ForeignKey('core.EducationCenter', on_delete=models.PROTECT, related_name='lead_disputes')
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open', db_index=True)
+    admin_note = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, related_name='+')
+    resolved_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Lid e'tirozi"
+        verbose_name_plural = "Lid e'tirozlari"

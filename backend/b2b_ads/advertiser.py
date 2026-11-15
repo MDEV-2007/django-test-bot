@@ -91,5 +91,19 @@ def lead_row(lead, detail=False) -> dict:
             'consent_at': lead.consent_at.isoformat() if lead.consent_at else None,
             'guardian_confirmed': lead.guardian_confirmed,
             'note': lead.note,
+            **_billing_state(lead),
         })
     return row
+
+
+def _billing_state(lead) -> dict:
+    """Lid uchun pul yechilganmi va e'tiroz holati (faqat detail ko'rinishida — ro'yxatda N+1 yo'q)."""
+    from b2b_ads.billing import lead_charge
+    tx = lead_charge(lead)
+    dispute = getattr(lead, 'dispute', None) if hasattr(lead, 'dispute') else None
+    return {
+        'billed': bool(tx and not tx.refunded),
+        'charged_amount': str(-tx.amount) if tx else None,
+        'dispute': {'status': dispute.status, 'reason': dispute.reason, 'admin_note': dispute.admin_note}
+        if dispute else None,
+    }

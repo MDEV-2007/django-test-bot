@@ -748,6 +748,22 @@ def audiences_api(request):
     return Response(payload)
 
 
+@api_view(['POST'])
+@permission_classes([IsApprovedAdvertiser])
+def lead_dispute_api(request, pk):
+    """To'langan lid bo'yicha e'tiroz. Pulni Super Admin ko'rib chiqib qaytaradi."""
+    from b2b_ads.billing import BillingError, open_dispute
+    lead = (StudentLeadSubmission.objects.select_related('campaign')
+            .filter(pk=pk, campaign__center=request.ad_center).first())
+    if lead is None:
+        return _bad("Lid topilmadi.", status=404)
+    try:
+        d = open_dispute(lead, request.user, str(request.data.get('reason', '')))
+    except BillingError as e:
+        return _bad(str(e))
+    return Response({'id': d.pk, 'status': d.status}, status=201)
+
+
 INSIGHTS_MIN_CAMPAIGNS = 5
 
 

@@ -104,6 +104,16 @@ def configure_campaign_billing(campaign, model, budget_total, daily_budget=None)
     return campaign
 
 
+def is_self_traffic(campaign, user_id):
+    """Markaz egasi yoki staff/superadmin o'z kampaniyasini ko'rsa/bossa — billable emas
+    (bizness.md 14.3 self-click). Hodisa statistikada qoladi, faqat pul yechilmaydi."""
+    from django.contrib.auth.models import User
+    if campaign.center_id and campaign.center.owner_id == user_id:
+        return True
+    return User.objects.filter(pk=user_id).filter(Q(is_staff=True) | Q(is_superuser=True)
+                                                  | Q(profile__role='superadmin')).exists()
+
+
 def charge(campaign, event, key, actor=None):
     """Billable hodisa uchun pul yechadi. Qaytaradi: yechildimi. Yechilmasa (model mos
     emas, budjet/balans yetmaydi, takroriy kalit) — False, xato ko'tarilmaydi."""
@@ -285,3 +295,103 @@ def deliverable_q():
         & (Q(budget_total__isnull=True) | Q(budget_spent__lt=F('budget_total')))
         & (Q(daily_budget__isnull=True) | ~Q(spent_day=today) | Q(spent_today__lt=F('daily_budget')))
     ))
+
+
+# ── Lid e'tirozlari (dispute) ──────────────────────────────────────────────
+
+DISPUTE_WINDOW_DAYS = 14
+
+
+def lead_charge(lead):
+    return AdWalletTransaction.objects.filter(idempotency_key=f'lead:{lead.pk}', kind='charge').first()
+
+
+def open_dispute(lead, user, reason):
+    """Faqat pul yechilgan, qaytarilmagan va DISPUTE_WINDOW_DAYS ichidagi lid uchun, bir marta."""
+    from datetime import timedelta
+    from .models import LeadDispute
+    reason = (reason or '').strip()
+    if len(reason) < 5:
+        raise BillingError("Sababni batafsil yozing (kamida 5 belgi).")
+    tx = lead_charge(lead)
+    if tx is None or tx.refunded:
+        raise BillingError("Bu lid uchun pul yechilmagan — e'tiroz kerak emas.")
+    if timezone.now() - lead.created_at > timedelta(days=DISPUTE_WINDOW_DAYS):
+        raise BillingError(f"E'tiroz muddati ({DISPUTE_WINDOW_DAYS} kun) o'tgan.")
+    try:
+        with transaction.atomic():
+            d = LeadDispute.objects.create(lead=lead, center=lead.campaign.center, reason=reason[:500],
+                                           created_by=user)
+    except IntegrityError:
+        raise BillingError("Bu lid bo'yicha e'tiroz allaqachon yuborilgan.")
+    _audit(user, 'create', d, {'lead': lead.pk, 'reason': reason[:500]})
+    return d
+
+
+def resolve_dispute(dispute, actor, accept, note=''):
+    """accept=True — pul qaytariladi (refund ledger yozuvi) va lid INVALID bo'ladi."""
+    from .models import LeadDispute, StudentLeadSubmission
+    if not accept and not note.strip():
+        raise BillingError("Rad etish sababi majburiy.")
+    with transaction.atomic():
+        d = LeadDispute.objects.select_for_update().get(pk=dispute.pk)
+        if d.status != 'open':
+            return d
+        if accept:
+            tx = lead_charge(d.lead)
+            if tx is not None and not tx.refunded:
+                refund_charge(tx, actor, f"Lid e'tirozi #{d.pk}: {note or d.reason}"[:255])
+            StudentLeadSubmission.objects.filter(pk=d.lead_id).update(status='INVALID', status_changed_at=timezone.now())
+        d.status = 'accepted' if accept else 'rejected'
+        d.admin_note, d.resolved_by, d.resolved_at = note[:255], actor, timezone.now()
+        d.save(update_fields=['status', 'admin_note', 'resolved_by', 'resolved_at'])
+    _audit(actor, 'update', d, {'status': d.status, 'note': note[:255]})
+    return d
+
+
+# ── Fraud monitoring (bizness.md 14.3, 8.15) ───────────────────────────────
+
+FRAUD_CTR_LIMIT = 30.0
+FRAUD_INVALID_CLICK_LIMIT = 20.0
+
+
+def fraud_report(days=7):
+    """Kampaniya kesimida shubhali signallar. Faqat agregat — o'quvchi identifikatori yo'q."""
+    from datetime import timedelta
+    from django.db.models import Exists, OuterRef
+    from .models import AdEvent, LeadDispute
+    since_day = timezone.localdate() - timedelta(days=days)
+    events = AdEvent.objects.filter(day__gte=since_day)
+    imp = AdEvent.objects.filter(campaign_id=OuterRef('campaign_id'), user_id=OuterRef('user_id'),
+                                 day=OuterRef('day'), event='impression')
+    invalid_clicks = (events.filter(event='click').annotate(has_imp=Exists(imp)).filter(has_imp=False)
+                      .values('campaign_id').annotate(n=Count('id')))
+    invalid = {r['campaign_id']: r['n'] for r in invalid_clicks}
+    rows = []
+    stats = events.values('campaign_id').annotate(
+        imps=Count('id', filter=Q(event='impression')), clicks=Count('id', filter=Q(event='click')))
+    titles = dict(EduCenterCampaign.objects.filter(pk__in=[s['campaign_id'] for s in stats])
+                  .values_list('pk', 'title'))
+    since_dt = timezone.now() - timedelta(days=days)
+    refunds = dict(AdWalletTransaction.objects.filter(kind='refund', created_at__gte=since_dt)
+                   .values('campaign_id').annotate(n=Count('id')).values_list('campaign_id', 'n'))
+    for s in stats:
+        ctr = round(s['clicks'] / s['imps'] * 100, 1) if s['imps'] else None
+        inv = invalid.get(s['campaign_id'], 0)
+        inv_share = round(inv / s['clicks'] * 100, 1) if s['clicks'] else None
+        flags = []
+        if ctr is not None and ctr > FRAUD_CTR_LIMIT:
+            flags.append('high_ctr')
+        if inv_share is not None and inv_share > FRAUD_INVALID_CLICK_LIMIT:
+            flags.append('clicks_without_impression')
+        rows.append({'campaign_id': s['campaign_id'], 'title': titles.get(s['campaign_id'], ''),
+                     'impressions': s['imps'], 'clicks': s['clicks'], 'ctr': ctr,
+                     'invalid_clicks': inv, 'invalid_click_share': inv_share,
+                     'refunds': refunds.get(s['campaign_id'], 0), 'flags': flags})
+    rows.sort(key=lambda r: (-len(r['flags']), -(r['invalid_clicks'])))
+    return {
+        'window_days': days,
+        'thresholds': {'ctr': FRAUD_CTR_LIMIT, 'invalid_click_share': FRAUD_INVALID_CLICK_LIMIT},
+        'campaigns': rows,
+        'open_disputes': LeadDispute.objects.filter(status='open').count(),
+    }

@@ -116,6 +116,9 @@ export type Lead = {
   consent_at?: string | null;
   guardian_confirmed?: boolean;
   note?: string;
+  billed?: boolean;
+  charged_amount?: string | null;
+  dispute?: { status: 'open' | 'accepted' | 'rejected'; reason: string; admin_note: string } | null;
 };
 
 export type Creative = {
@@ -223,6 +226,8 @@ export const adsApi = {
   leads: (params: { q?: string; status?: string; campaign?: string | number; from?: string; to?: string; page?: number } = {}) =>
     apiFetch<{ leads: Lead[]; total: number; page: number; page_size: number; status_counts: Record<LeadStatus, number> }>(`${BASE}/leads/${qs(params)}`),
   lead: (id: number) => apiFetch<{ lead: Lead }>(`${BASE}/leads/${id}/`),
+  disputeLead: (id: number, reason: string) =>
+    apiFetch<{ id: number; status: string }>(`${BASE}/leads/${id}/dispute/`, { method: 'POST', body: JSON.stringify({ reason }) }),
   updateLead: (id: number, body: { status?: LeadStatus; note?: string }) =>
     apiFetch<{ lead: Lead }>(`${BASE}/leads/${id}/status/`, json(body)),
   exportLeads: (params: { status?: string; campaign?: string | number; from?: string; to?: string }) =>

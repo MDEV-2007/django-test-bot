@@ -65,3 +65,40 @@ def wallet_adjust_api(request, center_id):
     except (BillingError, ArithmeticError, ValueError) as e:
         return _err(e)
     return Response({'id': tx.pk, 'balance_after': str(tx.balance_after)})
+
+
+@api_view(['GET'])
+@permission_classes([IsSuperAdmin])
+def fraud_api(request):
+    try:
+        days = min(90, max(1, int(request.query_params.get('days', 7))))
+    except ValueError:
+        days = 7
+    return Response(billing.fraud_report(days))
+
+
+@api_view(['GET'])
+@permission_classes([IsSuperAdmin])
+def disputes_api(request):
+    from .models import LeadDispute
+    status = request.query_params.get('status', 'open')
+    qs = LeadDispute.objects.select_related('center', 'lead__campaign').filter(status=status)[:200]
+    return Response({'disputes': [{
+        'id': d.pk, 'center': d.center.name, 'campaign': d.lead.campaign.title if d.lead.campaign else '',
+        'lead_id': d.lead_id, 'lead_status': d.lead.status, 'reason': d.reason, 'status': d.status,
+        'admin_note': d.admin_note, 'created_at': d.created_at.isoformat(),
+    } for d in qs]})
+
+
+@api_view(['POST'])
+@permission_classes([IsSuperAdmin])
+def dispute_resolve_api(request, pk, action):
+    from .models import LeadDispute
+    d = get_object_or_404(LeadDispute, pk=pk)
+    if action not in ('accept', 'reject'):
+        return Response({'error': "Noma'lum amal."}, status=404)
+    try:
+        d = billing.resolve_dispute(d, request.user, action == 'accept', str(request.data.get('note', '')))
+    except BillingError as e:
+        return _err(e)
+    return Response({'id': d.pk, 'status': d.status})

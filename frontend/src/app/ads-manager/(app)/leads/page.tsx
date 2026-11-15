@@ -158,6 +158,23 @@ function LeadDialog({ lead, onClose, onSaved }: { lead: Lead | null; onClose: ()
   const [status, setStatus] = useState<LeadStatus>('NEW');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState('');
+  const [disputeMsg, setDisputeMsg] = useState('');
+
+  const dispute = async () => {
+    if (!lead) return;
+    setBusy(true);
+    setDisputeMsg('');
+    try {
+      await adsApi.disputeLead(lead.id, reason);
+      setReason('');
+      onSaved((await adsApi.lead(lead.id)).lead);
+    } catch (e) {
+      setDisputeMsg(e instanceof Error ? e.message : 'Yuborilmadi');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (lead) { setStatus(lead.status); setNote(lead.note || ''); }
@@ -216,6 +233,25 @@ function LeadDialog({ lead, onClose, onSaved }: { lead: Lead | null; onClose: ()
             <Field label="Ichki izoh" htmlFor="note" hint="Faqat sizning jamoangizga ko'rinadi.">
               <textarea id="note" className={textareaCls} value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
             </Field>
+            {lead.billed !== undefined && (lead.billed || lead.dispute) && (
+              <div className="space-y-2 rounded-lg bg-[var(--surface-hover)] px-3 py-2.5 text-[13px]">
+                {lead.charged_amount && <p>Bu lid uchun yechilgan: <strong>{Number(lead.charged_amount).toLocaleString('uz-UZ')} so&apos;m</strong></p>}
+                {lead.dispute ? (
+                  <p>
+                    E&apos;tiroz: {lead.dispute.status === 'open' ? "ko'rib chiqilmoqda" : lead.dispute.status === 'accepted' ? 'qabul qilindi, pul qaytarildi' : 'rad etildi'}
+                    {lead.dispute.admin_note ? ` — ${lead.dispute.admin_note}` : ''}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-[var(--text-muted)]">Lid soxta yoki noto&apos;g&apos;ri bo&apos;lsa, 14 kun ichida e&apos;tiroz bildiring. Admin ko&apos;rib chiqib pulni qaytaradi.</p>
+                    <textarea className={textareaCls} value={reason} maxLength={500} placeholder="Sabab (masalan: telefon raqami mavjud emas)"
+                      onChange={(e) => setReason(e.target.value)} />
+                    {disputeMsg && <p className="text-[var(--danger-text)]">{disputeMsg}</p>}
+                    <Button variant="outline" size="sm" disabled={busy || reason.trim().length < 5} onClick={dispute}>E&apos;tiroz bildirish</Button>
+                  </div>
+                )}
+              </div>
+            )}
             <DialogFooter>
               <Button variant="outline" onClick={onClose}>Yopish</Button>
               <Button disabled={busy} onClick={save}>Saqlash</Button>

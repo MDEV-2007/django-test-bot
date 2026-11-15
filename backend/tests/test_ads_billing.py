@@ -212,3 +212,64 @@ class PanelMFAEnforcementTests(TestCase):
             AdminMFADevice.objects.filter(user=admin).update(
                 last_verified_at=timezone.now() - timezone.timedelta(hours=13))
             self.assertEqual(c.get('/api/panel/advertisers/').status_code, 403)  # 12 soatdan eski
+
+
+class SelfTrafficAndDisputeTests(TestCase):
+    """14.3 self-click, 8.15 lead dispute, fraud monitoring."""
+    setUp = AdsBillingTests.setUp
+    _campaign = AdsBillingTests._campaign
+    _fund = AdsBillingTests._fund
+
+    def test_owner_and_admin_traffic_not_billed(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '5000')
+        self._fund(5000)
+        for u in (self.adv, self.admin):
+            track_event(c, 'impression', u.id)
+            track_event(c, 'click', u.id)
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='charge').count(), 0)
+        c.refresh_from_db()
+        self.assertEqual(c.clicks_count, 2)  # statistikada qoladi
+
+    def _billed_lead(self):
+        _enable('ads_cpl_enabled')
+        c = self._campaign('cpl', '10000')
+        self._fund(10000)
+        res = submit_lead(self.students[0].profile, c.id, full_name='Ali Valiyev', phone_number='+998901234567',
+                          consent=True, guardian_confirmed=True)
+        return c.leads.get(pk=res['lead_id'])
+
+    def test_dispute_accept_refunds_once_and_reject_needs_note(self):
+        lead = self._billed_lead()
+        a = client_for(self.adv)
+        self.assertEqual(a.post(f"{API}leads/{lead.id}/dispute/", {'reason': 'x'}, format='json').status_code, 400)
+        r = a.post(f"{API}leads/{lead.id}/dispute/", {'reason': "Raqam mavjud emas"}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(a.post(f"{API}leads/{lead.id}/dispute/", {'reason': "Yana bir marta"}, format='json').status_code, 400)
+        boss = client_for(self.admin)
+        did = r.json()['id']
+        self.assertEqual(a.post(f'/api/v1/ads-admin/disputes/{did}/accept/').status_code, 403)
+        self.assertEqual(boss.post(f'/api/v1/ads-admin/disputes/{did}/reject/').status_code, 400)
+        self.assertEqual(boss.post(f'/api/v1/ads-admin/disputes/{did}/accept/').json()['status'], 'accepted')
+        boss.post(f'/api/v1/ads-admin/disputes/{did}/accept/')
+        self.assertEqual(AdWalletTransaction.objects.filter(kind='refund').count(), 1)
+        self.assertEqual(AdWallet.objects.get(center=self.center).balance, Decimal('10000'))
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, 'INVALID')
+
+    def test_other_advertiser_cannot_dispute(self):
+        lead = self._billed_lead()
+        other, _ = make_user('adv9')
+        make_center(other, name='Z')
+        r = client_for(other).post(f"{API}leads/{lead.id}/dispute/", {'reason': 'Begona lid'}, format='json')
+        self.assertEqual(r.status_code, 404)
+
+    def test_fraud_report_flags_clicks_without_impression(self):
+        c = EduCenterCampaign.objects.create(
+            center=self.center, center_name='M', title='F', review_status='approved')
+        for st in self.students[:3]:
+            track_event(c, 'click', st.id)  # ko'rsatishsiz
+        data = client_for(self.admin).get('/api/v1/ads-admin/fraud/').json()
+        row = next(r for r in data['campaigns'] if r['campaign_id'] == c.id)
+        self.assertEqual(row['invalid_clicks'], 3)
+        self.assertIn('clicks_without_impression', row['flags'])

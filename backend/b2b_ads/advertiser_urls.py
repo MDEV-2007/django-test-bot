@@ -24,6 +24,7 @@ urlpatterns = [
     path('leads/export/', api.leads_export_api, name='leads_export'),
     path('leads/<int:pk>/', api.lead_detail_api, name='lead_detail'),
     path('leads/<int:pk>/status/', api.lead_status_api, name='lead_status'),
+    path('leads/<int:pk>/dispute/', api.lead_dispute_api, name='lead_dispute'),
     path('analytics/', api.analytics_api, name='analytics'),
     path('billing/', api.billing_api, name='billing'),
 ]

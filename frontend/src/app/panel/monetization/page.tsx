@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 /* Super Admin: monetizatsiya amallari (bizness.md 13.2). Har bir amal backend servisi orqali
    audit logga yoziladi; bu sahifa hech qanday summani o'zi hisoblamaydi — faqat API'dan. */
 
-type Tab = 'deposits' | 'partners' | 'events';
+type Tab = 'deposits' | 'fraud' | 'partners' | 'events';
 
 type Deposit = { id: number; center: { id: number; name: string }; amount: string; status: string; screenshot: string | null; created_at: string; admin_note: string };
 type Program = { id: number; center: string; code: string; status: string; commission_percent: string; signups: number; paying_students: number };
@@ -94,7 +94,7 @@ export default function PanelMonetizationPage() {
     <PanelShell>
       <PageHeader title="Monetizatsiya" description="Reklama depozitlari, hamkor komissiyalari va Mock tadbirlar moliyasi." />
       <div className="mb-6 flex flex-wrap gap-1">
-        {([['deposits', 'Ads depozitlar'], ['partners', 'Hamkorlar'], ['events', 'Mock tadbirlar']] as [Tab, string][]).map(([k, l]) => (
+        {([['deposits', 'Ads depozitlar'], ['fraud', "Ads fraud & e'tirozlar"], ['partners', 'Hamkorlar'], ['events', 'Mock tadbirlar']] as [Tab, string][]).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === k ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:bg-white/5'}`}>
             {l}
@@ -103,6 +103,7 @@ export default function PanelMonetizationPage() {
       </div>
 
       {tab === 'deposits' && <DepositsTab open={open} reloadKey={reloadKey} />}
+      {tab === 'fraud' && <FraudTab open={open} reloadKey={reloadKey} />}
       {tab === 'partners' && <PartnersTab open={open} reloadKey={reloadKey} />}
       {tab === 'events' && <EventsTab open={open} reloadKey={reloadKey} />}
 
@@ -193,6 +194,93 @@ function DepositsTab({ open, reloadKey }: TabProps) {
         </div>
       )}
     </Section>
+  );
+}
+
+type FraudRow = {
+  campaign_id: number; title: string; impressions: number; clicks: number; ctr: number | null;
+  invalid_clicks: number; invalid_click_share: number | null; refunds: number; flags: string[];
+};
+type Dispute = { id: number; center: string; campaign: string; lead_id: number; lead_status: string; reason: string; status: string; admin_note: string; created_at: string };
+const FLAG_LABEL: Record<string, string> = { high_ctr: 'CTR juda yuqori', clicks_without_impression: "Ko'rsatilmagan bosishlar" };
+
+function FraudTab({ open, reloadKey }: TabProps) {
+  const [days, setDays] = useState(7);
+  const fraud = useLoad<{ window_days: number; thresholds: { ctr: number; invalid_click_share: number }; campaigns: FraudRow[]; open_disputes: number }>(
+    `/api/v1/ads-admin/fraud/?days=${days}`, reloadKey);
+  const [status, setStatus] = useState('open');
+  const disputes = useLoad<{ disputes: Dispute[] }>(`/api/v1/ads-admin/disputes/?status=${status}`, reloadKey);
+  return (
+    <>
+      <Section title="Lid e'tirozlari" actions={
+        <div className="flex gap-1">
+          {['open', 'accepted', 'rejected'].map((s) => (
+            <button key={s} onClick={() => setStatus(s)}
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+          ))}
+        </div>
+      }>
+        {!disputes ? <Empty text="Yuklanmoqda…" /> : disputes.disputes.length === 0 ? <Empty text="E'tiroz yo'q." /> : (
+          <div className="divide-y divide-white/10">
+            {disputes.disputes.map((d) => (
+              <div key={d.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{d.center} · {d.campaign} · lid #{d.lead_id}</div>
+                  <div className="text-slate-300">{d.reason}</div>
+                  <div className="text-slate-500">{fmt(d.created_at)}{d.admin_note && ` · ${d.admin_note}`}</div>
+                </div>
+                {d.status === 'open' && (
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => open({
+                      title: "E'tirozni qabul qilish", description: "Lid uchun yechilgan pul advertiser hamyoniga qaytariladi, lid INVALID bo'ladi.",
+                      field: { key: 'note', label: 'Izoh' },
+                      run: (v) => post(`/api/v1/ads-admin/disputes/${d.id}/accept/`, { note: v.note || '' }),
+                    })}>Qabul (pulni qaytarish)</Button>
+                    <Button size="sm" variant="destructive" onClick={() => open({
+                      title: 'Rad etish', field: { key: 'note', label: "Sabab (advertiserga ko'rinadi)", required: true },
+                      run: (v) => post(`/api/v1/ads-admin/disputes/${d.id}/reject/`, { note: v.note }),
+                    })}>Rad etish</Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Section title="Shubhali kampaniyalar" actions={
+        <div className="flex gap-1">
+          {[7, 30].map((n) => (
+            <button key={n} onClick={() => setDays(n)}
+              className={`rounded-md px-2.5 py-1 text-xs ${days === n ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{n} kun</button>
+          ))}
+        </div>
+      }>
+        {!fraud ? <Empty text="Yuklanmoqda…" /> : fraud.campaigns.length === 0 ? <Empty text="Bu davrda reklama hodisasi yo'q." /> : (
+          <div className="overflow-x-auto p-4">
+            <p className="mb-3 text-xs text-slate-400">
+              Belgi: CTR &gt; {fraud.thresholds.ctr}% yoki ko&apos;rsatilmagan reklamaga bosishlar &gt; {fraud.thresholds.invalid_click_share}%.
+              Ko&apos;rsatilmagan bosishlar va markaz egasining o&apos;z trafigi uchun pul yechilmaydi.
+            </p>
+            <table className="w-full text-sm">
+              <thead className="text-left text-slate-400">
+                <tr><th className="py-2">Kampaniya</th><th>Ko&apos;rsatish</th><th>Bosish</th><th>CTR</th><th>Ko&apos;rsatilmagan bosish</th><th>Refund</th><th>Signal</th></tr>
+              </thead>
+              <tbody>
+                {fraud.campaigns.map((r) => (
+                  <tr key={r.campaign_id} className="border-t border-white/10">
+                    <td className="py-2">{r.title || `#${r.campaign_id}`}</td>
+                    <td>{r.impressions}</td><td>{r.clicks}</td><td>{r.ctr ?? 'N/A'}{r.ctr !== null ? '%' : ''}</td>
+                    <td>{r.invalid_clicks}{r.invalid_click_share !== null ? ` (${r.invalid_click_share}%)` : ''}</td>
+                    <td>{r.refunds}</td>
+                    <td>{r.flags.length ? r.flags.map((f) => <Badge key={f} variant="destructive" className="mr-1">{FLAG_LABEL[f] || f}</Badge>) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
+    </>
   );
 }
 

@@ -173,8 +173,10 @@ def track_event(campaign: EduCenterCampaign, event: str, user_id: int) -> bool:
 def _bill_event(campaign, event, ad_event, user_id, day):
     """Hodisa hisoblandi — endi billing. Bosish faqat shu kuni shu foydalanuvchiga
     ko'rsatish bo'lgan bo'lsa valid (ko'rsatilmagan reklamani 'bosish' — bot/soxta so'rov)."""
-    from b2b_ads.billing import charge
+    from b2b_ads.billing import charge, is_self_traffic
     from b2b_ads.models import AdEvent
+    if is_self_traffic(campaign, user_id):
+        return
     if event == 'click' and not AdEvent.objects.filter(
             campaign_id=campaign.pk, user_id=user_id, event='impression', day=day).exists():
         return
@@ -338,8 +340,9 @@ def submit_lead(
         if is_duplicate:
             StudentLeadSubmission.objects.filter(pk=lead.pk).update(status='DUPLICATE')
         else:
-            from b2b_ads.billing import charge
-            charge(campaign, 'lead', f'lead:{lead.pk}')
+            from b2b_ads.billing import charge, is_self_traffic
+            if not is_self_traffic(campaign, locked.user_id):
+                charge(campaign, 'lead', f'lead:{lead.pk}')
 
         from core import background
         lead_id = lead.id
