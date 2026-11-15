@@ -163,6 +163,16 @@ async function refreshAccessToken(): Promise<string | null> {
 
 /** JSON API call to the Django backend, attaching the JWT and retrying once on a 401
  * after a token refresh — see accounts/api.py for why this is JWT, not the session cookie. */
+/* Server panel MFA tasdig'i eskirgan (12 soat) yoki yo'q: panel sahifasini qayta yuklaymiz —
+   PanelShell /api/panel/mfa/status/ ni qayta so'raydi va MFA kod ekranini ko'rsatadi. */
+function handleMfaRequired(status: number, body: Record<string, unknown>) {
+  if (status !== 403 || body?.code !== 'MFA_REQUIRED' || typeof window === 'undefined') return;
+  if (window.location.pathname.startsWith('/panel') && !sessionStorage.getItem('ilm_mfa_reload')) {
+    sessionStorage.setItem('ilm_mfa_reload', '1');
+    window.location.reload();
+  }
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   let { access } = useAuthStore.getState();
   if (!access && typeof window !== 'undefined') {
@@ -212,6 +222,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    handleMfaRequired(res.status, body);
     throw new ApiError(res.status, httpErrorMessage(res, body), body);
   }
   return res.json() as Promise<T>;

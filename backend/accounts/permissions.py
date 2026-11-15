@@ -116,12 +116,41 @@ class IsTeacher(BasePermission):
         return bool(profile and (profile.is_teacher or profile.is_superadmin))
 
 
-class IsSuperAdmin(BasePermission):
+class IsSuperAdminNoMFA(BasePermission):
+    """Faqat rol tekshiruvi. FAQAT panel MFA endpointlari uchun (status/enroll/verify/lock):
+    ular MFA'dan oldin chaqiriladi, aks holda admin MFA'ni o'ta olmay qulflanadi."""
     message = "Faqat administrator uchun."
 
     def has_permission(self, request, view):
         profile = _profile(request.user)
         return bool(profile and profile.is_superadmin)
+
+
+def _panel_mfa_required():
+    import sys
+    from django.conf import settings
+    is_test_run = len(sys.argv) > 1 and sys.argv[1] == 'test'
+    return bool(getattr(settings, 'ADMIN_MFA_REQUIRED', not is_test_run))
+
+
+class IsSuperAdmin(IsSuperAdminNoMFA):
+    """Superadmin + server tomonda tasdiqlangan panel MFA (12 soat).
+
+    Panel MFA ilgari faqat Next.js'da (PanelShell) tekshirilardi: o'g'irlangan JWT bilan
+    API'ga to'g'ridan-to'g'ri murojaat qilib istalgan admin amalini bajarish mumkin edi.
+    AdminMFAMiddleware (`/admin/`) bilan bir xil qoida: testlarda va
+    ADMIN_MFA_REQUIRED=False bo'lsa talab qilinmaydi."""
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        if not _panel_mfa_required():
+            return True
+        from .admin_mfa import is_panel_mfa_verified
+        if is_panel_mfa_verified(request.user):
+            return True
+        from rest_framework.exceptions import PermissionDenied
+        raise PermissionDenied({'detail': "Bu amal uchun panel MFA tasdig'i kerak.", 'code': 'MFA_REQUIRED'})
 
 
 class IsChannelSubscribed(BasePermission):
@@ -154,21 +183,5 @@ class IsChannelSubscribed(BasePermission):
         return is_subscribed(profile.telegram_id)
 
 
-class IsSuperAdminWithMFA(IsSuperAdmin):
-    """Pul harakati qiladigan admin amallari uchun: superadmin + server tomonda tasdiqlangan
-    panel MFA (12 soat). Panel MFA ilgari faqat frontendda tekshirilardi — o'g'irlangan JWT
-    bilan to'g'ridan-to'g'ri API'ga murojaat qilib depozit tasdiqlash mumkin bo'lmasin.
-    Testlarda (`manage.py test`) va ADMIN_MFA_REQUIRED=False bo'lsa talab qilinmaydi —
-    AdminMFAMiddleware bilan bir xil qoida."""
-    message = "Bu amal uchun panel MFA tasdig'i kerak."
-
-    def has_permission(self, request, view):
-        if not super().has_permission(request, view):
-            return False
-        import sys
-        from django.conf import settings
-        is_test_run = len(sys.argv) > 1 and sys.argv[1] == 'test'
-        if not bool(getattr(settings, 'ADMIN_MFA_REQUIRED', not is_test_run)):
-            return True
-        from .admin_mfa import is_panel_mfa_verified
-        return is_panel_mfa_verified(request.user)
+# Eski nom (pul endpointlari shu nom bilan import qiladi) — endi IsSuperAdmin bilan bir xil.
+IsSuperAdminWithMFA = IsSuperAdmin

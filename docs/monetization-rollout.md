@@ -39,8 +39,11 @@ Har bosqichdan keyin kamida bir hafta KPI va xatolarni (Sentry, Telegram alert) 
 
 ## Monitoring
 
-- Pul endpointlari (`/api/v1/ads-admin/`, `/api/v1/partners/admin/`, `/api/mock-events/`)
-  server tomonda panel MFA talab qiladi; 403 ko'payishi — MFA muddati tugagan admin.
+- Barcha superadmin API'lari (`IsSuperAdmin`: `/api/panel/`, `/api/v1/ads-admin/`,
+  `/api/v1/partners/admin/`, `/api/mock-events/`, `/api/analytics/growth|business/`) server
+  tomonda panel MFA talab qiladi (12 soat). Javob: 403 `{"code": "MFA_REQUIRED"}`; panel
+  sahifasi o'zi MFA ekraniga qaytadi. Admin JWT bilan panel API'ni chaqiradigan skript
+  bo'lsa, u endi ishlamaydi.
 - Sentry: `b2b_ads.services` dagi "Ads charge xatosi" va `mockevents.signals` dagi
   "Sovrin ledgerga yozilmadi" loglari — har biri qo'lda tekshirilishi kerak.
 - Hamyon balansi manfiy bo'la olmaydi (DB constraint); constraint xatosi Sentry'da chiqsa —

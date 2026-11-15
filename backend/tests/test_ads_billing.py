@@ -188,3 +188,27 @@ class MoneyAdminMFATests(TestCase):
             self.assertEqual(c.get('/api/mock-events/').status_code, 403)
         with override_settings(ADMIN_MFA_REQUIRED=False):
             self.assertEqual(c.get('/api/v1/ads-admin/deposits/').status_code, 200)
+
+
+class PanelMFAEnforcementTests(TestCase):
+    """Barcha superadmin API'lari server tomonda panel MFA talab qiladi; MFA endpointlarining
+    o'zi esa MFA'siz ochiq (aks holda admin MFA'ni o'ta olmay qulflanadi)."""
+
+    def test_panel_api_requires_mfa_and_mfa_endpoints_stay_open(self):
+        from django.test import override_settings
+        from django.utils import timezone
+        from accounts.models import AdminMFADevice
+        admin, _ = make_user('boss3', role='superadmin')
+        c = client_for(admin)
+        with override_settings(ADMIN_MFA_REQUIRED=True):
+            r = c.get('/api/panel/advertisers/')
+            self.assertEqual(r.status_code, 403)
+            self.assertEqual(r.json().get('code'), 'MFA_REQUIRED')
+            self.assertEqual(c.get('/api/analytics/business/').status_code, 403)
+            self.assertNotEqual(c.get('/api/panel/mfa/status/').status_code, 403)
+            AdminMFADevice.objects.update_or_create(
+                user=admin, defaults={'secret': 'x', 'is_confirmed': True, 'last_verified_at': timezone.now()})
+            self.assertEqual(c.get('/api/panel/advertisers/').status_code, 200)
+            AdminMFADevice.objects.filter(user=admin).update(
+                last_verified_at=timezone.now() - timezone.timedelta(hours=13))
+            self.assertEqual(c.get('/api/panel/advertisers/').status_code, 403)  # 12 soatdan eski

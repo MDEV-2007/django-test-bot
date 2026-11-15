@@ -244,6 +244,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         secret: data.secret,
         otpauth_uri: data.otpauth_uri,
       });
+      // Server MFA talab qilib sahifani qayta yuklagan bo'lsa (api-client) — bayroqni tozalaymiz.
+      if (data.verified) sessionStorage.removeItem('ilm_mfa_reload');
       if (reset) {
         toast.info('Yangi QR kod va maxfiy kalit yaratildi');
       }
@@ -307,6 +309,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         );
         setCode('');
         setMfa((prev) => ({ ...prev, verified: true, recovery_codes: undefined }));
+        sessionStorage.removeItem('ilm_mfa_reload');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Kod noto'g'ri yoki muddati o'tgan.";
