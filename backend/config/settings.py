@@ -148,6 +148,14 @@ GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
 # 404 qaytaradi (bu esa noto'g'ri kalitga o'xshab ko'rinadi). `.env` dagi GROQ_MODEL uni
 # bekor qiladi.
 GROQ_MODEL = os.environ.get('GROQ_MODEL', 'qwen/qwen3.8-27b')
+# GROQ_MODEL topilmasa (404 model_not_found / 400 model_decommissioned) ketma-ket
+# sinaladigan zaxira modellar. O'lik model keshda eslab qolinadi, shuning uchun har bir
+# so'rov endi avval 404 olib, keyin qayta urinmaydi.
+GROQ_FALLBACK_MODELS = [
+    m.strip() for m in os.environ.get(
+        'GROQ_FALLBACK_MODELS', 'qwen/qwen3.8-27b,openai/gpt-oss-120b'
+    ).split(',') if m.strip()
+]
 
 # Lokal Ollama zaxira (ixtiyoriy): Groq kaliti yo'q yoki limitga urilganda AI
 # funksiyalari (mentor chat, test feedback, xato izohlari) shu lokal server

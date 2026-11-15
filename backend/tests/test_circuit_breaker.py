@@ -8,6 +8,7 @@ into ~20s of dead wait per page, and with the Ollama fallback behind it up to 80
 A circuit breaker fixes this: the first network-level failure short-circuits subsequent
 calls for a cooldown, so callers drop onto their rule-based fallback immediately.
 """
+import io
 from unittest.mock import patch
 
 import requests
@@ -57,6 +58,78 @@ class AIClientBreakerTests(TestCase):
         connect, read = post.call_args.kwargs['timeout']
         self.assertLessEqual(connect, 5)
         self.assertEqual(read, 20)
+
+
+def _http_response(status, body=''):
+    response = requests.Response()
+    response.status_code = status
+    response._content = body.encode()
+    response.raw = io.BytesIO(b'')  # `with resp:` closes raw on exit
+    return response
+
+
+def _ok_response(content='ok'):
+    response = _http_response(200, '{"choices": [{"message": {"content": "%s"}}]}' % content)
+    return response
+
+
+@override_settings(GROQ_API_KEY='test-key', OLLAMA_API_URL='',
+                   GROQ_MODEL='qwen/qwen3.6-27b',
+                   GROQ_FALLBACK_MODELS=['qwen/qwen3.8-27b', 'openai/gpt-oss-120b'])
+class GroqModelFallbackTests(TestCase):
+    """Prod: `.env` had GROQ_MODEL=qwen/qwen3.6-27b, which Groq does not serve. Every
+    request paid a 404 round-trip before the fallback, doubling latency and burning the
+    fallback model's rate limit (404 followed by 429 in the logs)."""
+
+    not_found = '{"error":{"code":"model_not_found"}}'
+
+    def setUp(self):
+        cache.clear()
+
+    def _models(self, post):
+        return [c.kwargs['json']['model'] for c in post.call_args_list]
+
+    def test_missing_model_falls_back_and_is_remembered(self):
+        responses = [_http_response(404, self.not_found), _ok_response('a'), _ok_response('b')]
+        with patch('core.ai_client.requests.post', side_effect=responses) as post:
+            first = ai_client.ask_groq([{'role': 'user', 'content': 'x'}])
+            second = ai_client.ask_groq([{'role': 'user', 'content': 'y'}])
+
+        self.assertEqual(first, 'a')
+        self.assertEqual(second, 'b')
+        self.assertEqual(self._models(post),
+                         ['qwen/qwen3.6-27b', 'qwen/qwen3.8-27b', 'qwen/qwen3.8-27b'],
+                         "the dead model must not be requested again")
+
+    def test_walks_whole_fallback_chain(self):
+        responses = [_http_response(404, self.not_found),
+                     _http_response(400, '{"error":{"code":"model_decommissioned"}}'),
+                     _ok_response('c')]
+        with patch('core.ai_client.requests.post', side_effect=responses) as post:
+            self.assertEqual(ai_client.ask_groq([{'role': 'user', 'content': 'x'}]), 'c')
+        self.assertEqual(self._models(post),
+                         ['qwen/qwen3.6-27b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b'])
+
+    def test_rate_limit_is_reported_and_does_not_mark_model_dead(self):
+        errors = []
+        with patch('core.ai_client.requests.post',
+                   return_value=_http_response(429, 'rate limited')) as post:
+            result = ai_client.ask_groq([{'role': 'user', 'content': 'x'}],
+                                        on_error=lambda *a: errors.append(a))
+        self.assertIsNone(result)
+        self.assertEqual(post.call_count, 1)
+        self.assertEqual(errors, [('groq', 429, 'rate limited')])
+        self.assertFalse(ai_client._is_model_dead('qwen/qwen3.6-27b'))
+
+    def test_stream_falls_back_on_missing_model(self):
+        stream_ok = _http_response(200)
+        stream_ok.iter_lines = lambda **kw: iter(
+            ['data: {"choices":[{"delta":{"content":"salom"}}]}', 'data: [DONE]'])
+        with patch('core.ai_client.requests.post',
+                   side_effect=[_http_response(404, self.not_found), stream_ok]) as post:
+            out = ''.join(ai_client.ask_groq_stream([{'role': 'user', 'content': 'x'}]))
+        self.assertEqual(out, 'salom')
+        self.assertEqual(self._models(post), ['qwen/qwen3.6-27b', 'qwen/qwen3.8-27b'])
 
 
 class TelegramBreakerTests(TestCase):
