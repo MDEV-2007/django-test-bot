@@ -102,3 +102,48 @@ def dispute_resolve_api(request, pk, action):
     except BillingError as e:
         return _err(e)
     return Response({'id': d.pk, 'status': d.status})
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsSuperAdmin])
+def pricing_api(request):
+    """Versiyalangan reklama narxlari. Yangi narx = yangi qator (eskisi tahrirlanmaydi);
+    yuborilgan kampaniyalar o'z snapshot narxida qoladi."""
+    from decimal import Decimal, InvalidOperation
+    from .models import AdPricing
+    if request.method == 'POST':
+        model = str(request.data.get('billing_model') or '')
+        if model not in dict(AdPricing.MODEL_CHOICES):
+            return Response({'error': "Model: cpm, cpc yoki cpl."}, status=400)
+        try:
+            price = Decimal(str(request.data.get('price'))).quantize(Decimal('0.01'))
+            min_budget = Decimal(str(request.data.get('min_campaign_budget') or 0)).quantize(Decimal('0.01'))
+        except (InvalidOperation, TypeError):
+            return Response({'error': "Summa noto'g'ri."}, status=400)
+        if price <= 0 or min_budget < 0:
+            return Response({'error': "Narx musbat, minimal budjet manfiy emas bo'lsin."}, status=400)
+        p = AdPricing.objects.create(
+            billing_model=model, price=price, min_campaign_budget=min_budget,
+            region=str(request.data.get('region') or '').strip()[:100],
+            note=str(request.data.get('note') or '').strip()[:255], created_by=request.user)
+        billing._audit(request.user, 'create', p, {'price': str(price), 'min_budget': str(min_budget)})
+        return Response({'id': p.pk}, status=201)
+    rows = AdPricing.objects.select_related('created_by').order_by('-valid_from')[:100]
+    return Response({'pricing': [{
+        'id': p.pk, 'billing_model': p.billing_model, 'price': str(p.price),
+        'min_campaign_budget': str(p.min_campaign_budget), 'region': p.region, 'note': p.note,
+        'is_active': p.is_active, 'valid_from': p.valid_from.isoformat(),
+        'campaigns': p.campaigns.count(),
+    } for p in rows]})
+
+
+@api_view(['POST'])
+@permission_classes([IsSuperAdmin])
+def pricing_deactivate_api(request, pk):
+    from .models import AdPricing
+    p = get_object_or_404(AdPricing, pk=pk)
+    if p.is_active:
+        p.is_active = False
+        p.save(update_fields=['is_active'])
+        billing._audit(request.user, 'update', p, {'is_active': False})
+    return Response({'id': p.pk, 'is_active': p.is_active})

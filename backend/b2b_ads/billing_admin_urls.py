@@ -10,4 +10,6 @@ urlpatterns = [
     path('fraud/', api.fraud_api, name='ads_admin_fraud'),
     path('disputes/', api.disputes_api, name='ads_admin_disputes'),
     path('disputes/<int:pk>/<str:action>/', api.dispute_resolve_api, name='ads_admin_dispute_resolve'),
+    path('pricing/', api.pricing_api, name='ads_admin_pricing'),
+    path('pricing/<int:pk>/deactivate/', api.pricing_deactivate_api, name='ads_admin_pricing_deactivate'),
 ]

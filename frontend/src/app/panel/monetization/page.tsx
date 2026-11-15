@@ -63,6 +63,42 @@ function Section({ title, children, actions }: { title: string; children: React.
 
 const Empty = ({ text }: { text: string }) => <p className="p-4 text-sm text-slate-400">{text}</p>;
 
+type FormField = { key: string; label: string; type?: string; options?: { value: string; label: string }[]; required?: boolean };
+
+function InlineForm({ fields, submitLabel, onSubmit }: {
+  fields: FormField[]; submitLabel: string; onSubmit: (v: Record<string, string>) => Promise<unknown>;
+}) {
+  const [v, setV] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const ready = fields.every((f) => !f.required || (v[f.key] || '').trim());
+  return (
+    <form className="flex flex-wrap items-end gap-2 p-4" onSubmit={async (e) => {
+      e.preventDefault();
+      setBusy(true);
+      try { await onSubmit(v); setV({}); toast.success('Saqlandi'); }
+      catch (err) { toast.error(err instanceof Error ? err.message : 'Saqlanmadi'); }
+      finally { setBusy(false); }
+    }}>
+      {fields.map((f) => (
+        <label key={f.key} className="space-y-1 text-xs">
+          <span className="text-slate-400">{f.label}{f.required ? ' *' : ''}</span>
+          {f.options ? (
+            <select className="block w-36 rounded-md border border-white/10 bg-transparent p-2 text-sm" value={v[f.key] ?? ''}
+              onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))}>
+              <option value="">—</option>
+              {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          ) : (
+            <input className="block w-40 rounded-md border border-white/10 bg-transparent p-2 text-sm" type={f.type || 'text'}
+              value={v[f.key] ?? ''} onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))} />
+          )}
+        </label>
+      ))}
+      <Button size="sm" type="submit" disabled={busy || !ready}>{busy ? '…' : submitLabel}</Button>
+    </form>
+  );
+}
+
 export default function PanelMonetizationPage() {
   const [tab, setTab] = useState<Tab>('deposits');
   // Menyudagi `?tab=` havolalari (PanelShell) to'g'ri tabni ochadi.
@@ -161,10 +197,52 @@ function useLoad<T>(url: string, reloadKey: number) {
   return data;
 }
 
+type Pricing = { id: number; billing_model: string; price: string; min_campaign_budget: string; region: string; note: string; is_active: boolean; valid_from: string; campaigns: number };
+
+function PricingSection({ open, reloadKey }: TabProps) {
+  const [k, setK] = useState(0);
+  const data = useLoad<{ pricing: Pricing[] }>('/api/v1/ads-admin/pricing/', reloadKey + k);
+  return (
+    <Section title="Reklama narxlari (versiyalar)">
+      <p className="px-4 pt-3 text-xs text-slate-400">
+        Yangi narx — yangi versiya; eskisi tahrirlanmaydi. Yuborilgan kampaniyalar o&apos;z narxida qoladi.
+        Pullik billing ishlashi uchun Funksiyalar sahifasida ads_cpm/cpc/cpl bayrog&apos;ini ham yoqing.
+      </p>
+      <InlineForm submitLabel="Narx qo'shish" fields={[
+        { key: 'billing_model', label: 'Model', required: true, options: [{ value: 'cpm', label: 'CPM (1000 ko\'rsatish)' }, { value: 'cpc', label: 'CPC (bosish)' }, { value: 'cpl', label: 'CPL (lid)' }] },
+        { key: 'price', label: "Narx (so'm)", type: 'number', required: true },
+        { key: 'min_campaign_budget', label: "Minimal budjet (so'm)", type: 'number' },
+        { key: 'region', label: "Hudud (bo'sh = hammasi)" },
+        { key: 'note', label: 'Izoh' },
+      ]} onSubmit={async (v) => { await post('/api/v1/ads-admin/pricing/', v); setK((x) => x + 1); }} />
+      {!data ? <Empty text="Yuklanmoqda…" /> : data.pricing.length === 0 ? <Empty text="Narx kiritilmagan." /> : (
+        <div className="divide-y divide-white/10">
+          {data.pricing.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
+              <div className="min-w-0 flex-1">
+                <span className="font-semibold">{p.billing_model.toUpperCase()} — {som(p.price)}</span>
+                <span className="text-slate-400"> · min {som(p.min_campaign_budget)} · {p.region || 'barcha hududlar'} · {fmt(p.valid_from)} · {p.campaigns} kampaniya{p.note && ` · ${p.note}`}</span>
+              </div>
+              {p.is_active ? (
+                <Button size="sm" variant="outline" onClick={() => open({
+                  title: 'Narxni o\'chirish', description: "Yangi kampaniyalar bu narxni ololmaydi; mavjudlari o'z narxida qoladi.",
+                  run: () => post(`/api/v1/ads-admin/pricing/${p.id}/deactivate/`),
+                })}>O&apos;chirish</Button>
+              ) : <Badge variant="outline">o&apos;chiq</Badge>}
+            </div>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
 function DepositsTab({ open, reloadKey }: TabProps) {
   const [status, setStatus] = useState('pending');
   const data = useLoad<{ deposits: Deposit[] }>(`/api/v1/ads-admin/deposits/?status=${status}`, reloadKey);
   return (
+    <>
+    <PricingSection open={open} reloadKey={reloadKey} />
     <Section title="Reklama hamyonini to'ldirish so'rovlari" actions={
       <div className="flex gap-1">
         {['pending', 'approved', 'rejected'].map((s) => (
@@ -199,6 +277,7 @@ function DepositsTab({ open, reloadKey }: TabProps) {
         </div>
       )}
     </Section>
+    </>
   );
 }
 
@@ -369,7 +448,8 @@ const REPORT_ROWS: [string, string, boolean][] = [
 
 function EventsTab({ open, reloadKey }: TabProps) {
   const events = useLoad<{ events: EventRow[] }>('/api/mock-events/', reloadKey);
-  const organizers = useLoad<{ organizers: (Option & { status: string })[] }>('/api/mock-events/organizers/', reloadKey);
+  const [orgKey, setOrgKey] = useState(0);
+  const organizers = useLoad<{ organizers: (Option & { status: string })[] }>('/api/mock-events/organizers/', reloadKey + orgKey);
   const centers = useLoad<{ advertisers: Option[] }>('/api/panel/advertisers/?status=approved', reloadKey);
   const [selected, setSelected] = useState<number | null>(null);
   const [report, setReport] = useState<Report | null>(null);
@@ -387,6 +467,19 @@ function EventsTab({ open, reloadKey }: TabProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="lg:col-span-2">
+        <Section title="Tashkilotchilar">
+          <p className="px-4 pt-3 text-xs text-slate-400">
+            {(organizers?.organizers || []).map((o) => o.name).join(', ') || "Hali tashkilotchi yo'q."}
+          </p>
+          <InlineForm submitLabel="Tashkilotchi qo'shish" fields={[
+            { key: 'name', label: 'Nomi', required: true },
+            { key: 'owner_username', label: 'Egasi (login)', required: true },
+            { key: 'default_share_percent', label: 'Ulush %', type: 'number' },
+            { key: 'contract_ref', label: 'Shartnoma №' },
+          ]} onSubmit={async (v) => { await post('/api/mock-events/organizers/', v); setOrgKey((x) => x + 1); }} />
+        </Section>
+      </div>
       <Section title="Jonli Mock tadbirlar">
         {!events ? <Empty text="Yuklanmoqda…" /> : events.events.length === 0 ? <Empty text="Jonli mock yo'q." /> : (
           <div className="divide-y divide-white/10">

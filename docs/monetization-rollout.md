@@ -21,9 +21,9 @@ Har bosqichdan keyin kamida bir hafta KPI va xatolarni (Sentry, Telegram alert) 
 
 | # | Flag(lar) | Oldindan | Tekshiriladigan KPI |
 |---|---|---|---|
-| 1 | `mock_credit_system_enabled`, `pro_max_enabled` | PRO MAX narxini admin'da tasdiqlang | Faol PRO MAX, kredit ishlatilishi |
-| 2 | `organizer_platform_enabled` | Tashkilotchi Django admin'da yaratilgan va tasdiqlangan | Mock sof natija, refundlar |
-| 3 | `ads_cpl_enabled` (keyin `ads_cpc_enabled`, `ads_cpm_enabled`) | Django admin → Reklama narxlari: narx va minimal budjet | Reklama tushumi, noto'g'ri hodisalar ulushi |
+| 1 | `mock_credit_system_enabled`, `pro_max_enabled` | PRO MAX narxini Panel → Tariflar'da tasdiqlang | Faol PRO MAX, kredit ishlatilishi |
+| 2 | `organizer_platform_enabled` | Panel → Monetizatsiya → Mock tadbirlar → Tashkilotchi qo'shish | Mock sof natija, refundlar |
+| 3 | `ads_cpl_enabled` (keyin `ads_cpc_enabled`, `ads_cpm_enabled`) | Panel → Monetizatsiya → Ads depozitlar → Reklama narxlari | Reklama tushumi, noto'g'ri hodisalar ulushi |
 | 4 | `partner_program_enabled` | Hamkor shartnomasi, komissiya foizi | Hamkor komissiyalari |
 | 5 | `b2b_insights_enabled` | Faol o'quvchilar soni guruh chegarasidan (AUDIENCE_MIN_BUCKET) katta | — |
 

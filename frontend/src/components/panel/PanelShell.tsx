@@ -64,7 +64,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   ] },
   { label: 'Premium va tariflar', items: [
     { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent, tone: 'cyan' },
-    { href: '/admin/premium/subscriptionplan/', label: 'Tariflar (narxlar)', icon: TicketPercent, tone: 'gold' },
+    { href: '/panel/plans', label: 'Tariflar (narxlar)', icon: TicketPercent, tone: 'gold' },
   ] },
   { label: 'Tashkilotlar va hamkorlar', items: [
     { href: '/panel/monetization?tab=partners', label: 'Hamkorlik dasturi', icon: Users, tone: 'emerald' },

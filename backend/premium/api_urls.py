@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import api
+from . import admin_api, api
 
 app_name = 'premium_api'
 
@@ -14,4 +14,6 @@ urlpatterns = [
     path('payments/<int:payment_id>/', api.payment_status_api, name='payment_status'),
     path('payments/<int:payment_id>/screenshot/', api.PaymentScreenshotAPI.as_view(), name='payment_screenshot'),
     path('my-payments/', api.my_payments_api, name='my_payments'),
+    path('admin/plans/', admin_api.plans_admin_api, name='plans_admin'),
+    path('admin/plans/<int:pk>/', admin_api.plan_admin_update_api, name='plan_admin_update'),
 ]

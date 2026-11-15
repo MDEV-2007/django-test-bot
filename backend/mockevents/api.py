@@ -221,9 +221,30 @@ def organizer_event_report_api(request, pk):
     return Response(services.event_report(event))
 
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 @permission_classes([IsSuperAdmin])
 def organizer_list_api(request):
+    if request.method == 'POST':
+        from django.contrib.auth.models import User
+        name = str(request.data.get('name') or '').strip()
+        username = str(request.data.get('owner_username') or '').strip().lstrip('@')
+        if len(name) < 2:
+            return Response({'error': "Tashkilotchi nomini kiriting."}, status=400)
+        owner = User.objects.filter(username__iexact=username, is_active=True).first()
+        if owner is None:
+            return Response({'error': "Egasi (login) topilmadi."}, status=404)
+        try:
+            share = Decimal(str(request.data.get('default_share_percent') or 0))
+        except (InvalidOperation, TypeError):
+            return Response({'error': "Foiz noto'g'ri."}, status=400)
+        if not (0 <= share <= 100):
+            return Response({'error': "Foiz 0–100."}, status=400)
+        o = MockOrganizer.objects.create(name=name[:200], owner=owner, default_share_percent=share,
+                                         contact_phone=str(request.data.get('contact_phone') or '')[:30],
+                                         contract_ref=str(request.data.get('contract_ref') or '')[:100],
+                                         status='approved')
+        services._audit(request.user, 'create', o, {'owner': owner.username, 'share': str(share)})
+        return Response({'id': o.pk}, status=201)
     return Response({'organizers': [{
         'id': o.pk, 'name': o.name, 'status': o.status, 'default_share_percent': str(o.default_share_percent),
         'owner': o.owner.username,
