@@ -80,3 +80,6 @@ backend/tests_app/fixtures/pdf_imports/
 .backup_passphrase
 *.bak
 *.bak-*
+
+# Server-only nginx sites for other projects on the VPS
+deploy/docker/extra-sites/*.conf

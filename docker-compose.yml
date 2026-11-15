@@ -27,6 +27,9 @@ services:
     volumes:
       - ./deploy/docker/nginx.conf:/etc/nginx/templates/default.conf.template:ro
       - ./deploy/docker/app_routes.inc:/etc/nginx/conf.d/app_routes.inc:ro
+      # Shu serverdagi boshqa saytlar (gitignore'd *.conf). Papka sifatida mount qilinadi,
+      # shuning uchun fayl o'zgarsa `nginx -s reload` yetarli.
+      - ./deploy/docker/extra-sites:/etc/nginx/extra-sites:ro
       - media:/srv/media:ro
       - static:/srv/static:ro
       - certbot-www:/var/www/certbot
