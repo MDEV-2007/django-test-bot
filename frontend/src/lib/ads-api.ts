@@ -56,6 +56,9 @@ export type Campaign = {
   title: string;
   status: CampaignStatus;
   review_status: 'draft' | 'pending_review' | 'approved' | 'rejected';
+  billing_model?: '' | 'cpm' | 'cpc' | 'cpl';
+  budget_total?: string | null;
+  daily_budget?: string | null;
   review_note: string;
   is_active: boolean;
   objective: Objective;
@@ -176,6 +179,9 @@ export type CampaignInput = Partial<{
   logo_creative_id: number | null;
   video_creative_id: number | null;
   telegram_chat_id: string;
+  billing_model: '' | 'cpm' | 'cpc' | 'cpl';
+  budget_total: string | null;
+  daily_budget: string | null;
 }>;
 
 function qs(params: Record<string, string | number | undefined | null>) {

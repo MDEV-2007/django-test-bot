@@ -69,6 +69,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: '/panel/finance', label: 'Moliya & Tushum', icon: TrendingUp, tone: 'emerald' },
       { href: '/panel/payments', label: "To'lovlar", icon: CreditCard, tone: 'amber' },
+      { href: '/panel/monetization', label: 'Monetizatsiya', icon: TrendingUp, tone: 'gold' },
     ],
   },
   {

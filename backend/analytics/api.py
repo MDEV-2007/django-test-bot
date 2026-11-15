@@ -85,3 +85,12 @@ def growth_metrics_api(request):
     from .growth import growth_metrics
 
     return Response(growth_metrics())
+
+
+@api_view(['GET'])
+@permission_classes([IsSuperAdmin])
+def business_kpis_api(request):
+    """Super admin: Premium / Mock / Ads / B2B biznes KPI (bizness.md 18)."""
+    from .business import business_kpis
+
+    return Response(business_kpis())

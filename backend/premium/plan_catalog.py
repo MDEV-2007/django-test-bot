@@ -154,7 +154,6 @@ def sync_plans(update_existing=False):
             plan.features_list = features_list
             plan.monthly_mock_credits = spec.get('monthly_mock_credits', 0)
             plan.order = spec['order']
-            plan.is_active = True
             plan.save()
             updated.append(spec['name'])
 

@@ -46,6 +46,8 @@ type MockLobbyData = {
   price?: number;
   prize_description?: string;
   is_unlocked?: boolean;
+  can_use_mock_credit?: boolean;
+  sponsor_name?: string | null;
   is_started?: boolean;
   is_ended?: boolean;
   can_start?: boolean;
@@ -572,6 +574,12 @@ export default function MockLobbyPage() {
                     </div>
                   )}
 
+                  {data.sponsor_name && (
+                    <p className="text-xs text-muted-foreground">
+                      Homiy: <span className="font-semibold text-foreground">{data.sponsor_name}</span> (homiylik tadbiri)
+                    </p>
+                  )}
+
                   {/* Official Registration Ticket / Registration Form */}
                   {!data.has_completed && (
                     <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-card)]/95 p-4 sm:p-5 space-y-4">
@@ -694,6 +702,8 @@ export default function MockLobbyPage() {
                           >
                             {registering
                               ? "Ro'yxatdan o'tkazilmoqda..."
+                              : data.can_use_mock_credit
+                                ? "Ro'yxatdan o'tish (1 ta PRO MAX krediti sarflanadi)"
                               : data.is_premium && !data.is_unlocked && Number(data.price || 0) > 0
                                 ? `Ro'yxatdan o'tish va to'lovga o'tish (${Number(data.price).toLocaleString('uz-UZ')} so'm)`
                                 : "Rasmiy ro'yxatdan o'tish (Bepul)"}

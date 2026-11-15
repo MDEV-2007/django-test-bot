@@ -10,7 +10,7 @@ import { ErrorNote, Field, Panel, inputCls, textareaCls } from '@/components/ads
 import CreativePicker from '@/components/ads/CreativePicker';
 import AdPreview from '@/components/ads/AdPreview';
 import {
-  OBJECTIVE_LABEL, adsApi, type Audiences, type Campaign, type CampaignInput, type Creative, type Objective,
+  OBJECTIVE_LABEL, adsApi, type Audiences, type Campaign, type CampaignInput, type Creative, type Objective, type BillingData,
 } from '@/lib/ads-api';
 import { cn } from '@/lib/utils';
 import { useAds } from '@/components/ads/AdsShell';
@@ -33,7 +33,13 @@ type Form = {
   ends_at: string;
   max_leads: string;
   telegram_chat_id: string;
+  billing_model: '' | 'cpm' | 'cpc' | 'cpl';
+  budget_total: string;
+  daily_budget: string;
 };
+
+type Pricing = BillingData['pricing'];
+const MODEL_UNIT: Record<string, string> = { cpm: "1 000 ko'rsatish", cpc: 'bitta bosish', cpl: 'bitta lid' };
 
 const OBJECTIVE_HELP: Record<Objective, string> = {
   leads: "O'quvchilar bepul sinov darsiga ariza qoldiradi (rozilik bilan). Asosiy natija — lid.",
@@ -79,7 +85,15 @@ export default function CampaignWizard({ initial }: { initial?: Campaign }) {
     ends_at: toLocalInput(initial?.ends_at),
     max_leads: initial?.max_leads ? String(initial.max_leads) : '',
     telegram_chat_id: initial?.telegram_chat_id ?? center.telegram_chat_id ?? '',
+    billing_model: initial?.billing_model || '',
+    budget_total: initial?.budget_total ?? '',
+    daily_budget: initial?.daily_budget ?? '',
   });
+  // Billing faqat qoralama / rad etilgan kampaniyada o'zgaradi (backend qoidasi bilan bir xil).
+  const billingEditable = !initial || initial.review_status === 'draft' || initial.review_status === 'rejected';
+  const [pricing, setPricing] = useState<Pricing>([]);
+  useEffect(() => { adsApi.billing().then((b) => setPricing(b.pricing)).catch(() => setPricing([])); }, []);
+  const selectedPrice = pricing.find((p) => p.billing_model === form.billing_model);
 
   useEffect(() => {
     adsApi.audiences().then(setAud).catch(() => setAud(null));
@@ -114,9 +128,15 @@ export default function CampaignWizard({ initial }: { initial?: Campaign }) {
     if (form.starts_at && form.ends_at && new Date(form.ends_at) <= new Date(form.starts_at)) e[4] = "Tugash vaqti boshlanishdan keyin bo'lsin.";
     if (form.max_leads && (Number(form.max_leads) < 1 || !Number.isInteger(Number(form.max_leads)))) e[4] = "Lid limiti musbat butun son bo'lsin.";
     if (form.telegram_chat_id && !/^-?\d+$/.test(form.telegram_chat_id)) e[4] = 'Telegram chat ID faqat raqam.';
+    if (form.billing_model) {
+      const min = Number(pricing.find((p) => p.billing_model === form.billing_model)?.min_campaign_budget || 0);
+      if (!form.budget_total || Number(form.budget_total) <= 0) e[4] = 'Umumiy budjetni kiriting.';
+      else if (Number(form.budget_total) < min) e[4] = `Minimal budjet: ${min.toLocaleString('uz-UZ')} so'm.`;
+      else if (form.daily_budget && Number(form.daily_budget) > Number(form.budget_total)) e[4] = 'Kunlik limit umumiy budjetdan oshmasin.';
+    }
     return e;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, touched]);
+  }, [form, touched, pricing]);
 
   const payload = (): CampaignInput => ({
     objective: form.objective,
@@ -134,6 +154,11 @@ export default function CampaignWizard({ initial }: { initial?: Campaign }) {
     ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
     max_leads: form.max_leads ? Number(form.max_leads) : null,
     telegram_chat_id: form.telegram_chat_id.trim(),
+    ...(billingEditable ? {
+      billing_model: form.billing_model,
+      budget_total: form.billing_model ? form.budget_total : null,
+      daily_budget: form.billing_model && form.daily_budget ? form.daily_budget : null,
+    } : {}),
   });
 
   const save = async (submit: boolean) => {
@@ -296,9 +321,37 @@ export default function CampaignWizard({ initial }: { initial?: Campaign }) {
           {step === 4 && (
             <div className="space-y-5">
               <h2 className="text-[16px] font-semibold">Byudjet va muddat</h2>
-              <div className="rounded-lg bg-[var(--surface-hover)] px-4 py-3 text-[13px] text-[var(--text-secondary)]">
-                To&apos;lov tizimi hali ulanmagan — kunlik/umumiy pul byudjeti va CPC/CPM narxlash mavjud emas, hech qanday summa yechilmaydi. Byudjet lid limiti bilan cheklanadi: limitga yetganda kampaniya avtomatik to&apos;xtaydi.
-              </div>
+              {pricing.length === 0 ? (
+                <div className="rounded-lg bg-[var(--surface-hover)] px-4 py-3 text-[13px] text-[var(--text-secondary)]">
+                  Pullik billing hozircha yoqilmagan — hech qanday summa yechilmaydi. Byudjet lid limiti bilan cheklanadi: limitga yetganda kampaniya avtomatik to&apos;xtaydi.
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label="To'lov modeli" htmlFor="bm" hint={billingEditable ? "Bitta kampaniya — bitta model" : "Faqat qoralamada o'zgaradi"}>
+                    <select id="bm" className={inputCls} value={form.billing_model} disabled={!billingEditable}
+                      onChange={(e) => set('billing_model', e.target.value as Form['billing_model'])}>
+                      <option value="">Billingsiz (lid limiti)</option>
+                      {pricing.map((p) => (
+                        <option key={p.billing_model} value={p.billing_model}>
+                          {p.billing_model.toUpperCase()} — {Number(p.price).toLocaleString('uz-UZ')} so&apos;m / {MODEL_UNIT[p.billing_model]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  {form.billing_model && (
+                    <>
+                      <Field label="Umumiy budjet (so'm)" htmlFor="bt" hint={selectedPrice ? `Minimal: ${Number(selectedPrice.min_campaign_budget).toLocaleString('uz-UZ')} so'm` : undefined}>
+                        <input id="bt" type="number" min={1} className={inputCls} value={form.budget_total} disabled={!billingEditable}
+                          onChange={(e) => set('budget_total', e.target.value)} />
+                      </Field>
+                      <Field label="Kunlik limit (so'm)" htmlFor="db" hint="Bo'sh — kunlik cheksiz">
+                        <input id="db" type="number" min={1} className={inputCls} value={form.daily_budget} disabled={!billingEditable}
+                          onChange={(e) => set('daily_budget', e.target.value)} />
+                      </Field>
+                    </>
+                  )}
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Boshlanish" htmlFor="st" hint="Bo'sh — tasdiqlangandan so'ng darhol">
                   <input id="st" type="datetime-local" className={inputCls} value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} />
@@ -328,7 +381,10 @@ export default function CampaignWizard({ initial }: { initial?: Campaign }) {
                   <dt className="text-[var(--text-muted)]">Natija chegarasi</dt><dd>{form.max_score_threshold >= 100 ? "Cheklanmagan" : `${form.max_score_threshold}% gacha`}</dd>
                   <dt className="text-[var(--text-muted)]">Muddat</dt><dd>{form.starts_at ? form.starts_at.replace('T', ' ') : 'Tasdiqlangach'} — {form.ends_at ? form.ends_at.replace('T', ' ') : 'muddatsiz'}</dd>
                   <dt className="text-[var(--text-muted)]">Lid limiti</dt><dd>{form.max_leads || 'Cheklanmagan'}</dd>
-                  <dt className="text-[var(--text-muted)]">Narx</dt><dd>Billing yo&apos;q — pul yechilmaydi</dd>
+                  <dt className="text-[var(--text-muted)]">Narx</dt>
+                  <dd>{form.billing_model && selectedPrice
+                    ? `${form.billing_model.toUpperCase()} — ${Number(selectedPrice.price).toLocaleString('uz-UZ')} so'm / ${MODEL_UNIT[form.billing_model]} · budjet ${Number(form.budget_total || 0).toLocaleString('uz-UZ')} so'm`
+                    : "Billingsiz — pul yechilmaydi"}</dd>
                 </dl>
                 {(stepErrors[2] || stepErrors[4]) && (
                   <ErrorNote message={`Yuborishdan oldin to'ldiring: ${[stepErrors[2], stepErrors[4]].filter(Boolean).join(' ')}`} />

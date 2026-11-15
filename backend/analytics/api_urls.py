@@ -13,4 +13,5 @@ urlpatterns = [
     # O'sish analitikasi (biznes reja: faollik, qaytish, to'lov voronkasi)
     path('event/', api.track_event_api, name='track_event'),
     path('growth/', api.growth_metrics_api, name='growth_metrics'),
+    path('business/', api.business_kpis_api, name='business_kpis'),
 ]

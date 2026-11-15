@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api-client';
 import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
+import BusinessKpis from '@/components/panel/BusinessKpis';
 
 type GrowthData = {
   generated_at: string;
@@ -203,6 +204,8 @@ export default function GrowthPage() {
             </table>
           </div>
         </section>
+
+        <BusinessKpis />
       </div>
     </PanelShell>
   );

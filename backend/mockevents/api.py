@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from accounts.permissions import IsSuperAdmin
+from accounts.permissions import IsSuperAdminWithMFA as IsSuperAdmin
 from premium.entitlements import flag_enabled
 
 from . import services
@@ -37,7 +37,11 @@ def _err(exc):
 @api_view(['GET'])
 @permission_classes([IsSuperAdmin])
 def event_list_api(request):
-    qs = MockEvent.objects.select_related('test', 'organizer', 'settlement').order_by('-created_at')[:200]
+    # Eski jonli mocklar uchun tadbir qatori birinchi ko'rishda yaratiladi.
+    from tests_app.models import TestSet
+    for test in TestSet.objects.filter(is_live_mock=True, mock_event__isnull=True).order_by('-id')[:100]:
+        services.event_for_test(test)
+    qs = MockEvent.objects.select_related('test', 'organizer', 'settlement', 'sponsor').order_by('-created_at')[:200]
     return Response({'events': [_event_row(e) for e in qs]})
 
 
@@ -215,3 +219,12 @@ def organizer_event_report_api(request, pk):
     # Faqat o'z tadbiri — boshqa tashkilotchi tadbiri 404 (mavjudligini ham oshkor qilmaydi).
     event = get_object_or_404(MockEvent.objects.select_related('test'), pk=pk, organizer=org)
     return Response(services.event_report(event))
+
+
+@api_view(['GET'])
+@permission_classes([IsSuperAdmin])
+def organizer_list_api(request):
+    return Response({'organizers': [{
+        'id': o.pk, 'name': o.name, 'status': o.status, 'default_share_percent': str(o.default_share_percent),
+        'owner': o.owner.username,
+    } for o in MockOrganizer.objects.select_related('owner').order_by('name')]})

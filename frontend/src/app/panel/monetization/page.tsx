@@ -1,0 +1,398 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { apiFetch } from '@/lib/api-client';
+import PanelShell from '@/components/panel/PanelShell';
+import PageHeader from '@/components/panel/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+/* Super Admin: monetizatsiya amallari (bizness.md 13.2). Har bir amal backend servisi orqali
+   audit logga yoziladi; bu sahifa hech qanday summani o'zi hisoblamaydi — faqat API'dan. */
+
+type Tab = 'deposits' | 'partners' | 'events';
+
+type Deposit = { id: number; center: { id: number; name: string }; amount: string; status: string; screenshot: string | null; created_at: string; admin_note: string };
+type Program = { id: number; center: string; code: string; status: string; commission_percent: string; signups: number; paying_students: number };
+type Commission = { id: number; center: string; payment_id: number; base_amount: string; percent: string; amount: string; status: string; created_at: string };
+type EventRow = {
+  id: number; test_id: number; title: string; event_type: string; status: string; scheduled_at: string | null;
+  organizer: { id: number; name: string } | null; share_percent: string; share_approved: boolean;
+  sponsor: { id: number; name: string } | null; sponsorship_amount: string;
+  settlement: { status: string; organizer_amount: string; platform_amount: string } | null;
+};
+type Report = Record<string, string | number | null> & {
+  refunds: { id: number; registration_id: string; amount: string; status: string }[];
+  expenses: { id: number; kind: string; amount: string; note: string }[];
+};
+type Option = { id: number; name: string };
+
+type Action = {
+  title: string; description?: string; field?: { key: string; label: string; required?: boolean; type?: string };
+  extra?: { key: string; label: string; type?: string; options?: { value: string; label: string }[] };
+  run: (values: Record<string, string>) => Promise<unknown>;
+};
+
+const som = (v: string | number | null | undefined) =>
+  v === null || v === undefined || v === '' ? 'N/A' : `${Number(v).toLocaleString('uz-UZ', { maximumFractionDigits: 2 })} so'm`;
+const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+const post = (url: string, body: Record<string, unknown> = {}) => apiFetch(url, { method: 'POST', body: JSON.stringify(body) });
+
+const EVENT_TYPES = [
+  { value: 'standard', label: 'Standard' }, { value: 'republic', label: 'Respublika' }, { value: 'special', label: 'Special' },
+  { value: 'sponsored', label: 'Sponsored' }, { value: 'invite_only', label: 'Invite-only' },
+];
+const EXPENSE_KINDS = [
+  { value: 'payment_fee', label: "To'lov komissiyasi" }, { value: 'marketing', label: 'Marketing' }, { value: 'support', label: 'Support' },
+  { value: 'content', label: 'Test tayyorlash' }, { value: 'tax', label: 'Soliq' }, { value: 'other', label: 'Boshqa' },
+];
+
+function Section({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
+        {actions}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const Empty = ({ text }: { text: string }) => <p className="p-4 text-sm text-slate-400">{text}</p>;
+
+export default function PanelMonetizationPage() {
+  const [tab, setTab] = useState<Tab>('deposits');
+  const [action, setAction] = useState<Action | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const open = (a: Action) => { setValues({}); setAction(a); };
+  const confirm = async () => {
+    if (!action) return;
+    if (action.field?.required && !(values[action.field.key] || '').trim()) {
+      toast.error(`${action.field.label} majburiy`);
+      return;
+    }
+    setBusy(true);
+    try {
+      await action.run(values);
+      toast.success('Bajarildi');
+      setAction(null);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Bajarilmadi');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <PanelShell>
+      <PageHeader title="Monetizatsiya" description="Reklama depozitlari, hamkor komissiyalari va Mock tadbirlar moliyasi." />
+      <div className="mb-6 flex flex-wrap gap-1">
+        {([['deposits', 'Ads depozitlar'], ['partners', 'Hamkorlar'], ['events', 'Mock tadbirlar']] as [Tab, string][]).map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === k ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:bg-white/5'}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'deposits' && <DepositsTab open={open} reloadKey={reloadKey} />}
+      {tab === 'partners' && <PartnersTab open={open} reloadKey={reloadKey} />}
+      {tab === 'events' && <EventsTab open={open} reloadKey={reloadKey} />}
+
+      <Dialog open={!!action} onOpenChange={(o) => !o && setAction(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{action?.title}</DialogTitle>
+            {action?.description && <DialogDescription>{action.description}</DialogDescription>}
+          </DialogHeader>
+          {action?.extra && (
+            <label className="block space-y-1 text-sm">
+              <span className="text-slate-400">{action.extra.label}</span>
+              {action.extra.options ? (
+                <select className="w-full rounded-md border border-white/10 bg-transparent p-2"
+                  value={values[action.extra.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.extra!.key]: e.target.value }))}>
+                  <option value="">—</option>
+                  {action.extra.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              ) : (
+                <input className="w-full rounded-md border border-white/10 bg-transparent p-2" type={action.extra.type || 'text'}
+                  value={values[action.extra.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.extra!.key]: e.target.value }))} />
+              )}
+            </label>
+          )}
+          {action?.field && (
+            <label className="block space-y-1 text-sm">
+              <span className="text-slate-400">{action.field.label}{action.field.required ? ' *' : ''}</span>
+              <input className="w-full rounded-md border border-white/10 bg-transparent p-2" type={action.field.type || 'text'}
+                value={values[action.field.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.field!.key]: e.target.value }))} />
+            </label>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAction(null)}>Bekor</Button>
+            <Button onClick={confirm} disabled={busy}>{busy ? '…' : 'Tasdiqlash'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </PanelShell>
+  );
+}
+
+type TabProps = { open: (a: Action) => void; reloadKey: number };
+
+function useLoad<T>(url: string, reloadKey: number) {
+  const [data, setData] = useState<T | null>(null);
+  const load = useCallback(() => {
+    apiFetch<T>(url).then(setData).catch((e) => toast.error(e instanceof Error ? e.message : 'Yuklanmadi'));
+  }, [url]);
+  useEffect(() => { load(); }, [load, reloadKey]);
+  return data;
+}
+
+function DepositsTab({ open, reloadKey }: TabProps) {
+  const [status, setStatus] = useState('pending');
+  const data = useLoad<{ deposits: Deposit[] }>(`/api/v1/ads-admin/deposits/?status=${status}`, reloadKey);
+  return (
+    <Section title="Reklama hamyonini to'ldirish so'rovlari" actions={
+      <div className="flex gap-1">
+        {['pending', 'approved', 'rejected'].map((s) => (
+          <button key={s} onClick={() => setStatus(s)}
+            className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+        ))}
+      </div>
+    }>
+      {!data ? <Empty text="Yuklanmoqda…" /> : data.deposits.length === 0 ? <Empty text="So'rov yo'q." /> : (
+        <div className="divide-y divide-white/10">
+          {data.deposits.map((d) => (
+            <div key={d.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{d.center.name} — {som(d.amount)}</div>
+                <div className="text-slate-400">#{d.id} · {fmt(d.created_at)} {d.admin_note && `· ${d.admin_note}`}</div>
+              </div>
+              {d.screenshot && <a className="text-emerald-300 underline" href={d.screenshot} target="_blank" rel="noreferrer noopener">Chek</a>}
+              {d.status === 'pending' && (
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => open({
+                    title: `${som(d.amount)} ni tasdiqlash`, description: 'Kartaga pul tushganini tekshirganingizdan keyin tasdiqlang. Balans darhol oshadi.',
+                    field: { key: 'note', label: 'Izoh' }, run: (v) => post(`/api/v1/ads-admin/deposits/${d.id}/approve/`, { note: v.note || '' }),
+                  })}>Tasdiqlash</Button>
+                  <Button size="sm" variant="destructive" onClick={() => open({
+                    title: 'Rad etish', field: { key: 'note', label: 'Sabab (advertiserga ko\'rinadi)', required: true },
+                    run: (v) => post(`/api/v1/ads-admin/deposits/${d.id}/reject/`, { note: v.note }),
+                  })}>Rad etish</Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function PartnersTab({ open, reloadKey }: TabProps) {
+  const programs = useLoad<{ programs: Program[] }>('/api/v1/partners/admin/programs/', reloadKey);
+  const [status, setStatus] = useState('pending');
+  const commissions = useLoad<{ commissions: Commission[] }>(`/api/v1/partners/admin/commissions/?status=${status}`, reloadKey);
+  return (
+    <>
+      <Section title="Hamkorlik dasturlari">
+        {!programs ? <Empty text="Yuklanmoqda…" /> : programs.programs.length === 0 ? <Empty text="Ariza yo'q." /> : (
+          <div className="divide-y divide-white/10">
+            {programs.programs.map((p) => (
+              <div key={p.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 font-semibold">{p.center} <Badge variant="outline">{p.status}</Badge></div>
+                  <div className="text-slate-400">{p.code} · komissiya {p.commission_percent}% · {p.signups} ro&apos;yxat · {p.paying_students} to&apos;lovchi</div>
+                </div>
+                <Button size="sm" onClick={() => open({
+                  title: `${p.center}: komissiyani tasdiqlash`, description: "Foiz o'quvchiga ro'yxatdan o'tishda ochiq ko'rsatiladi.",
+                  field: { key: 'percent', label: 'Komissiya % (0–50)', required: true, type: 'number' },
+                  run: (v) => post(`/api/v1/partners/admin/programs/${p.id}/approve/`, { commission_percent: v.percent }),
+                })}>{p.status === 'approved' ? "Foizni o'zgartirish" : 'Tasdiqlash'}</Button>
+                {p.status === 'approved' && (
+                  <Button size="sm" variant="destructive" onClick={() => open({
+                    title: `${p.center}: to'xtatish`, run: () => post(`/api/v1/partners/admin/programs/${p.id}/suspend/`),
+                  })}>To&apos;xtatish</Button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Section title="Komissiyalar" actions={
+        <div className="flex gap-1">
+          {['pending', 'approved', 'paid', 'void'].map((s) => (
+            <button key={s} onClick={() => setStatus(s)}
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+          ))}
+        </div>
+      }>
+        {!commissions ? <Empty text="Yuklanmoqda…" /> : commissions.commissions.length === 0 ? <Empty text="Yozuv yo'q." /> : (
+          <div className="divide-y divide-white/10">
+            {commissions.commissions.map((c) => (
+              <div key={c.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{c.center} — {som(c.amount)}</div>
+                  <div className="text-slate-400">To&apos;lov #{c.payment_id}: {som(c.base_amount)} × {c.percent}% · {fmt(c.created_at)}</div>
+                </div>
+                {c.status === 'pending' && <Button size="sm" onClick={() => open({
+                  title: 'Komissiyani tasdiqlash', run: () => post(`/api/v1/partners/admin/commissions/${c.id}/approve/`),
+                })}>Tasdiqlash</Button>}
+                {c.status === 'approved' && <Button size="sm" onClick={() => open({
+                  title: "To'langan deb belgilash", field: { key: 'reference', label: "To'lov hujjati raqami", required: true },
+                  run: (v) => post(`/api/v1/partners/admin/commissions/${c.id}/paid/`, { reference: v.reference }),
+                })}>To&apos;landi</Button>}
+                {(c.status === 'pending' || c.status === 'approved') && <Button size="sm" variant="destructive" onClick={() => open({
+                  title: 'Bekor qilish', field: { key: 'note', label: 'Sabab', required: true },
+                  run: (v) => post(`/api/v1/partners/admin/commissions/${c.id}/void/`, { note: v.note }),
+                })}>Bekor</Button>}
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+    </>
+  );
+}
+
+const REPORT_ROWS: [string, string, boolean][] = [
+  ['registrations', "Ro'yxatdan o'tganlar", false], ['participants', 'Qatnashganlar', false],
+  ['paid_participants', "To'lov qilganlar", false], ['credit_participants', 'Kredit bilan', false],
+  ['free_or_invite_participants', 'Bepul / invite', false], ['sponsorship_received', 'Homiylik tushumi', true],
+  ['gross_revenue', 'Yalpi tushum', true], ['payment_fees', "To'lov komissiyasi", true],
+  ['refunds_paid', 'Refund (qaytarilgan)', true], ['refunds_pending', 'Refund (kutilmoqda)', true],
+  ['prize_costs', 'Sovrinlar', true], ['organizer_commission', 'Tashkilotchi ulushi', true],
+  ['other_expenses', 'Boshqa xarajatlar', true], ['net_result', 'Sof natija', true],
+  ['cost_per_participant', 'Qatnashchi boshiga xarajat', true], ['repeat_participants', 'Takroriy qatnashchilar', false],
+  ['new_users', 'Yangi foydalanuvchilar', false], ['premium_conversions_14d', 'Premiumga o\'tdi (14 kun)', false],
+];
+
+function EventsTab({ open, reloadKey }: TabProps) {
+  const events = useLoad<{ events: EventRow[] }>('/api/mock-events/', reloadKey);
+  const organizers = useLoad<{ organizers: (Option & { status: string })[] }>('/api/mock-events/organizers/', reloadKey);
+  const centers = useLoad<{ advertisers: Option[] }>('/api/panel/advertisers/?status=approved', reloadKey);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    setReport(null);
+    apiFetch<Report>(`/api/mock-events/${selected}/report/`).then(setReport)
+      .catch((e) => toast.error(e instanceof Error ? e.message : 'Yuklanmadi'));
+  }, [selected, reloadKey]);
+
+  const ev = events?.events.find((e) => e.id === selected) || null;
+  const orgOptions = (organizers?.organizers || []).filter((o) => o.status === 'approved').map((o) => ({ value: String(o.id), label: o.name }));
+  const centerOptions = (centers?.advertisers || []).map((c) => ({ value: String(c.id), label: c.name }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <Section title="Jonli Mock tadbirlar">
+        {!events ? <Empty text="Yuklanmoqda…" /> : events.events.length === 0 ? <Empty text="Jonli mock yo'q." /> : (
+          <div className="divide-y divide-white/10">
+            {events.events.map((e) => (
+              <button key={e.id} onClick={() => setSelected(e.id)}
+                className={`block w-full p-4 text-left text-sm hover:bg-white/5 ${selected === e.id ? 'bg-white/5' : ''}`}>
+                <div className="flex items-center gap-2 font-semibold">{e.title}
+                  <Badge variant="outline">{e.event_type}</Badge>
+                  {e.status === 'cancelled' && <Badge variant="destructive">bekor</Badge>}
+                </div>
+                <div className="text-slate-400">{fmt(e.scheduled_at)} · {e.organizer?.name || 'tashkilotchisiz'}{e.sponsor ? ` · homiy: ${e.sponsor.name}` : ''}</div>
+              </button>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      {ev && (
+        <Section title={ev.title}>
+          <div className="flex flex-wrap gap-2 border-b border-white/10 p-4">
+            <Button size="sm" variant="outline" onClick={() => open({
+              title: 'Tadbir turi', extra: { key: 'event_type', label: 'Turi', options: EVENT_TYPES },
+              run: (v) => post(`/api/mock-events/test/${ev.test_id}/`, { event_type: v.event_type }),
+            })}>Turi</Button>
+            <Button size="sm" variant="outline" onClick={() => open({
+              title: 'Tashkilotchi', description: "Tashkilotchi o'zgarsa, ulush tasdig'i bekor bo'ladi. Bo'sh — tashkilotchisiz.",
+              extra: { key: 'organizer_id', label: 'Tashkilotchi', options: orgOptions },
+              run: (v) => post(`/api/mock-events/test/${ev.test_id}/`, { organizer_id: v.organizer_id ? Number(v.organizer_id) : null }),
+            })}>Tashkilotchi</Button>
+            <Button size="sm" variant="outline" onClick={() => open({
+              title: 'Homiy', extra: { key: 'sponsor_id', label: 'Homiy markaz', options: centerOptions },
+              field: { key: 'amount', label: "Homiylik summasi (so'm)", type: 'number' },
+              run: (v) => post(`/api/mock-events/test/${ev.test_id}/`, {
+                sponsor_id: v.sponsor_id ? Number(v.sponsor_id) : null, ...(v.amount ? { sponsorship_amount: v.amount } : {}),
+              }),
+            })}>Homiy</Button>
+            {ev.sponsor && Number(ev.sponsorship_amount) > 0 && <Button size="sm" variant="outline" onClick={() => open({
+              title: 'Homiylik puli tushdi', field: { key: 'reference', label: "To'lov hujjati raqami", required: true },
+              run: (v) => post(`/api/mock-events/${ev.id}/sponsorship/received/`, { reference: v.reference }),
+            })}>Homiylik tushdi</Button>}
+            {ev.organizer && <Button size="sm" variant="outline" onClick={() => open({
+              title: 'Tashkilotchi ulushini tasdiqlash', description: `Joriy: ${ev.share_percent}%`,
+              field: { key: 'percent', label: "Foiz (bo'sh = joriy)", type: 'number' },
+              run: (v) => post(`/api/mock-events/${ev.id}/share/approve/`, v.percent ? { percent: v.percent } : {}),
+            })}>Ulush {ev.share_approved ? '✓' : 'tasdiqlash'}</Button>}
+            <Button size="sm" variant="outline" onClick={() => open({
+              title: "Xarajat qo'shish", extra: { key: 'kind', label: 'Turi', options: EXPENSE_KINDS },
+              field: { key: 'amount', label: "Summa (so'm)", required: true, type: 'number' },
+              run: (v) => post(`/api/mock-events/${ev.id}/expenses/`, { kind: v.kind, amount: v.amount }),
+            })}>Xarajat</Button>
+            {ev.organizer && ['build', 'approve'].map((a) => (
+              <Button key={a} size="sm" variant="outline" onClick={() => open({
+                title: a === 'build' ? 'Hisob-kitobni hisoblash' : 'Hisob-kitobni tasdiqlash',
+                run: () => post(`/api/mock-events/${ev.id}/settlement/${a}/`),
+              })}>{a === 'build' ? 'Hisob-kitob' : 'Hisobni tasdiqlash'}</Button>
+            ))}
+            {ev.settlement?.status === 'approved' && <Button size="sm" onClick={() => open({
+              title: "Tashkilotchiga to'landi", description: som(ev.settlement?.organizer_amount),
+              field: { key: 'reference', label: "To'lov hujjati raqami", required: true },
+              run: (v) => post(`/api/mock-events/${ev.id}/settlement/paid/`, { reference: v.reference }),
+            })}>To&apos;landi</Button>}
+            {ev.status !== 'cancelled' && <Button size="sm" variant="destructive" onClick={() => open({
+              title: 'Tadbirni bekor qilish', description: "Pullik ishtirokchilarga refund qarzi yoziladi, kreditlar avtomatik qaytadi. Qaytarib bo'lmaydi.",
+              field: { key: 'reason', label: 'Sabab', required: true },
+              run: (v) => post(`/api/mock-events/${ev.id}/cancel/`, { reason: v.reason }),
+            })}>Bekor qilish</Button>}
+          </div>
+
+          {!report ? <Empty text="Hisobot yuklanmoqda…" /> : (
+            <div className="space-y-4 p-4 text-sm">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                {REPORT_ROWS.map(([k, label, money]) => (
+                  <div key={k} className="contents">
+                    <dt className="text-slate-400">{label}</dt>
+                    <dd className="text-right font-medium">{money ? som(report[k] as string | null) : (report[k] ?? 'N/A')}</dd>
+                  </div>
+                ))}
+              </dl>
+              {ev.settlement && (
+                <p className="text-slate-400">Hisob-kitob: {ev.settlement.status} · tashkilotchiga {som(ev.settlement.organizer_amount)} · platformaga {som(ev.settlement.platform_amount)}</p>
+              )}
+              {report.refunds.length > 0 && (
+                <div>
+                  <h3 className="mb-2 font-semibold">Refundlar</h3>
+                  {report.refunds.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between py-1">
+                      <span>{r.registration_id} — {som(r.amount)} · {r.status}</span>
+                      {r.status === 'pending' && <Button size="sm" variant="outline" onClick={() => open({
+                        title: 'Pul qaytarildi', description: `${r.registration_id}: ${som(r.amount)}`,
+                        run: () => post(`/api/mock-events/refunds/${r.id}/paid/`),
+                      })}>Qaytarildi</Button>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </Section>
+      )}
+    </div>
+  );
+}

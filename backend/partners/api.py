@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from accounts.permissions import IsSuperAdmin
+from accounts.permissions import IsSuperAdminWithMFA as IsSuperAdmin
 from b2b_ads.advertiser import IsApprovedAdvertiser
 
 from . import services

@@ -152,3 +152,23 @@ class IsChannelSubscribed(BasePermission):
         if profile is None:
             return True
         return is_subscribed(profile.telegram_id)
+
+
+class IsSuperAdminWithMFA(IsSuperAdmin):
+    """Pul harakati qiladigan admin amallari uchun: superadmin + server tomonda tasdiqlangan
+    panel MFA (12 soat). Panel MFA ilgari faqat frontendda tekshirilardi — o'g'irlangan JWT
+    bilan to'g'ridan-to'g'ri API'ga murojaat qilib depozit tasdiqlash mumkin bo'lmasin.
+    Testlarda (`manage.py test`) va ADMIN_MFA_REQUIRED=False bo'lsa talab qilinmaydi —
+    AdminMFAMiddleware bilan bir xil qoida."""
+    message = "Bu amal uchun panel MFA tasdig'i kerak."
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        import sys
+        from django.conf import settings
+        is_test_run = len(sys.argv) > 1 and sys.argv[1] == 'test'
+        if not bool(getattr(settings, 'ADMIN_MFA_REQUIRED', not is_test_run)):
+            return True
+        from .admin_mfa import is_panel_mfa_verified
+        return is_panel_mfa_verified(request.user)

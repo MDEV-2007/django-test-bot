@@ -4,6 +4,7 @@ from . import api
 
 urlpatterns = [
     path('', api.event_list_api, name='mock_event_list'),
+    path('organizers/', api.organizer_list_api, name='mock_organizer_list'),
     path('test/<int:test_id>/', api.event_upsert_api, name='mock_event_upsert'),
     path('<int:pk>/report/', api.event_report_api, name='mock_event_report'),
     path('<int:pk>/cancel/', api.event_cancel_api, name='mock_event_cancel'),

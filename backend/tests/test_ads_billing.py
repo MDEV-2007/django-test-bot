@@ -173,3 +173,18 @@ class AdsBillingTests(TestCase):
         self._fund(1000)
         data = client_for(other).get(API + 'billing/').json()
         self.assertEqual(Decimal(data['balance']), Decimal('0'))
+
+
+class MoneyAdminMFATests(TestCase):
+    """Pul amallari server tomonda panel MFA talab qiladi (frontend gate'ga ishonilmaydi)."""
+
+    def test_superadmin_without_mfa_blocked_when_required(self):
+        from django.test import override_settings
+        admin, _ = make_user('boss2', role='superadmin')
+        c = client_for(admin)
+        with override_settings(ADMIN_MFA_REQUIRED=True):
+            self.assertEqual(c.get('/api/v1/ads-admin/deposits/').status_code, 403)
+            self.assertEqual(c.get('/api/v1/partners/admin/programs/').status_code, 403)
+            self.assertEqual(c.get('/api/mock-events/').status_code, 403)
+        with override_settings(ADMIN_MFA_REQUIRED=False):
+            self.assertEqual(c.get('/api/v1/ads-admin/deposits/').status_code, 200)

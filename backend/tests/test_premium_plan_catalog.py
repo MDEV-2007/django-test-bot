@@ -105,3 +105,17 @@ class PlanCatalogTests(TestCase):
             {p['name'] for p in data['plans']},
             {p['name'] for p in on_sale},
         )
+
+
+class PlanSyncKeepsAdminDeactivationTests(TestCase):
+    def test_management_sync_does_not_reactivate_plan(self):
+        """Admin (yoki 0004 migratsiyasi) o'chirgan tarifni narx/matn yangilanishi qayta yoqmaydi."""
+        seed_plans_if_needed()
+        plan = SubscriptionPlan.objects.filter(plan_type='lessons', duration_days=365).first()
+        plan.is_active = False
+        plan.features_list = 'eski'
+        plan.save()
+        sync_plans(update_existing=True)
+        plan.refresh_from_db()
+        self.assertFalse(plan.is_active)
+        self.assertNotEqual(plan.features_list, 'eski')
