@@ -357,14 +357,22 @@ Production rejimida backup shifrlash MAJBURIY:
 echo "KUCHLI_MAXFIY_PAROL_2026_xYz!" > /opt/ilmildizi/.backup_passphrase
 chmod 0600 /opt/ilmildizi/.backup_passphrase
 ```
-2. Muhit o'zgaruvchisini o'rnating:
+   `backup.sh` va `restore.sh` bu faylni o'zi topadi. `export BACKUP_PASSPHRASE_FILE=...`
+   ishlatmang: cron toza muhit bilan ishga tushadi va uni ko'rmaydi (2026-11 da shu sabab
+   3 kun backup chala qolgan). Parolni serverdan TASHQARIGA ham saqlang (password manager),
+   aks holda server yo'qolsa shifrlangan backuplarni ochib bo'lmaydi.
+2. Off-site ko'chirish (Backblaze B2 misolida). Sozlamalar `/opt/ilmildizi/.backup.env`
+   faylida turadi (gitignore'd); `backup.sh` uni har ishga tushganda o'qiydi:
 ```bash
-export BACKUP_PASSPHRASE_FILE="/opt/ilmildizi/.backup_passphrase"
+apt-get install -y rclone
+rclone config            # n -> nom: b2 -> turi: b2 -> keyID va applicationKey
+rclone lsd b2:           # bucket ko'rinishi kerak
+cat > /opt/ilmildizi/.backup.env <<'EOF'
+BACKUP_RCLONE_DEST=b2:BUCKET-NOMI/ilmildizi
+EOF
+chmod 0600 /opt/ilmildizi/.backup.env
 ```
-3. Off-site ko'chirish sozlamalari (ixtiyoriy, S3/B2 yoki tashqi server):
-```bash
-export BACKUP_OFFSITE_DIR="/mnt/offsite-storage" # yoki BACKUP_RCLONE_DEST="remote:ilmildizi-backups"
-```
+   Boshqa variantlar: `BACKUP_SCP_DEST=user@host:/path/` yoki `BACKUP_OFFSITE_DIR=/mnt/disk`.
 
 Cron jadvali bitta faylda — `deploy/scripts/crontab.example`:
 

@@ -14,6 +14,15 @@ set -eu
 umask 0077
 
 PROJECT_DIR="${PROJECT_DIR:-/opt/ilmildizi}"
+
+# Server-only settings for cron (which starts with an empty environment):
+# BACKUP_RCLONE_DEST, BACKUP_SCP_DEST, BACKUP_OFFSITE_DIR, KEEP_DAYS, ...
+# The file is gitignored; see deploy/DEPLOY_DOCKER.md "Off-site backup".
+if [ -f "$PROJECT_DIR/.backup.env" ]; then
+    set -a
+    . "$PROJECT_DIR/.backup.env"
+    set +a
+fi
 BACKUP_DIR="${BACKUP_DIR:-/opt/ilmildizi-backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 MEDIA_VOLUME="${MEDIA_VOLUME:-ilmildizi_media}"

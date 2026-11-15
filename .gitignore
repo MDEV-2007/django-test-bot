@@ -78,6 +78,7 @@ backend/tests_app/fixtures/pdf_imports/
 
 # Server-only secrets and hand-made backups (never commit)
 .backup_passphrase
+.backup.env
 *.bak
 *.bak-*
 
