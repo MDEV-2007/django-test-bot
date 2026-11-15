@@ -373,6 +373,18 @@ EOF
 chmod 0600 /opt/ilmildizi/.backup.env
 ```
    Boshqa variantlar: `BACKUP_SCP_DEST=user@host:/path/` yoki `BACKUP_OFFSITE_DIR=/mnt/disk`.
+3. Ops Telegram ogohlantirishlari. Alohida bot (@BotFather) yarating — o'quvchilar botini
+   ishlatmang. Backup yiqilsa `backup.sh` darhol shu botdan yozadi:
+```bash
+cat >> /opt/ilmildizi/.backup.env <<'EOF'
+OPS_TELEGRAM_BOT_TOKEN=123456:ABC...
+OPS_TELEGRAM_CHAT_ID=123456789
+# BACKUP_NOTIFY_SUCCESS=1   # har kuni "backup ok" xabari ham kelsin
+EOF
+```
+   Sentry xabarlari uchun xuddi shu ikki qiymat va tasodifiy `OPS_SENTRY_WEBHOOK_TOKEN`
+   (`openssl rand -hex 24`) `backend/.env` ga yoziladi; Sentry'dagi webhook manzili:
+   `https://ilmildizi.uz/api/ops/sentry-webhook/<OPS_SENTRY_WEBHOOK_TOKEN>/`.
 
 Cron jadvali bitta faylda — `deploy/scripts/crontab.example`:
 

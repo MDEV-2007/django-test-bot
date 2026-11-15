@@ -29,7 +29,8 @@ import sys as _sys
 if len(_sys.argv) > 1 and _sys.argv[1] == 'test':
     for _outbound in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_SECRET', 'PAYMENT_CHANNEL_ID',
                       'ADMIN_TELEGRAM_CHAT_ID', 'TELEGRAM_CHANNEL_ID', 'GROQ_API_KEY',
-                      'OLLAMA_API_URL', 'SENTRY_DSN'):
+                      'OLLAMA_API_URL', 'SENTRY_DSN', 'OPS_TELEGRAM_BOT_TOKEN',
+                      'OPS_TELEGRAM_CHAT_ID', 'OPS_SENTRY_WEBHOOK_TOKEN'):
         os.environ[_outbound] = ''
 
 
@@ -585,6 +586,12 @@ LOGGING = {
     },
 }
 
+# Ops alerts: a separate Telegram bot that messages the owner (Sentry webhook relay).
+# See config/ops_alerts.py. Empty values disable the relay.
+OPS_TELEGRAM_BOT_TOKEN = os.environ.get('OPS_TELEGRAM_BOT_TOKEN', '')
+OPS_TELEGRAM_CHAT_ID = os.environ.get('OPS_TELEGRAM_CHAT_ID', '')
+OPS_SENTRY_WEBHOOK_TOKEN = os.environ.get('OPS_SENTRY_WEBHOOK_TOKEN', '')
+
 # Error monitoring (optional): set SENTRY_DSN in .env to get an alert with the traceback
 # for every unhandled server error. Without it nothing changes. A Sentry problem must
 # never stop the site from booting, hence the broad except.
@@ -600,6 +607,9 @@ if SENTRY_DSN:
             environment=os.environ.get('SENTRY_ENVIRONMENT', 'production' if not DEBUG else 'development'),
             traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0')),
             send_default_pii=False,
+            # Request bodies can hold student answers, phone numbers or payment details;
+            # the traceback and URL are enough to debug, so never ship the body.
+            max_request_body_size='never',
         )
     except Exception as exc:  # pragma: no cover
         import logging as _logging

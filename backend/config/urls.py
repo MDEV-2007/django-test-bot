@@ -21,12 +21,15 @@ from django.urls import path, include
 
 from accounts.admin_mfa import admin_mfa_enroll_view, admin_mfa_verify_view
 from config.health import healthz
+from config.ops_alerts import sentry_webhook
 
 urlpatterns = [
     # Docker healthcheck (konteyner ichidan chaqiriladi; nginx bu manzilni tashqariga
     # ochmaydi — u /api, /telegram, /admin dan tashqari hammasini frontendga yuboradi).
     path('healthz', healthz),
     path('api/health/', healthz),
+    # Sentry -> ops Telegram relay; the path token is the only auth (see ops_alerts.py).
+    path('api/ops/sentry-webhook/<str:token>/', sentry_webhook),
 
     path('admin/mfa/enroll/', admin_mfa_enroll_view, name='admin_mfa_enroll'),
     path('admin/mfa/verify/', admin_mfa_verify_view, name='admin_mfa_verify'),
