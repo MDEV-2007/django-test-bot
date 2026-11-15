@@ -600,6 +600,7 @@ if SENTRY_DSN:
     try:
         import sentry_sdk
         from sentry_sdk.integrations.django import DjangoIntegration
+        from sentry_sdk.integrations.logging import ignore_logger
 
         sentry_sdk.init(
             dsn=SENTRY_DSN,
@@ -611,6 +612,10 @@ if SENTRY_DSN:
             # the traceback and URL are enough to debug, so never ship the body.
             max_request_body_size='never',
         )
+        # Requests for hosts we don't serve (old domains still pointing here, scanners
+        # probing /.env by IP) are rejected with a 400 already; reporting each one would
+        # bury real errors and spam the ops Telegram chat.
+        ignore_logger('django.security.DisallowedHost')
     except Exception as exc:  # pragma: no cover
         import logging as _logging
         _logging.getLogger(__name__).warning('Sentry init skipped: %s', exc)
