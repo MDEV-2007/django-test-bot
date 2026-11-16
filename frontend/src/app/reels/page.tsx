@@ -12,6 +12,8 @@ import {
 import { toast } from 'sonner';
 
 import { apiFetch } from '@/lib/api-client';
+import { useAuthStore } from '@/lib/auth-store';
+import CommunityTabs from '@/components/feed/CommunityTabs';
 import { celebrate } from '@/lib/confetti';
 import { soundFX } from '@/lib/soundFX';
 import { useFeatureFlags } from '@/lib/features';
@@ -107,6 +109,11 @@ type ReelItem = {
   quiz: ReelQuiz;
   likes: number;
   shares: number;
+  saves?: number;
+  is_liked?: boolean;
+  is_saved?: boolean;
+  /** Xato javoblar ulushi (%). Yetarli javob to'planmagan bo'lsa null. */
+  wrong_rate?: number | null;
   comments_count?: number;
   is_personalized?: boolean;
   recommendation_reason?: string;
@@ -216,17 +223,24 @@ function ReelsInner() {
         setReels(data.reels);
         if (data.subjects) setSubjects(data.subjects);
 
+        // Barcha sonlar va "men bosganman" holati serverdan keladi.
         const initialLikes: Record<number, number> = {};
         const initialComments: Record<number, number> = {};
         const initialSaves: Record<number, number> = {};
+        const initialLiked: Record<number, boolean> = {};
+        const initialSaved: Record<number, boolean> = {};
         data.reels.forEach((r) => {
-          initialLikes[r.id] = r.likes;
+          initialLikes[r.id] = r.likes || 0;
           initialComments[r.id] = r.comments_count || 0;
-          initialSaves[r.id] = 25 + ((r.id * 17) % 60);
+          initialSaves[r.id] = r.saves || 0;
+          initialLiked[r.id] = Boolean(r.is_liked);
+          initialSaved[r.id] = Boolean(r.is_saved);
         });
         setLikeCounts(initialLikes);
         setCommentCounts(initialComments);
         setSaveCounts(initialSaves);
+        setLikedReels(initialLiked);
+        setSavedReels(initialSaved);
 
         let targetIndex = 0;
         if (deepLinkReelId) {
@@ -311,17 +325,41 @@ function ReelsInner() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentIndex, reels.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "Yoqdi" / xatcho'p: darhol ko'rsatiladi, server javobi bilan tasdiqlanadi; xatoda qaytariladi.
+  const sendReaction = async (reelId: number, kind: 'like' | 'save'): Promise<boolean> => {
+    const [setActive, setCounts] = kind === 'like' ? [setLikedReels, setLikeCounts] : [setSavedReels, setSaveCounts];
+    const wasActive = Boolean((kind === 'like' ? likedReels : savedReels)[reelId]);
+    const prevCount = (kind === 'like' ? likeCounts : saveCounts)[reelId] || 0;
+
+    setActive((prev) => ({ ...prev, [reelId]: !wasActive }));
+    setCounts((prev) => ({ ...prev, [reelId]: Math.max(0, prevCount + (wasActive ? -1 : 1)) }));
+    try {
+      const res = await apiFetch<{ active: boolean; likes: number; saves: number }>(
+        `/api/learning/reels/${reelId}/react/`,
+        { method: 'POST', body: JSON.stringify({ kind }) },
+      );
+      setActive((prev) => ({ ...prev, [reelId]: res.active }));
+      setLikeCounts((prev) => ({ ...prev, [reelId]: res.likes }));
+      setSaveCounts((prev) => ({ ...prev, [reelId]: res.saves }));
+      return res.active;
+    } catch (err) {
+      setActive((prev) => ({ ...prev, [reelId]: wasActive }));
+      setCounts((prev) => ({ ...prev, [reelId]: prevCount }));
+      toast.error(
+        useAuthStore.getState().access
+          ? (err instanceof Error ? err.message : "Saqlab bo'lmadi")
+          : 'Buning uchun hisobga kiring',
+      );
+      return wasActive;
+    }
+  };
+
   // Handle Like
   const handleLike = (reelId: number, e?: React.MouseEvent) => {
     const isCurrentlyLiked = likedReels[reelId];
     if (soundEnabled && !isCurrentlyLiked) soundFX.click();
     tgHaptic(isCurrentlyLiked ? 'light' : 'medium');
-
-    setLikedReels((prev) => ({ ...prev, [reelId]: !isCurrentlyLiked }));
-    setLikeCounts((prev) => ({
-      ...prev,
-      [reelId]: (prev[reelId] || 0) + (isCurrentlyLiked ? -1 : 1),
-    }));
+    void sendReaction(reelId, 'like');
 
     if (!isCurrentlyLiked) {
       const rect = e?.currentTarget?.getBoundingClientRect();
@@ -365,16 +403,15 @@ function ReelsInner() {
   };
 
   // Handle Save / Bookmark
-  const handleSave = (reelId: number) => {
+  const handleSave = async (reelId: number) => {
     if (soundEnabled) soundFX.click();
     tgHaptic('light');
-    const isCurrentlySaved = savedReels[reelId];
-    setSavedReels((prev) => ({ ...prev, [reelId]: !isCurrentlySaved }));
-    setSaveCounts((prev) => ({
-      ...prev,
-      [reelId]: (prev[reelId] || 38) + (isCurrentlySaved ? -1 : 1),
-    }));
-    toast.success(isCurrentlySaved ? "Xatcho'plardan olindi" : "Xatcho'plarga saqlandi! ⭐");
+    const wasSaved = Boolean(savedReels[reelId]);
+    const isSaved = await sendReaction(reelId, 'save');
+    if (isSaved === wasSaved) return; // xato — sendReaction o'zi xabar berdi
+    toast.success(isSaved ? "Saqlandi — «Saqlanganlar» bo'limida turadi" : "Xatcho'plardan olindi");
+    // Saqlanganlar ro'yxatida turib olib tashlansa, karta ro'yxatdan chiqadi.
+    if (!isSaved && selectedSubject === 'saved') setReels((prev) => prev.filter((r) => r.id !== reelId));
   };
 
   // Handle Quiz Answer with Combo Multiplier
@@ -572,7 +609,7 @@ function ReelsInner() {
       });
 
     return [{ slug: 'all', name: 'Barchasi' }, ...mapped];
-  })();
+  })().concat({ slug: 'saved', name: 'Saqlanganlar' });
 
   if (!isEnabled('reels')) {
     return (
@@ -592,8 +629,13 @@ function ReelsInner() {
       <AppShell hideTopbarOnMobile />
       <main className="page-shell flex-1 w-full h-[var(--tg-viewport,100dvh)] lg:h-[calc(100dvh-3.75rem)] overflow-hidden flex items-stretch lg:items-center justify-center !p-0 sm:!p-3 !pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:!pb-4 select-none font-sans min-h-0">
         {/* Main iOS 18 Device Frame Container */}
-        <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#1C1726] dark:text-[#F6F1EA] sm:rounded-[36px] lg:my-auto">
+        <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#1C1726] dark:text-[#F6F1EA] sm:rounded-hero lg:my-auto">
           
+          {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
+          <div className="shrink-0 px-3.5 pt-3">
+            <CommunityTabs active="reels" className="w-full" />
+          </div>
+
           {/* ── TOP HORIZONTAL iOS NAVIGATION & CAPSULES ── */}
           <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b border-black/[0.06] bg-[#FFFCF7]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1726]/90">
             <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -655,10 +697,10 @@ function ReelsInner() {
           {/* ── CARD CONTENT / REELS LIST ── */}
           {loading ? (
             <div className="w-full flex-1 flex flex-col items-center justify-center p-6 space-y-4 animate-pulse text-center">
-              <div className="size-14 rounded-[18px] bg-[#767680]/[0.12] mx-auto" />
+              <div className="size-14 rounded-tile bg-[#767680]/[0.12] mx-auto" />
               <div className="h-5 w-44 bg-[#767680]/[0.12] rounded-full mx-auto" />
-              <div className="h-20 w-full bg-[#767680]/[0.08] rounded-[18px]" />
-              <div className="h-36 w-full bg-[#767680]/[0.08] rounded-[18px]" />
+              <div className="h-20 w-full bg-[#767680]/[0.08] rounded-tile" />
+              <div className="h-36 w-full bg-[#767680]/[0.08] rounded-tile" />
             </div>
           ) : reels.length === 0 ? (
             <div className="w-full flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
@@ -666,9 +708,13 @@ function ReelsInner() {
                 <span aria-hidden className="absolute -right-2 -top-1 size-7 rounded-full bg-[#7659C7]" />
                 <BookOpen className="relative size-9" />
               </span>
-              <h3 className="font-[family-name:var(--font-grotesk)] text-[26px] font-bold tracking-[-0.03em]">Reels hali yo&apos;q</h3>
+              <h3 className="font-[family-name:var(--font-grotesk)] text-[26px] font-bold tracking-[-0.03em]">
+                {selectedSubject === 'saved' ? "Saqlangan reels yo'q" : "Reels hali yo'q"}
+              </h3>
               <p className="max-w-xs text-[13.5px] text-[#6B6577] dark:text-[#A79FB8]">
-                Ushbu fan bo&apos;yicha tezkor savollar tez orada qo&apos;shiladi.
+                {selectedSubject === 'saved'
+                  ? "Qayta ko'rmoqchi bo'lgan savolda xatcho'p belgisini bosing — u shu yerda turadi."
+                  : "Ushbu fan bo'yicha tezkor savollar tez orada qo'shiladi."}
               </p>
               <button
                 onClick={() => setSelectedSubject('all')}
@@ -684,13 +730,12 @@ function ReelsInner() {
             >
               {reels.map((reel, index) => {
                 const isLiked = likedReels[reel.id] || false;
-                const likes = likeCounts[reel.id] || reel.likes;
+                const likes = likeCounts[reel.id] ?? reel.likes ?? 0;
                 const isSaved = savedReels[reel.id] || false;
-                const savedCount = saveCounts[reel.id] || 38;
+                const savedCount = saveCounts[reel.id] ?? reel.saves ?? 0;
                 const quizAnswer = answeredQuizzes[reel.id];
                 const hasAnswered = !!quizAnswer;
 
-                const failRate = Math.min(88, Math.max(35, 48 + ((reel.id * 11) % 35)));
                 const formattedQ = formatQuestionText(reel.quiz.question || reel.hook);
                 const isLongQuestion = (formattedQ.prompt?.length || 0) > 140 || formattedQ.isMatching;
 
@@ -713,18 +758,29 @@ function ReelsInner() {
                         </div>
                       )}
 
-                      {/* iOS Amber Callout Banner */}
-                      <div className="rounded-[18px] bg-[#FFB82E]/[0.10] border border-[#FFB82E]/25 p-3 sm:p-3.5 flex items-start gap-3">
-                        <PremiumIcon icon={AlertTriangle} tone="amber" size="xs" className="mt-0.5" />
-                        <div className="space-y-0.5 flex-1 min-w-0">
-                          <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#FFB82E]">
-                            MURAKKAB SAVOL · {reel.subject_name}
-                          </h4>
-                          <p className="text-[12px] text-slate-700 dark:text-slate-200 leading-snug">
-                            O&apos;quvchilarning <strong>{failRate}%</strong> i bu savolda yiqilgan. Diqqat bilan belgilang!
-                          </p>
+                      {/* Fan va mavzu; qiyinlik ogohlantirishi faqat haqiqiy statistika bo'lsa */}
+                      {reel.wrong_rate != null && reel.wrong_rate >= 50 ? (
+                        <div className="rounded-tile bg-[#FFB82E]/[0.10] border border-[#FFB82E]/25 p-3 sm:p-3.5 flex items-start gap-3">
+                          <PremiumIcon icon={AlertTriangle} tone="amber" size="xs" className="mt-0.5" />
+                          <div className="space-y-0.5 flex-1 min-w-0">
+                            <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#FFB82E]">
+                              MURAKKAB SAVOL · {reel.subject_name}
+                            </h4>
+                            <p className="text-[12px] text-slate-700 dark:text-slate-200 leading-snug">
+                              Javob berganlarning <strong>{reel.wrong_rate}%</strong> i bu savolda xato qilgan.
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
+                          <span className="rounded-full bg-[#7659C7]/12 px-2.5 py-1 text-[#7659C7]">{reel.subject_name}</span>
+                          {reel.category_badge && (
+                            <span className="min-w-0 truncate rounded-full bg-[#767680]/[0.10] px-2.5 py-1 text-[#6B6577] dark:text-[#A79FB8]">
+                              {reel.category_badge}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       {/* Question Counter & Dynamic Island Timer Row */}
                       <div className="space-y-1.5 pt-0.5">
@@ -766,7 +822,7 @@ function ReelsInner() {
                     {/* ── MIDDLE SECTION: Question & iOS Option Rows ── */}
                     <div className="flex-1 flex flex-col justify-center py-2.5 sm:py-3 min-h-0 space-y-3 overflow-hidden">
                       {reel.media_type === 'video' && reel.video_url && (
-                        <div className="w-full h-36 rounded-[18px] overflow-hidden bg-black shrink-0 relative">
+                        <div className="w-full h-36 rounded-tile overflow-hidden bg-black shrink-0 relative">
                           <video
                             src={reel.video_url}
                             className="w-full h-full object-cover"
@@ -779,7 +835,7 @@ function ReelsInner() {
                       )}
 
                       {formattedQ.isMatching ? (
-                        <div className="space-y-2 max-h-[28vh] overflow-y-auto no-scrollbar p-3.5 rounded-[18px] bg-[#F7F4EF] dark:bg-[#2A2338] border border-black/[0.05] dark:border-white/[0.07]">
+                        <div className="space-y-2 max-h-[28vh] overflow-y-auto no-scrollbar p-3.5 rounded-tile bg-[#F7F4EF] dark:bg-[#2A2338] border border-black/[0.05] dark:border-white/[0.07]">
                           <h2 className="text-[13px] sm:text-[14px] font-bold text-slate-900 dark:text-white leading-snug">
                             {formattedQ.prompt}
                           </h2>
@@ -854,7 +910,7 @@ function ReelsInner() {
                               disabled={hasAnswered}
                               onClick={() => handleAnswerQuiz(reel.id, optIdx)}
                               className={cn(
-                                "w-full p-3 sm:p-3.5 rounded-[18px] border text-left flex items-center gap-3 transition-all cursor-pointer group active:scale-[0.985]",
+                                "w-full p-3 sm:p-3.5 rounded-tile border text-left flex items-center gap-3 transition-all cursor-pointer group active:scale-[0.985]",
                                 cardStyle
                               )}
                             >
@@ -877,7 +933,7 @@ function ReelsInner() {
 
                       {/* Explanation Card when Answered */}
                       {quizAnswer && (
-                        <div className="p-3.5 rounded-[18px] bg-[#F7F4EF] dark:bg-[#2A2338] border border-black/[0.06] dark:border-white/[0.08] space-y-1.5 animate-in fade-in duration-300 shrink-0">
+                        <div className="p-3.5 rounded-tile bg-[#F7F4EF] dark:bg-[#2A2338] border border-black/[0.06] dark:border-white/[0.08] space-y-1.5 animate-in fade-in duration-300 shrink-0">
                           <div className="flex items-center justify-between text-[12px] font-bold">
                             <span className={quizAnswer.isCorrect ? "text-[#4C806B] flex items-center gap-1" : "text-[#F0523D] flex items-center gap-1"}>
                               {quizAnswer.isCorrect ? "✅ To'g'ri javob! (+5 XP)" : "❌ Noto'g'ri javob"}
@@ -987,7 +1043,7 @@ function ReelsInner() {
             onClick={() => setActiveCommentReel(null)}
           >
             <div
-              className="w-full sm:max-w-lg bg-white dark:bg-[#1C1726] border-t sm:border border-black/[0.08] dark:border-white/[0.10] rounded-t-3xl sm:rounded-[30px] p-5 sm:p-6 flex flex-col h-[75vh] sm:h-[580px] shadow-2xl relative text-slate-900 dark:text-white animate-in slide-in-from-bottom duration-200"
+              className="w-full sm:max-w-lg bg-white dark:bg-[#1C1726] border-t sm:border border-black/[0.08] dark:border-white/[0.10] rounded-t-3xl sm:rounded-card p-5 sm:p-6 flex flex-col h-[75vh] sm:h-[580px] shadow-2xl relative text-slate-900 dark:text-white animate-in slide-in-from-bottom duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-10 h-1.5 bg-[#8A8494]/30 rounded-full mx-auto mb-3 sm:hidden" />
@@ -1045,7 +1101,7 @@ function ReelsInner() {
                             c.user_name.charAt(0).toUpperCase()
                           )}
                         </div>
-                        <div className="flex-1 bg-[#F7F4EF] dark:bg-[#2A2338] rounded-[18px] p-3 space-y-1">
+                        <div className="flex-1 bg-[#F7F4EF] dark:bg-[#2A2338] rounded-tile p-3 space-y-1">
                           <div className="flex items-center justify-between text-xs">
                             <div className="flex items-center gap-1 min-w-0">
                               <span className="font-bold text-slate-900 dark:text-white truncate">{c.user_name}</span>
@@ -1133,7 +1189,7 @@ function ReelsInner() {
             onClick={() => setIsCreateModalOpen(false)}
           >
             <div
-              className="w-full sm:max-w-xl bg-white dark:bg-[#1C1726] border-t sm:border border-black/[0.08] dark:border-white/[0.10] rounded-t-3xl sm:rounded-[30px] p-5 sm:p-6 flex flex-col max-h-[90vh] sm:max-h-[85vh] shadow-2xl relative text-slate-900 dark:text-white animate-in slide-in-from-bottom duration-200"
+              className="w-full sm:max-w-xl bg-white dark:bg-[#1C1726] border-t sm:border border-black/[0.08] dark:border-white/[0.10] rounded-t-3xl sm:rounded-card p-5 sm:p-6 flex flex-col max-h-[90vh] sm:max-h-[85vh] shadow-2xl relative text-slate-900 dark:text-white animate-in slide-in-from-bottom duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-10 h-1.5 bg-[#8A8494]/30 rounded-full mx-auto mb-3 sm:hidden" />

@@ -19,6 +19,7 @@ urlpatterns = [
     path('reels/create/', api.reels_create_user_question_api, name='reels_create_user_question'),
     path('reels/quiz/', api.reels_quiz_answer_api, name='reels_quiz_answer'),
     path('reels/<int:reel_id>/comments/', api.reels_comments_api, name='reels_comments'),
+    path('reels/<int:reel_id>/react/', api.reels_react_api, name='reels_react'),
     path('feed/', api.community_feed_api, name='community_feed'),
     path('feed/create/', api.community_post_create_api, name='community_post_create'),
     path('feed/create-auto/', api.community_auto_post_api, name='community_create_auto'),

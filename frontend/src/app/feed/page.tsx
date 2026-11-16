@@ -42,6 +42,7 @@ import { IlmIcon, ILM_STICKERS, withIlmIcons, type IlmIconName } from '@/compone
 import VerifiedBadge from '@/components/ui/verified-badge';
 import { cn } from '@/lib/utils';
 import FeedStoriesBar from '@/components/feed/FeedStoriesBar';
+import CommunityTabs from '@/components/feed/CommunityTabs';
 import SosQuestionCard from '@/components/feed/SosQuestionCard';
 import CertificateCard from '@/components/student/CertificateCard';
 import TargetedAdBanner, { type TargetedOfferData } from '@/components/feed/TargetedAdBanner';
@@ -604,16 +605,16 @@ export default function CommunityFeedPage() {
       <main className="page-shell flex-1 w-full max-w-full min-w-0 overflow-x-hidden p-4 sm:p-6 pb-28">
         <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="mx-auto max-w-2xl space-y-5 w-full min-w-0">
+          {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
+          <CommunityTabs active="feed" className="w-full sm:w-auto" />
+
           {/* 0. Kunlik Streak & O'quv Markaz Stories */}
           <FeedStoriesBar examTrack={examTrack} />
 
 
           {/* 1. Sarlavha */}
           <section className="pt-2">
-            <span className="ps-chip">
-              <TrendingUp className="size-3.5 text-[var(--ps-purple)]" /> Hamjamiyat lentasi
-            </span>
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <h1 className="ps-display text-[48px] sm:text-[68px]">
                 Nima{' '}
                 <span className="relative inline-block text-[var(--ps-purple)]">
@@ -801,7 +802,7 @@ export default function CommunityFeedPage() {
                         Izohlar yuklanmoqda...
                       </div>
                     ) : comments.length === 0 ? (
-                      <div className="flex items-center justify-center gap-2.5 rounded-[22px] bg-[var(--ps-neutral)] px-4 py-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
+                      <div className="flex items-center justify-center gap-2.5 rounded-tile bg-[var(--ps-neutral)] px-4 py-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
                         <IlmIcon name="party" className="size-7 shrink-0" />
                         Hozircha izohlar yo&apos;q. Birinchi bo&apos;lib tabriklang!
                       </div>
@@ -961,7 +962,7 @@ export default function CommunityFeedPage() {
                         currentUserId={user?.id}
                       />
                       {isCommentsOpen && (
-                        <div className="ps-card mt-2 !rounded-[28px] p-4 sm:p-5 [&>div]:border-t-0 [&>div]:pt-0">
+                        <div className="ps-card mt-2 !rounded-card p-4 sm:p-5 [&>div]:border-t-0 [&>div]:pt-0">
                           {commentsSheet}
                         </div>
                       )}
@@ -1073,7 +1074,7 @@ export default function CommunityFeedPage() {
                           date={post.completed_at}
                         />
                       ) : post.score > 0 || post.total_questions > 0 || post.grade ? (
-                        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-[var(--ps-neutral)] p-4 min-w-0">
+                        <div className="flex items-center justify-between gap-3 rounded-tile bg-[var(--ps-neutral)] p-4 min-w-0">
                           <div className="space-y-1 min-w-0 flex-1">
                             <span className="inline-block rounded-full bg-card border border-border px-2.5 py-0.5 text-[12px] font-bold text-muted-foreground">
                               {post.subject_name}
@@ -1091,7 +1092,7 @@ export default function CommunityFeedPage() {
                           </div>
 
                           {post.score > 0 && (
-                            <div className="flex flex-col items-end shrink-0 rounded-[18px] bg-[var(--ps-green)] px-4 py-2.5 text-white">
+                            <div className="flex flex-col items-end shrink-0 rounded-tile bg-[var(--ps-green)] px-4 py-2.5 text-white">
                               <span className="ps-num text-[26px] sm:text-[32px] leading-none">
                                 {post.score?.toFixed(0)}%
                               </span>
@@ -1239,7 +1240,7 @@ export default function CommunityFeedPage() {
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
         <DialogContent
           showCloseButton={false}
-          className="ps-shell flex max-h-[90svh] w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-lg sm:p-0 dark:bg-[var(--ps-paper)]"
+          className="ps-shell flex max-h-[90svh] w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-lg sm:p-0 dark:bg-[var(--ps-paper)]"
         >
           {/* Sarlavha lentasi */}
           <div className="relative shrink-0 overflow-hidden bg-[var(--ps-green)] px-5 pb-5 pt-5 text-white sm:px-6">
@@ -1309,7 +1310,7 @@ export default function CommunityFeedPage() {
                     <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Test natijalaringiz yuklanmoqda...</p>
                   </div>
                 ) : userAttempts.length === 0 ? (
-                  <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-[26px] bg-[var(--ps-neutral)] px-5 py-8 text-center">
+                  <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-card bg-[var(--ps-neutral)] px-5 py-8 text-center">
                     <span aria-hidden className="ps-dots absolute right-4 top-4 h-10 w-16 opacity-20" />
                     <Ildizbek mood="happy" size={96} />
                     <div>
@@ -1349,7 +1350,7 @@ export default function CommunityFeedPage() {
                             key={att.id}
                             onClick={() => setSelectedAttemptId(att.id)}
                             className={cn(
-                              'flex w-full cursor-pointer items-center gap-3 rounded-[22px] p-2 pr-3 text-left transition-colors',
+                              'flex w-full cursor-pointer items-center gap-3 rounded-tile p-2 pr-3 text-left transition-colors',
                               isSelected
                                 ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                                 : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:bg-[var(--ps-cream)]'
@@ -1384,7 +1385,7 @@ export default function CommunityFeedPage() {
                       })}
                     </div>
 
-                    <label className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-3 pt-2.5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                    <label className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-3 pt-2.5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                       <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Izoh yoki maslahat · ixtiyoriy</span>
                       <textarea
                         value={attemptCaption}
@@ -1429,7 +1430,7 @@ export default function CommunityFeedPage() {
           {activeModalTab === 'custom' && (
             <form onSubmit={handleCreatePost} className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-2.5 overflow-y-auto px-5 py-4 sm:px-6">
-                <label className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                <label className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Mavzu yoki sarlavha</span>
                   <input
                     value={newTitle}
@@ -1440,7 +1441,7 @@ export default function CommunityFeedPage() {
                   />
                 </label>
 
-                <label className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                <label className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Fan / yo&apos;nalish</span>
                   <input
                     value={newSubject}
@@ -1451,7 +1452,7 @@ export default function CommunityFeedPage() {
                   />
                 </label>
 
-                <label className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-3 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                <label className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-3 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Fikr yoki taassurot</span>
                   <textarea
                     value={newCaption}
@@ -1471,8 +1472,8 @@ export default function CommunityFeedPage() {
                 />
 
                 {imagePreviewUrl ? (
-                  <div className="relative flex items-center justify-center overflow-hidden rounded-[22px] bg-[var(--ps-neutral)] p-2">
-                    <img src={imagePreviewUrl} alt="Preview" className="max-h-44 rounded-[16px] object-contain" />
+                  <div className="relative flex items-center justify-center overflow-hidden rounded-tile bg-[var(--ps-neutral)] p-2">
+                    <img src={imagePreviewUrl} alt="Preview" className="max-h-44 rounded-tile object-contain" />
                     <button
                       type="button"
                       onClick={() => {
@@ -1489,7 +1490,7 @@ export default function CommunityFeedPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="group flex w-full cursor-pointer items-center gap-3 rounded-[22px] border-2 border-dashed border-[var(--border-card)] p-3 text-left transition-colors hover:border-[var(--ps-green)]"
+                    className="group flex w-full cursor-pointer items-center gap-3 rounded-tile border-2 border-dashed border-[var(--border-card)] p-3 text-left transition-colors hover:border-[var(--ps-green)]"
                   >
                     <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-green)] text-white transition-transform group-hover:scale-105">
                       <UploadCloud className="size-5" />

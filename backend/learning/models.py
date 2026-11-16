@@ -186,6 +186,11 @@ class Reel(models.Model):
     shares_count = models.IntegerField(default=0)
     views_count = models.IntegerField(default=0)
 
+    # Mini-savolga berilgan javoblar hisobi — "o'quvchilarning N% i xato qilgan" ko'rsatkichi
+    # shu ikki sondan hisoblanadi (ilgari klientda reel id'sidan to'qib chiqarilardi).
+    answers_count = models.PositiveIntegerField(default=0)
+    wrong_answers_count = models.PositiveIntegerField(default=0)
+
     created_by = models.ForeignKey(
         'auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='created_reels'
     )
@@ -312,6 +317,30 @@ class ReelComment(models.Model):
             'replies_count': self.replies.count(),
             'created_at': self.created_at.strftime('%d.%m.%Y, %H:%M'),
         }
+
+
+class ReelReaction(models.Model):
+    """O'quvchining reelga bosgan "yoqdi" yoki xatcho'pi. Ikkalasi ham mustaqil:
+    bitta reel uchun har bir turdan ko'pi bilan bitta yozuv bo'ladi."""
+    LIKE = 'like'
+    SAVE = 'save'
+    KIND_CHOICES = [(LIKE, 'Yoqdi'), (SAVE, "Xatcho'p")]
+
+    reel = models.ForeignKey(Reel, on_delete=models.CASCADE, related_name='reactions')
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='reel_reactions')
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['reel', 'user', 'kind'], name='uniq_reel_reaction'),
+        ]
+        indexes = [models.Index(fields=['user', 'kind'])]
+        verbose_name = "Reel reaksiyasi"
+        verbose_name_plural = "Reel reaksiyalari"
+
+    def __str__(self):
+        return f"{self.user.username} {self.kind} reel#{self.reel_id}"
 
 
 # ============================================================

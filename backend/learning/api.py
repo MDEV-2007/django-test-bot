@@ -8,7 +8,7 @@ import json
 import logging
 from datetime import timedelta
 
-from django.db.models import Prefetch, Count
+from django.db.models import Prefetch, Count, F
 from django.http import HttpResponse, HttpResponseBadRequest, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -27,7 +27,10 @@ from tests_app.subject_utils import resolve_subject
 
 logger = logging.getLogger(__name__)
 
-from .models import Bookmark, Lesson, Topic, Reel, ReelComment, CommunityPost, CommunityPostReaction, CommunityPostComment
+from .models import (
+    Bookmark, Lesson, Topic, Reel, ReelComment, ReelReaction,
+    CommunityPost, CommunityPostReaction, CommunityPostComment,
+)
 from .services import (
     _build_mentor_context, _greeting_reply, _mentor_ai_allowed, _mentor_rate_limited,
     _mentor_system_prompt, build_mentor_reply, seed_learning_if_needed,
@@ -627,6 +630,8 @@ def study_session_complete_api(request):
 
 # ============================================================ BILIM REELS (SCROLL-LEARNING)
 REELS_FEED_LIMIT = 100
+# Xato foizi shuncha javob to'plangandan keyingina ko'rsatiladi.
+REEL_STATS_MIN_ANSWERS = 10
 FEED_PAGE_SIZE = 20
 POST_REPORT_HIDE_THRESHOLD = 5
 
@@ -816,18 +821,46 @@ def reels_feed_api(request):
         except Exception:
             pass
 
+    is_authed = bool(request.user and request.user.is_authenticated)
     try:
         qs = (Reel.objects.filter(is_published=True)
-              .annotate(comments_total=Count('comments'))
+              .annotate(comments_total=Count('comments', distinct=True))
               .order_by('-order', '-id'))
-        if subject_slug and subject_slug not in ('all', 'for_you'):
+        if subject_slug == 'saved':
+            # Xatcho'plar: faqat shu o'quvchi saqlagan reellar.
+            qs = (qs.filter(reactions__user=request.user, reactions__kind=ReelReaction.SAVE)
+                  if is_authed else qs.none())
+        elif subject_slug and subject_slug not in ('all', 'for_you'):
             qs = qs.filter(subject_slug=subject_slug)
 
         # Har reel uchun alohida comments.count() so'rovi bor edi va ro'yxat cheklanmagan edi.
-        reels_list = [r.to_dict(include_answer=False) for r in qs[:REELS_FEED_LIMIT]]
+        reel_objs = list(qs[:REELS_FEED_LIMIT])
+        reels_list = [r.to_dict(include_answer=False) for r in reel_objs]
     except Exception as e:
         logger.warning("reels_feed_api query error: %s", e)
-        reels_list = []
+        reel_objs, reels_list = [], []
+
+    # "Yoqdi" va xatcho'p sonlari haqiqiy reaksiyalardan olinadi (ikkita so'rov, N+1 yo'q).
+    reel_ids = [r.id for r in reel_objs]
+    totals = {}
+    for row in (ReelReaction.objects.filter(reel_id__in=reel_ids)
+                .values('reel_id', 'kind').annotate(cnt=Count('id'))):
+        totals[(row['reel_id'], row['kind'])] = row['cnt']
+    mine = set()
+    if is_authed and reel_ids:
+        mine = set(ReelReaction.objects.filter(reel_id__in=reel_ids, user=request.user)
+                   .values_list('reel_id', 'kind'))
+    stats_by_id = {r.id: (r.answers_count, r.wrong_answers_count) for r in reel_objs}
+    for r in reels_list:
+        rid = r['id']
+        r['likes'] = totals.get((rid, ReelReaction.LIKE), 0)
+        r['saves'] = totals.get((rid, ReelReaction.SAVE), 0)
+        r['is_liked'] = (rid, ReelReaction.LIKE) in mine
+        r['is_saved'] = (rid, ReelReaction.SAVE) in mine
+        answered, wrong = stats_by_id.get(rid, (0, 0))
+        r['answers_count'] = answered
+        # Kam javobda foiz chalg'itadi — yetarli namuna to'planguncha ko'rsatilmaydi.
+        r['wrong_rate'] = round(wrong * 100 / answered) if answered >= REEL_STATS_MIN_ANSWERS else None
 
     # Shaxsiylashtirish va tavsiya sababi
     for r in reels_list:
@@ -895,6 +928,12 @@ def reels_quiz_answer_api(request):
     total_xp = 0
     streak_days = 0
 
+    if reel:
+        counters = {'answers_count': F('answers_count') + 1}
+        if not is_correct:
+            counters['wrong_answers_count'] = F('wrong_answers_count') + 1
+        Reel.objects.filter(pk=reel.pk).update(**counters)
+
     if request.user and request.user.is_authenticated:
         profile = getattr(request.user, 'profile', None)
         if profile:
@@ -923,6 +962,34 @@ def reels_quiz_answer_api(request):
         'total_xp': total_xp,
         'streak_days': streak_days,
         'message': message,
+    })
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def reels_react_api(request, reel_id):
+    """Reelga "yoqdi" yoki xatcho'pni yoqadi/o'chiradi. Body: {"kind": "like" | "save"}."""
+    kind = request.data.get('kind') if isinstance(request.data, dict) else None
+    if kind not in (ReelReaction.LIKE, ReelReaction.SAVE):
+        return Response({'success': False, 'error': "kind 'like' yoki 'save' bo'lishi kerak."}, status=400)
+    reel = Reel.objects.filter(id=reel_id, is_published=True).first()
+    if not reel:
+        return Response({'success': False, 'error': "Reel topilmadi."}, status=404)
+
+    reaction, created = ReelReaction.objects.get_or_create(reel=reel, user=request.user, kind=kind)
+    if not created:
+        reaction.delete()
+
+    counts = dict(ReelReaction.objects.filter(reel=reel).values_list('kind').annotate(cnt=Count('id')))
+    likes = counts.get(ReelReaction.LIKE, 0)
+    if reel.likes_count != likes:
+        Reel.objects.filter(pk=reel.pk).update(likes_count=likes)
+    return Response({
+        'success': True,
+        'kind': kind,
+        'active': created,
+        'likes': likes,
+        'saves': counts.get(ReelReaction.SAVE, 0),
     })
 
 
