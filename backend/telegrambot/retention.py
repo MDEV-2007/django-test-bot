@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from telegrambot.client import send_message
+from telegrambot.mascot import send_mascot_message
 
 logger = logging.getLogger(__name__)
 
@@ -149,12 +150,7 @@ def send_streak_saver_reminders(limit: int = 500) -> dict:
             f"Olovingizni va Bilim Daraxtingizni saqlab qolish uchun hoziroq <b>5 daqiqa</b> vaqt ajrating 👇"
         )
 
-        res = send_message(
-            chat_id=profile.telegram_id,
-            text=text,
-            reply_markup=reply_markup,
-            parse_mode='HTML',
-        )
+        res = send_mascot_message(profile.telegram_id, 'surprised', text, reply_markup=reply_markup)
 
         if res.get('ok'):
             sent_count += 1
@@ -227,12 +223,7 @@ def send_daily_chest_reminders(limit: int = 500) -> dict:
             f"Bugungi omadingizni sinab ko'ring va mukofotingizni oling 👇"
         )
 
-        res = send_message(
-            chat_id=profile.telegram_id,
-            text=text,
-            reply_markup=reply_markup,
-            parse_mode='HTML',
-        )
+        res = send_mascot_message(profile.telegram_id, 'happy', text, reply_markup=reply_markup)
 
         if res.get('ok'):
             sent_count += 1

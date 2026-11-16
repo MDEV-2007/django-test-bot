@@ -8,7 +8,7 @@ from django.db import IntegrityError
 
 from accounts.models import Profile
 from core.models import StreakReminderLog
-from telegrambot.client import send_message
+from telegrambot.mascot import send_mascot_message
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                     ]
                 }
 
-                res = send_message(profile.telegram_id, text, reply_markup=reply_markup)
+                res = send_mascot_message(profile.telegram_id, 'missing', text, reply_markup=reply_markup)
                 if res.get('ok'):
                     sent_streak += 1
                     try:
@@ -136,7 +136,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                     ]
                 }
 
-                res = send_message(profile.telegram_id, text, reply_markup=reply_markup)
+                res = send_mascot_message(profile.telegram_id, 'hero', text, reply_markup=reply_markup)
                 if res.get('ok'):
                     sent_activation += 1
                     cache.set(cache_key, '1', 86400 * 3)
@@ -186,7 +186,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                     ]
                 }
 
-                res = send_message(profile.telegram_id, text, reply_markup=reply_markup)
+                res = send_mascot_message(profile.telegram_id, 'comeback', text, reply_markup=reply_markup)
                 if res.get('ok'):
                     sent_reengage += 1
                     cache.set(cache_key, '1', 86400 * 7)

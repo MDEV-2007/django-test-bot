@@ -345,6 +345,18 @@ def _gradient(size, stops):
 
 _BG_STOPS = [(0.0, (230, 214, 250)), (0.5, (204, 190, 245)), (1.0, (196, 226, 243))]
 
+_MASCOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'ildizbek-hero.png')
+
+
+def _mascot(height):
+    """Ildizbek maskoti (shaffof PNG) berilgan balandlikda; fayl bo'lmasa None."""
+    try:
+        m = Image.open(_MASCOT_PATH).convert('RGBA')
+    except OSError:
+        return None
+    w = round(m.size[0] * height / m.size[1])
+    return m.resize((w, int(height)), Image.LANCZOS)
+
 
 def render_certificate_png(data, fmt='card'):
     """`card` — karta + yumshoq fon (yuklab olish), `story` — 1080x1920, `bare` — faqat karta (PDF)."""
@@ -359,8 +371,14 @@ def render_certificate_png(data, fmt='card'):
         brand_font = _font('bold', 46 * ss)
         sub_font = _font('bold', 30 * ss)
         cta_font = _font('bold', 32 * ss)
-        block_h = 56 * ss + 44 * ss + 70 * ss + card.size[1] + 80 * ss + 84 * ss
+        mascot = _mascot(250 * ss)
+        mascot_h = (mascot.size[1] + 16 * ss) if mascot else 0
+        block_h = mascot_h + 56 * ss + 44 * ss + 70 * ss + card.size[1] + 80 * ss + 84 * ss
         top = int((H - block_h) / 2)
+        if mascot:
+            # Ildizbek sarlavha ustida, markazda
+            img.alpha_composite(mascot, (int((W - mascot.size[0]) / 2), top))
+            top += mascot_h
         bw = _text_w(d, 'IlmIldizi', brand_font)
         d.text(((W - bw) / 2, top), 'IlmIldizi', font=brand_font, fill=INK)
         sub = 'Mening natijam'
