@@ -127,16 +127,16 @@ export default function PricingSection({ plans }: PricingSectionProps) {
     <section id="narxlar" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-20 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">
-        <div className="text-xs font-bold uppercase tracking-widest text-[#7659C7]">
+        <div className="text-xs font-bold uppercase tracking-widest text-[var(--ps-purple)]">
           Oddiy va Shaffof Tariflar
         </div>
-        <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[#080808] sm:text-4xl md:text-5xl">
+        <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[var(--ps-ink)] sm:text-4xl md:text-5xl">
           Natijaga mos,{' '}
-          <span className="bg-gradient-to-r from-[#7659C7] to-[#4C806B] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[var(--ps-purple)] to-[var(--ps-green)] bg-clip-text text-transparent">
             hamyonbop obuna
           </span>
         </h2>
-        <p className="mt-4 text-sm text-[#6B6577] sm:text-base leading-relaxed">
+        <p className="mt-4 text-sm text-[var(--text-muted)] sm:text-base leading-relaxed">
           Kundalik mashqlar, arena va diagnostika mutlaqo bepul. Rasmiy to&apos;liq mock testlar va cheklovsiz AI Mentor uchun qulay tarifni tanlang.
         </p>
 
@@ -152,8 +152,8 @@ export default function PricingSection({ plans }: PricingSectionProps) {
               onClick={() => setFilter(tab.id as any)}
               className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 filter === tab.id
-                  ? 'bg-white text-[#080808] shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)]'
-                  : 'text-[#3D3846] hover:text-[#080808]'
+                  ? 'bg-white text-[var(--ps-ink)] shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--ps-ink)]'
               }`}
             >
               {tab.label}
@@ -173,43 +173,43 @@ export default function PricingSection({ plans }: PricingSectionProps) {
               key={plan.name}
               className={`relative flex w-full flex-col justify-between rounded-hero p-6 transition-all duration-200 sm:w-[calc(50%-10px)] sm:p-7 lg:w-[calc(33.333%-14px)] xl:w-[calc(25%-15px)] ${
                 isPro
-                  ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 [&_h3]:!text-[#FFFCF7] [&_p]:!text-white/70 [&_li]:!text-white/85 [&_.font-mono]:!text-[#FFFCF7] [&_.border-y]:!border-white/10'
-                  : 'bg-[#FFFCF7] shadow-[0_18px_40px_-24px_rgba(60,30,110,0.45)] hover:-translate-y-1'
+                  ? 'bg-[var(--ps-ink)] text-[var(--ps-paper)] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 [&_h3]:!text-[var(--ps-paper)] [&_p]:!text-white/70 [&_li]:!text-white/85 [&_.font-mono]:!text-[var(--ps-paper)] [&_.border-y]:!border-white/10'
+                  : 'bg-[var(--ps-paper)] shadow-[0_18px_40px_-24px_rgba(60,30,110,0.45)] hover:-translate-y-1'
               }`}
             >
               {plan.ribbon && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#7659C7] px-3.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-white shadow-[0_4px_10px_rgba(118,89,199,0.3)] whitespace-nowrap">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--ps-purple)] px-3.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-white shadow-[0_4px_10px_rgba(118,89,199,0.3)] whitespace-nowrap">
                   {plan.ribbon}
                 </div>
               )}
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-[#080808]">{plan.name}</h3>
+                  <h3 className="text-base font-bold text-[var(--ps-ink)]">{plan.name}</h3>
                   {plan.perDay && (
-                    <span className="rounded-full bg-[#4C806B]/12 px-2.5 py-0.5 text-[12px] font-mono font-bold text-[#3A6654]">
+                    <span className="rounded-full bg-[var(--ps-green)]/12 px-2.5 py-0.5 text-[12px] font-mono font-bold text-[var(--ps-green-deep)]">
                       {plan.perDay}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-[#6B6577] min-h-[36px]">
+                <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)] min-h-[36px]">
                   {plan.text}
                 </p>
 
                 <div className="mt-4 border-y border-black/[0.06] py-4">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-[34px] font-bold tracking-tight text-[#080808]">
+                    <span className="font-mono text-[34px] font-bold tracking-tight text-[var(--ps-ink)]">
                       {plan.price}
                     </span>
-                    <span className="text-xs text-[#6B6577] font-medium">{plan.unit}</span>
+                    <span className="text-xs text-[var(--text-muted)] font-medium">{plan.unit}</span>
                   </div>
                 </div>
 
-                <ul className="mt-5 space-y-2.5 text-xs text-[#3D3846]">
+                <ul className="mt-5 space-y-2.5 text-xs text-[var(--text-secondary)]">
                   {plan.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2.5">
-                      <span className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#4C806B]/15 text-[#3A6654] mt-0.5">
+                      <span className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[var(--ps-green)]/15 text-[var(--ps-green-deep)] mt-0.5">
                         <Check className="size-3 stroke-[2.5]" />
                       </span>
                       <span className="leading-snug">{feat}</span>
@@ -223,8 +223,8 @@ export default function PricingSection({ plans }: PricingSectionProps) {
                   href={plan.href}
                   className={`ios-spring flex w-full items-center justify-center gap-1.5 rounded-full font-semibold text-xs h-11 ${
                     isPro
-                      ? 'bg-[#7659C7] hover:bg-[#5E45A8] text-white shadow-[0_6px_18px_rgba(118,89,199,0.32)]'
-                      : 'bg-[#080808] hover:bg-[#1F1B26] text-white'
+                      ? 'bg-[var(--ps-purple)] hover:bg-[var(--brand-text)] text-white shadow-[0_6px_18px_rgba(118,89,199,0.32)]'
+                      : 'bg-[var(--ps-ink)] hover:bg-[var(--text-secondary)] text-white'
                   }`}
                 >
                   <span>{plan.cta}</span>
@@ -236,8 +236,8 @@ export default function PricingSection({ plans }: PricingSectionProps) {
         })}
       </div>
 
-      <div className="mt-12 text-center text-xs text-[#6B6577] flex items-center justify-center gap-2">
-        <ShieldCheck className="size-4 text-[#4C806B]" />
+      <div className="mt-12 text-center text-xs text-[var(--text-muted)] flex items-center justify-center gap-2">
+        <ShieldCheck className="size-4 text-[var(--ps-green)]" />
         <span>100% xavfsiz to&apos;lov (Payme, Click va Uzum orqali). Yashirin to&apos;lovlar yo&apos;q.</span>
       </div>
     </section>

@@ -526,6 +526,29 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
 
 /* ── 4. Haftalik fokus + kelayotgan testlar ──────────────────────────── */
 
+const WEEKDAYS_UZ = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+
+type DailyPoint = { date: string; weekday?: number; count: number; minutes?: number };
+
+/** /api/analytics/ dagi kunlik qatorlardan so'nggi 7 kunlik fokus grafigi uchun ma'lumot. */
+export function buildWeek(daily: DailyPoint[] | undefined) {
+  const rows = daily || [];
+  const last7 = rows.slice(-7);
+  const prev7 = rows.slice(-14, -7);
+  const minutesOf = (d: DailyPoint) => d.minutes ?? 0;
+  const total = last7.reduce((s, d) => s + minutesOf(d), 0);
+  const peak = Math.max(0, ...last7.map(minutesOf));
+  const days = last7.length
+    ? last7.map((d) => ({
+        label: typeof d.weekday === 'number' ? WEEKDAYS_UZ[d.weekday] : d.date,
+        minutes: minutesOf(d),
+        tests: d.count,
+        isPeak: peak > 0 && minutesOf(d) === peak,
+      }))
+    : WEEKDAYS_UZ.map((label) => ({ label, minutes: 0, tests: 0, isPeak: false }));
+  return { days, total, delta: total - prev7.reduce((s, d) => s + minutesOf(d), 0), peak };
+}
+
 export function WeeklyFocus({
   days,
   total,

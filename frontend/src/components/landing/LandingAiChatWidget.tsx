@@ -138,16 +138,16 @@ export default function LandingAiChatWidget() {
           whileTap={{ scale: 0.96 }}
           onClick={() => setIsOpen((v) => !v)}
           aria-label={isOpen ? "Chatni yopish" : "Ildizbek — AI yordamchi bilan suhbatlashish"}
-          className="relative flex items-center gap-2.5 rounded-full bg-[#080808] py-2 pl-2 pr-4 text-[#FFFCF7] shadow-[0_18px_40px_-16px_rgba(8,8,8,0.7)] transition-all"
+          className="relative flex items-center gap-2.5 rounded-full bg-[var(--ps-ink)] py-2 pl-2 pr-4 text-[var(--ps-paper)] shadow-[0_18px_40px_-16px_rgba(8,8,8,0.7)] transition-all"
         >
           {isOpen ? (
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#FFB82E] text-[#080808]"><X className="size-4" /></span>
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink)]"><X className="size-4" /></span>
           ) : (
             <>
               {/* Ildizbek tugmadan chiqib turadi */}
               <span className="relative h-8 w-12">
                 <Ildizbek mood="happy" size={54} className="absolute -left-1 -top-6" />
-                <span className="absolute right-0 top-0 size-2.5 rounded-full bg-[#34C759] ring-2 ring-[#080808]" />
+                <span className="absolute right-0 top-0 size-2.5 rounded-full bg-[#34C759] ring-2 ring-[var(--ps-ink)]" />
               </span>
               <span className="text-left leading-tight">
                 <span className="block text-[13px] font-bold tracking-tight">Ildizbek</span>
@@ -166,24 +166,24 @@ export default function LandingAiChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-36 right-4 z-50 flex h-[520px] max-h-[calc(100svh-10rem)] w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-hero bg-[#FFFCF7] shadow-[0_30px_70px_-24px_rgba(40,20,80,0.6)] sm:bottom-24 sm:right-6 sm:w-[390px]"
+            className="fixed bottom-36 right-4 z-50 flex h-[520px] max-h-[calc(100svh-10rem)] w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-hero bg-[var(--ps-paper)] shadow-[0_30px_70px_-24px_rgba(40,20,80,0.6)] sm:bottom-24 sm:right-6 sm:w-[390px]"
           >
             {/* Sarlavha */}
-            <div className="relative overflow-hidden bg-[#7659C7] px-5 pb-4 pt-5 text-white">
+            <div className="relative overflow-hidden bg-[var(--ps-purple)] px-5 pb-4 pt-5 text-white">
               <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/15" />
-              <span aria-hidden className="absolute -bottom-8 right-24 size-14 rounded-full bg-[#FFB82E] opacity-80" />
+              <span aria-hidden className="absolute -bottom-8 right-24 size-14 rounded-full bg-[var(--ps-orange)] opacity-80" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="relative">
                     <IldizbekAvatar size={48} />
-                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#34C759] ring-2 ring-[#7659C7]" />
+                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#34C759] ring-2 ring-[var(--ps-purple)]" />
                   </span>
                   <div>
                     <div className="flex items-center gap-1.5">
                       <h4 className="font-[family-name:var(--font-grotesk)] text-[18px] font-bold tracking-[-0.02em]">
                         Ildizbek
                       </h4>
-                      <span className="rounded-full bg-[#FFB82E] px-2 py-0.5 text-[10.5px] font-black uppercase text-[#080808]">Beta</span>
+                      <span className="rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black uppercase text-[var(--ps-ink)]">Beta</span>
                     </div>
                     <p className="text-[12px] font-semibold text-white/80"><span data-no-translit>IlmIldizi</span> AI yordamchisi · 24/7 onlayn</p>
                   </div>
@@ -199,16 +199,16 @@ export default function LandingAiChatWidget() {
             </div>
 
             {/* Suhbat */}
-            <div className="flex-1 space-y-3 overflow-y-auto bg-[#FFFCF7] p-4 text-[13.5px]">
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[var(--ps-paper)] p-4 text-[13.5px]">
               {messages.length === 1 && (
                 <div className="flex flex-col items-center pb-1 pt-2 text-center">
                   <Ildizbek mood="hero" size={120} />
-                  <p className="mt-1 text-[12.5px] font-bold text-[#080808]">Salom! Men Ildizbekman</p>
-                  <p className="text-[11.5px] font-semibold text-[#8A8494]">Savolingizni yozing yoki pastdagisini tanlang</p>
+                  <p className="mt-1 text-[12.5px] font-bold text-[var(--ps-ink)]">Salom! Men Ildizbekman</p>
+                  <p className="text-[11.5px] font-semibold text-[var(--text-faint)]">Savolingizni yozing yoki pastdagisini tanlang</p>
                 </div>
               )}
               <div className="flex justify-center">
-                <span className="rounded-full bg-[#F7F4EF] px-3 py-1 text-[11.5px] font-bold text-[#8A8494]">Bugun · Ildizbek</span>
+                <span className="rounded-full bg-[var(--ps-neutral)] px-3 py-1 text-[11.5px] font-bold text-[var(--text-faint)]">Bugun · Ildizbek</span>
               </div>
               {messages.map((m) => (
                 <div key={m.id} className={`flex items-end gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -216,8 +216,8 @@ export default function LandingAiChatWidget() {
                   <div
                     className={`max-w-[80%] rounded-tile px-4 py-2.5 leading-relaxed ${
                       m.sender === 'user'
-                        ? 'rounded-br-md bg-[#080808] font-medium text-[#FFFCF7]'
-                        : 'rounded-bl-md bg-[#F2EADF] text-[#080808]'
+                        ? 'rounded-br-md bg-[var(--ps-ink)] font-medium text-[var(--ps-paper)]'
+                        : 'rounded-bl-md bg-[var(--ps-cream)] text-[var(--ps-ink)]'
                     }`}
                   >
                     <p>{m.text}</p>
@@ -226,7 +226,7 @@ export default function LandingAiChatWidget() {
                         href={m.action.href}
                         target={m.action.href.startsWith('http') ? '_blank' : '_self'}
                         rel="noopener noreferrer"
-                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#7659C7] px-3 py-1.5 text-[12px] font-bold text-white transition-transform hover:-translate-y-0.5"
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] px-3 py-1.5 text-[12px] font-bold text-white transition-transform hover:-translate-y-0.5"
                       >
                         {m.action.text} <ArrowRight className="size-3.5" />
                       </a>
@@ -238,11 +238,11 @@ export default function LandingAiChatWidget() {
               {isTyping && (
                 <div className="flex items-end gap-2">
                   <IldizbekAvatar size={30} mood="reading" />
-                  <div className="rounded-tile rounded-bl-md bg-[#F2EADF] px-4 py-3">
+                  <div className="rounded-tile rounded-bl-md bg-[var(--ps-cream)] px-4 py-3">
                     <span className="inline-flex items-center gap-1">
-                      <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7]" />
-                      <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7] [animation-delay:0.2s]" />
-                      <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7] [animation-delay:0.4s]" />
+                      <span className="size-1.5 animate-bounce rounded-full bg-[var(--ps-purple)]" />
+                      <span className="size-1.5 animate-bounce rounded-full bg-[var(--ps-purple)] [animation-delay:0.2s]" />
+                      <span className="size-1.5 animate-bounce rounded-full bg-[var(--ps-purple)] [animation-delay:0.4s]" />
                     </span>
                   </div>
                 </div>
@@ -257,7 +257,7 @@ export default function LandingAiChatWidget() {
                 <button
                   key={prompt}
                   onClick={() => handleSend(prompt)}
-                  className="shrink-0 cursor-pointer rounded-full bg-[#E6B5F2]/50 px-3 py-1.5 text-[12px] font-bold text-[#080808] transition-colors hover:bg-[#E6B5F2]"
+                  className="shrink-0 cursor-pointer rounded-full bg-[var(--ps-lilac)]/50 px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink)] transition-colors hover:bg-[var(--ps-lilac)]"
                 >
                   {prompt}
                 </button>
@@ -272,19 +272,19 @@ export default function LandingAiChatWidget() {
               }}
               className="p-3 pt-1"
             >
-              <div className="flex items-center gap-2 rounded-full bg-[#F7F4EF] p-1.5 pl-4 ring-2 ring-transparent transition focus-within:ring-[#7659C7]">
+              <div className="flex items-center gap-2 rounded-full bg-[var(--ps-neutral)] p-1.5 pl-4 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Savolingizni yozing…"
-                  className="min-w-0 flex-1 bg-transparent text-[13.5px] font-medium text-[#080808] placeholder:text-[#8A8494] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[13.5px] font-medium text-[var(--ps-ink)] placeholder:text-[var(--text-faint)] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="Yuborish"
-                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#080808] text-[#FFB82E] transition-all hover:-translate-y-0.5 disabled:cursor-default disabled:bg-[#CFC8D8] disabled:text-white"
+                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-ink)] text-[var(--ps-orange)] transition-all hover:-translate-y-0.5 disabled:cursor-default disabled:bg-[#CFC8D8] disabled:text-white"
                 >
                   <ArrowUp className="size-4 stroke-[2.5]" />
                 </button>

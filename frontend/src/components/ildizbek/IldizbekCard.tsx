@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Gift } from 'lucide-react';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { ILDIZBEK_STAGES, getIldizbekState } from '@/lib/ildizbek';
 import { cn } from '@/lib/utils';
@@ -12,10 +12,13 @@ export default function IldizbekCard({
   streak,
   lastActiveDate,
   freezeCount,
+  onChestClick,
 }: {
   streak: number;
   lastActiveDate?: string | null;
   freezeCount?: number;
+  /** Berilsa "Kunlik sandiq" tugmasi chiqadi (sandiq holati modalini ochadi). */
+  onChestClick?: () => void;
 }) {
   const st = getIldizbekState({ streak, lastActiveDate, freezeCount });
   const alert = st.status === 'urgent' || st.status === 'broken';
@@ -42,17 +45,21 @@ export default function IldizbekCard({
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{st.message}</p>
           </div>
 
-          {st.cta && (
-            <Link
-              href={st.cta.href}
-              className="ps-btn ps-btn-ink mt-3 !min-h-10 !text-[13px] inline-flex"
-            >
-              {st.cta.label}
-              <span className="ps-btn-arrow !size-[26px] !-mr-2">
-                <ArrowUpRight className="size-3.5" />
-              </span>
-            </Link>
-          )}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+            {st.cta && (
+              <Link href={st.cta.href} className="ps-btn ps-btn-ink !min-h-10 !text-[13px] inline-flex">
+                {st.cta.label}
+                <span className="ps-btn-arrow !size-[26px] !-mr-2">
+                  <ArrowUpRight className="size-3.5" />
+                </span>
+              </Link>
+            )}
+            {onChestClick && (
+              <button type="button" onClick={onChestClick} className="ps-btn ps-btn-ghost !min-h-10 cursor-pointer !text-[13px]">
+                <Gift className="size-4" /> Kunlik sandiq
+              </button>
+            )}
+          </div>
         </div>
 
         {/* O'sish bosqichlari */}

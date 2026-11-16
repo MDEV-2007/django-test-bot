@@ -661,8 +661,8 @@ function ReelsInner() {
             {/* Sound & XP indicators, +Savol & Combo */}
             <div className="flex items-center gap-1.5 shrink-0 pl-2">
               {comboStreak >= 2 && (
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB82E]/15 border border-[#FFB82E]/30 text-[#FFB82E] text-[12px] font-bold">
-                  <Flame className="size-3.5 fill-[#FFB82E]" />
+                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--ps-orange)]/15 border border-[var(--ps-orange)]/30 text-[var(--ps-orange)] text-[12px] font-bold">
+                  <Flame className="size-3.5 fill-[var(--ps-orange)]" />
                   <span>{comboStreak}x</span>
                 </div>
               )}
@@ -681,14 +681,14 @@ function ReelsInner() {
                   "flex size-7 items-center justify-center rounded-full transition-all active:scale-90 cursor-pointer",
                   soundEnabled
                     ? "bg-[#7659C7]/12 text-[#7659C7]"
-                    : "bg-[#F0523D]/12 text-[#F0523D]"
+                    : "bg-[var(--ps-coral)]/12 text-[var(--ps-coral)]"
                 )}
                 title={soundEnabled ? "Ovozsiz qilish" : "Ovozni yoqish"}
               >
                 {soundEnabled ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
               </button>
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB82E]/12 border border-[#FFB82E]/25 text-[#FFB82E] text-[12px] font-bold font-mono">
-                <Zap className="size-3 fill-[#FFB82E]" />
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--ps-orange)]/12 border border-[var(--ps-orange)]/25 text-[var(--ps-orange)] text-[12px] font-bold font-mono">
+                <Zap className="size-3 fill-[var(--ps-orange)]" />
                 <span>+{todayXpEarned}</span>
               </div>
             </div>
@@ -704,7 +704,7 @@ function ReelsInner() {
             </div>
           ) : reels.length === 0 ? (
             <div className="w-full flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
-              <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-[#FFB82E] text-[#080808]">
+              <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
                 <span aria-hidden className="absolute -right-2 -top-1 size-7 rounded-full bg-[#7659C7]" />
                 <BookOpen className="relative size-9" />
               </span>
@@ -760,10 +760,10 @@ function ReelsInner() {
 
                       {/* Fan va mavzu; qiyinlik ogohlantirishi faqat haqiqiy statistika bo'lsa */}
                       {reel.wrong_rate != null && reel.wrong_rate >= 50 ? (
-                        <div className="rounded-tile bg-[#FFB82E]/[0.10] border border-[#FFB82E]/25 p-3 sm:p-3.5 flex items-start gap-3">
+                        <div className="rounded-tile bg-[var(--ps-orange)]/[0.10] border border-[var(--ps-orange)]/25 p-3 sm:p-3.5 flex items-start gap-3">
                           <PremiumIcon icon={AlertTriangle} tone="amber" size="xs" className="mt-0.5" />
                           <div className="space-y-0.5 flex-1 min-w-0">
-                            <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#FFB82E]">
+                            <h4 className="text-[12px] font-bold uppercase tracking-wider text-[var(--ps-orange)]">
                               MURAKKAB SAVOL · {reel.subject_name}
                             </h4>
                             <p className="text-[12px] text-slate-700 dark:text-slate-200 leading-snug">
@@ -792,9 +792,9 @@ function ReelsInner() {
                           <div className={cn(
                             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[12px] font-bold",
                             hasAnswered
-                              ? "bg-[#4C806B]/12 text-[#4C806B]"
+                              ? "bg-[var(--ps-green)]/12 text-[var(--ps-green)]"
                               : timeLeft <= 4
-                              ? "bg-[#F0523D]/15 text-[#F0523D] animate-pulse"
+                              ? "bg-[var(--ps-coral)]/15 text-[var(--ps-coral)] animate-pulse"
                               : "bg-[#7659C7]/12 text-[#7659C7]"
                           )}>
                             <Clock className="size-3.5" />
@@ -808,9 +808,9 @@ function ReelsInner() {
                             className={cn(
                               "h-full rounded-full transition-all duration-1000 ease-linear",
                               hasAnswered
-                                ? "bg-[#4C806B]"
+                                ? "bg-[var(--ps-green)]"
                                 : timeLeft <= 4
-                                ? "bg-[#F0523D]"
+                                ? "bg-[var(--ps-coral)]"
                                 : "bg-[#7659C7]"
                             )}
                             style={{ width: `${hasAnswered ? 100 : Math.max(5, (timeLeft / 15) * 100)}%` }}
@@ -841,7 +841,7 @@ function ReelsInner() {
                           </h2>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
                             <div className="space-y-1 bg-white dark:bg-[#1C1726] p-2.5 rounded-lg border border-black/[0.05] dark:border-white/[0.07]">
-                              <span className="text-[12px] font-bold text-[#FFB82E] uppercase block mb-1">
+                              <span className="text-[12px] font-bold text-[var(--ps-orange)] uppercase block mb-1">
                                 📌 Atamalar:
                               </span>
                               {formattedQ.romanItems.map((item, idx) => (
@@ -893,11 +893,11 @@ function ReelsInner() {
 
                           if (hasAnswered) {
                             if (isCorrectOption) {
-                              cardStyle = "border-2 border-[#4C806B] bg-[#4C806B]/12 text-[#3A6654] dark:text-[#4C806B]";
-                              badgeStyle = "bg-[#4C806B] text-white";
+                              cardStyle = "border-2 border-[var(--ps-green)] bg-[var(--ps-green)]/12 text-[#3A6654] dark:text-[var(--ps-green)]";
+                              badgeStyle = "bg-[var(--ps-green)] text-white";
                             } else if (isSelected && !quizAnswer.isCorrect) {
-                              cardStyle = "border-2 border-[#F0523D] bg-[#F0523D]/12 text-[#C93A28] dark:text-[#FF453A]";
-                              badgeStyle = "bg-[#F0523D] text-white";
+                              cardStyle = "border-2 border-[var(--ps-coral)] bg-[var(--ps-coral)]/12 text-[#C93A28] dark:text-[#FF453A]";
+                              badgeStyle = "bg-[var(--ps-coral)] text-white";
                             } else {
                               cardStyle = "border-black/[0.04] dark:border-white/[0.04] bg-[#F7F4EF]/40 dark:bg-[#2A2338]/40 text-[#8A8494] opacity-60";
                               badgeStyle = "bg-white/60 dark:bg-[#1C1726]/60 text-[#8A8494]";
@@ -921,10 +921,10 @@ function ReelsInner() {
                                 {cleanOpt}
                               </span>
                               {hasAnswered && isCorrectOption && (
-                                <CheckCircle2 className="size-5 text-[#4C806B] shrink-0" />
+                                <CheckCircle2 className="size-5 text-[var(--ps-green)] shrink-0" />
                               )}
                               {hasAnswered && isSelected && !quizAnswer.isCorrect && (
-                                <XCircle className="size-5 text-[#F0523D] shrink-0" />
+                                <XCircle className="size-5 text-[var(--ps-coral)] shrink-0" />
                               )}
                             </button>
                           );
@@ -935,7 +935,7 @@ function ReelsInner() {
                       {quizAnswer && (
                         <div className="p-3.5 rounded-tile bg-[#F7F4EF] dark:bg-[#2A2338] border border-black/[0.06] dark:border-white/[0.08] space-y-1.5 animate-in fade-in duration-300 shrink-0">
                           <div className="flex items-center justify-between text-[12px] font-bold">
-                            <span className={quizAnswer.isCorrect ? "text-[#4C806B] flex items-center gap-1" : "text-[#F0523D] flex items-center gap-1"}>
+                            <span className={quizAnswer.isCorrect ? "text-[var(--ps-green)] flex items-center gap-1" : "text-[var(--ps-coral)] flex items-center gap-1"}>
                               {quizAnswer.isCorrect ? "✅ To'g'ri javob! (+5 XP)" : "❌ Noto'g'ri javob"}
                             </span>
                             <button
@@ -965,11 +965,11 @@ function ReelsInner() {
                           onClick={(e) => handleLike(reel.id, e)}
                           className={cn(
                             "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-all cursor-pointer active:scale-95",
-                            isLiked ? "bg-[#F0523D]/12 text-[#F0523D]" : "hover:bg-[#767680]/[0.08]"
+                            isLiked ? "bg-[var(--ps-coral)]/12 text-[var(--ps-coral)]" : "hover:bg-[#767680]/[0.08]"
                           )}
                           title="Yoqdi"
                         >
-                          <Heart className={cn("size-4", isLiked && "fill-[#F0523D]")} />
+                          <Heart className={cn("size-4", isLiked && "fill-[var(--ps-coral)]")} />
                           <span className="font-mono font-bold text-[12px]">{likes}</span>
                         </button>
 
@@ -988,11 +988,11 @@ function ReelsInner() {
                           onClick={() => handleSave(reel.id)}
                           className={cn(
                             "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-all cursor-pointer active:scale-95",
-                            isSaved ? "bg-[#FFB82E]/12 text-[#FFB82E]" : "hover:bg-[#767680]/[0.08]"
+                            isSaved ? "bg-[var(--ps-orange)]/12 text-[var(--ps-orange)]" : "hover:bg-[#767680]/[0.08]"
                           )}
                           title="Xatcho'pga saqlash"
                         >
-                          <Bookmark className={cn("size-4", isSaved && "fill-[#FFB82E]")} />
+                          <Bookmark className={cn("size-4", isSaved && "fill-[var(--ps-orange)]")} />
                           <span className="font-mono font-bold text-[12px]">{savedCount}</span>
                         </button>
                       </div>
@@ -1001,7 +1001,7 @@ function ReelsInner() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleChallengeFriend(reel)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFB82E]/12 hover:bg-[#FFB82E]/20 text-[#FFB82E] border border-[#FFB82E]/25 transition-all cursor-pointer font-bold text-[12px] active:scale-95"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ps-orange)]/12 hover:bg-[var(--ps-orange)]/20 text-[var(--ps-orange)] border border-[var(--ps-orange)]/25 transition-all cursor-pointer font-bold text-[12px] active:scale-95"
                           title="Do'stga Telegram chaqiriq yuborish"
                         >
                           <Swords className="size-3.5" />
@@ -1255,7 +1255,7 @@ function ReelsInner() {
                 <div className="space-y-2">
                   <label className="text-[12px] font-bold text-[#8A8494] uppercase tracking-wider flex items-center justify-between">
                     <span>Variantlar (To&apos;g&apos;ri javobni tanlang):</span>
-                    <span className="text-[12px] text-[#4C806B] font-bold normal-case">
+                    <span className="text-[12px] text-[var(--ps-green)] font-bold normal-case">
                       To&apos;g&apos;ri javob: {OPTION_LETTERS[createCorrectIndex]}
                     </span>
                   </label>
@@ -1269,7 +1269,7 @@ function ReelsInner() {
                           className={cn(
                             "flex items-center gap-2 p-2 rounded-lg border transition-all",
                             isCorrect
-                              ? "border-[#4C806B] bg-[#4C806B]/10"
+                              ? "border-[var(--ps-green)] bg-[var(--ps-green)]/10"
                               : "border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338]"
                           )}
                         >
@@ -1279,7 +1279,7 @@ function ReelsInner() {
                             className={cn(
                               "size-7 rounded-sm font-mono font-bold text-[12px] flex items-center justify-center shrink-0 transition-colors cursor-pointer",
                               isCorrect
-                                ? "bg-[#4C806B] text-white"
+                                ? "bg-[var(--ps-green)] text-white"
                                 : "bg-white dark:bg-[#1C1726] text-slate-700 dark:text-slate-200"
                             )}
                             title={`${letter} variantini to'g'ri deb belgilash`}
@@ -1320,12 +1320,12 @@ function ReelsInner() {
                   />
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#FFB82E]/10 border border-[#FFB82E]/25 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[#FFB82E] font-semibold">
-                    <Zap className="size-4 fill-[#FFB82E]" />
+                <div className="p-3.5 rounded-lg bg-[var(--ps-orange)]/10 border border-[var(--ps-orange)]/25 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 text-[var(--ps-orange)] font-semibold">
+                    <Zap className="size-4 fill-[var(--ps-orange)]" />
                     <span>Tasdiqlanganda darhol hisobingizga mukofot:</span>
                   </div>
-                  <span className="font-mono font-bold text-[#FFB82E] bg-[#FFB82E]/15 px-2.5 py-1 rounded-full text-xs">
+                  <span className="font-mono font-bold text-[var(--ps-orange)] bg-[var(--ps-orange)]/15 px-2.5 py-1 rounded-full text-xs">
                     +20 XP 🔥
                   </span>
                 </div>

@@ -141,7 +141,7 @@ export default async function LandingPage() {
   const plans = await loadPlans();
 
   return (
-    <div className="theme-pastel ps-landing relative min-h-screen font-sans antialiased selection:bg-[#BFA6F0]/50">
+    <div className="theme-pastel ps-landing relative min-h-screen font-sans antialiased selection:bg-[var(--ps-lavender)]/50">
       <AuthRedirect />
       <LandingForceLight />
       <script
@@ -169,7 +169,7 @@ export default async function LandingPage() {
                   </span>
                   BMB va Milliy sertifikat formati · 2026
                 </span>
-                <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">Bepul boshlash</span>
+                <span className="ps-chip !bg-[var(--ps-ink)] !text-[var(--ps-paper)]">Bepul boshlash</span>
               </div>
 
               <h1 className="ps-display text-[44px] sm:text-[64px] lg:text-[76px]">
@@ -180,7 +180,7 @@ export default async function LandingPage() {
                     <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
                   </svg>
                 </span>{' '}
-                tayyorlaning<span className="text-[var(--ps-coral)]">.</span>
+                tayyorlaning<span className="text-[var(--ps-orange)]">.</span>
               </h1>
 
               <p className="mx-auto max-w-xl text-[16px] leading-relaxed text-[var(--text-secondary)] sm:text-[18px] lg:mx-0">
@@ -209,10 +209,10 @@ export default async function LandingPage() {
                 {[
                   { icon: FileCheck2, label: 'Mock testlar', href: '/tests', tone: 'bg-[var(--ps-green)] text-white' },
                   { icon: Bot, label: '24/7 AI Mentor', href: '#imkoniyatlar', tone: 'bg-[var(--ps-purple)] text-white' },
-                  { icon: BarChart3, label: 'OTM bashorati', href: '/profile', tone: 'bg-[var(--ps-blue)] text-[#080808]' },
+                  { icon: BarChart3, label: 'OTM bashorati', href: '/profile', tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink)]' },
                   { icon: Film, label: 'Bilim Reels', href: '/reels', tone: 'bg-[var(--ps-coral)] text-white' },
-                  { icon: Sparkles, label: 'Kutubxona 5–11', href: '/library', tone: 'bg-[var(--ps-lilac)] text-[#080808]' },
-                  { icon: Swords, label: '1v1 Arena', href: '/battles', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                  { icon: Sparkles, label: 'Kutubxona 5–11', href: '/library', tone: 'bg-[var(--ps-lilac)] text-[var(--ps-ink)]' },
+                  { icon: Swords, label: '1v1 Arena', href: '/battles', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink)]' },
                 ].map((item) => (
                   <Link
                     key={item.label}
@@ -230,18 +230,21 @@ export default async function LandingPage() {
 
             {/* O'ng: Ildizbek kompozitsiyasi (dashboard hero bilan bir xil) */}
             <div className="relative mx-auto aspect-square w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
-              <div aria-hidden className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
-              <div aria-hidden className="absolute -left-2 bottom-[4%] size-[34%] rounded-tl-full bg-[var(--ps-coral)] sm:-left-4" />
-              <div aria-hidden className="ps-dots absolute right-[2%] top-[2%] size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-              <div aria-hidden className="absolute -right-1 bottom-[16%] h-[13%] w-[38%] rotate-[-18deg] rounded-full bg-[var(--ps-green)]" />
-              <div className="absolute inset-[12%] overflow-hidden rounded-full border-[6px] border-[#FFFCF7] bg-[var(--ps-sky)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+              {/* Orqada girih gulchambar, ustida naqshli oltin halqa — ichida maskot */}
+              <div
+                aria-hidden
+                className="ps-girih absolute inset-0 rounded-full opacity-40 [mask-image:radial-gradient(closest-side,#000_62%,transparent_100%)]"
+              />
+              <div aria-hidden className="ps-heritage-ring absolute inset-[7%]" />
+              <div className="absolute inset-[13%] overflow-hidden rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-sky)]">
                 <IldizbekHeroVideo className="absolute inset-0 size-full object-cover" />
               </div>
-              <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute left-[4%] top-[6%] size-[16%] text-[#080808]">
-                <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
+              {/* Sakkiz qirrali yulduz (xotam) — sekin aylanadi */}
+              <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute left-[3%] top-[5%] size-[15%] text-[var(--ps-purple)]">
+                <path d="M50 4 L61 27 L85 15 L73 39 L96 50 L73 61 L85 85 L61 73 L50 96 L39 73 L15 85 L27 61 L4 50 L27 39 L15 15 L39 27 Z" fill="currentColor" />
               </svg>
               <span className="ps-chip ps-float absolute left-0 top-[44%]"><Star className="size-3.5 fill-[var(--ps-orange)] text-[var(--ps-orange)]" /> Rasmiy format</span>
-              <span className="ps-chip ps-float-slow absolute right-0 top-[10%] !bg-[#080808] !text-[#FFFCF7]"><Bot className="size-3.5 text-[var(--ps-orange)]" /> 24/7 AI mentor</span>
+              <span className="ps-chip ps-float-slow absolute right-0 top-[10%] !bg-[var(--ps-ink)] !text-[var(--ps-paper)]"><Bot className="size-3.5 text-[var(--ps-orange)]" /> 24/7 AI mentor</span>
               <span className="ps-chip ps-float absolute bottom-[4%] right-[10%]"><Swords className="size-3.5 text-[var(--ps-purple)]" /> 1v1 Arena</span>
             </div>
           </div>
@@ -307,13 +310,13 @@ export default async function LandingPage() {
             ========================================================= */}
         <section aria-label="Ilm Ildizi Ekotizimi va Fanlar" className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#7659C7]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[var(--ps-purple)]">
               Imtihonlar va Asosiy Yo&apos;nalishlar
             </span>
-            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[#080808] sm:text-4xl">
+            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--ps-ink)] sm:text-4xl">
               DTM, Milliy Sertifikat va CEFR uchun Yagona Platforma
             </h2>
-            <p className="mt-3 text-sm text-[#6B6577] leading-relaxed">
+            <p className="mt-3 text-sm text-[var(--text-muted)] leading-relaxed">
               6-sinfdan 11-sinfgacha maktab darsliklari, Rasch modeli algoritmi, AI yozma tahlil va Telegram bot integratsiyasi.
             </p>
           </div>
@@ -322,17 +325,17 @@ export default async function LandingPage() {
             {/* 1. Tarix fani */}
             <div className="rounded-3xl border border-black/[0.07] bg-white p-6 shadow-sm hover:shadow-md transition-all">
               <span className="text-3xl">🏛️</span>
-              <h3 className="mt-4 text-lg font-bold text-[#080808]">Tarix Fani va Interaktiv O&apos;yinlar</h3>
-              <p className="mt-2 text-xs text-[#6B6577] leading-relaxed">
-                6–11-sinf O&apos;zbekiston tarixi va Jahon tarixi davlat darsliklari asosida mavzuli testlar, Milliy sertifikat variantlari hamda Tarixiy xarita (<Link href="/games/map" className="text-[#7659C7] font-semibold underline">/games/map</Link>), Xronologiya (<Link href="/games/timeline" className="text-[#7659C7] font-semibold underline">/games/timeline</Link>) va Tarixiy shaxslar (<Link href="/games/character" className="text-[#7659C7] font-semibold underline">/games/character</Link>) o&apos;yinlari.
+              <h3 className="mt-4 text-lg font-bold text-[var(--ps-ink)]">Tarix Fani va Interaktiv O&apos;yinlar</h3>
+              <p className="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">
+                6–11-sinf O&apos;zbekiston tarixi va Jahon tarixi davlat darsliklari asosida mavzuli testlar, Milliy sertifikat variantlari hamda Tarixiy xarita (<Link href="/games/map" className="text-[var(--ps-purple)] font-semibold underline">/games/map</Link>), Xronologiya (<Link href="/games/timeline" className="text-[var(--ps-purple)] font-semibold underline">/games/timeline</Link>) va Tarixiy shaxslar (<Link href="/games/character" className="text-[var(--ps-purple)] font-semibold underline">/games/character</Link>) o&apos;yinlari.
               </p>
             </div>
 
             {/* 2. CEFR Ingliz tili */}
             <div className="rounded-3xl border border-black/[0.07] bg-white p-6 shadow-sm hover:shadow-md transition-all">
               <span className="text-3xl">🇬🇧</span>
-              <h3 className="mt-4 text-lg font-bold text-[#080808]">CEFR Ingliz Tili va AI Writing</h3>
-              <p className="mt-2 text-xs text-[#6B6577] leading-relaxed">
+              <h3 className="mt-4 text-lg font-bold text-[var(--ps-ink)]">CEFR Ingliz Tili va AI Writing</h3>
+              <p className="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">
                 CEFR Multi-Level standartlari bo&apos;yicha Listening va Reading bo&apos;limlari, shuningdek rasmiy mezonlar asosida sun&apos;iy intellekt (AI Grader) tomonidan mezonlar bilan baholanuvchi Writing esse tekshiruvi.
               </p>
             </div>
@@ -340,8 +343,8 @@ export default async function LandingPage() {
             {/* 3. O'quv markazlari va Classroom */}
             <div className="rounded-3xl border border-black/[0.07] bg-white p-6 shadow-sm hover:shadow-md transition-all">
               <span className="text-3xl">🏫</span>
-              <h3 className="mt-4 text-lg font-bold text-[#080808]">O&apos;quv Markazlari &amp; Ustozlar</h3>
-              <p className="mt-2 text-xs text-[#6B6577] leading-relaxed">
+              <h3 className="mt-4 text-lg font-bold text-[var(--ps-ink)]">O&apos;quv Markazlari &amp; Ustozlar</h3>
+              <p className="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">
                 Repetitorlar va o&apos;quv markazlari uchun Classroom virtual sinflari, PDF formatidagi testlarni AI yordamida bir zumda platformaga yuklash va guruhlar bo&apos;yicha jonli mock imtihonlar o&apos;tkazish imkoniyati.
               </p>
             </div>
@@ -349,9 +352,9 @@ export default async function LandingPage() {
             {/* 4. Telegram bot & AI Ustoz */}
             <div className="rounded-3xl border border-black/[0.07] bg-white p-6 shadow-sm hover:shadow-md transition-all">
               <Ildizbek mood="reading" size={56} className="-mb-1" />
-              <h3 className="mt-3 text-lg font-bold text-[#080808]">@ilmildiziuz_bot &amp; AI Ustoz</h3>
-              <p className="mt-2 text-xs text-[#6B6577] leading-relaxed">
-                Rasmiy <a href="https://t.me/ilmildiziuz_bot" target="_blank" rel="noopener noreferrer" className="text-[#7659C7] font-semibold underline">@ilmildiziuz_bot</a> Telegram boti orqali kunlik mashqlar, UZBMB viktorinalari va <Link href="/mentor" className="text-[#7659C7] font-semibold underline">AI Ustoz (/mentor)</Link> bilan xatolarni tahlil qilish.
+              <h3 className="mt-3 text-lg font-bold text-[var(--ps-ink)]">@ilmildiziuz_bot &amp; AI Ustoz</h3>
+              <p className="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">
+                Rasmiy <a href="https://t.me/ilmildiziuz_bot" target="_blank" rel="noopener noreferrer" className="text-[var(--ps-purple)] font-semibold underline">@ilmildiziuz_bot</a> Telegram boti orqali kunlik mashqlar, UZBMB viktorinalari va <Link href="/mentor" className="text-[var(--ps-purple)] font-semibold underline">AI Ustoz (/mentor)</Link> bilan xatolarni tahlil qilish.
               </p>
             </div>
           </div>
@@ -388,7 +391,7 @@ export default async function LandingPage() {
             ========================================================= */}
         <section className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
           <RevealOnScroll>
-            <div className="relative overflow-hidden rounded-hero bg-[#080808] p-8 text-center text-[#FFFCF7] sm:p-14">
+            <div className="relative overflow-hidden rounded-hero bg-[var(--ps-ink)] p-8 text-center text-[var(--ps-paper)] sm:p-14">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-[var(--ps-purple)] opacity-60" />
               <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-64 rounded-full bg-[var(--ps-orange)] opacity-80" />
               <span aria-hidden className="ps-dots pointer-events-none absolute bottom-6 right-10 h-20 w-36 opacity-30" />
@@ -398,7 +401,7 @@ export default async function LandingPage() {
                   <Sprout className="size-8" />
                 </span>
 
-                <h2 className="ps-display mt-6 text-[34px] text-[#FFFCF7] sm:text-[48px]">
+                <h2 className="ps-display mt-6 text-[34px] text-[var(--ps-paper)] sm:text-[48px]">
                   Bugun bitta test — imtihonda esa{' '}
                   <span className="text-[var(--ps-orange)]">grant va kontrakt</span> farqi!
                 </h2>
@@ -416,7 +419,7 @@ export default async function LandingPage() {
                     href={BOT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ps-btn w-full border-[1.5px] border-white/20 text-[#FFFCF7] hover:bg-white/10 sm:w-auto"
+                    className="ps-btn w-full border-[1.5px] border-white/20 text-[var(--ps-paper)] hover:bg-white/10 sm:w-auto"
                   >
                     <Send className="size-4 text-[var(--ps-blue)]" /> Telegram bot
                   </a>
@@ -440,7 +443,7 @@ export default async function LandingPage() {
           <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
             <div className="flex items-center gap-3">
               <BrandMark size={40} rounded="rounded-full" />
-              <span className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold tracking-[-0.03em] text-[#080808]">
+              <span className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold tracking-[-0.03em] text-[var(--ps-ink)]">
                 <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
               </span>
             </div>

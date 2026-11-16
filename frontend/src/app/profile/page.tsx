@@ -19,6 +19,7 @@ import ScriptToggle from '@/components/ScriptToggle';
 import DeleteAccount from '@/components/student/DeleteAccount';
 import KnowledgeTree from '@/components/student/KnowledgeTree';
 import StudentSpiderRadar, { type SkillRadar } from '@/components/student/StudentSpiderRadar';
+import { GrowthCard, WeeklyFocus, buildWeek } from '@/components/dashboard/pastel/PastelSections';
 import { AudioToggle, ThemeToggle } from '@/components/SettingsToggles';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,7 +69,7 @@ type AnalyticsDashboard = {
   coins: number;
   streak: number;
   level: number;
-  daily: { date: string; count: number; avg: number }[];
+  daily: { date: string; weekday?: number; count: number; avg: number; minutes?: number }[];
   monthly: { label: string; tests: number; avg: number; cum_xp: number }[];
   subject_dist: { name: string; value: number; color: string }[];
   cefr?: {
@@ -658,6 +659,20 @@ export default function ProfilePage() {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* 1b. O'sish bosqichi + haftalik fokus (ilgari bosh sahifada edi) */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-5">
+                  <GrowthCard
+                    level={p.level}
+                    xpProgress={Math.round(Math.min(100, Math.max(0, (p.xp - (p.level - 1) * 1000) / 10)))}
+                    xpRemaining={Math.max(0, p.level * 1000 - p.xp)}
+                  />
+                </div>
+                <div className="lg:col-span-7">
+                  <WeeklyFocus {...buildWeek(analyticsData?.daily)} />
+                </div>
               </div>
 
               {/* 2. KUCHLI VA QIYNOLGAN (ZAIF) MAVZULAR (DIAGNOSTIKA) */}

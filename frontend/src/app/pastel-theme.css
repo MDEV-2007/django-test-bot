@@ -901,3 +901,118 @@ body::-webkit-scrollbar,
 .ps-landing main section h2 { font-weight: 700; }
 .ps-landing .rounded-2xl { border-radius: 26px; }
 .ps-landing .rounded-3xl { border-radius: 32px; }
+
+/* ═══ Rang tokenlari uchun zaxira ═══════════════════════════════════════════
+   Radix dialog/popover'lar <body> ga portal qilinadi va `.theme-pastel` dan tashqarida
+   qoladi. Aksent ranglar yorug' va qorong'i rejimda bir xil, shuning uchun ular :root da
+   ham e'lon qilinadi — portal ichida `var(--ps-orange)` bo'sh qolmaydi. */
+:root {
+  --ps-orange: #FFB82E;
+  --ps-coral: #F0523D;
+  --ps-green: #4C806B;
+  --ps-green-deep: #3A6654;
+  --ps-blue: #70B5D5;
+  --ps-lilac: #E6B5F2;
+  --ps-lavender: #BFA6F0;
+  --ps-sky: #8BC5E8;
+}
+
+/* ═══ Landing: "milliy meros" palitrasi ═════════════════════════════════════
+   Faqat landing (`.ps-landing`) uchun: to'q zumrad siyoh, feruza aksent, oltin urg'u,
+   och lavanda → osmon → yalpiz fon va burchaklarda girih naqsh. Landing komponentlari
+   ranglarni `--ps-*` tokenlaridan oladi, shuning uchun palitra shu yerning o'zida
+   almashadi. Kabinet sahifalariga ta'sir qilmaydi. */
+.theme-pastel.ps-landing {
+  --ps-ink: #0C3B3A;
+  --ps-paper: #FFFDF8;
+  --ps-cream: #F4EEDD;
+  --ps-neutral: #F1F5F0;
+  --ps-purple: #0B8A78;
+  --ps-orange: #F2B632;
+  --ps-coral: #E2664A;
+  --ps-green: #2F7D62;
+  --ps-green-deep: #1F5C48;
+  --ps-blue: #5FB3D9;
+  --ps-lilac: #E9D7FA;
+  --ps-lavender: #D7CCF7;
+  --ps-sky: #CFE7F7;
+  --ps-gold-deep: #C98A12;
+  --ps-bg: linear-gradient(125deg, #F1DFFB 0%, #DFE6FB 42%, #D9F1EA 100%);
+  --bg-page: #E3E6F8;
+
+  --text-primary: #0C3B3A;
+  --text-secondary: #24504E;
+  --text-muted: #55706D;
+  --text-subtitle: #55706D;
+  --text-faint: #86A09C;
+  --border-soft: rgba(12, 59, 58, 0.07);
+  --border-card: rgba(12, 59, 58, 0.10);
+  --border-strong: rgba(12, 59, 58, 0.22);
+  --surface-input: rgba(12, 59, 58, 0.05);
+  --surface-hover: rgba(12, 59, 58, 0.05);
+
+  --brand-hover: #097566;
+  --brand-soft: rgba(11, 138, 120, 0.14);
+  --brand-border: rgba(11, 138, 120, 0.34);
+  --brand-text: #0A6F61;
+  --on-reward: #0C3B3A;
+  --ring: rgba(11, 138, 120, 0.5);
+  --ds-track: #E4EBE4;
+  --ds-panel-shadow: 0 1px 2px rgba(12, 59, 58, 0.05), 0 18px 40px -26px rgba(12, 59, 58, 0.38);
+}
+html body:has(.ps-landing) { background: #E3E6F8 !important; }
+
+.ps-landing .ps-btn-ink { background: var(--ps-ink); color: var(--ps-paper); box-shadow: 0 10px 22px -12px rgba(12, 59, 58, 0.75); }
+.ps-landing .ps-btn-ink:hover { box-shadow: 0 16px 28px -14px rgba(12, 59, 58, 0.85); }
+.ps-landing .ps-btn-arrow { color: var(--ps-ink); }
+.ps-landing .ps-btn-ghost { background: color-mix(in srgb, var(--ps-paper) 70%, transparent); }
+
+/* Girih: sakkiz qirrali yulduz (xotam) to'ri. Bitta SVG plitka takrorlanadi. */
+.ps-girih {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='%230B8A78' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M48 14 L58 38 L82 48 L58 58 L48 82 L38 58 L14 48 L38 38 Z'/%3E%3Cpath d='M24 24 L48 34 L72 24 L62 48 L72 72 L48 62 L24 72 L34 48 Z'/%3E%3Cpath d='M0 0 L24 24 M96 0 L72 24 M0 96 L24 72 M96 96 L72 72 M48 0 V14 M48 82 V96 M0 48 H14 M82 48 H96'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+/* Sahifa burchaklaridagi naqsh — markazga qarab so'nadi, matn ostiga kirmaydi. */
+.ps-landing::before,
+.ps-landing::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  width: min(46vw, 520px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0.32;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='%230B8A78' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M48 14 L58 38 L82 48 L58 58 L48 82 L38 58 L14 48 L38 38 Z'/%3E%3Cpath d='M24 24 L48 34 L72 24 L62 48 L72 72 L48 62 L24 72 L34 48 Z'/%3E%3Cpath d='M0 0 L24 24 M96 0 L72 24 M0 96 L24 72 M96 96 L72 72 M48 0 V14 M48 82 V96 M0 48 H14 M82 48 H96'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+.ps-landing::before {
+  top: 0;
+  right: 0;
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 68%);
+}
+.ps-landing::after {
+  bottom: 0;
+  left: 0;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle at 0% 100%, #000 0%, transparent 68%);
+}
+
+/* Hero: maskot atrofidagi oltin halqa, ichida naqshli tasma. */
+.ps-heritage-ring {
+  border-radius: 9999px;
+  background: linear-gradient(140deg, #FBE29A 0%, #F2B632 38%, #C98A12 72%, #F7D67A 100%);
+  box-shadow: 0 30px 60px -30px rgba(12, 59, 58, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.ps-heritage-ring::before {
+  content: '';
+  position: absolute;
+  inset: 2.2%;
+  border-radius: inherit;
+  background: repeating-conic-gradient(from 0deg, rgba(12, 59, 58, 0) 0deg 5deg, rgba(12, 59, 58, 0.34) 5deg 6deg, rgba(12, 59, 58, 0) 6deg 10deg, rgba(255, 255, 255, 0.5) 10deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 88%, #000 89%, #000 97%, transparent 98%);
+  mask-image: radial-gradient(closest-side, transparent 88%, #000 89%, #000 97%, transparent 98%);
+}
+@media (max-width: 640px) {
+  .ps-landing::before, .ps-landing::after { opacity: 0.22; width: 62vw; }
+}

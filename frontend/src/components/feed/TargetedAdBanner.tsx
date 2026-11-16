@@ -112,7 +112,7 @@ export default function TargetedAdBanner({
         <span aria-hidden className="ps-gold-shine pointer-events-none absolute inset-0 -z-10" />
         <span aria-hidden className="pointer-events-none absolute -right-14 -top-16 -z-10 size-48 rounded-full bg-white/30" />
         <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 -z-10 size-20 rounded-full border-2 border-dashed border-[#2A1A00]/25" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 left-1/3 -z-10 size-40 rounded-full bg-[#F0523D]/15" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 left-1/3 -z-10 size-40 rounded-full bg-[var(--ps-coral)]/15" />
 
         <div className="relative space-y-4">
           {/* Yuqori belgilar */}
@@ -150,7 +150,7 @@ export default function TargetedAdBanner({
           <div className="flex flex-col justify-between gap-3 border-t border-[#2A1A00]/12 pt-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-3 py-1">🎁 1-dars bepul</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F0523D] px-3 py-1 text-white">🏷️ 20% chegirma</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-coral)] px-3 py-1 text-white">🏷️ 20% chegirma</span>
             </div>
             <button
               type="button"
@@ -161,7 +161,7 @@ export default function TargetedAdBanner({
                 <PhoneCall className="size-4 shrink-0 text-[#FFD36B]" />
                 <span>{(offer.cta_text || "1-bosishda ro'yxatdan o'tish (1-dars BEPUL)").replace(/^[📞\s]+/, '').trim()}</span>
               </span>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FFB82E] text-[#080808] transition-transform group-hover:-rotate-45">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808] transition-transform group-hover:-rotate-45">
                 <ChevronRight className="size-4" />
               </span>
             </button>

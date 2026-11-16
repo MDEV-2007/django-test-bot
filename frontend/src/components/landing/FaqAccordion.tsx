@@ -22,13 +22,13 @@ export default function FaqAccordion({ items = AEO_FAQ_ITEMS }: FaqAccordionProp
   return (
     <section id="savollar" aria-label="Ko'p so'raladigan savollar" className="mx-auto max-w-4xl scroll-mt-28 px-4 py-20 sm:px-6 lg:px-8">
       <div className="text-center">
-        <div className="text-xs font-bold uppercase tracking-widest text-[#7659C7]">
+        <div className="text-xs font-bold uppercase tracking-widest text-[var(--ps-purple)]">
           Savol-Javoblar
         </div>
-        <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[#080808] sm:text-4xl">
+        <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[var(--ps-ink)] sm:text-4xl">
           Ko&apos;p so&apos;raladigan savollar
         </h2>
-        <p className="mt-3 text-sm text-[#6B6577] max-w-xl mx-auto">
+        <p className="mt-3 text-sm text-[var(--text-muted)] max-w-xl mx-auto">
           Platforma, rasmiy mock imtihonlar, baholash va to&apos;lovlar bo&apos;yicha eng muhim ma&apos;lumotlar.
         </p>
       </div>
@@ -44,14 +44,14 @@ export default function FaqAccordion({ items = AEO_FAQ_ITEMS }: FaqAccordionProp
                 type="button"
                 onClick={() => toggle(index)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 p-5 sm:px-6 text-left text-sm sm:text-[15px] font-bold text-[#080808] hover:bg-[#F7F4EF]/50 transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between gap-4 p-5 sm:px-6 text-left text-sm sm:text-[15px] font-bold text-[var(--ps-ink)] hover:bg-[var(--ps-neutral)]/50 transition-colors cursor-pointer"
               >
                 <span>{item.q}</span>
                 <span
                   className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
                     isOpen
-                      ? 'rotate-180 bg-[#7659C7] text-white'
-                      : 'bg-[#F7F4EF] text-[#6B6577]'
+                      ? 'rotate-180 bg-[var(--ps-purple)] text-white'
+                      : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]'
                   }`}
                 >
                   <ChevronDown className="size-4" />
@@ -66,7 +66,7 @@ export default function FaqAccordion({ items = AEO_FAQ_ITEMS }: FaqAccordionProp
                 aria-hidden={!isOpen}
               >
                 <div className="overflow-hidden">
-                  <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm leading-relaxed text-[#6B6577]">
+                  <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm leading-relaxed text-[var(--text-muted)]">
                     {item.a}
                   </div>
                 </div>

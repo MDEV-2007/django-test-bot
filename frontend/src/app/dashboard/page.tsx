@@ -286,7 +286,13 @@ export default function DashboardPage() {
 
         {/* 2. Seriya holati */}
         <InView>
-          <IldizbekCard streak={p.streak} lastActiveDate={p.last_active_date} freezeCount={data.freeze_count} />
+          <IldizbekCard
+            streak={p.streak}
+            lastActiveDate={p.last_active_date}
+            freezeCount={data.freeze_count}
+            // Sandiq tayyor bo'lsa yuqoridagi lenta chiqadi; aks holda holatini shu tugma ochadi.
+            onChestClick={chestStatus && !chestStatus.can_claim ? () => setChestModalOpen(true) : undefined}
+          />
         </InView>
 
         {/* 3. Bugungi marafon */}

@@ -214,7 +214,7 @@ export default function SmartB2BSuggestionCard() {
     <>
       <div ref={cardRef} className="relative isolate overflow-hidden rounded-card bg-[#FFFCF7] p-5 text-[#080808] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#1C1726] dark:text-[#F6F1EA]">
         {/* Dekor: apelsin burchak + punktir halqa */}
-        <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-32 rounded-full bg-[#FFB82E] opacity-90" />
+        <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-32 rounded-full bg-[var(--ps-orange)] opacity-90" />
         <span aria-hidden className="absolute -right-2 -top-2 -z-10 size-16 rounded-full border-2 border-dashed border-[#FFFCF7]/80" />
         <span aria-hidden className="absolute -bottom-12 -left-10 -z-10 size-32 rounded-full bg-[#7659C7] opacity-15" />
 
@@ -225,13 +225,13 @@ export default function SmartB2BSuggestionCard() {
         {/* AI tavsiyasi — faqat haqiqiy test natijasi bo'lsa */}
         {diagnosis && (
           <div className="mt-4 space-y-1.5 rounded-tile bg-[#F7F4EF] p-3.5 dark:bg-white/8">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A5A00] dark:text-[#FFB82E]">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A5A00] dark:text-[var(--ps-orange)]">
               <Sparkles className="size-3.5" />
               <span>{t('AI tavsiyasi: zaif mavzu')}</span>
             </div>
             <p className="text-[12px] leading-relaxed text-[#5E5868] dark:text-white/70">
               {t('Siz')} <strong className="text-[#080808] dark:text-white">&quot;{t(diagnosis.weakest_topic)}&quot;</strong> {t('mavzusida')}{' '}
-              <span className="rounded-full bg-[#F0523D] px-1.5 py-0.5 font-bold text-white">{diagnosis.mastery_percentage}%</span>{' '}
+              <span className="rounded-full bg-[var(--ps-coral)] px-1.5 py-0.5 font-bold text-white">{diagnosis.mastery_percentage}%</span>{' '}
               {t("natija ko'rsatmoqdasiz.")} {t("Bu mavzuni ustoz bilan yopish uchun quyidagi o'quv markaz tavsiya etiladi.")}
             </p>
           </div>
@@ -239,9 +239,9 @@ export default function SmartB2BSuggestionCard() {
 
         {/* O'quv markaz */}
         <div className="mt-4 flex items-start gap-3.5">
-          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[#FFB82E] ring-offset-2 ring-offset-[#FFFCF7] dark:ring-offset-[#1C1726]">
+          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[var(--ps-orange)] ring-offset-2 ring-offset-[#FFFCF7] dark:ring-offset-[#1C1726]">
             <AvatarImage src={campaign.logo} alt={campaign.center_name} className="object-cover" />
-            <AvatarFallback className="rounded-tile bg-[#FFB82E] font-bold text-[#080808]">
+            <AvatarFallback className="rounded-tile bg-[var(--ps-orange)] font-bold text-[#080808]">
               {campaign.center_name.slice(0, 2)}
             </AvatarFallback>
           </Avatar>
@@ -250,10 +250,10 @@ export default function SmartB2BSuggestionCard() {
               {campaign.center_name}
             </h3>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-[#FFB82E] px-2.5 py-0.5 text-[11px] font-bold text-[#080808]">
+              <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[#080808]">
                 🎁 {t('1-dars bepul')}
               </span>
-              <span className="rounded-full bg-[#4C806B] px-2.5 py-0.5 text-[11px] font-bold text-white">+{REWARD_COINS} 🪙</span>
+              <span className="rounded-full bg-[var(--ps-green)] px-2.5 py-0.5 text-[11px] font-bold text-white">+{REWARD_COINS} 🪙</span>
               {campaign.target_region && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F4EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5868] dark:bg-white/10 dark:text-white/70">
                   <MapPin className="size-3" />
@@ -266,7 +266,7 @@ export default function SmartB2BSuggestionCard() {
         <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#5E5868] dark:text-white/70">{campaign.title}</p>
 
         {isDone ? (
-          <div className="mt-4 flex items-start gap-2 rounded-tile bg-[#4C806B] px-4 py-3 text-[13px] font-bold text-white">
+          <div className="mt-4 flex items-start gap-2 rounded-tile bg-[var(--ps-green)] px-4 py-3 text-[13px] font-bold text-white">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
             <span>
               {submitState === 'submitted'
@@ -278,14 +278,14 @@ export default function SmartB2BSuggestionCard() {
           <button
             type="button"
             onClick={handleOpenConsent}
-            className="group mt-4 flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-[#FFB82E] pl-4 pr-1.5 text-[13px] font-bold text-[#080808] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+            className="group mt-4 flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-[var(--ps-orange)] pl-4 pr-1.5 text-[13px] font-bold text-[#080808] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
           >
             <span className="flex min-w-0 items-center gap-2">
               <PhoneCall className="size-4 shrink-0" />
               <span className="truncate">{t('Bepul darsga yozilish')}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
-              <span className="flex size-9 items-center justify-center rounded-full bg-[#080808] text-[#FFB82E] transition-transform group-hover:-rotate-45">
+              <span className="flex size-9 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)] transition-transform group-hover:-rotate-45">
                 <ArrowRight className="size-4" />
               </span>
             </span>
@@ -294,7 +294,7 @@ export default function SmartB2BSuggestionCard() {
 
         <div className="mt-4 flex items-center justify-between border-t border-[#080808]/8 pt-3 text-[11px] text-[#8A8494] dark:border-white/10 dark:text-white/50">
           <span className="flex items-center gap-1">
-            <GraduationCap className="size-3.5 text-[#F0523D]" />
+            <GraduationCap className="size-3.5 text-[var(--ps-coral)]" />
             {t('Homiy kontent')}
           </span>
           <Link href="/feed" className="flex items-center gap-0.5 font-semibold hover:text-[#080808] dark:hover:text-white">
@@ -307,7 +307,7 @@ export default function SmartB2BSuggestionCard() {
       <Dialog open={isConsentOpen} onOpenChange={(open) => !submitting && setIsConsentOpen(open)}>
         <DialogContent className="ps-shell ps-dialog sm:max-w-md p-6">
           <DialogHeader className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFB82E] text-[#080808] text-xs font-bold w-fit">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ps-orange)] text-[#080808] text-xs font-bold w-fit">
               <ShieldCheck className="size-3.5" />
               <span>{t('Faqat sizning roziligingiz bilan')}</span>
             </div>

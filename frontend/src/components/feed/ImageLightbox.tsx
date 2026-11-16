@@ -43,8 +43,8 @@ export default function ImageLightbox({
         >
           {/* Fon: qorong'i parda + pastel nur */}
           <div aria-hidden className="absolute inset-0 bg-[#0B0814]/80 backdrop-blur-xl" />
-          <div aria-hidden className="absolute -left-24 top-1/4 size-[420px] rounded-full bg-[#BFA6F0] opacity-25 blur-[120px]" />
-          <div aria-hidden className="absolute -right-24 bottom-1/4 size-[380px] rounded-full bg-[#8BC5E8] opacity-25 blur-[120px]" />
+          <div aria-hidden className="absolute -left-24 top-1/4 size-[420px] rounded-full bg-[var(--ps-lavender)] opacity-25 blur-[120px]" />
+          <div aria-hidden className="absolute -right-24 bottom-1/4 size-[380px] rounded-full bg-[var(--ps-sky)] opacity-25 blur-[120px]" />
 
           {/* Yopish */}
           <button
@@ -66,7 +66,7 @@ export default function ImageLightbox({
           >
             {/* Kremli ramka */}
             <div className="relative rounded-hero bg-[#FFFCF7] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] sm:p-2.5">
-              <span aria-hidden className="absolute -left-3 -top-3 size-10 rounded-full bg-[#FFB82E]" />
+              <span aria-hidden className="absolute -left-3 -top-3 size-10 rounded-full bg-[var(--ps-orange)]" />
               <span aria-hidden className="absolute -bottom-3 -right-3 size-8 rounded-full bg-[#7659C7]" />
               <img
                 src={src}
@@ -91,7 +91,7 @@ export default function ImageLightbox({
                 download
                 className="inline-flex items-center gap-2 rounded-full bg-[#080808] px-4 py-2 text-[13px] font-bold text-[#FFFCF7] transition-transform hover:-translate-y-0.5"
               >
-                <Download className="size-4 text-[#FFB82E]" />
+                <Download className="size-4 text-[var(--ps-orange)]" />
                 Yuklab olish
               </a>
             </figcaption>

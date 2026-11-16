@@ -17,10 +17,10 @@ export default function SocialProofAndStats() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {STATS.map((stat, idx) => {
           const tone = [
-            'bg-[#7659C7] text-white',
-            'bg-[#FFB82E] text-[#080808]',
-            'bg-[#4C806B] text-white',
-            'bg-[#70B5D5] text-[#080808]',
+            'bg-[var(--ps-purple)] text-white',
+            'bg-[var(--ps-orange)] text-[var(--ps-ink)]',
+            'bg-[var(--ps-green)] text-white',
+            'bg-[var(--ps-blue)] text-[var(--ps-ink)]',
           ][idx % 4];
           return (
             <div key={stat.label} className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-card p-5 sm:p-6 ${tone}`}>

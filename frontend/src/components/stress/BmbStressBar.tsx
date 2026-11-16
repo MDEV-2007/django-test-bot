@@ -117,12 +117,12 @@ export default function BmbStressBar({
   return (
     <div className="w-full space-y-2">
       {/* Stress zali paneli — marjon pill (pastel tema bilan bir xil) */}
-      <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-card bg-[#F0523D] p-2.5 pl-3 text-white shadow-[0_18px_36px_-22px_rgba(240,82,61,0.9)] sm:gap-3 sm:p-3 sm:pl-4">
+      <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-card bg-[var(--ps-coral)] p-2.5 pl-3 text-white shadow-[0_18px_36px_-22px_rgba(240,82,61,0.9)] sm:gap-3 sm:p-3 sm:pl-4">
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-white/15" />
         <div className="relative flex min-w-0 items-center gap-2.5">
-          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[#FFB82E]">
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
             <Flame className="size-5" />
-            <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-ping rounded-full bg-[#FFB82E]" />
+            <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-ping rounded-full bg-[var(--ps-orange)]" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -145,7 +145,7 @@ export default function BmbStressBar({
               <FileSpreadsheet className="size-3.5" />
               Titul
               {uncopiedCount > 0 && (
-                <span className="flex size-5 items-center justify-center rounded-full bg-[#F0523D] text-[11px] font-bold text-white">
+                <span className="flex size-5 items-center justify-center rounded-full bg-[var(--ps-coral)] text-[11px] font-bold text-white">
                   {uncopiedCount}
                 </span>
               )}
@@ -178,11 +178,11 @@ export default function BmbStressBar({
       {/* Nazoratchi e'loni */}
       {activeAnnouncement && (
         <div className="animate-in fade-in slide-in-from-top flex items-start gap-3 rounded-card bg-[#080808] p-3.5 text-[#FFFCF7] shadow-xl duration-300">
-          <span className="flex size-9 shrink-0 animate-bounce items-center justify-center rounded-full bg-[#F0523D]">
+          <span className="flex size-9 shrink-0 animate-bounce items-center justify-center rounded-full bg-[var(--ps-coral)]">
             <Megaphone className="size-4 text-white" />
           </span>
           <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFB82E]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ps-orange)]">
               {announcementTitle || "Nazoratchi e'loni"}
             </p>
             <p className="text-xs font-medium leading-relaxed sm:text-sm">&ldquo;{activeAnnouncement}&rdquo;</p>
