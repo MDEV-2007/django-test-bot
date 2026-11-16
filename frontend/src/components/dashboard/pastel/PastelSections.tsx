@@ -804,10 +804,10 @@ export function NextSteps({
   return (
     <div>
       <SectionTitle eyebrow="Siz uchun tanlangan" title="Keyingi qadam" />
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {featured && <RecCard rec={featured} busy={busy} className={cn(REC_TONES[0], 'min-h-[260px]')} big />}
         {rest.length > 0 && (
-          <div className="flex flex-col gap-3 sm:gap-4">
+          <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
             {rest.map((r, i) => (
               <RecCard key={r.title} rec={r} busy={busy} className={cn(REC_TONES[(i + 1) % REC_TONES.length], 'flex-1')} />
             ))}
@@ -832,6 +832,19 @@ export function NextSteps({
   );
 }
 
+/* Sarlavha uzunligiga qarab shrift: qisqa mavzu katta, uzun mavzu kichikroq bo'ladi. */
+function titleSize(title: string, big?: boolean) {
+  const n = title.length;
+  if (big) {
+    if (n > 40) return 'text-[22px] sm:text-[28px]';
+    if (n > 26) return 'text-[26px] sm:text-[32px]';
+    return 'text-[30px] sm:text-[40px]';
+  }
+  if (n > 48) return 'text-[17px] sm:text-[18px]';
+  if (n > 28) return 'text-[19px] sm:text-[20px]';
+  return 'text-[22px]';
+}
+
 function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boolean; className?: string; big?: boolean }) {
   const Icon = rec.icon;
   const dark = className?.includes('ps-card-cream') ? false : true;
@@ -850,13 +863,22 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
           >
             <Icon className={big ? 'size-7' : 'size-5'} />
           </span>
-          <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', dark ? 'bg-[#080808]/20' : 'bg-[var(--ps-paper)]')}>
+          <span className={cn('shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold', dark ? 'bg-[#080808]/20' : 'bg-[var(--ps-paper)]')}>
             {rec.tag}
           </span>
         </div>
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0 text-left">
-            <p className={cn('ps-display', big ? 'text-[30px] sm:text-[40px]' : 'text-[22px]', 'line-clamp-2')}>{rec.title}</p>
+            <p
+              title={rec.title}
+              className={cn(
+                'ps-display break-words [overflow-wrap:anywhere]',
+                big ? 'line-clamp-4' : 'line-clamp-3',
+                titleSize(rec.title, big),
+              )}
+            >
+              {rec.title}
+            </p>
             <p className={cn('mt-2 truncate text-xs font-medium', dark ? 'opacity-75' : 'text-[var(--text-muted)]')}>{rec.meta}</p>
           </div>
           <span className="ps-btn-arrow !m-0 shrink-0 !bg-[#080808] !text-[#FFFCF7]">
@@ -866,7 +888,7 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
       </div>
     </>
   );
-  const cls = cn('ps-card ps-lift ps-arrow-host relative block overflow-hidden !border-0 p-6', className);
+  const cls = cn('ps-card ps-lift ps-arrow-host relative block min-w-0 max-w-full overflow-hidden !border-0 p-5 sm:p-6', className);
   return rec.href ? (
     <Link href={rec.href} className={cls}>{inner}</Link>
   ) : (
