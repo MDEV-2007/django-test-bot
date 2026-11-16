@@ -114,7 +114,18 @@ export function PastelHero({
   elo: number;
 }) {
   return (
-    <section className="relative grid items-center gap-6 pt-2 lg:grid-cols-[1.1fr_0.9fr] lg:gap-4 lg:pt-6">
+    <section className="ps-dash-hero relative isolate grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-4">
+      {/* Fon: landing bilan bir xil Registon manzarasi, matn ustunida parda. */}
+      <div aria-hidden className="ps-dash-hero-bg">
+        <Image
+          src="/images/landing/registon-hero.webp"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1024px) 75vw, 100vw"
+          className="object-cover"
+        />
+      </div>
       {/* Matn */}
       <div className="relative z-10 min-w-0">
         <motion.div

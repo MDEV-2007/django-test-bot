@@ -1061,3 +1061,43 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
 }
 /* Rasmning o'zida yuqori-o'ng burchak naqshi bor — CSS naqsh faqat sahifa pastida qoladi. */
 .ps-landing::before { display: none; }
+
+/* Student dashboard hero: landing bilan bir xil Registon foni, yumaloq karta ichida.
+   Binolar o'ngda (maskot halqasi orqasida), chap tomonda matn uchun parda. */
+.ps-dash-hero {
+  overflow: hidden;
+  border-radius: 36px;
+  padding: 28px 20px 24px;
+  border: 1px solid var(--border-soft);
+}
+@media (min-width: 640px) { .ps-dash-hero { padding: 36px 36px 28px; } }
+@media (min-width: 1024px) { .ps-dash-hero { padding: 40px 32px 32px 48px; } }
+.ps-dash-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ps-dash-hero-bg img { object-position: 100% 50%; }
+.ps-dash-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 253, 248, 0.94) 0%, rgba(255, 253, 248, 0.84) 36%, rgba(255, 253, 248, 0.4) 58%, rgba(255, 253, 248, 0.12) 100%);
+}
+.dark .ps-dash-hero-bg img,
+[data-theme='dark'] .ps-dash-hero-bg img { filter: saturate(0.85) brightness(0.7); }
+.dark .ps-dash-hero-bg::after,
+[data-theme='dark'] .ps-dash-hero-bg::after {
+  background: linear-gradient(90deg, rgba(14, 30, 46, 0.96) 0%, rgba(14, 30, 46, 0.86) 38%, rgba(14, 30, 46, 0.5) 60%, rgba(14, 30, 46, 0.3) 100%);
+}
+@media (max-width: 1023px) {
+  .ps-dash-hero-bg img { object-position: 72% 58%; }
+  .ps-dash-hero-bg::after {
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0.9) 0%, rgba(255, 253, 248, 0.72) 50%, rgba(255, 253, 248, 0.35) 100%);
+  }
+  .dark .ps-dash-hero-bg::after,
+  [data-theme='dark'] .ps-dash-hero-bg::after {
+    background: linear-gradient(180deg, rgba(14, 30, 46, 0.94) 0%, rgba(14, 30, 46, 0.78) 50%, rgba(14, 30, 46, 0.45) 100%);
+  }
+}
