@@ -260,6 +260,15 @@ def home_api(request):
                     .filter(is_completed=True, completed_at__date=today)
                     .values('profile_id').distinct().count())
 
+    # `solved_today` above is site-wide (how many students finished a test today). The hero
+    # chip "N ta savol bugun" is about this student, so it gets its own number.
+    answered_today = AttemptAnswer.objects.filter(
+        attempt__profile=profile, answered_at__date=today).count()
+
+    # Rank only, without the neighbour window — spares the page a full /api/leaderboard/ call.
+    from leaderboard.services import get_rank_and_neighbors
+    my_rank, _ = get_rank_and_neighbors(profile, 'all', window=None)
+
     recent_attempts = (Attempt.objects.filter(profile=profile, is_completed=True)
                         .select_related('test').order_by('-completed_at')[:3])
 
@@ -303,6 +312,8 @@ def home_api(request):
         'online_count': online_count,
         'online_peers': online_peers,
         'solved_today': solved_today,
+        'answered_today': answered_today,
+        'my_rank': my_rank,
         'weak_review': weak_review,
         'subject_mastery': subject_mastery,
         'upcoming_mocks': upcoming_mocks,

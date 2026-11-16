@@ -47,7 +47,9 @@ type DashboardData = {
   };
   xp_progress: number;
   freeze_count: number;
-  solved_today: number;
+  /** Shu o'quvchi bugun javob bergan savollar soni. */
+  answered_today?: number;
+  my_rank?: number;
   weak_review: { topic_title: string; times_wrong: number; days_ago: number } | null;
   missions: {
     title: string;
@@ -127,7 +129,10 @@ export default function DashboardPage() {
 
   const { data, error, refresh } = useApiQuery<DashboardData>('/api/dashboard/home/');
   const { data: stats } = useApiQuery<AnalyticsData>(access ? '/api/analytics/' : null);
-  const { data: lbData } = useApiQuery<LeaderboardData>(access ? '/api/leaderboard/' : null);
+  // O'rin endi /api/dashboard/home/ ichida keladi. Leaderboard so'rovi faqat eski
+  // (hali yangilanmagan) backend uchun zaxira.
+  const needsRankFallback = Boolean(access && data && data.my_rank === undefined);
+  const { data: lbData } = useApiQuery<LeaderboardData>(needsRankFallback ? '/api/leaderboard/' : null);
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -269,7 +274,7 @@ export default function DashboardPage() {
           heroLine={heroLine}
           isNewUser={isNewUser}
           dtmScore={p.estimated_dtm_score}
-          solvedToday={data.solved_today}
+          answeredToday={data.answered_today}
           elo={p.elo_rating}
         />
 
@@ -299,7 +304,7 @@ export default function DashboardPage() {
           accuracy={stats?.accuracy}
           totalTests={stats?.total_tests}
           avgScore={stats?.avg_score}
-          rank={lbData?.my_rank}
+          rank={data.my_rank ?? lbData?.my_rank}
         />
 
         {/* 5. Kunlik vazifalar + yaqin mock testlar */}

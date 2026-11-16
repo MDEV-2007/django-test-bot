@@ -98,7 +98,7 @@ export function PastelHero({
   heroLine,
   isNewUser,
   dtmScore,
-  solvedToday,
+  answeredToday,
   elo,
 }: {
   greeting: string;
@@ -109,7 +109,8 @@ export function PastelHero({
   isNewUser: boolean;
   /** Taxminiy DTM bali; hali hisoblanmagan bo'lsa chip ko'rsatilmaydi. */
   dtmScore?: number | null;
-  solvedToday: number;
+  /** O'quvchining bugungi javoblari soni; noma'lum bo'lsa chip ko'rsatilmaydi. */
+  answeredToday?: number;
   elo: number;
 }) {
   return (
@@ -245,11 +246,13 @@ export function PastelHero({
             </Link>
           </div>
         )}
-        <div className="ps-float-slow absolute -right-1 top-[18%] sm:-right-6">
-          <span className="ps-chip !bg-[#080808] !text-[#FFFCF7] text-[13px]">
-            <Zap className="size-4 text-[var(--ps-orange)]" /> {solvedToday} ta savol bugun
-          </span>
-        </div>
+        {answeredToday != null && (
+          <div className="ps-float-slow absolute -right-1 top-[18%] sm:-right-6">
+            <span className="ps-chip !bg-[#080808] !text-[#FFFCF7] text-[13px]">
+              <Zap className="size-4 text-[var(--ps-orange)]" /> {answeredToday} ta savol bugun
+            </span>
+          </div>
+        )}
         <div className="ps-float absolute bottom-[2%] right-[14%]">
           <span className="ps-chip text-[13px]">
             <Trophy className="size-4 text-[var(--ps-purple)]" /> ELO {elo}

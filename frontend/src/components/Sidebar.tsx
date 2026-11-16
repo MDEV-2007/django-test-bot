@@ -4,35 +4,16 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  LayoutDashboard,
-  Layers,
-  Swords,
-  Trophy,
-  User,
-  BarChart3,
-  Crown,
-  LogOut,
-  X,
-  GraduationCap,
-  ShieldCheck,
-  Film,
-  ChevronRight,
-  Zap,
-  Flame,
-  Landmark,
-  Brain,
-  RotateCcw,
-} from 'lucide-react';
+import { Crown, LogOut, X, GraduationCap, ShieldCheck, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
-import { tgHaptic } from '@/lib/telegram';
 import { useFeatureFlags } from '@/lib/features';
 import { prefetchApi } from '@/lib/api-cache';
+import { STUDENT_SECTIONS, activeStudentSection, studentSection } from '@/lib/student-nav';
 import CosmeticAvatar from '@/components/student/CosmeticAvatar';
 import VerifiedBadge from '@/components/ui/verified-badge';
 import { BrandMark } from '@/components/BrandMark';
 import { cn } from '@/lib/utils';
-import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon';
+import PremiumIcon from '@/components/ui/premium-icon';
 import { useTransliterate } from '@/lib/transliterate';
 import ScriptToggle from '@/components/ScriptToggle';
 
@@ -41,64 +22,11 @@ interface SidebarProps {
   onMobileClose?: () => void;
   user?: any;
   onLogout?: () => void;
-  theme?: 'dark' | 'light';
 }
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: PremiumIconTone;
-  badge: string | null;
-  matchPrefixes?: string[];
-  featureKey?: string;
-  api?: string;
-  glow?: boolean;
-  vip?: boolean;
-  highlight?: boolean;
-  teacherOrAdminOnly?: boolean;
-}
-
-interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
-
-// Student navigatsiyasi: 6 ta asosiy bo'lim. Ilgari 13 ta teng darajali havola bor edi;
-// ichki sahifalarga o'tish har bir bo'lim sahifasining o'zida (masalan, /tests rejimlari).
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Asosiy',
-    items: [
-      { href: '/dashboard', label: 'Bosh sahifa', icon: LayoutDashboard, badge: null, tone: 'sky', api: '/api/dashboard/home/' },
-      {
-        href: '/tests', label: 'Sinovlar', icon: Landmark, badge: 'BMB', tone: 'purple', featureKey: 'tests',
-        matchPrefixes: ['/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'],
-      },
-      {
-        href: '/study', label: "O'rganish", icon: Brain, badge: null, tone: 'amber', featureKey: 'learning',
-        matchPrefixes: ['/study', '/learning', '/library', '/mentor', '/flashcards', '/games', '/tests/revision', '/tests/mistakes'],
-      },
-      {
-        href: '/feed', label: 'Hamjamiyat', icon: Flame, badge: null, tone: 'rose', matchPrefixes: ['/feed', '/reels'],
-        api: '/api/learning/feed/',
-      },
-      {
-        href: '/battles', label: 'Arena', icon: Swords, badge: 'Live', tone: 'rose', featureKey: 'battles',
-        matchPrefixes: ['/battles', '/leaderboard'],
-      },
-      {
-        href: '/profile', label: 'Profil', icon: User, badge: null, tone: 'sky', matchPrefixes: ['/profile', '/analytics', '/shop'],
-      },
-    ],
-  },
-  {
-    label: 'Obuna',
-    items: [
-      { href: '/premium', label: 'VIP Obuna', icon: Crown, badge: 'VIP', vip: true, tone: 'gold', matchPrefixes: ['/premium'] },
-    ],
-  },
-];
+// VIP obuna ro'yxatda emas — pastda, profil kartasi ustida alohida karta bo'lib turadi.
+const NAV_ITEMS = STUDENT_SECTIONS.filter((s) => s.id !== 'premium');
+const VIP = studentSection('premium');
 
 export default function Sidebar({
   mobileOpen = false,
@@ -123,52 +51,37 @@ export default function Sidebar({
 
   if (isTeacher || isAdmin) return null;
 
-  const isActive = (item: NavItem) => {
-    // Xatolar daftari /tests/* ostida, lekin O'rganish bo'limiga tegishli.
-    if (item.href === '/tests' && (pathname.startsWith('/tests/revision') || pathname.startsWith('/tests/mistakes'))) {
-      return false;
-    }
-    if (pathname === item.href || (item.matchPrefixes?.some((p) => pathname.startsWith(p)) ?? false)) return true;
-    // "Sinov Testlari" /tests/* ostida faol, lekin Xatolar daftari o'z bandiga ega.
-    return item.href === '/tests'
-      && pathname.startsWith('/tests/')
-      && !pathname.startsWith('/tests/revision')
-      && !pathname.startsWith('/tests/mistakes');
-  };
+  const activeId = activeStudentSection(pathname);
+  const visibleItems = NAV_ITEMS.filter((it) => !it.featureKey || isEnabled(it.featureKey));
 
   // VIP obuna — profil kartasi bilan bir xil o'lchamdagi karta; pastda, profil kartasi ustida turadi.
-  const vipItem = NAV_GROUPS.flatMap((g) => g.items).find((it) => it.vip);
-  const renderVipCard = (item: NavItem) => {
-    const active = isActive(item);
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        onClick={onMobileClose}
-        data-active={active ? 'true' : undefined}
-        className="ps-sb-vip ios-spring group relative block overflow-hidden rounded-xl border border-[#FF9500]/30 bg-[#FF9500]/10 p-3.5"
-      >
-        <span aria-hidden className="ps-sb-vip-ring" />
-        <span className="relative flex items-center gap-3">
-          <span className="ps-sb-vip-icon flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FF9500] text-white">
-            <Crown className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="ps-sb-vip-title block truncate text-sm font-bold text-foreground">{t(item.label)}</span>
-            <span className="ps-sb-vip-sub mt-1 inline-flex max-w-full whitespace-nowrap rounded-full bg-[#FF9500]/15 px-2 py-0.5 text-[11px] font-semibold text-[#C93400]">
-              {t('Premium tarif')}
-            </span>
+  const vipCard = (
+    <Link
+      href={VIP.href}
+      onClick={onMobileClose}
+      data-active={activeId === 'premium' ? 'true' : undefined}
+      className="ps-sb-vip ios-spring group relative block overflow-hidden rounded-xl border border-[#FF9500]/30 bg-[#FF9500]/10 p-3.5"
+    >
+      <span aria-hidden className="ps-sb-vip-ring" />
+      <span className="relative flex items-center gap-3">
+        <span className="ps-sb-vip-icon flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FF9500] text-white">
+          <Crown className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="ps-sb-vip-title block truncate text-sm font-bold text-foreground">{t(VIP.label)}</span>
+          <span className="ps-sb-vip-sub mt-1 inline-flex max-w-full whitespace-nowrap rounded-full bg-[#FF9500]/15 px-2 py-0.5 text-[11px] font-semibold text-[#C93400]">
+            {t('Premium tarif')}
           </span>
         </span>
-        <span className="ps-sb-vip-cta relative mt-3.5 flex h-8 items-center justify-between rounded-full bg-[#FF9500] pl-3.5 pr-1 text-[12px] font-bold text-white">
-          {t("Obunani ko'rish")}
-          <span className="ps-sb-vip-go flex size-6 items-center justify-center rounded-full bg-white/25 transition-transform group-hover:translate-x-0.5">
-            <ChevronRight className="size-3.5" />
-          </span>
+      </span>
+      <span className="ps-sb-vip-cta relative mt-3.5 flex h-8 items-center justify-between rounded-full bg-[#FF9500] pl-3.5 pr-1 text-[12px] font-bold text-white">
+        {t("Obunani ko'rish")}
+        <span className="ps-sb-vip-go flex size-6 items-center justify-center rounded-full bg-white/25 transition-transform group-hover:translate-x-0.5">
+          <ChevronRight className="size-3.5" />
         </span>
-      </Link>
-    );
-  };
+      </span>
+    </Link>
+  );
 
   const sidebarContent = (
     <div className="ps-sb-inner flex h-full flex-col justify-between overflow-y-auto scrollbar-none px-3.5 py-5 select-none bg-card/85 ios-glass text-card-foreground">
@@ -242,83 +155,49 @@ export default function Sidebar({
       </div>
 
       {/* 2. Navigatsiya — desktopda logo va profil kartasi orasida, o'rtada */}
-      <nav className="ps-sb-nav mt-5 space-y-5 lg:my-auto lg:py-6">
-          {NAV_GROUPS.map((group, gIdx) => {
-            const isTeacherOrAdmin = Boolean(
-              user?.is_teacher ||
-              user?.is_superadmin ||
-              user?.role === 'teacher' ||
-              user?.role === 'superadmin'
-            );
-            const visibleItems = group.items.filter((it) => {
-              if (it.vip) return false; // VIP kartasi pastda, profil kartasi ustida
-              if (it.teacherOrAdminOnly && !isTeacherOrAdmin) return false;
-              return !it.featureKey || isEnabled(it.featureKey);
-            });
-            if (visibleItems.length === 0) return null;
-
+      <nav className="ps-sb-nav mt-5 space-y-1.5 lg:my-auto lg:py-6">
+        <span className="ps-sb-group px-3 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
+          {t('Asosiy')}
+        </span>
+        <div className="space-y-0.5">
+          {visibleItems.map((item) => {
+            const active = item.id === activeId;
             return (
-              <div key={gIdx} className="space-y-1.5">
-                <span className="ps-sb-group px-3 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {t(group.label)}
-                </span>
-                <div className="space-y-0.5">
-                  {visibleItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item);
-
-                    return (
-                      <div key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={onMobileClose}
-                        onMouseEnter={() => item.api && prefetchApi(item.api)}
-                        onTouchStart={() => item.api && prefetchApi(item.api)}
-                        data-active={active ? 'true' : undefined}
-                        className={cn(
-                          'ilm-nav-item ios-spring group relative flex min-h-[42px] items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition-all',
-                          active
-                            ? 'bg-primary text-white font-semibold shadow-[0_4px_14px_rgba(45,106,79,0.30)]'
-                            : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground font-medium'
-                        )}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <PremiumIcon
-                            icon={Icon as any}
-                            tone={item.tone || 'primary'}
-                            size="xs"
-                            solid
-                          />
-                          <span className="truncate tracking-[-0.01em]">{t(item.label)}</span>
-                        </div>
-
-                        {item.badge && (
-                          <span
-                            className={cn(
-                              'rounded-full px-2 py-0.5 text-[11px] font-bold tracking-tight shrink-0 select-none',
-                              active
-                                ? 'bg-white/20 text-white'
-                                : item.glow
-                                ? 'bg-[#FF3B30]/12 text-[#FF3B30]'
-                                : item.vip
-                                ? 'bg-[#FF9500]/15 text-[#C93400] dark:text-[#FFD60A]'
-                                : item.highlight
-                                ? 'bg-primary/12 text-primary'
-                                : 'bg-muted text-muted-foreground'
-                            )}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                      </div>
-                    );
-                  })}
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={onMobileClose}
+                onMouseEnter={() => item.api && prefetchApi(item.api)}
+                onTouchStart={() => item.api && prefetchApi(item.api)}
+                data-active={active ? 'true' : undefined}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'ilm-nav-item ios-spring group relative flex min-h-[42px] items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition-all',
+                  active
+                    ? 'bg-primary text-white font-semibold shadow-[0_4px_14px_rgba(45,106,79,0.30)]'
+                    : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground font-medium'
+                )}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <PremiumIcon icon={item.icon} tone={item.tone} size="xs" solid />
+                  <span className="truncate tracking-[-0.01em]">{t(item.label)}</span>
                 </div>
-              </div>
+
+                {item.badge && (
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 text-[11px] font-bold tracking-tight shrink-0 select-none',
+                      active ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
             );
           })}
-        </nav>
+        </div>
+      </nav>
 
       {/* 3. APPLE ID / ICLOUD STYLE USER PROFILE FOOTER */}
       <div className="pt-3 border-t border-border mt-4 space-y-2.5">
@@ -328,7 +207,7 @@ export default function Sidebar({
           <ScriptToggle />
         </div>
       )}
-      {vipItem && <div className="!mb-[10px]">{renderVipCard(vipItem)}</div>}
+      <div className="!mb-[10px]">{vipCard}</div>
       {user && (() => {
         const pct = Math.min(100, Math.round(((user.xp || 0) % 1000) / 10));
         const openProfile = () => {

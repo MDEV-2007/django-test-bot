@@ -104,6 +104,8 @@ def get_rank_and_neighbors(profile, view, window=5):
     atrofdagi 10 kishi esa erishsa bo'ladigan maqsad beradi.
 
     Superadminlar va o'qituvchilar reytingda qatnashmaydi (0, [] qaytariladi).
+
+    `window=None` — faqat o'rin kerak bo'lganda: qo'shnilar so'rovi yuborilmaydi.
     """
     if not profile or profile.is_privileged or profile.role != 'student':
         return 0, []
@@ -143,6 +145,8 @@ def get_rank_and_neighbors(profile, view, window=5):
         ).exclude(xp__lte=0).count()
 
     my_rank = ahead + 1
+    if window is None:
+        return my_rank, []
     start = max(0, my_rank - 1 - window)
     rows = list(base[start:start + window * 2 + 1])
 
