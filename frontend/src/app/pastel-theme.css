@@ -5,7 +5,8 @@
    Qo'llash: ModernAppLayout variant="pastel" → ildiz elementga `theme-pastel`.
    ═══════════════════════════════════════════════════════════════════════════ */
 .theme-pastel,
-.ps-shell {
+.ps-shell,
+body:has([data-panel='teacher']) {
   /* "Milliy meros" palitrasi: to'q zumrad siyoh, feruza aksent, oltin urg'u.
      `--ps-purple` nomi tarixiy — bu asosiy aksent rangi (hozir feruza). */
   --ps-ink: #0C3B3A;
@@ -93,7 +94,9 @@
 .dark .theme-pastel,
 .dark .ps-shell,
 [data-theme='dark'] .theme-pastel,
-[data-theme='dark'] .ps-shell {
+[data-theme='dark'] .ps-shell,
+.dark body:has([data-panel='teacher']),
+[data-theme='dark'] body:has([data-panel='teacher']) {
   --ps-ink: #EEF5F1;
   --ps-paper: #12292B;
   --ps-cream: #173336;
@@ -1166,4 +1169,215 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
   [data-theme='dark'] .ps-dash-hero-bg--flip::after {
     background: linear-gradient(180deg, rgba(14, 30, 46, 0) 0%, rgba(14, 30, 46, 0) 62%, rgb(14, 30, 46) 100%);
   }
+}
+
+/* ═══ O'qituvchi paneli ════════════════════════════════════════════════════
+   Ilgari majburiy qora rejimda va iOS ranglarida edi. Endi student kabineti
+   bilan bir xil meros mavzusida, yorug'/qorong'i rejimga bo'ysunadi.
+   Qoidalar `body:has(...)` orqali yozilgan — dialoglar portalda (body ostida)
+   ochiladi va ular ham shu mavzuni olishi kerak. Super Admin paneliga tegmaydi. */
+body:has([data-panel='teacher']) {
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-primary);
+  --secondary: var(--ps-neutral);
+  --secondary-foreground: var(--text-primary);
+  --input: var(--border-card);
+  --destructive: var(--ps-coral);
+
+  --success-text: #1F6F55;
+  --success-soft: rgba(47, 125, 98, 0.14);
+  --warning-text: #8A5A00;
+  --warning-soft: rgba(242, 182, 50, 0.22);
+  --tone-growth-text: #0A6F61;
+  --tone-growth-soft: rgba(11, 138, 120, 0.14);
+  --tone-lesson-text: #24558F;
+  --tone-lesson-soft: rgba(43, 95, 158, 0.14);
+  --tone-streak-text: #8A5A00;
+  --tone-streak-soft: rgba(242, 182, 50, 0.22);
+  --tone-ai-text: #B8432A;
+  --tone-ai-soft: rgba(226, 102, 74, 0.14);
+
+  /* Sahifalardagi Tailwind ranglari (amber/emerald/rose/indigo/sky) palitraga
+     ko'chiriladi: oltin, zumrad, marjon, feruza, kobalt. */
+  --color-amber-300: #B47A0C;
+  --color-amber-400: #B47A0C;
+  --color-amber-500: #C98A12;
+  --color-amber-600: #A8700A;
+  --color-amber-700: #8A5A00;
+  --color-amber-800: #6E4800;
+  --color-amber-950: #F2B632;
+  --color-orange-500: #D9603F;
+  --color-orange-600: #D9603F;
+  --color-orange-700: #B8432A;
+  --color-emerald-300: #1F6F55;
+  --color-emerald-400: #1F6F55;
+  --color-emerald-500: #2F7D62;
+  --color-emerald-600: #2F7D62;
+  --color-emerald-700: #1F5C48;
+  --color-teal-600: #0B8A78;
+  --color-teal-700: #097566;
+  --color-rose-300: #B8432A;
+  --color-rose-400: #B8432A;
+  --color-rose-500: #D9583C;
+  --color-rose-600: #C24A30;
+  --color-indigo-500: #0B8A78;
+  --color-indigo-600: #0B8A78;
+  --color-indigo-700: #097566;
+  --color-sky-400: #24558F;
+  --color-sky-500: #2B5F9E;
+}
+.dark body:has([data-panel='teacher']),
+[data-theme='dark'] body:has([data-panel='teacher']) {
+  --success-text: #7FD9B5;
+  --warning-text: #FFD27A;
+  --tone-growth-text: #7FE3D2;
+  --tone-lesson-text: #9CC3F0;
+  --tone-streak-text: #FFD27A;
+  --tone-ai-text: #FF9C88;
+
+  --color-amber-300: #FFD27A;
+  --color-amber-400: #F7C352;
+  --color-amber-500: #F2B632;
+  --color-amber-600: #D99A1B;
+  --color-amber-700: #B47A0C;
+  --color-amber-950: #5A3F06;
+  --color-emerald-300: #9BE6C8;
+  --color-emerald-400: #7FD9B5;
+  --color-emerald-500: #4FB78F;
+  --color-emerald-600: #3E9A7A;
+  --color-rose-300: #FFB5A5;
+  --color-rose-400: #FF9C88;
+  --color-indigo-500: #149E89;
+  --color-indigo-600: #149E89;
+  --color-sky-400: #9CC3F0;
+  --color-sky-500: #5C95D6;
+}
+
+[data-panel='teacher'] { color-scheme: light; }
+.dark [data-panel='teacher'] { color-scheme: dark; }
+
+/* Sarlavhalar */
+[data-panel='teacher'] h1 {
+  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+[data-panel='teacher'] [data-slot='card-title'] {
+  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Yuzalar: krem karta, yumshoq soya */
+body:has([data-panel='teacher']) [data-slot='card'] {
+  border-radius: 24px;
+  border: 1px solid var(--ds-panel-border);
+  background: var(--ps-paper);
+  box-shadow: var(--ds-panel-shadow);
+}
+body:has([data-panel='teacher']) [data-slot='dialog-content'],
+body:has([data-panel='teacher']) [data-slot='select-content'] {
+  border-radius: 24px;
+  border: 1px solid var(--border-card);
+  background: var(--ps-paper);
+  color: var(--text-primary);
+}
+body:has([data-panel='teacher']) [data-slot='select-content'] { border-radius: 16px; }
+
+/* Maydonlar */
+body:has([data-panel='teacher']) [data-slot='input'],
+body:has([data-panel='teacher']) [data-slot='select-trigger'],
+body:has([data-panel='teacher']) [data-slot='textarea'] {
+  border-radius: 14px;
+  border: 1px solid var(--border-card);
+  background: var(--surface-input);
+  color: var(--text-primary);
+}
+body:has([data-panel='teacher']) [data-slot='input']:focus-visible,
+body:has([data-panel='teacher']) [data-slot='select-trigger']:focus-visible,
+body:has([data-panel='teacher']) [data-slot='textarea']:focus-visible {
+  border-color: var(--brand-border);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* Tugmalar: pill; asosiy — to'q siyoh, ikkilamchi — krem */
+body:has([data-panel='teacher']) [data-slot='button'] { border-radius: 9999px; }
+body:has([data-panel='teacher']) [data-slot='button'][data-variant='default'] {
+  --brand: var(--ps-ink-solid);
+  --brand-hover: var(--ps-purple);
+  --on-brand: var(--ps-on-ink);
+}
+.dark body:has([data-panel='teacher']) [data-slot='button'][data-variant='default'] {
+  --brand: var(--ps-on-ink);
+  --brand-hover: var(--ps-orange);
+  --on-brand: var(--ps-ink-solid);
+}
+body:has([data-panel='teacher']) [data-slot='button'][data-variant='outline'] {
+  border: 1px solid var(--border-card);
+  background: var(--ps-paper);
+  color: var(--text-primary);
+}
+body:has([data-panel='teacher']) [data-slot='button'][data-variant='outline']:hover { background: var(--ps-neutral); }
+body:has([data-panel='teacher']) [data-slot='badge'] { border-radius: 9999px; }
+body:has([data-panel='teacher']) [data-slot='skeleton'] { border-radius: 20px; }
+
+/* Qobiq */
+[data-panel='teacher'] .tp-topbar {
+  background: transparent;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+[data-panel='teacher'] .tp-topbar[data-scrolled='true'] {
+  background: color-mix(in oklab, var(--ps-paper) 80%, transparent);
+  box-shadow: 0 12px 30px -20px rgba(12, 59, 58, 0.55), inset 0 -1px 0 var(--border-card);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+[data-panel='teacher'] .tp-pill {
+  height: 40px;
+  min-width: 40px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-card);
+  background: var(--ps-paper);
+  color: var(--text-primary);
+  box-shadow: 0 8px 18px -12px rgba(12, 59, 58, 0.5);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-panel='teacher'] .tp-pill:hover { transform: translateY(-2px); }
+[data-panel='teacher'] .tp-crumb {
+  height: 40px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-card);
+  background: var(--ps-paper);
+  box-shadow: 0 8px 18px -12px rgba(12, 59, 58, 0.5);
+}
+[data-panel='teacher'] .tp-user {
+  border-radius: 22px;
+  background: var(--ps-ink-solid);
+  color: var(--ps-on-ink);
+}
+.dark [data-panel='teacher'] .tp-user { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+[data-panel='teacher'] .tp-user .tp-user-sub { color: rgba(255, 252, 247, 0.62); }
+[data-panel='teacher'] .tp-user .tp-logout { background: rgba(255, 255, 255, 0.12); color: var(--ps-on-ink); }
+[data-panel='teacher'] .tp-user .tp-logout:hover { background: var(--ps-coral); color: #FFFFFF; }
+[data-panel='teacher'] .tp-back {
+  border-radius: 9999px;
+  background: var(--ps-neutral);
+  color: var(--text-secondary);
+}
+[data-panel='teacher'] .tp-back:hover { background: var(--brand-soft); color: var(--brand-text); }
+
+/* Jadval sarlavhalari */
+[data-panel='teacher'] thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Chop etish sahifasi oq qog'ozda qoladi. */
+@media print {
+  [data-panel='teacher'] { background: #FFFFFF !important; }
 }

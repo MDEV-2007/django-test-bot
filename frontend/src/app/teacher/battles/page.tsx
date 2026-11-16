@@ -255,8 +255,8 @@ export default function TeacherBattlesPage() {
     <TeacherShell>
       <div className="space-y-6">
         <PageHeader
-          title="Sinf Janglari (Live Quiz Studio)"
-          description="Dars davomida o'quvchilaringizga 6 xonali PIN ulashib jonli bellashuv (Kahoot uslubida) o'tkazing va darsdan so'ng tayyor o'zlashtirish tahliliga ega bo'ling."
+          title="Sinf janglari"
+          description="Dars davomida o'quvchilaringizga 6 xonali PIN ulashib jonli bellashuv o'tkazing va darsdan so'ng tayyor o'zlashtirish tahliliga ega bo'ling."
           actions={
             <Button
               onClick={() => {
@@ -691,7 +691,7 @@ export default function TeacherBattlesPage() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Swords className="size-5 text-amber-500" />
-                <span>Yangi Sinf Jangi Xonasi (Kahoot Live)</span>
+                <span>Yangi sinf jangi xonasi</span>
               </DialogTitle>
               <DialogDescription className="text-xs">
                 O&apos;quvchilaringiz dars oxirida telefonlaridan 6 xonali PIN bilan kirib bir vaqtda bellashishadi.

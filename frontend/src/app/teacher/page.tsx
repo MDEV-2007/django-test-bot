@@ -54,11 +54,6 @@ export default function TeacherDashboard() {
           description="Testlar, darslar, o'yinlar va sinfingiz bir joyda."
           actions={
             <>
-              <Button asChild className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold shadow-md">
-                <Link href="/teacher/battles">
-                  <Swords className="size-4" /> Sinf Jangi (PIN)
-                </Link>
-              </Button>
               <Button asChild variant="outline"><Link href="/teacher/class"><Users className="size-4" /> Mening sinfim</Link></Button>
               <Button asChild><Link href="/teacher/tests/new"><Plus className="size-4" /> Yangi test</Link></Button>
             </>
@@ -74,22 +69,22 @@ export default function TeacherDashboard() {
         {data && (
           <>
         {/* Sinf Janglari (Kahoot Live Quiz) Promo Card */}
-        <div className="relative overflow-hidden rounded-2xl border-2 border-amber-500/30 bg-gradient-to-br from-amber-950/40 via-card to-background p-5 sm:p-6 shadow-md">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/25 px-2.5 py-0.5 text-xs font-bold text-amber-500">
-                <Swords className="size-3.5" /> B2B2C Sinf Bellashuvi · Kahoot Uslubida
+        <div className="ps-girih relative overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8">
+          <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="max-w-xl space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-xs font-bold text-[var(--ps-ink-solid)]">
+                <Swords className="size-3.5" /> Jonli sinf jangi
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                🔥 O&apos;quvchilaringiz uchun Jonli Sinf Jangi (6 Xonali PIN)
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Dars oxirida 6 xonali PIN bering: o&apos;quvchilar telefonidan kirib 10 ta savolga bir vaqtda javob berishadi. Doskada jonli peshqadamlar jadvali aks etadi, yakunda esa kim qaysi mavzuda oqsayotgani sizga tayyor hisobot bo&apos;lib tushadi!
+              <h2 className="ps-display text-xl font-bold tracking-tight sm:text-2xl">
+                Dars oxirida 6 xonali PIN bering
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--ps-on-ink)]/70">
+                O&apos;quvchilar telefonidan kirib, savollarga bir vaqtda javob beradi. Doskada jonli reyting, yakunda kim qaysi mavzuda oqsayotgani haqida hisobot.
               </p>
             </div>
-            <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold shadow-lg shrink-0">
+            <Button asChild size="lg" className="shrink-0 bg-[var(--ps-orange)] font-bold text-[var(--ps-ink-solid)] hover:bg-[var(--reward-hover)]">
               <Link href="/teacher/battles">
-                <Swords className="size-4 mr-2" /> Jang Ochish
+                <Swords className="size-4" /> Jang ochish
               </Link>
             </Button>
           </div>

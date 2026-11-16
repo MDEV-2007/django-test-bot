@@ -834,9 +834,9 @@ html[data-tg='on'] [class*="blur-[10"] {
   }
 }
 
-/* ── Super Admin Panel & Teacher Panel — Qat'iy Qorong'i (Dark Mode) ────────── */
-[data-panel="superadmin"],
-[data-panel="teacher"] {
+/* ── Super Admin Panel — Qat'iy Qorong'i (Dark Mode) ──────────────────────────
+   O'qituvchi paneli bu yerda emas: u `pastel-theme.css` dagi meros mavzusida. */
+[data-panel="superadmin"] {
   color-scheme: dark !important;
   --bg-page: #08090c !important;
   --bg-surface: #0f1117 !important;
@@ -871,16 +871,13 @@ html[data-tg='on'] [class*="blur-[10"] {
 }
 
 [data-panel="superadmin"] [data-slot="card"],
-[data-panel="superadmin"] .bg-card,
-[data-panel="teacher"] [data-slot="card"],
-[data-panel="teacher"] .bg-card {
+[data-panel="superadmin"] .bg-card {
   background-color: #101319 !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
   color: #f0f1f3 !important;
 }
 
-[data-panel="superadmin"] [data-slot="button"][data-variant="outline"],
-[data-panel="teacher"] [data-slot="button"][data-variant="outline"] {
+[data-panel="superadmin"] [data-slot="button"][data-variant="outline"] {
   border-color: rgba(255, 255, 255, 0.15) !important;
   background-color: rgba(255, 255, 255, 0.03) !important;
   color: #f0f1f3 !important;
@@ -888,10 +885,7 @@ html[data-tg='on'] [class*="blur-[10"] {
 
 [data-panel="superadmin"] [data-slot="input"],
 [data-panel="superadmin"] [data-slot="select-trigger"],
-[data-panel="superadmin"] [data-slot="textarea"],
-[data-panel="teacher"] [data-slot="input"],
-[data-panel="teacher"] [data-slot="select-trigger"],
-[data-panel="teacher"] [data-slot="textarea"] {
+[data-panel="superadmin"] [data-slot="textarea"] {
   background-color: #1d222c !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #f0f1f3 !important;
