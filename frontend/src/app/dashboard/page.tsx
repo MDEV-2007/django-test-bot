@@ -27,6 +27,7 @@ import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChe
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
 import RegionPrompt from '@/components/dashboard/RegionPrompt';
+import IldizbekCard from '@/components/ildizbek/IldizbekCard';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import PremiumIcon from '@/components/ui/premium-icon';
 import { Card } from '@/components/ui/card';
@@ -67,6 +68,7 @@ type DashboardData = {
     level: number;
     coins: number;
     streak: number;
+    last_active_date?: string | null;
     elo_rating: number;
     next_level_xp: number;
     is_premium: boolean;
@@ -386,6 +388,10 @@ export default function DashboardPage() {
           solvedToday={data.solved_today}
           elo={p.elo_rating}
         />
+
+        <InView>
+          <IldizbekCard streak={p.streak} lastActiveDate={p.last_active_date} freezeCount={data.freeze_count} />
+        </InView>
 
         <InView>
           <MagneticLoopCard userName={firstName} userStreak={p.streak} />

@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/dialog';
 import PremiumIcon from '@/components/ui/premium-icon';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { getIldizbekState, tashkentDate } from '@/lib/ildizbek';
 
 interface StreakModalProps {
   open: boolean;
@@ -35,26 +37,27 @@ export default function StreakModal({ open, onOpenChange, user }: StreakModalPro
   const freezeCount = user.freeze_count || 0;
 
   const now = new Date();
-  const dayOfWeek = (now.getDay() + 6) % 7;
-  const todayStr = now.toISOString().split('T')[0];
+  // Kun backend bilan bir xil Toshkent vaqtida hisoblanadi (toISOString UTC beradi va
+  // 00:00–05:00 oralig'ida kechagi sanani ko'rsatardi).
+  const todayStr = tashkentDate(now);
+  const dayOfWeek = (new Date(`${todayStr}T00:00:00Z`).getUTCDay() + 6) % 7;
   const isDoneToday = user.last_active_date === todayStr;
+  const ildizbek = getIldizbekState({ streak, lastActiveDate: user.last_active_date, freezeCount, now });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] max-w-[400px] overflow-hidden rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-[0_24px_64px_rgba(0,0,0,0.28)]">
         <DialogHeader className="flex flex-col items-center text-center space-y-2">
           <div className="mb-1">
-            <PremiumIcon icon={Flame} tone="amber" size="xl" solid />
+            <Ildizbek mood={ildizbek.mood} size={112} />
           </div>
 
           <DialogTitle className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-foreground">
-            {streak} kunlik <span className="text-[#FF9500]">Olov!</span>
+            {ildizbek.effectiveStreak} kunlik <span className="text-[#FF9500]">Olov!</span>
           </DialogTitle>
 
           <p className="text-xs sm:text-[13px] text-muted-foreground leading-relaxed max-w-xs">
-            {isDoneToday
-              ? 'Bugungi vazifangiz bajarildi! Olovingiz xavfsiz holatda saqlandi.'
-              : "Bugun hali mashq qilmadingiz. Olovingiz o'chib qolmasligi uchun 1 ta test yeching!"}
+            {ildizbek.message}
           </p>
         </DialogHeader>
 
@@ -71,7 +74,7 @@ export default function StreakModal({ open, onOpenChange, user }: StreakModalPro
             {WEEKDAYS.map((day, idx) => {
               const isPast = idx < dayOfWeek;
               const isToday = idx === dayOfWeek;
-              const active = (isPast && streak > dayOfWeek - idx) || (isToday && isDoneToday);
+              const active = (isPast && ildizbek.effectiveStreak > dayOfWeek - idx) || (isToday && isDoneToday);
 
               return (
                 <div key={day.key} className="flex flex-col items-center gap-1.5">

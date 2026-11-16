@@ -16,6 +16,8 @@ import { canShareToStory, shareToStory, tgHaptic, useIsTelegram } from '@/lib/te
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { getResultReaction } from '@/lib/ildizbek';
 import CertificateModal from '@/components/student/CertificateModal';
 import ShareToCommunityModal from '@/components/student/ShareToCommunityModal';
 import CertificateCard from '@/components/student/CertificateCard';
@@ -373,6 +375,19 @@ export default function FeedbackPage() {
             <p className="pt-1.5 text-sm font-semibold">{mistakesError}</p>
           </div>
         )}
+
+        {(() => {
+          const r = getResultReaction(a.score || 0);
+          return (
+            <div className="ps-card mx-auto flex w-full max-w-lg items-center gap-4 !rounded-[28px] p-4 sm:p-5">
+              <Ildizbek mood={r.mood} size={88} className="shrink-0" />
+              <div className="min-w-0">
+                <p className="text-base font-black leading-tight">{r.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{r.message}</p>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 2 ta bo'lim: Xulosa · Savollar tahlili */}
         <div role="tablist" className="ds-seg mx-auto flex w-full max-w-lg items-center">
