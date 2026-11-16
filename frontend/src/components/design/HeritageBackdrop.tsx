@@ -4,12 +4,25 @@ import Image from 'next/image';
  * Registon manzarasi — sahifa hero'lari uchun umumiy fon (landing bilan bir xil rasm).
  * Ota element `ps-dash-hero` klassiga ega bo'lishi kerak (yumaloq karta, padding, isolate).
  * `flip` — matn o'ngda, rasm (binolar) chapda bo'lgan hero'lar uchun (masalan, profil).
+ * `mirror` — faqat rasmni ko'zgulaydi, parda chapda qoladi (asosiy obyekt o'ngga o'tadi).
+ * `src` — boshqa rasm (masalan, Arena uchun alohida sahna).
  */
-export function HeritageBackdrop({ flip = false }: { flip?: boolean }) {
+export function HeritageBackdrop({
+  flip = false,
+  mirror = false,
+  src = '/images/landing/registon-hero.webp',
+}: {
+  flip?: boolean;
+  mirror?: boolean;
+  src?: string;
+}) {
+  const cls = ['ps-dash-hero-bg', flip && 'ps-dash-hero-bg--flip', mirror && 'ps-dash-hero-bg--mirror']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <div aria-hidden className={flip ? 'ps-dash-hero-bg ps-dash-hero-bg--flip' : 'ps-dash-hero-bg'}>
+    <div aria-hidden className={cls}>
       <Image
-        src="/images/landing/registon-hero.webp"
+        src={src}
         alt=""
         fill
         priority

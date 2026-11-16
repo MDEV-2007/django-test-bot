@@ -1112,3 +1112,7 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
     background: linear-gradient(270deg, rgba(14, 30, 46, 0.96) 0%, rgba(14, 30, 46, 0.86) 42%, rgba(14, 30, 46, 0.5) 64%, rgba(14, 30, 46, 0.3) 100%);
   }
 }
+/* Arena: sarkarda rasmning chap tomonida — desktopda ko'zgulanadi, u ELO halqasi tomonga o'tadi. */
+@media (min-width: 1024px) {
+  .ps-dash-hero-bg--mirror img { transform: scaleX(-1); }
+}

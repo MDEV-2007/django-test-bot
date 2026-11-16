@@ -420,7 +420,7 @@ export default function BattlesPage() {
           <div className="space-y-6">
             {/* ── Hero ── */}
             <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-              <HeritageBackdrop />
+              <HeritageBackdrop src="/images/arena/arena-hero.webp" mirror />
               <div className="min-w-0">
                 <span className="ps-chip">
                   <Swords className="size-3.5 text-[var(--ps-coral)]" /> Raqobatli o&apos;rganish
