@@ -19,12 +19,12 @@ const TAB_ORDER: StudentSectionId[] = ['dashboard', 'study', 'tests', 'feed', 'b
 
 /* Faol tab chizig'i va halosi uchun ikonka toniga mos rang. */
 const TONE_HEX: Partial<Record<PremiumIconTone, string>> = {
-  sky: '#007AFF',
-  amber: '#FF9500',
-  purple: '#AF52DE',
-  rose: '#FF2D55',
+  sky: '#0B8A78',
+  amber: '#F2B632',
+  purple: '#2B5F9E',
+  rose: '#E2664A',
 };
-const FALLBACK_HEX = '#7659C7';
+const FALLBACK_HEX = '#0B8A78';
 
 interface MobileTabBarProps {
   theme?: 'dark' | 'light';
@@ -56,8 +56,8 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
         className={cn(
           'ilm-mobile-tabbar pointer-events-auto flex w-full max-w-[400px] items-center justify-between gap-1 rounded-full p-1.5 backdrop-blur-xl',
           isDark
-            ? 'border border-white/[0.08] bg-[#1C1726]/92 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.75)]'
-            : 'border border-black/[0.05] bg-[var(--ps-on-ink)]/92 shadow-[0_18px_40px_-18px_rgba(60,30,110,0.55)]'
+            ? 'border border-white/[0.08] bg-[#0F2A2C]/92 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.75)]'
+            : 'border border-black/[0.05] bg-[var(--ps-on-ink)]/92 shadow-[0_18px_40px_-18px_rgba(12,59,58,0.55)]'
         )}
       >
         {tabs.map((tab) => {

@@ -164,8 +164,11 @@ export default function PremiumIcon({
 
   return (
     <div
+      // Student qobig'ida ranglar `pastel-theme.css` dagi `.ilm-pi[data-tone]` qoidalaridan olinadi.
+      data-tone={tone}
+      data-solid={solid || glow ? '' : undefined}
       className={cn(
-        'relative shrink-0 flex items-center justify-center border transition-all duration-200',
+        'ilm-pi relative shrink-0 flex items-center justify-center border transition-all duration-200',
         sizeStyle.box,
         sizeStyle.rounded,
         solid || glow
