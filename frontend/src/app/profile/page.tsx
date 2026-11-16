@@ -492,7 +492,7 @@ export default function ProfilePage() {
 
         {/* ── 2. Ko'rsatkichlar bento ── */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
-          <div className="ps-ink relative col-span-2 overflow-hidden rounded-[28px] p-6 lg:col-span-4">
+          <div className="ps-ink relative col-span-2 overflow-hidden rounded-card p-6 lg:col-span-4">
             <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
             <p className="ps-eyebrow relative text-white/60">Tajriba</p>
             <p className="ps-num relative mt-2 text-[52px] sm:text-[64px]"><span title={p.xp.toLocaleString('uz-UZ')}>{formatCompact(p.xp)}</span></p>
@@ -501,30 +501,30 @@ export default function ProfilePage() {
               <div className="h-full rounded-full bg-gradient-to-r from-[var(--ps-orange)] to-[var(--ps-coral)]" style={{ width: `${Math.max(2, xpProgress)}%` }} />
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
+          <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
             <CheckCircle2 className="size-5" />
             <p className="ps-num mt-4 text-[44px]">{data.solved_today || 0}</p>
             <p className="text-[12px] font-semibold text-white/75">Bugun yechildi</p>
           </div>
-          <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-coral)] p-5 text-white lg:col-span-2">
+          <div className="relative overflow-hidden rounded-card bg-[var(--ps-coral)] p-5 text-white lg:col-span-2">
             <Flame className="size-5" />
             <p className="ps-num mt-4 text-[44px]">{p.streak || 0}</p>
             <p className="text-[12px] font-semibold text-white/75">Kunlik seriya</p>
           </div>
-          <Link href="/shop" className="relative overflow-hidden rounded-[28px] bg-[var(--ps-orange)] p-5 text-[#080808] transition-transform hover:-translate-y-1 lg:col-span-2">
+          <Link href="/shop" className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] transition-transform hover:-translate-y-1 lg:col-span-2">
             <Coins className="size-5" />
             <p className="ps-num mt-4 text-[44px]" title={(p.coins || 0).toLocaleString('uz-UZ')}>{formatCompact(p.coins)}</p>
             <p className="text-[12px] font-semibold text-black/65">Tanga</p>
           </Link>
-          <Link href="/battles" className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-5 text-white transition-transform hover:-translate-y-1 lg:col-span-2">
+          <Link href="/battles" className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white transition-transform hover:-translate-y-1 lg:col-span-2">
             <Swords className="size-5" />
-            <p className="ps-num mt-4 text-[44px]">{formatCompact(p.elo_rating || 1200)}</p>
+            <p className="ps-num mt-4 text-[44px]">{formatCompact(p.elo_rating || 1000)}</p>
             <p className="text-[12px] font-semibold text-white/75">ELO · {rankInfo.title}</p>
           </Link>
         </div>
 
         {/* ── Taklif dasturi (har doim ko'rinadi) ── */}
-        <section className="relative overflow-hidden rounded-[32px] bg-[var(--ps-purple)] p-6 text-white sm:p-8">
+        <section className="relative overflow-hidden rounded-hero bg-[var(--ps-purple)] p-6 text-white sm:p-8">
           <span aria-hidden className="absolute -right-14 -top-14 size-48 rounded-full bg-white/15" />
           <span aria-hidden className="absolute -bottom-10 right-40 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
           <span aria-hidden className="ps-dots absolute bottom-0 left-0 h-24 w-48 opacity-20" />
@@ -536,11 +536,11 @@ export default function ProfilePage() {
                 Do&apos;stlarni taklif qiling — <span className="text-[var(--ps-orange)]">tanga</span> oling
               </h3>
               <div className="mt-5 flex flex-wrap gap-3">
-                <div className="rounded-[20px] bg-white/15 px-4 py-3">
+                <div className="rounded-tile bg-white/15 px-4 py-3">
                   <p className="ps-num text-[30px] leading-none">{data.referral_stats.referral_count}</p>
                   <p className="mt-1 text-[11.5px] font-semibold text-white/75">taklif qilingan do&apos;st</p>
                 </div>
-                <div className="rounded-[20px] bg-[var(--ps-orange)] px-4 py-3 text-[#080808]">
+                <div className="rounded-tile bg-[var(--ps-orange)] px-4 py-3 text-[#080808]">
                   <p className="ps-num text-[30px] leading-none">{data.referral_stats.coins_earned}</p>
                   <p className="mt-1 text-[11.5px] font-semibold opacity-75">ishlangan tanga</p>
                 </div>
@@ -639,7 +639,7 @@ export default function ProfilePage() {
                 ].map((k) => {
                   const Icon = k.icon;
                   return (
-                    <div key={k.label} className={cn('relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-[28px] p-5 transition-transform hover:-translate-y-1', k.tone)}>
+                    <div key={k.label} className={cn('relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1', k.tone)}>
                       <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
                       <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-16 w-24 opacity-25" />
                       <div className="relative flex items-center justify-between gap-2">
@@ -663,7 +663,7 @@ export default function ProfilePage() {
               {/* 2. KUCHLI VA QIYNOLGAN (ZAIF) MAVZULAR (DIAGNOSTIKA) */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* A. Kuchli mavzular */}
-                <section className="ps-card relative overflow-hidden !rounded-[32px] p-6">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6">
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-green)] opacity-15" />
                   <div className="relative flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -692,7 +692,7 @@ export default function ProfilePage() {
                         </span>
                       ))
                     ) : (
-                      <p className="w-full rounded-[20px] bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">
+                      <p className="w-full rounded-tile bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">
                         Hozircha aniqlanmagan. Testlar yechib, kuchli mavzularingizni shakllantiring!
                       </p>
                     )}
@@ -700,7 +700,7 @@ export default function ProfilePage() {
                 </section>
 
                 {/* B. Qiynalgan mavzular */}
-                <section className="ps-card relative overflow-hidden !rounded-[32px] p-6">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6">
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-coral)] opacity-15" />
                   <div className="relative flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -731,7 +731,7 @@ export default function ProfilePage() {
                         </Link>
                       ))
                     ) : (
-                      <p className="w-full rounded-[20px] bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">
+                      <p className="w-full rounded-tile bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">
                         Ajoyib natija! Hozircha jiddiy oqsayotgan zaif mavzular aniqlanmadi.
                       </p>
                     )}
@@ -740,7 +740,7 @@ export default function ProfilePage() {
               </div>
 
               {/* 3. FANLAR BO'YICHA UMUMIY O'SISH */}
-              <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-blue)] opacity-20" />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                   <div>
@@ -758,7 +758,7 @@ export default function ProfilePage() {
 
                 <div className="relative mt-6">
                   {(!analyticsData?.mastery?.subjects || analyticsData.mastery.subjects.length === 0) ? (
-                    <div className="flex flex-col items-center gap-3 rounded-[28px] bg-[var(--ps-neutral)] p-8 text-center">
+                    <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-8 text-center">
                       <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
                         <BookOpen className="size-6" />
                       </span>
@@ -780,7 +780,7 @@ export default function ProfilePage() {
                         return (
                           <div
                             key={`sub-${idx}`}
-                            className="flex items-center gap-4 rounded-[24px] bg-[var(--ps-neutral)] p-4 transition-transform hover:-translate-y-0.5"
+                            className="flex items-center gap-4 rounded-card bg-[var(--ps-neutral)] p-4 transition-transform hover:-translate-y-0.5"
                           >
                             <span
                               className="relative inline-flex size-14 shrink-0 items-center justify-center rounded-full text-[20px] font-black text-white"
@@ -832,7 +832,7 @@ export default function ProfilePage() {
                 const skippedPct = Math.max(0, 100 - correctPct - wrongPct);
 
                 return (
-                  <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 size-40 rounded-full bg-[var(--ps-green)] opacity-15" />
                     <div className="relative flex flex-wrap items-end justify-between gap-4">
                       <div>
@@ -861,7 +861,7 @@ export default function ProfilePage() {
                       ].map((r) => {
                         const Icon = r.icon;
                         return (
-                          <div key={r.label} className={cn('relative overflow-hidden rounded-[24px] p-4', r.tone)}>
+                          <div key={r.label} className={cn('relative overflow-hidden rounded-card p-4', r.tone)}>
                             <span aria-hidden className="absolute -right-5 -top-5 size-16 rounded-full bg-white/15" />
                             <div className="relative flex items-center justify-between">
                               <span className="text-[12px] font-bold opacity-85">{r.label}</span>
@@ -878,7 +878,7 @@ export default function ProfilePage() {
               })()}
 
               {/* 5. BILIM ILDIZI — jonli daraxt */}
-              <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-green)] opacity-15" />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                   <div>
@@ -896,7 +896,7 @@ export default function ProfilePage() {
 
                 <div className="relative mt-6 grid items-stretch gap-5 lg:grid-cols-12">
                   {/* Daraxt sahnasi */}
-                  <div className="relative flex items-center justify-center overflow-hidden rounded-[28px] bg-gradient-to-b from-[#DDEEF7] to-[#E2F0E6] p-4 dark:from-[#1F2733] dark:to-[#1C2A23] lg:col-span-5">
+                  <div className="relative flex items-center justify-center overflow-hidden rounded-card bg-gradient-to-b from-[#DDEEF7] to-[#E2F0E6] p-4 dark:from-[#1F2733] dark:to-[#1C2A23] lg:col-span-5">
                     <KnowledgeTree
                       level={p.level}
                       xpProgress={xpProgress}
@@ -915,7 +915,7 @@ export default function ProfilePage() {
                       ].map((m) => {
                         const Icon = m.icon;
                         return (
-                          <div key={m.label} className={cn('relative overflow-hidden rounded-[24px] p-4', m.tone)}>
+                          <div key={m.label} className={cn('relative overflow-hidden rounded-card p-4', m.tone)}>
                             <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                             <div className="relative flex items-center justify-between">
                               <span className="text-[12px] font-bold opacity-85">{m.label}</span>
@@ -932,7 +932,7 @@ export default function ProfilePage() {
                         );
                       })}
 
-                      <div className="relative overflow-hidden rounded-[24px] bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                      <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
                         <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-[var(--ps-purple)] opacity-60" />
                         <div className="relative flex items-center justify-between">
                           <span className="text-[12px] font-bold opacity-80">O&apos;sish sur&apos;ati</span>
@@ -950,7 +950,7 @@ export default function ProfilePage() {
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-[22px] bg-[var(--ps-neutral)] p-4 text-[12.5px] leading-relaxed">
+                    <div className="flex items-start gap-3 rounded-tile bg-[var(--ps-neutral)] p-4 text-[12.5px] leading-relaxed">
                       <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-green)] text-white">
                         <Sprout className="size-4" />
                       </span>
@@ -968,7 +968,7 @@ export default function ProfilePage() {
               </section>
 
               {/* 6. PLATFORMA YUTUQLARI & NISHONLAR */}
-              <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                   <div>
@@ -998,7 +998,7 @@ export default function ProfilePage() {
                     return (
                       <Tooltip key={idx}>
                         <TooltipTrigger asChild>
-                          <div className={cn('relative flex cursor-pointer flex-col items-center gap-3 overflow-hidden rounded-[24px] p-5 text-center transition-transform hover:-translate-y-1', tone)}>
+                          <div className={cn('relative flex cursor-pointer flex-col items-center gap-3 overflow-hidden rounded-card p-5 text-center transition-transform hover:-translate-y-1', tone)}>
                             <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                             <span className="relative inline-flex size-14 items-center justify-center rounded-full bg-black/15">
                               <Icon className="size-7" />
@@ -1013,7 +1013,7 @@ export default function ProfilePage() {
                   {(data.locked_badges ?? []).map((b) => (
                     <Tooltip key={`locked-${b.name}`}>
                       <TooltipTrigger asChild>
-                        <div className="flex flex-col items-center gap-2.5 rounded-[24px] bg-[var(--ps-neutral)] p-5 text-center transition-transform hover:-translate-y-0.5">
+                        <div className="flex flex-col items-center gap-2.5 rounded-card bg-[var(--ps-neutral)] p-5 text-center transition-transform hover:-translate-y-0.5">
                           <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-paper)] text-[var(--text-faint)] border-2 border-dashed border-[var(--border-strong)]">
                             <Lock className="size-6" />
                           </span>
@@ -1041,7 +1041,7 @@ export default function ProfilePage() {
               transition={{ duration: 0.2 }}
               className="space-y-4"
             >
-              <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-coral)] opacity-15" />
                 <div className="relative flex flex-wrap items-end justify-between gap-5">
                   <div className="max-w-xl">
@@ -1069,7 +1069,7 @@ export default function ProfilePage() {
 
                 <div className="relative mt-6">
                   {userPosts.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-[28px] bg-[var(--ps-neutral)] p-10 text-center">
+                    <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-10 text-center">
                       <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
                         <Share2 className="size-7" />
                       </span>
@@ -1095,7 +1095,7 @@ export default function ProfilePage() {
                         return (
                           <article
                             key={post.id}
-                            className="group flex flex-col overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] transition-transform duration-300 hover:-translate-y-1"
+                            className="group flex flex-col overflow-hidden rounded-card bg-[var(--ps-neutral)] transition-transform duration-300 hover:-translate-y-1"
                           >
                             {/* Rangli sarlavha */}
                             <div className={cn('relative overflow-hidden p-5', tone)}>
@@ -1135,7 +1135,7 @@ export default function ProfilePage() {
                                 <p className="line-clamp-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">{post.caption}</p>
                               )}
                               {post.image_url && (
-                                <div className="overflow-hidden rounded-[20px]">
+                                <div className="overflow-hidden rounded-tile">
                                   <img src={post.image_url} alt={post.title} className="h-auto max-h-48 w-full object-cover" />
                                 </div>
                               )}
@@ -1241,7 +1241,7 @@ export default function ProfilePage() {
                 const equippedCount = allItems.filter((i) => i.equipped).length;
 
                 return (
-                  <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
                     <div aria-hidden className="pointer-events-none absolute -left-10 bottom-10 size-24 rounded-full bg-[var(--ps-orange)] opacity-15" />
 
@@ -1313,7 +1313,7 @@ export default function ProfilePage() {
 
                     <div className="relative mt-6">
                       {allItems.length === 0 ? (
-                        <div className="flex flex-col items-center gap-3 rounded-[28px] bg-[var(--ps-neutral)] p-10 text-center">
+                        <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-10 text-center">
                           <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
                             <ShoppingBag className="size-7" />
                           </span>
@@ -1327,7 +1327,7 @@ export default function ProfilePage() {
                           </Link>
                         </div>
                       ) : filteredItems.length === 0 ? (
-                        <div className="rounded-[24px] bg-[var(--ps-neutral)] p-6 text-center text-[13px] text-[var(--text-muted)]">
+                        <div className="rounded-card bg-[var(--ps-neutral)] p-6 text-center text-[13px] text-[var(--text-muted)]">
                           Ushbu toifada buyumlar mavjud emas.
                         </div>
                       ) : (
@@ -1343,7 +1343,7 @@ export default function ProfilePage() {
                               <div
                                 key={item.id}
                                 className={cn(
-                                  'group relative flex flex-col overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] transition-transform duration-300 hover:-translate-y-1',
+                                  'group relative flex flex-col overflow-hidden rounded-card bg-[var(--ps-neutral)] transition-transform duration-300 hover:-translate-y-1',
                                   isEquipped && 'ring-[3px] ring-[var(--ps-green)] ring-offset-2 ring-offset-[var(--ps-paper)]'
                                 )}
                               >
@@ -1378,7 +1378,7 @@ export default function ProfilePage() {
                                       </div>
                                     ) : item.category === 'theme' ? (
                                       <div
-                                        className="flex size-[72px] items-center justify-center rounded-[22px] border-4 border-white/70 text-white shadow-lg"
+                                        className="flex size-[72px] items-center justify-center rounded-tile border-4 border-white/70 text-white shadow-lg"
                                         style={{ background: `linear-gradient(135deg, ${accent || '#10b981'}, ${accent || '#10b981'}bb)` }}
                                       >
                                         <Palette className="size-8" />
@@ -1472,7 +1472,7 @@ export default function ProfilePage() {
             >
               {/* So'nggi test natijalari & So'nggi Arena duellari */}
               <div className="grid gap-5 md:grid-cols-2">
-                <section className="ps-card relative overflow-hidden !rounded-[32px] p-6">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6">
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-blue)] opacity-20" />
                   <div className="relative flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1489,7 +1489,7 @@ export default function ProfilePage() {
 
                   <div className="relative mt-5 space-y-2">
                     {data.recent_attempts.length === 0 && (
-                      <p className="rounded-[20px] bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">Hali test yechilmagan.</p>
+                      <p className="rounded-tile bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">Hali test yechilmagan.</p>
                     )}
                     {data.recent_attempts.map((t) => {
                       const sc = t.score;
@@ -1498,7 +1498,7 @@ export default function ProfilePage() {
                         <Link
                           key={t.id}
                           href={`/tests/${t.id}/feedback`}
-                          className="group flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2.5 pr-4 transition-transform hover:-translate-y-0.5"
+                          className="group flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2.5 pr-4 transition-transform hover:-translate-y-0.5"
                         >
                           <span className={cn('inline-flex size-12 shrink-0 items-center justify-center rounded-full font-mono text-[13px] font-black', scoreTone)}>
                             {sc !== null ? `${sc.toFixed(0)}%` : '—'}
@@ -1516,7 +1516,7 @@ export default function ProfilePage() {
                   </div>
                 </section>
 
-                <section className="ps-card relative overflow-hidden !rounded-[32px] p-6">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6">
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-coral)] opacity-15" />
                   <div className="relative flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1536,10 +1536,10 @@ export default function ProfilePage() {
 
                   <div className="relative mt-5 space-y-2">
                     {data.recent_battles.length === 0 && (
-                      <p className="rounded-[20px] bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">Hali arena jangi yo&apos;q.</p>
+                      <p className="rounded-tile bg-[var(--ps-neutral)] px-4 py-5 text-center text-[13px] text-[var(--text-muted)]">Hali arena jangi yo&apos;q.</p>
                     )}
                     {data.recent_battles.map((b) => (
-                      <div key={b.id} className="flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2.5 pr-3">
+                      <div key={b.id} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2.5 pr-3">
                         <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)] text-[15px] font-black uppercase text-[var(--ps-purple)]">
                           {(b.opponent || '?').slice(0, 1)}
                         </span>
@@ -1564,10 +1564,10 @@ export default function ProfilePage() {
               </div>
 
               {/* Ilova sozlamalari */}
-              <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                 <p className="ps-eyebrow text-[var(--text-muted)]">Sozlamalar</p>
                 <h3 className="ps-display mt-2 text-[24px] sm:text-[30px]">Ilova sozlamalari</h3>
-                <div className="mt-5 divide-y divide-[var(--border-card)] overflow-hidden rounded-[24px] bg-[var(--ps-neutral)]">
+                <div className="mt-5 divide-y divide-[var(--border-card)] overflow-hidden rounded-card bg-[var(--ps-neutral)]">
                   <div className="flex items-center justify-between gap-3 p-4">
                     <div className="space-y-0.5">
                       <div className="text-sm font-bold text-[var(--text-primary)]">Alifbo (Yozuv turi)</div>
@@ -1606,7 +1606,7 @@ export default function ProfilePage() {
         <DeleteAccount />
 
         {/* ── Tizimdan chiqish (mobil va Telegram Web App'da yon panel yo'q — shu yerda) ── */}
-        <section className="ps-card flex flex-col gap-3 !rounded-[28px] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className="ps-card flex flex-col gap-3 !rounded-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-center gap-3">
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
               <LogOut className="size-5" />
@@ -1655,7 +1655,7 @@ export default function ProfilePage() {
         <Dialog open={editOpen} onOpenChange={(open) => { if (!saving) setEditOpen(open); }}>
           <DialogContent
             showCloseButton={false}
-            className="ps-shell max-h-[94vh] w-[calc(100%-1rem)] gap-0 overflow-y-auto rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-md sm:p-0 dark:bg-[var(--ps-paper)]"
+            className="ps-shell max-h-[94vh] w-[calc(100%-1rem)] gap-0 overflow-y-auto rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-md sm:p-0 dark:bg-[var(--ps-paper)]"
           >
             {/* Sarlavha lentasi */}
             <div className="relative overflow-hidden bg-[var(--ps-purple)] px-6 pb-20 pt-6 text-white">
@@ -1757,7 +1757,7 @@ export default function ProfilePage() {
 
               {/* Maydonlar */}
               <div className="mt-6 space-y-3">
-                <label htmlFor="edit-first-name" className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                <label htmlFor="edit-first-name" className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Ism</span>
                   <input
                     id="edit-first-name"
@@ -1768,7 +1768,7 @@ export default function ProfilePage() {
                     className="mt-0.5 w-full bg-transparent text-[15px] font-semibold text-[var(--text-primary)] outline-none placeholder:font-medium placeholder:text-[var(--text-faint)]"
                   />
                 </label>
-                <label htmlFor="edit-last-name" className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+                <label htmlFor="edit-last-name" className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-2.5 pt-2 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                   <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Familiya</span>
                   <input
                     id="edit-last-name"
@@ -1780,7 +1780,7 @@ export default function ProfilePage() {
                   />
                 </label>
 
-                <div className="flex items-center justify-between gap-3 rounded-[22px] border-2 border-dashed border-[var(--border-card)] px-5 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-tile border-2 border-dashed border-[var(--border-card)] px-5 py-3">
                   <div className="min-w-0">
                     <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Foydalanuvchi nomi</span>
                     <span className="mt-0.5 block truncate font-mono text-[14px] font-semibold text-[var(--text-secondary)]">@{p.username}</span>

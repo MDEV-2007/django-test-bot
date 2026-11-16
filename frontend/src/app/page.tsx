@@ -8,7 +8,6 @@ import {
 import LandingNav from '@/components/landing/LandingNav';
 import RevealOnScroll from '@/components/landing/RevealOnScroll';
 import HeroInteractiveQuiz from '@/components/landing/HeroInteractiveQuiz';
-import ResultsTicker from '@/components/landing/ResultsTicker';
 import SubjectsShowcase from '@/components/landing/SubjectsShowcase';
 import BentoGrid from '@/components/landing/BentoGrid';
 import SocialProofAndStats from '@/components/landing/SocialProofAndStats';
@@ -252,7 +251,7 @@ export default async function LandingPage() {
             INTERAKTIV SINOV — 3 savolda darajangizni tekshiring
             ========================================================= */}
         <section className="relative mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-8 rounded-[40px] bg-[var(--ps-paper)] p-6 shadow-[var(--ds-panel-shadow)] sm:p-10 lg:grid-cols-12">
+          <div className="grid items-center gap-8 rounded-hero bg-[var(--ps-paper)] p-6 shadow-[var(--ds-panel-shadow)] sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <span className="ps-chip !bg-[var(--ps-neutral)]"><Sparkles className="size-3.5 text-[var(--ps-purple)]" /> Interaktiv sinov</span>
               <h2 className="ps-display mt-5 text-[34px] sm:text-[44px]">
@@ -267,11 +266,6 @@ export default async function LandingPage() {
             </div>
           </div>
         </section>
-
-        {/* =========================================================
-            INFINITE STUDENT RESULTS TICKER (Social Proof Ticker)
-            ========================================================= */}
-        <ResultsTicker />
 
         {/* =========================================================
             FANLAR VITRINASI (Fanlar Vitrinasi)
@@ -394,7 +388,7 @@ export default async function LandingPage() {
             ========================================================= */}
         <section className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
           <RevealOnScroll>
-            <div className="relative overflow-hidden rounded-[40px] bg-[#080808] p-8 text-center text-[#FFFCF7] sm:p-14">
+            <div className="relative overflow-hidden rounded-hero bg-[#080808] p-8 text-center text-[#FFFCF7] sm:p-14">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-[var(--ps-purple)] opacity-60" />
               <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-64 rounded-full bg-[var(--ps-orange)] opacity-80" />
               <span aria-hidden className="ps-dots pointer-events-none absolute bottom-6 right-10 h-20 w-36 opacity-30" />
@@ -442,7 +436,7 @@ export default async function LandingPage() {
           FOOTER
           ========================================================= */}
       <footer className="relative z-10 px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl rounded-[36px] bg-[var(--ps-paper)] p-6 shadow-[var(--ds-panel-shadow)] sm:p-8">
+        <div className="mx-auto max-w-7xl rounded-hero bg-[var(--ps-paper)] p-6 shadow-[var(--ds-panel-shadow)] sm:p-8">
           <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
             <div className="flex items-center gap-3">
               <BrandMark size={40} rounded="rounded-full" />

@@ -493,7 +493,7 @@ export default function BattlesPage() {
               const winRate = decided ? Math.round((arena.wins / decided) * 100) : 0;
               return (
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
-                  <div className="ps-ink col-span-2 relative overflow-hidden rounded-[28px] p-6 lg:col-span-6">
+                  <div className="ps-ink col-span-2 relative overflow-hidden rounded-card p-6 lg:col-span-6">
                     <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
                     <p className="ps-eyebrow relative text-white/60">Joriy unvon</p>
                     <p className="ps-display relative mt-2 text-[32px] sm:text-[40px]">{rk.title}</p>
@@ -516,17 +516,17 @@ export default function BattlesPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
+                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
                     <Trophy className="size-5" />
                     <p className="ps-num mt-4 text-[44px]">{arena.wins}</p>
                     <p className="text-[12px] font-semibold text-white/75">G&apos;alaba</p>
                   </div>
-                  <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-orange)] p-5 text-[#080808] lg:col-span-2">
+                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] lg:col-span-2">
                     <Target className="size-5" />
                     <p className="ps-num mt-4 text-[44px]">{winRate}%</p>
                     <p className="text-[12px] font-semibold text-black/65">G&apos;alaba ulushi</p>
                   </div>
-                  <div className="col-span-2 relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-5 text-white lg:col-span-2">
+                  <div className="col-span-2 relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white lg:col-span-2">
                     <Flame className="size-5" />
                     <p className="ps-num mt-4 text-[44px]">{arena.total_battles}</p>
                     <p className="text-[12px] font-semibold text-white/75">Janglar</p>
@@ -571,7 +571,7 @@ export default function BattlesPage() {
                       setActiveBattleTab(tab.value as '1v1' | 'class' | 'leaderboard');
                     }}
                     className={cn(
-                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-[24px] p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
+                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-card p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
                       tab.tone,
                       active && 'ps-mode-active',
                     )}
@@ -590,7 +590,7 @@ export default function BattlesPage() {
             {activeBattleTab === '1v1' && (
               <div className="space-y-8">
                 {/* 1v1 Tanga Tikish (Wager) */}
-                <div className="ps-card relative flex flex-wrap items-center justify-between gap-4 !rounded-[28px] p-5">
+                <div className="ps-card relative flex flex-wrap items-center justify-between gap-4 !rounded-card p-5">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-500">
                       <Coins className="size-6" />
@@ -622,7 +622,7 @@ export default function BattlesPage() {
                   </div>
                 </div>
                 {/* Tezkor duel banneri */}
-                <section className="ps-ink relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[32px] p-6 sm:flex-row sm:items-center sm:p-8">
+                <section className="ps-ink relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-hero p-6 sm:flex-row sm:items-center sm:p-8">
                   <span aria-hidden className="absolute -right-12 -top-16 size-48 rounded-full bg-[var(--ps-coral)] opacity-60" />
                   <div className="relative flex items-center gap-4">
                     <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
@@ -708,7 +708,7 @@ export default function BattlesPage() {
                       { href: '/games/character', icon: UserCheck, badge: 'Tarixiy shaxs', title: 'Tarixiy shaxslar', desc: 'Tarixiy shaxslar hayoti va faoliyatini savollarda oching.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-purple)] text-white', dark: true },
                       { href: '/games/timeline', icon: History, badge: 'Xronologiya', title: "Vaqt o'qi (Timeline)", desc: "Voqealar ketma-ketligini xronologik tartibda to'g'ri joylashtiring.", reward: '+30 XP • +15 tanga', tone: 'bg-[var(--ps-green)] text-white', dark: true },
                     ].map((g) => (
-                      <Link key={g.href} href={g.href} className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-[28px] p-6 transition-transform hover:-translate-y-1', g.tone)}>
+                      <Link key={g.href} href={g.href} className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-card p-6 transition-transform hover:-translate-y-1', g.tone)}>
                         <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
                         <span className="relative flex items-center justify-between">
                           <span className="inline-flex size-12 items-center justify-center rounded-full bg-black/15">
@@ -744,7 +744,7 @@ export default function BattlesPage() {
                   setShowClassBattle(true);
                 }}
                 onKeyDown={(e) => { if (e.key === 'Enter') setShowClassBattle(true); }}
-                className="tactile-btn relative flex cursor-pointer flex-col items-start justify-between gap-6 overflow-hidden rounded-[32px] bg-[var(--ps-orange)] p-6 text-[#080808] transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:p-9"
+                className="tactile-btn relative flex cursor-pointer flex-col items-start justify-between gap-6 overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[#080808] transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:p-9"
               >
                 <span aria-hidden className="absolute -right-14 -top-14 size-52 rounded-full bg-white/25" />
                 <div className="relative flex items-center gap-5">
@@ -771,7 +771,7 @@ export default function BattlesPage() {
 
             {/* TAB 3: Liga va reyting */}
             {activeBattleTab === 'leaderboard' && (
-              <section className="relative overflow-hidden rounded-[32px] bg-[var(--ps-purple)] p-6 text-white sm:p-9">
+              <section className="relative overflow-hidden rounded-hero bg-[var(--ps-purple)] p-6 text-white sm:p-9">
                 <span aria-hidden className="absolute -right-14 -top-14 size-52 rounded-full bg-white/15" />
                 <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-5">
@@ -896,7 +896,7 @@ export default function BattlesPage() {
             <ArenaStage>
               <div className="relative flex flex-1 flex-col gap-5">
                 {/* HUD */}
-                <div className="relative overflow-hidden rounded-[28px] bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-40" />
                   <div className="relative">
                     <div className="flex items-center justify-between gap-2">
@@ -1052,7 +1052,7 @@ export default function BattlesPage() {
               </div>
 
               {arena && (
-                <div className="relative mt-6 w-full max-w-sm overflow-hidden rounded-[26px] bg-[var(--ps-purple)] p-5 text-white">
+                <div className="relative mt-6 w-full max-w-sm overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white">
                   <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                   <p className="relative text-[11px] font-bold uppercase opacity-75">Arena reytingi</p>
                   <div className="relative mt-1 flex items-center justify-center gap-3">

@@ -59,21 +59,6 @@ export interface GhostBattleArenaProps {
   onOpenViralDuel?: (userScore: number, opponentScore: number) => void;
 }
 
-const FALLBACK_OPPONENTS: OpponentData[] = [
-  { id: 8001, name: 'Shahlo Mirzayeva', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Shahlo', region: 'Toshkent sh., 1-litsey', elo_rating: 1180, is_ghost: true },
-  { id: 8002, name: 'Bekzod Rustamov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Bekzod', region: 'Buxoro sh., 23-maktab', elo_rating: 1220, is_ghost: true },
-  { id: 8003, name: 'Dilnoza Olimova', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Dilnoza', region: 'Farg‘ona sh., 4-IDUM', elo_rating: 1150, is_ghost: true },
-  { id: 8004, name: 'Farrux Xolmatov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Farrux', region: 'Samarqand sh., 42-maktab', elo_rating: 1290, is_ghost: true },
-  { id: 8005, name: 'Zilola Yusupova', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Zilola', region: 'Andijon sh., 9-maktab', elo_rating: 1110, is_ghost: true },
-  { id: 8006, name: 'Bobur Samadov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Bobur', region: 'Namangan sh., 15-maktab', elo_rating: 1260, is_ghost: true },
-  { id: 8007, name: 'Nilufar Rahimova', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Nilufar', region: 'Xorazm, Urganch 1-litsey', elo_rating: 1200, is_ghost: true },
-  { id: 8008, name: 'Akmal Zokirov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Akmal', region: 'Qashqadaryo, Qarshi 2-IDUM', elo_rating: 1170, is_ghost: true },
-  { id: 8009, name: 'Madina Karimova', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Madina', region: 'Navoiy sh., 11-maktab', elo_rating: 1240, is_ghost: true },
-  { id: 8010, name: 'Sardor Temurov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Sardor', region: 'Surxondaryo, Termiz 5-maktab', elo_rating: 1190, is_ghost: true },
-  { id: 8011, name: 'Gulbahor Toshmatova', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Gulbahor', region: 'Jizzax sh., 7-maktab', elo_rating: 1110, is_ghost: true },
-  { id: 8012, name: 'Jasur Mahmudov', avatar_url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Jasur', region: 'Sirdaryo, Guliston litseyi', elo_rating: 1240, is_ghost: true },
-];
-
 export default function GhostBattleArena({
   subjectSlug = 'tarix',
   incomingDuelToken = null,
@@ -83,7 +68,7 @@ export default function GhostBattleArena({
   const { user } = useAuthStore();
 
   // State phases: 'searching' | 'match_found' | 'battle' | 'result'
-  const [phase, setPhase] = useState<'searching' | 'match_found' | 'battle' | 'result'>('searching');
+  const [phase, setPhase] = useState<'searching' | 'match_found' | 'battle' | 'result' | 'error'>('searching');
   const [matchId, setMatchId] = useState<string>('');
   const [opponent, setOpponent] = useState<OpponentData | null>(null);
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
@@ -166,9 +151,9 @@ export default function GhostBattleArena({
         setMatchId(res.match_id);
         const opp: OpponentData = {
           ...res.opponent,
-          name: res.opponent?.name || 'Sardor Temurov',
+          name: res.opponent?.name || 'Raqib',
           avatar_url: res.opponent?.avatar_url || 'https://api.dicebear.com/7.x/adventurer/svg?seed=fighter',
-          region: res.opponent?.region || 'Toshkent sh., 1-litsey',
+          region: res.opponent?.region || '',
           elo_rating: res.opponent?.elo_rating || 1050,
           is_ghost: true,
         };
@@ -183,77 +168,9 @@ export default function GhostBattleArena({
       }
       throw new Error("Bo'sh savollar");
     } catch {
-      // Fallback opponent agar server offline bo'lsa yoki ulanishda xatolik bo'lsa — har safar turli raqib tanlanadi
-      const lastOppId = typeof window !== 'undefined' ? Number(sessionStorage.getItem('last_arena_opp_id')) : 0;
-      const candidates = FALLBACK_OPPONENTS.filter((o) => o.id !== lastOppId);
-      const chosenOpp = candidates[Math.floor(Math.random() * candidates.length)] || FALLBACK_OPPONENTS[0];
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('last_arena_opp_id', String(chosenOpp.id));
-      }
-      setOpponent(chosenOpp);
-      const fallbackQuestions = [
-        {
-          id: 1,
-          body: "Amir Temur qaysi yili Balx shahrida buyuk amir deb e'lon qilingan?",
-          choices: [
-            { id: 1, text: '1365-yil', is_correct: false },
-            { id: 2, text: '1370-yil', is_correct: true },
-            { id: 3, text: '1385-yil', is_correct: false },
-            { id: 4, text: '1391-yil', is_correct: false },
-          ],
-        },
-        {
-          id: 2,
-          body: "O'zbekiston hududidagi qadimgi Oks ibodatxonasi qaysi yodgorlikdan topilgan?",
-          choices: [
-            { id: 5, text: 'Dalvarzintepa', is_correct: false },
-            { id: 6, text: 'Taxti Sangin', is_correct: true },
-            { id: 7, text: 'Xolchayon', is_correct: false },
-            { id: 8, text: 'Qoratepa', is_correct: false },
-          ],
-        },
-        {
-          id: 3,
-          body: "Qadimgi Turon xalqlari qaysi din ta'limotiga e'tiqod qilgan?",
-          choices: [
-            { id: 9, text: 'Zardushtiylik', is_correct: true },
-            { id: 10, text: 'Buddizm', is_correct: false },
-            { id: 11, text: 'Monaviylik', is_correct: false },
-            { id: 12, text: 'Xristianlik', is_correct: false },
-          ],
-        },
-        {
-          id: 4,
-          body: "Al-Xorazmiyning 'Al-jabr val-muqobala' asari qaysi fanga asos solgan?",
-          choices: [
-            { id: 13, text: 'Algebra', is_correct: true },
-            { id: 14, text: 'Geometriya', is_correct: false },
-            { id: 15, text: 'Astronomiya', is_correct: false },
-            { id: 16, text: 'Fizika', is_correct: false },
-          ],
-        },
-        {
-          id: 5,
-          body: "Mirzo Ulug'bek rasadxonasi qaysi shahar yaqinida bunyod etilgan?",
-          choices: [
-            { id: 17, text: 'Samarqand', is_correct: true },
-            { id: 18, text: 'Buxoro', is_correct: false },
-            { id: 19, text: 'Xiva', is_correct: false },
-            { id: 20, text: 'Shahrisabz', is_correct: false },
-          ],
-        },
-      ];
-      setQuestions(fallbackQuestions);
-      setGhostMoves([
-        { question_id: 1, selected_option_id: 2, is_correct: true, time_taken_ms: 3100, score: 10 },
-        { question_id: 2, selected_option_id: 6, is_correct: true, time_taken_ms: 2700, score: 10 },
-        { question_id: 3, selected_option_id: 9, is_correct: true, time_taken_ms: 3400, score: 10 },
-        { question_id: 4, selected_option_id: 13, is_correct: true, time_taken_ms: 2900, score: 10 },
-        { question_id: 5, selected_option_id: 17, is_correct: true, time_taken_ms: 3200, score: 10 },
-      ]);
-      setTimeout(() => {
-        triggerMatchFound(chosenOpp);
-      }, 1500);
+      // Server javob bermadi: soxta raqib va savollar bilan o'yin ko'rsatilmaydi —
+      // bunday o'yin natijasi hech qayerga yozilmasdi va ELO'ga ta'sir qilmasdi.
+      setPhase('error');
     }
   }, [incomingDuelToken, subjectSlug]);
 
@@ -377,7 +294,7 @@ export default function GhostBattleArena({
 
   const meName = user?.first_name || user?.username || 'Siz';
   const meAvatar = user?.avatar_url || 'https://api.dicebear.com/7.x/adventurer/svg?seed=me';
-  const meElo = user?.elo_rating || 1200;
+  const meElo = user?.elo_rating || 1000;
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   return (
@@ -386,6 +303,32 @@ export default function GhostBattleArena({
         {/* ─────────────────────────────────────────────────────────────
             A. MATCHMAKING RADAR (Kutish ekrani)
            ───────────────────────────────────────────────────────────── */}
+        {phase === 'error' && (
+          <motion.div
+            key="error"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            className="relative my-auto flex flex-col items-center py-8 text-center"
+          >
+            <Ildizbek mood="resting" size={96} />
+            <h3 className="ps-display mt-4 text-[28px] sm:text-[36px]">Raqib topilmadi</h3>
+            <p className="mt-2 max-w-xs text-sm text-[var(--text-muted)]">
+              Arena serveriga ulanib bo&apos;lmadi yoki bu fan bo&apos;yicha savollar yetarli emas.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+              <button type="button" onClick={() => startMatchmaking()} className="ps-btn ps-btn-ink cursor-pointer">
+                Qayta urinish
+              </button>
+              {onExit && (
+                <button type="button" onClick={onExit} className="ps-btn ps-btn-ghost cursor-pointer">
+                  Ortga
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+
         {phase === 'searching' && (
           <motion.div
             key="searching"
@@ -408,7 +351,7 @@ export default function GhostBattleArena({
 
             <div className="mt-8 grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
               {/* Siz */}
-              <div className="relative flex flex-col items-center overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-5 text-white">
+              <div className="relative flex flex-col items-center overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white">
                 <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                 <div className="relative">
                   <img src={meAvatar} alt="Siz" className="size-16 rounded-full border-4 border-white/80 bg-white object-cover" />
@@ -425,7 +368,7 @@ export default function GhostBattleArena({
               </span>
 
               {/* Radar */}
-              <div className="relative flex flex-col items-center overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] p-5">
+              <div className="relative flex flex-col items-center overflow-hidden rounded-card bg-[var(--ps-neutral)] p-5">
                 <div className="relative flex size-16 items-center justify-center">
                   <span className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-coral)] opacity-25" />
                   <span className="absolute inset-1.5 rounded-full border-2 border-dashed border-[var(--ps-coral)] opacity-60" />
@@ -466,7 +409,7 @@ export default function GhostBattleArena({
                 initial={{ x: -40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="relative flex flex-col items-center overflow-hidden rounded-[32px] bg-[var(--ps-purple)] px-4 py-7 text-white"
+                className="relative flex flex-col items-center overflow-hidden rounded-hero bg-[var(--ps-purple)] px-4 py-7 text-white"
               >
                 <span aria-hidden className="absolute -left-8 -top-8 size-28 rounded-full bg-white/15" />
                 <span aria-hidden className="ps-dots absolute bottom-0 left-0 h-16 w-28 opacity-25" />
@@ -480,7 +423,7 @@ export default function GhostBattleArena({
                 initial={{ x: 40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                className="relative flex flex-col items-center overflow-hidden rounded-[32px] bg-[var(--ps-coral)] px-4 py-7 text-white"
+                className="relative flex flex-col items-center overflow-hidden rounded-hero bg-[var(--ps-coral)] px-4 py-7 text-white"
               >
                 <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
                 <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-16 w-28 opacity-25" />
@@ -522,7 +465,7 @@ export default function GhostBattleArena({
             className="relative flex flex-1 flex-col gap-5"
           >
             {/* HUD */}
-            <div className="relative overflow-hidden rounded-[28px] bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+            <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
               <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-40" />
               {/* Siz */}
               <div className="relative">
@@ -702,7 +645,7 @@ export default function GhostBattleArena({
                 { label: 'Tanga', value: '+25 🪙', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
                 { label: 'Reyting', value: isWinner ? '+18 ELO' : '-10 ELO', tone: isWinner ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-coral)] text-white' },
               ].map((r) => (
-                <div key={r.label} className={cn('relative overflow-hidden rounded-[22px] p-3', r.tone)}>
+                <div key={r.label} className={cn('relative overflow-hidden rounded-tile p-3', r.tone)}>
                   <span aria-hidden className="absolute -right-4 -top-4 size-12 rounded-full bg-white/20" />
                   <p className="relative text-[11px] font-bold uppercase opacity-75">{r.label}</p>
                   <p className="relative mt-1 font-mono text-[15px] font-black">{r.value}</p>
@@ -711,7 +654,7 @@ export default function GhostBattleArena({
             </div>
 
             {/* Do'stni duelga chorlash */}
-            <div className="mt-4 w-full max-w-md rounded-[26px] bg-[var(--ps-neutral)] p-4">
+            <div className="mt-4 w-full max-w-md rounded-card bg-[var(--ps-neutral)] p-4">
               <div className="flex items-center justify-between text-left">
                 <div>
                   <p className="text-[11px] font-bold uppercase text-[var(--text-muted)]">Sizning natijangiz</p>

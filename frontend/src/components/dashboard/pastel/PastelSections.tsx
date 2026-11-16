@@ -993,7 +993,7 @@ export function ChestFinale({
 }) {
   const words = ['Har kuni bir qadam', 'Ilm ildizi chuqur', 'Seriyani saqlang', 'Sandiq sizni kutmoqda'];
   return (
-    <section className="ps-card ps-purple relative overflow-hidden !border-0 !rounded-[32px]">
+    <section className="ps-card ps-purple relative overflow-hidden !border-0 !rounded-hero">
       {/* Marquee */}
       <div className="overflow-hidden border-b border-white/15 py-3" aria-hidden>
         <div className="ps-marquee">

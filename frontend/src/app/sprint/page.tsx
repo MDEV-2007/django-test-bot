@@ -159,9 +159,9 @@ export default function SprintPage() {
         setQuestions(res.questions.map(toQuestionItem));
         setIsSprintActive(true);
       } else {
-        setSessionId(null);
-        setQuestions(FALLBACK_QUESTIONS);
-        setIsSprintActive(true);
+        // Server javob berdi, lekin savol yo'q (masalan, bu fan hali to'ldirilmagan).
+        // Boshqa fanning zaxira savollari ko'rsatilmaydi.
+        toast.info("Bu bo'lim uchun savollar hali tayyor emas. Boshqa fanni tanlang.");
       }
     } catch (err) {
       toast.error("Savollarni yuklashda uzilish bo'ldi. Zaxira savollar ishga tushirildi.");

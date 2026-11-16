@@ -99,7 +99,7 @@ export default function TopicCheatSheetView({
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--ps-neutral,var(--surface-input))] p-8 text-center">
+      <div className="flex flex-col items-center justify-center gap-3 rounded-card bg-[var(--ps-neutral,var(--surface-input))] p-8 text-center">
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange,#FFB82E)] text-[#080808]">
           <Zap className="size-5 animate-spin" />
         </span>
@@ -127,7 +127,7 @@ export default function TopicCheatSheetView({
   return (
     <div className="space-y-5 text-[var(--text-primary)]">
       {/* ── Sarlavha: mavzu + 60s taymer ── */}
-      <section className="relative overflow-hidden rounded-[28px] bg-[#080808] p-5 text-[#FFFCF7] sm:p-6">
+      <section className="relative overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] sm:p-6">
         <span aria-hidden className="absolute -right-12 -top-14 size-44 rounded-full bg-[var(--ps-orange,#FFB82E)] opacity-80" />
         <span aria-hidden className="absolute -right-3 -top-3 size-20 rounded-full border-2 border-dashed border-[#080808]/40" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -186,7 +186,7 @@ export default function TopicCheatSheetView({
           {data.core_pills.map((pill, idx) => (
             <div
               key={idx}
-              className="group relative overflow-hidden rounded-[22px] bg-[var(--ps-neutral,var(--surface-input))] p-4 transition-transform hover:-translate-y-0.5"
+              className="group relative overflow-hidden rounded-tile bg-[var(--ps-neutral,var(--surface-input))] p-4 transition-transform hover:-translate-y-0.5"
             >
               <div className="flex items-start gap-3">
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange,#FFB82E)] text-[13px] font-bold text-[#080808] tabular-nums">
@@ -206,15 +206,15 @@ export default function TopicCheatSheetView({
       {activeTab === 'traps' && (
         <div className="space-y-3">
           {data.exam_traps.map((trap, idx) => (
-            <div key={idx} className="space-y-2.5 rounded-[24px] bg-[var(--ps-neutral,var(--surface-input))] p-3.5">
+            <div key={idx} className="space-y-2.5 rounded-card bg-[var(--ps-neutral,var(--surface-input))] p-3.5">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="space-y-1.5 rounded-[18px] bg-[var(--ps-coral,#F0523D)] p-3.5 text-white">
+                <div className="space-y-1.5 rounded-tile bg-[var(--ps-coral,#F0523D)] p-3.5 text-white">
                   <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
                     <X className="size-3.5" /> Ko&apos;pchilik adashadi
                   </span>
                   <p className="text-[14px] font-semibold leading-relaxed">{trap.wrong}</p>
                 </div>
-                <div className="space-y-1.5 rounded-[18px] bg-[var(--ps-green,#4C806B)] p-3.5 text-white">
+                <div className="space-y-1.5 rounded-tile bg-[var(--ps-green,#4C806B)] p-3.5 text-white">
                   <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
                     <Check className="size-3.5" /> Haqiqiy BMB javobi
                   </span>
@@ -263,7 +263,7 @@ export default function TopicCheatSheetView({
                   <span className="z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple,#7659C7)] text-[14px] font-bold text-white">
                     {idx + 1}
                   </span>
-                  <div className="flex-1 space-y-1.5 rounded-[22px] bg-[var(--ps-neutral,var(--surface-input))] p-4">
+                  <div className="flex-1 space-y-1.5 rounded-tile bg-[var(--ps-neutral,var(--surface-input))] p-4">
                     <span className="inline-block rounded-full bg-[var(--ps-paper,var(--surface-card))] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ps-purple,#7659C7)]">
                       {stageLabel}
                     </span>
@@ -281,7 +281,7 @@ export default function TopicCheatSheetView({
         type="button"
         onClick={handleLaunchSprint}
         disabled={startingSprint}
-        className="group relative flex w-full cursor-pointer flex-col items-start justify-between gap-4 overflow-hidden rounded-[28px] bg-[var(--ps-orange,#FFB82E)] p-5 text-left text-[#080808] transition-transform hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-70 sm:flex-row sm:items-center sm:p-6"
+        className="group relative flex w-full cursor-pointer flex-col items-start justify-between gap-4 overflow-hidden rounded-card bg-[var(--ps-orange,#FFB82E)] p-5 text-left text-[#080808] transition-transform hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-70 sm:flex-row sm:items-center sm:p-6"
       >
         <span aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-white/30" />
         <div className="relative flex min-w-0 items-center gap-3.5">

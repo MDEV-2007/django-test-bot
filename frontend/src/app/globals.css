@@ -246,6 +246,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Student UI uchun uchta nomlangan burchak: `rounded-tile` (karta ichidagi plitka),
+     `rounded-card` (karta — .ps-card bilan bir xil), `rounded-hero` (sahifa bosh bloki).
+     Ilgari sahifalarda 12 xil `rounded-[Npx]` qiymati ishlatilardi. */
+  --radius-tile: 20px;
+  --radius-card: 28px;
+  --radius-hero: 36px;
 }
 
 body {

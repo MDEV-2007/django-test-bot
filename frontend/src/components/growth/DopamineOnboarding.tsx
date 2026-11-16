@@ -281,7 +281,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
         key="blitz_result"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="ps-card relative mx-auto flex w-full max-w-2xl flex-col items-center gap-6 overflow-hidden !rounded-[32px] p-6 text-center sm:p-10"
+        className="ps-card relative mx-auto flex w-full max-w-2xl flex-col items-center gap-6 overflow-hidden !rounded-hero p-6 text-center sm:p-10"
       >
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-20" />
         <span className="ps-chip relative">
@@ -307,7 +307,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
         </div>
 
         {weakTopics.length > 0 && (
-          <div className="relative w-full max-w-md rounded-[24px] bg-[var(--ps-neutral)] p-4 text-left">
+          <div className="relative w-full max-w-md rounded-card bg-[var(--ps-neutral)] p-4 text-left">
             <p className="flex items-center gap-2 text-sm font-bold">
               <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
                 <Target className="size-3.5" />
@@ -340,8 +340,8 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
   if (!currentQ) {
     return (
       <div className="space-y-5">
-        <div className="h-[86px] animate-pulse rounded-[28px] bg-white/40" />
-        <div className="h-96 animate-pulse rounded-[32px] bg-white/40" />
+        <div className="h-[86px] animate-pulse rounded-card bg-white/40" />
+        <div className="h-96 animate-pulse rounded-hero bg-white/40" />
       </div>
     );
   }
@@ -349,7 +349,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
   /* Savollar yuklanmoqda (tanlangan fan bo'yicha) */
   if (loadingQs) {
     return (
-      <div className="ps-card mx-auto flex max-w-xl flex-col items-center gap-3 !rounded-[32px] p-10 text-center">
+      <div className="ps-card mx-auto flex max-w-xl flex-col items-center gap-3 !rounded-hero p-10 text-center">
         <span className="inline-flex size-14 animate-pulse items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
           <Sparkles className="size-6" />
         </span>
@@ -362,7 +362,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
   /* Tanlangan fanda hali yetarli savol yo'q */
   if (noQuestions || questions.length === 0) {
     return (
-      <div className="ps-card mx-auto flex max-w-xl flex-col items-center gap-3 !rounded-[32px] p-10 text-center">
+      <div className="ps-card mx-auto flex max-w-xl flex-col items-center gap-3 !rounded-hero p-10 text-center">
         <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
           <Zap className="size-7" />
         </span>
@@ -389,7 +389,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
   return (
     <div className="space-y-5 select-none sm:space-y-6">
       {/* Yuqori panel */}
-      <div className="ps-runner-bar sticky top-2 z-30 rounded-[28px] p-2.5 sm:top-3 sm:p-3">
+      <div className="ps-runner-bar sticky top-2 z-30 rounded-card p-2.5 sm:top-3 sm:p-3">
         <div className="flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -456,7 +456,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25 }}
-          className="ps-card relative overflow-hidden !rounded-[32px] p-5 sm:p-9"
+          className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-9"
         >
           <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-purple)] opacity-20" />
 

@@ -213,7 +213,7 @@ export default function LeaderboardPage() {
     <div
       key={r.profile_id}
       className={cn(
-        'flex items-center justify-between gap-3 rounded-[22px] p-2.5 pr-4 transition-transform',
+        'flex items-center justify-between gap-3 rounded-tile p-2.5 pr-4 transition-transform',
         isMe
           ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
           : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'
@@ -335,7 +335,7 @@ export default function LeaderboardPage() {
             <div className="space-y-6">
               {/* Hero */}
               <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
                   <span className="ps-chip relative">
                     <Crown className="size-3.5 text-[var(--ps-orange)]" /> Respublika reytingi
@@ -350,7 +350,7 @@ export default function LeaderboardPage() {
                   </p>
                 </div>
 
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-purple)] opacity-50" />
                   <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                   <p className="ps-eyebrow relative opacity-60">Sizning o&apos;rningiz</p>
@@ -393,7 +393,7 @@ export default function LeaderboardPage() {
 
               {/* Shohsupa Top 3 */}
               {data && data.podium.length > 0 && (
-                <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 pb-0 sm:p-8 sm:pb-0">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6 pb-0 sm:p-8 sm:pb-0">
                   <div className="relative flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <p className="ps-eyebrow text-[var(--text-muted)]">Top 3</p>
@@ -449,7 +449,7 @@ export default function LeaderboardPage() {
 
               {/* 3. Respublika Peshqadamlari Ro'yxati (4-o'rindan boshlab) */}
               {data && data.rankings && data.rankings.length > 0 && (
-                <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <div className="relative flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange)]/15 text-[var(--ps-orange)]">
@@ -481,7 +481,7 @@ export default function LeaderboardPage() {
 
               {/* Bo'sh reyting holati uchun chaqiruv */}
               {data && data.podium.length > 0 && (!data.rankings || data.rankings.length === 0) && (
-                <div className="flex flex-col items-center justify-center rounded-[32px] bg-[var(--ps-paper)] p-8 text-center border border-dashed border-[var(--border-card)]">
+                <div className="flex flex-col items-center justify-center rounded-hero bg-[var(--ps-paper)] p-8 text-center border border-dashed border-[var(--border-card)]">
                   <Sparkles className="size-8 text-[var(--ps-orange)]" />
                   <p className="mt-3 text-sm font-bold text-[var(--text-primary)]">
                     Shohsupadan keyingi o&apos;rinlar hali bo&apos;sh!
@@ -497,7 +497,7 @@ export default function LeaderboardPage() {
 
               {/* Raqobat guruhi */}
               {data && data.my_group.length > 1 && (
-                <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <div className="relative flex items-center gap-3">
                     <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
                       <Users className="size-5" />
@@ -529,7 +529,7 @@ export default function LeaderboardPage() {
               <div className="space-y-6">
                 {/* Hero */}
                 <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                  <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                  <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-green)] opacity-15" />
                     <div className="relative flex flex-wrap items-center gap-2">
                       <span className="ps-chip">
@@ -558,7 +558,7 @@ export default function LeaderboardPage() {
                     </div>
                   </div>
 
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
                     <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-green)] opacity-60" />
                     <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                     <p className="ps-eyebrow relative opacity-60">Divizionda o&apos;rningiz</p>
@@ -578,7 +578,7 @@ export default function LeaderboardPage() {
                 </section>
 
                 {/* Liga bosqichlari zanjiri */}
-                <section className="ps-card !rounded-[32px] p-4 sm:p-5">
+                <section className="ps-card !rounded-hero p-4 sm:p-5">
                   <div className="no-scrollbar -mx-1 flex items-stretch gap-1.5 overflow-x-auto px-1">
                     {ml.all_leagues.map((lg, idx) => {
                       const isCurrent = lg.tier === ml.current_league.tier;
@@ -587,7 +587,7 @@ export default function LeaderboardPage() {
                         <React.Fragment key={lg.tier}>
                           <div
                             className={cn(
-                              'flex min-w-[170px] flex-1 items-center gap-2.5 rounded-[22px] p-2 pr-3',
+                              'flex min-w-[170px] flex-1 items-center gap-2.5 rounded-tile p-2 pr-3',
                               isCurrent
                                 ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                                 : 'bg-[var(--ps-neutral)]',
@@ -619,7 +619,7 @@ export default function LeaderboardPage() {
                 </section>
 
                 {/* 30 kishilik divizion */}
-                <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-green)] text-white">
@@ -648,7 +648,7 @@ export default function LeaderboardPage() {
                           {showDemoLine && <ZoneDivider tone="coral" label="Tushish chegarasi" />}
                           <div
                             className={cn(
-                              'flex items-center justify-between gap-3 rounded-[22px] p-2 pr-4 transition-all',
+                              'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
                               r.is_me
                                 ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                                 : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
@@ -749,7 +749,7 @@ export default function LeaderboardPage() {
               <div className="space-y-6">
                 {/* Hero */}
                 <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                  <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                  <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
                     <span className="ps-chip relative">
                       <GraduationCap className="size-3.5 text-[var(--ps-purple)]" /> OTM mandat simulyatori
@@ -763,7 +763,7 @@ export default function LeaderboardPage() {
                     </p>
                   </div>
 
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-[var(--ps-purple)] p-6 text-white sm:p-8">
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-purple)] p-6 text-white sm:p-8">
                     <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />
                     <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)]" />
                     <p className="ps-eyebrow relative opacity-75">Taxminiy DTM balingiz</p>
@@ -804,7 +804,7 @@ export default function LeaderboardPage() {
                 </div>
 
                 {/* Mandat natija kartasi */}
-                <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                   <div className="flex items-start gap-3">
                     <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                       <GraduationCap className="size-5" />
@@ -835,21 +835,21 @@ export default function LeaderboardPage() {
                   </div>
 
                   <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
-                    <div className="rounded-[22px] bg-[var(--ps-neutral)] p-4">
+                    <div className="rounded-tile bg-[var(--ps-neutral)] p-4">
                       <p className="flex items-center gap-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-purple)]">
                         <span className="size-2.5 rounded-full bg-[var(--ps-purple)]" /> Siz
                       </p>
                       <p className="ps-num mt-1 text-[26px] leading-none">{ready ? myDtm : '—'}</p>
                       <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">taxminiy ball</p>
                     </div>
-                    <div className="rounded-[22px] bg-[var(--ps-neutral)] p-4">
+                    <div className="rounded-tile bg-[var(--ps-neutral)] p-4">
                       <p className="flex items-center gap-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-orange)]">
                         <span className="size-2.5 rounded-full bg-[var(--ps-orange)]" /> Kontrakt
                       </p>
                       <p className="ps-num mt-1 text-[26px] leading-none">~{selectedUni.contract_cutoff}</p>
                       <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">kvota: {selectedUni.contract_quota ?? '—'} ta</p>
                     </div>
-                    <div className="rounded-[22px] bg-[var(--ps-neutral)] p-4">
+                    <div className="rounded-tile bg-[var(--ps-neutral)] p-4">
                       <p className="flex items-center gap-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-green)]">
                         <span className="size-2.5 rounded-full bg-[var(--ps-green)]" /> Grant
                       </p>
@@ -858,7 +858,7 @@ export default function LeaderboardPage() {
                     </div>
                   </div>
 
-                  <div className={cn('relative mt-4 overflow-hidden rounded-[24px] p-4 sm:p-5', statusTone)}>
+                  <div className={cn('relative mt-4 overflow-hidden rounded-card p-4 sm:p-5', statusTone)}>
                     <span aria-hidden className="absolute -right-8 -top-10 size-28 rounded-full bg-white/15" />
                     <div className="relative flex items-start gap-3">
                       <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7] text-[#080808]">
@@ -930,7 +930,7 @@ export default function LeaderboardPage() {
               <div className="space-y-6">
                 {/* Hero */}
                 <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                  <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                  <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-coral)] opacity-15" />
                     <span className="ps-chip relative">
                       <MapPin className="size-3.5 text-[var(--ps-coral)]" /> Maktablar va hududlar
@@ -944,7 +944,7 @@ export default function LeaderboardPage() {
                     </p>
                   </div>
 
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
                     <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-coral)] opacity-60" />
                     <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                     <p className="ps-eyebrow relative opacity-60">Hududingiz o&apos;rni</p>
@@ -959,7 +959,7 @@ export default function LeaderboardPage() {
 
                 {/* Derbi */}
                 {derby && (
-                  <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-coral)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-white">
                         <Flame className="size-3.5 fill-current" /> {derbyTitle}
@@ -994,7 +994,7 @@ export default function LeaderboardPage() {
 
                 <div className="grid gap-6 xl:grid-cols-2">
                   {/* Viloyatlar */}
-                  <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
                         <MapPin className="size-5" />
@@ -1010,7 +1010,7 @@ export default function LeaderboardPage() {
                         <div
                           key={reg.region}
                           className={cn(
-                            'flex items-center justify-between gap-3 rounded-[22px] p-2 pr-4 transition-all',
+                            'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
                             reg.is_my_region ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                           )}
                         >
@@ -1036,7 +1036,7 @@ export default function LeaderboardPage() {
                   </section>
 
                   {/* Maktablar */}
-                  <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                     <div className="flex items-center gap-3">
                       <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                         <Building2 className="size-5" />
@@ -1052,7 +1052,7 @@ export default function LeaderboardPage() {
                         <div
                           key={`${sch.school}-${sch.region}`}
                           className={cn(
-                            'flex items-center justify-between gap-3 rounded-[22px] p-2 pr-4 transition-all',
+                            'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
                             sch.is_my_school ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                           )}
                         >

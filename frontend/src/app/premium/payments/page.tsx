@@ -46,7 +46,7 @@ export default function MyPaymentsPage() {
         <div className="mx-auto max-w-5xl space-y-6">
           {/* 1. Hero */}
           <section className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-            <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+            <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
               <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
               <span className="ps-chip relative">
                 <Receipt className="size-3.5 text-[var(--ps-purple)]" /> Billing
@@ -68,7 +68,7 @@ export default function MyPaymentsPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="relative col-span-2 overflow-hidden rounded-[28px] bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <div className="relative col-span-2 overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
                 <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
                 <p className="ps-eyebrow relative opacity-60">Jami tasdiqlangan</p>
                 <p className="ps-num relative mt-2 text-[40px] leading-none">
@@ -76,13 +76,13 @@ export default function MyPaymentsPage() {
                   <span className="ml-1.5 text-[0.4em] opacity-60">so&apos;m</span>
                 </p>
               </div>
-              <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white">
+              <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
                 <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                 <CheckCircle2 className="relative size-5 opacity-85" />
                 <p className="ps-num relative mt-3 text-[34px] leading-none">{payments ? approved.length : '—'}</p>
                 <p className="relative mt-1 text-[12px] font-semibold opacity-80">tasdiqlangan</p>
               </div>
-              <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-orange)] p-5 text-[#080808]">
+              <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808]">
                 <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/25" />
                 <Clock className="relative size-5 opacity-80" />
                 <p className="ps-num relative mt-3 text-[34px] leading-none">{payments ? waiting : '—'}</p>
@@ -92,7 +92,7 @@ export default function MyPaymentsPage() {
           </section>
 
           {/* 2. Ro'yxat */}
-          <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-7">
+          <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-7">
             <div className="flex flex-wrap items-end justify-between gap-3 px-1">
               <div>
                 <p className="ps-eyebrow text-[var(--text-muted)]">Tarix</p>
@@ -103,12 +103,12 @@ export default function MyPaymentsPage() {
 
             {!payments && (
               <div className="mt-5 space-y-2.5">
-                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[88px] w-full rounded-[24px]" />)}
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[88px] w-full rounded-card" />)}
               </div>
             )}
 
             {payments?.length === 0 && (
-              <div className="mt-5 flex flex-col items-center gap-3 rounded-[28px] bg-[var(--ps-neutral)] p-10 text-center">
+              <div className="mt-5 flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-10 text-center">
                 <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                   <Receipt className="size-7" />
                 </span>
@@ -130,9 +130,9 @@ export default function MyPaymentsPage() {
                     <Link
                       key={p.id}
                       href={`/premium/payment/${p.id}`}
-                      className="group flex items-center gap-4 rounded-[24px] bg-[var(--ps-neutral)] p-3 pr-4 transition-transform hover:-translate-y-0.5"
+                      className="group flex items-center gap-4 rounded-card bg-[var(--ps-neutral)] p-3 pr-4 transition-transform hover:-translate-y-0.5"
                     >
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-[18px] bg-[var(--ps-paper)]">
+                      <div className="relative size-16 shrink-0 overflow-hidden rounded-tile bg-[var(--ps-paper)]">
                         <Receipt className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
                         <AuthImage
                           path={`/api/premium/payments/${p.id}/screenshot/`}

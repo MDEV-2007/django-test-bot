@@ -207,9 +207,9 @@ export default function FlashcardsPage() {
               {/* Kartalar to'plami kompozitsiyasi */}
               <div className="relative mx-auto h-[220px] w-[220px] sm:h-[280px] sm:w-[280px]" aria-hidden>
                 <div className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
-                <div className="absolute left-[14%] top-[16%] h-[58%] w-[48%] -rotate-12 rounded-[22px] bg-[var(--ps-green)] shadow-xl" />
-                <div className="absolute left-[28%] top-[12%] h-[62%] w-[50%] rotate-6 rounded-[22px] bg-[var(--ps-purple)] shadow-xl" />
-                <div className="absolute left-[24%] top-[20%] flex h-[60%] w-[50%] flex-col items-center justify-center rounded-[22px] bg-[#FFFCF7] text-[#080808] shadow-2xl">
+                <div className="absolute left-[14%] top-[16%] h-[58%] w-[48%] -rotate-12 rounded-tile bg-[var(--ps-green)] shadow-xl" />
+                <div className="absolute left-[28%] top-[12%] h-[62%] w-[50%] rotate-6 rounded-tile bg-[var(--ps-purple)] shadow-xl" />
+                <div className="absolute left-[24%] top-[20%] flex h-[60%] w-[50%] flex-col items-center justify-center rounded-tile bg-[#FFFCF7] text-[#080808] shadow-2xl">
                   <Layers className="size-7 text-[var(--ps-purple)]" />
                   <span className="ps-num mt-2 text-[40px]">{decks.length}</span>
                   <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/50">koloda</span>
@@ -257,7 +257,7 @@ export default function FlashcardsPage() {
             {loading ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <Skeleton key={i} className="h-64 rounded-[28px] bg-white/40" />
+                  <Skeleton key={i} className="h-64 rounded-card bg-white/40" />
                 ))}
               </div>
             ) : filteredDecks.length === 0 ? (
@@ -299,7 +299,7 @@ export default function FlashcardsPage() {
         {activeDeck && (
           <div className="mx-auto max-w-2xl space-y-5">
             {/* Yuqori panel — test ekrani bilan bir xil */}
-            <div className="ps-runner-bar sticky top-2 z-30 rounded-[28px] p-2.5 sm:top-3 sm:p-3">
+            <div className="ps-runner-bar sticky top-2 z-30 rounded-card p-2.5 sm:top-3 sm:p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <button
@@ -355,7 +355,7 @@ export default function FlashcardsPage() {
                     exit={{ rotateY: -90, opacity: 0 }}
                     transition={{ duration: 0.22 }}
                     className={cn(
-                      'relative flex min-h-[300px] w-full cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-[32px] p-6 text-center shadow-[0_30px_60px_-34px_rgba(60,30,110,0.7)] sm:min-h-[340px] sm:p-9',
+                      'relative flex min-h-[300px] w-full cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-hero p-6 text-center shadow-[0_30px_60px_-34px_rgba(60,30,110,0.7)] sm:min-h-[340px] sm:p-9',
                       isFlipped ? 'bg-[var(--ps-purple)] text-white' : 'bg-[var(--ps-paper)] text-[var(--text-primary)]',
                     )}
                   >
@@ -417,7 +417,7 @@ export default function FlashcardsPage() {
               </div>
             ) : (
               /* Yakuniy natija */
-              <section className="ps-card relative flex flex-col items-center gap-5 overflow-hidden !rounded-[32px] p-8 text-center sm:p-10">
+              <section className="ps-card relative flex flex-col items-center gap-5 overflow-hidden !rounded-hero p-8 text-center sm:p-10">
                 <span aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-20" />
                 <div className="relative size-40">
                   <div className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />

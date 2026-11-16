@@ -182,7 +182,7 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9"
+            className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9"
           >
             <span aria-hidden className={cn('pointer-events-none absolute -right-14 -top-14 size-44 rounded-full opacity-20', tone.bg)} />
 
@@ -211,7 +211,7 @@ export default function OnboardingPage() {
 
             <ul className="relative mt-6 space-y-2">
               {step.points.map((pt) => (
-                <li key={pt} className="flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2.5 pr-4">
+                <li key={pt} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2.5 pr-4">
                   <span className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-full', tone.bg, tone.onBg)}>
                     <Check className="size-4 stroke-[3]" />
                   </span>
@@ -224,7 +224,7 @@ export default function OnboardingPage() {
               <div className="relative mt-6">
                 <p className="text-[12px] font-black uppercase tracking-wider text-[var(--text-muted)]">Qaysi fandan boshlaysiz?</p>
                 {subjects.length === 0 ? (
-                  <p className="mt-3 rounded-[18px] bg-[var(--ps-neutral)] px-4 py-3 text-[13px] text-[var(--text-muted)]">Fanlar yuklanmoqda…</p>
+                  <p className="mt-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3 text-[13px] text-[var(--text-muted)]">Fanlar yuklanmoqda…</p>
                 ) : (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {subjects.map((sub) => {

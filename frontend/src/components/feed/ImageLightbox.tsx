@@ -65,13 +65,13 @@ export default function ImageLightbox({
             className="relative flex max-h-full max-w-5xl cursor-default flex-col items-center"
           >
             {/* Kremli ramka */}
-            <div className="relative rounded-[32px] bg-[#FFFCF7] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] sm:p-2.5">
+            <div className="relative rounded-hero bg-[#FFFCF7] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] sm:p-2.5">
               <span aria-hidden className="absolute -left-3 -top-3 size-10 rounded-full bg-[#FFB82E]" />
               <span aria-hidden className="absolute -bottom-3 -right-3 size-8 rounded-full bg-[#7659C7]" />
               <img
                 src={src}
                 alt="Post rasmi"
-                className="relative block h-[min(calc(100svh-200px),720px)] w-auto max-w-[min(88vw,1100px)] rounded-[24px] bg-[#F2EADF] object-contain [image-rendering:auto]"
+                className="relative block h-[min(calc(100svh-200px),720px)] w-auto max-w-[min(88vw,1100px)] rounded-card bg-[#F2EADF] object-contain [image-rendering:auto]"
               />
             </div>
 

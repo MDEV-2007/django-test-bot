@@ -85,7 +85,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       id={id}
       onClick={onClick}
       className={cn(
-        'relative w-full overflow-hidden rounded-[28px] bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:rounded-[32px]',
+        'relative w-full overflow-hidden rounded-card bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:rounded-hero',
         onClick && 'cursor-pointer transition-transform duration-300 hover:-translate-y-1',
         className,
       )}
@@ -136,7 +136,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       {/* Ma'lumotlar */}
       <div className={cn('grid grid-cols-2 gap-2 px-5 sm:gap-2.5 sm:px-8', compact ? 'pb-5 pt-4' : 'pt-5')}>
         {rows.map((row) => (
-          <div key={row.label} className={cn('min-w-0 rounded-[16px] bg-[#F7F4EF] px-3.5 py-2.5 sm:rounded-[18px] sm:px-4 sm:py-3', row.wide && 'col-span-2')}>
+          <div key={row.label} className={cn('min-w-0 rounded-tile bg-[#F7F4EF] px-3.5 py-2.5 sm:rounded-tile sm:px-4 sm:py-3', row.wide && 'col-span-2')}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A8494] sm:text-[10.5px]">{row.label}</p>
             <p className={cn('mt-0.5 font-bold', row.wide ? 'line-clamp-2 text-[13px] leading-snug sm:text-[14px]' : 'truncate font-mono text-[14px] sm:text-[16px]')}>{row.value}</p>
           </div>
@@ -151,7 +151,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
             {footerHint}
           </div>
           {qrImgUrl && (
-            <div className="shrink-0 rounded-[16px] bg-white p-1.5 shadow-[0_10px_24px_-14px_rgba(60,30,110,0.6)] sm:rounded-[18px] sm:p-2">
+            <div className="shrink-0 rounded-tile bg-white p-1.5 shadow-[0_10px_24px_-14px_rgba(60,30,110,0.6)] sm:rounded-tile sm:p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qrImgUrl} alt="Natija sahifasiga QR havola" className="size-16 object-contain sm:size-20" />
             </div>

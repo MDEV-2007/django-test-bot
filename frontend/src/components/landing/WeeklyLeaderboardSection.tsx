@@ -204,7 +204,7 @@ export default function WeeklyLeaderboardSection() {
         <div className="lg:col-span-5 flex flex-col gap-5">
           {/* Sharhlar hali yo'q bo'lsa — o'ng ustun bo'sh qolmasin: reytingga chorlovchi karta */}
           {reviews.length === 0 && (
-            <div className="relative overflow-hidden rounded-[32px] bg-[#7659C7] p-7 text-white">
+            <div className="relative overflow-hidden rounded-hero bg-[#7659C7] p-7 text-white">
               <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />
               <span aria-hidden className="absolute -bottom-10 -left-8 size-28 rounded-full bg-[#FFB82E] opacity-80" />
               <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-white text-[#7659C7]">

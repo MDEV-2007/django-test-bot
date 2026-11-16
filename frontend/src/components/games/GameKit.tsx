@@ -112,7 +112,7 @@ export function SubjectChips({
 
 export function GameEmpty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
-    <div className="ps-card flex flex-col items-center gap-3 !rounded-[32px] px-6 py-14 text-center">
+    <div className="ps-card flex flex-col items-center gap-3 !rounded-hero px-6 py-14 text-center">
       <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-muted)]">
         <Icon className="size-6" />
       </span>
@@ -122,7 +122,7 @@ export function GameEmpty({ icon: Icon, text }: { icon: LucideIcon; text: string
 }
 
 export function GameSkeleton() {
-  return <div className="h-80 w-full animate-pulse rounded-[32px] bg-[var(--ps-paper)]/70" />;
+  return <div className="h-80 w-full animate-pulse rounded-hero bg-[var(--ps-paper)]/70" />;
 }
 
 /** Natija banneri: to'g'ri — yashil, xato — qizil. Mukofot 0 bo'lsa (kunlik limit) shuni aytadi. */
@@ -140,7 +140,7 @@ export function ResultBanner({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn('relative overflow-hidden rounded-[28px] p-5 text-white', correct ? 'bg-[var(--ps-green)]' : 'bg-[var(--ps-coral)]')}>
+    <div className={cn('relative overflow-hidden rounded-card p-5 text-white', correct ? 'bg-[var(--ps-green)]' : 'bg-[var(--ps-coral)]')}>
       <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/15" />
       <div className="relative flex items-start gap-3">
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">

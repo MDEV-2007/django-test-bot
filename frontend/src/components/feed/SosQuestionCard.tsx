@@ -101,7 +101,7 @@ export default function SosQuestionCard({
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-[32px] bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]">
+    <div className="relative w-full overflow-hidden rounded-hero bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]">
       {/* SOS lentasi */}
       <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-[var(--ps-orange)] px-5 py-3 text-[#080808]">
         <span aria-hidden className="ps-stripes absolute inset-0 opacity-15" />
@@ -135,7 +135,7 @@ export default function SosQuestionCard({
         {caption && <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{caption}</p>}
 
         {/* Savol */}
-        <div className="relative mt-4 overflow-hidden rounded-[24px] bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+        <div className="relative mt-4 overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
           <span className="relative text-[11px] font-black uppercase tracking-wider text-[var(--ps-orange)]">Savol</span>
           <p className="relative mt-1.5 whitespace-pre-wrap text-[15px] font-semibold leading-relaxed sm:text-[16px]">
@@ -145,7 +145,7 @@ export default function SosQuestionCard({
             <img
               src={poll.image_url}
               alt=""
-              className="relative mt-3 max-h-64 w-full rounded-[16px] bg-white object-contain"
+              className="relative mt-3 max-h-64 w-full rounded-tile bg-white object-contain"
             />
           )}
         </div>
@@ -228,7 +228,7 @@ export default function SosQuestionCard({
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="relative mt-4 overflow-hidden rounded-[24px] bg-[var(--ps-purple)] p-5 text-white">
+              <div className="relative mt-4 overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white">
                 <span aria-hidden className="absolute -right-6 -top-6 size-24 rounded-full bg-white/15" />
                 <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-12 w-24 opacity-25" />
                 <div className="relative flex items-center gap-2 text-[11.5px] font-black uppercase tracking-wider text-white/85">

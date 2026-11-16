@@ -33,7 +33,7 @@ export default function ExamQuestion({
       onFocusCapture={onActivate}
       onMouseDown={onActivate}
       className={cn(
-        'scroll-mt-28 rounded-[26px] bg-[var(--ps-paper,var(--surface-card))] p-5 shadow-[var(--ds-panel-shadow)] transition',
+        'scroll-mt-28 rounded-card bg-[var(--ps-paper,var(--surface-card))] p-5 shadow-[var(--ds-panel-shadow)] transition',
         active ? 'ring-[3px] ring-[var(--ps-purple,#7659C7)]' : 'ring-0',
       )}
     >
@@ -187,7 +187,7 @@ function Choice({ text, selected, onClick }: { text: string; selected: boolean; 
       type="button"
       onClick={onClick}
       className={cn(
-        'flex w-full items-start gap-3 rounded-[20px] p-3.5 text-left text-[0.95rem] leading-relaxed transition',
+        'flex w-full items-start gap-3 rounded-tile p-3.5 text-left text-[0.95rem] leading-relaxed transition',
         selected
           ? 'bg-[var(--ps-purple,#7659C7)] text-white'
           : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[#080808]',
@@ -260,7 +260,7 @@ function GroupedItemSelector({
 
       {/* Selected Option Preview Card */}
       {selectedOption && (
-        <div className="flex animate-in items-start justify-between gap-2.5 rounded-[20px] bg-[var(--ps-lilac,#E6B5F2)]/45 p-3.5 text-xs fade-in-50 dark:bg-[var(--ps-purple,#7659C7)]/25">
+        <div className="flex animate-in items-start justify-between gap-2.5 rounded-tile bg-[var(--ps-lilac,#E6B5F2)]/45 p-3.5 text-xs fade-in-50 dark:bg-[var(--ps-purple,#7659C7)]/25">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple,#7659C7)] text-[12px] font-black text-white">
               {selectedOption.label}
@@ -287,7 +287,7 @@ function GroupedItemSelector({
 
       {/* Expandable Options List */}
       {showOptionsList && group && (
-        <div className="animate-in space-y-1.5 rounded-[20px] bg-[var(--ps-neutral,var(--surface-input))] p-3 fade-in-50">
+        <div className="animate-in space-y-1.5 rounded-tile bg-[var(--ps-neutral,var(--surface-input))] p-3 fade-in-50">
           <p className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider pb-1">
             Mavjud variantlardan birini tanlang:
           </p>
@@ -300,7 +300,7 @@ function GroupedItemSelector({
                   type="button"
                   onClick={() => onAnswer({ group_option_id: isSelected ? null : opt.id })}
                   className={cn(
-                    'flex w-full cursor-pointer items-start gap-2.5 rounded-[14px] p-2 text-left text-xs transition-all',
+                    'flex w-full cursor-pointer items-start gap-2.5 rounded-tile p-2 text-left text-xs transition-all',
                     isSelected
                       ? 'bg-[var(--ps-purple,#7659C7)] font-bold text-white'
                       : 'text-[var(--text-secondary)] hover:bg-[var(--ps-paper,var(--surface-card))] hover:text-[var(--text-primary)]'

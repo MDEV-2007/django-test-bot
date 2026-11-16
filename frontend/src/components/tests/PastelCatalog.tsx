@@ -54,7 +54,7 @@ export function FeatureStrip({
         const tone = TONE[it.tone];
         return (
           <InViewItem key={it.title} index={i}>
-            <div className={cn('relative h-full overflow-hidden rounded-[24px] p-4 sm:p-5', tone.bg)}>
+            <div className={cn('relative h-full overflow-hidden rounded-card p-4 sm:p-5', tone.bg)}>
               <div aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/15" />
               <span
                 className={cn(
@@ -221,7 +221,7 @@ export function PromoBand({
   const t = TONE[tone];
   return (
     <InViewItem>
-      <section className={cn('relative overflow-hidden rounded-[32px] p-6 shadow-[0_24px_50px_-30px_rgba(60,30,110,0.6)] sm:p-9', t.bg)}>
+      <section className={cn('relative overflow-hidden rounded-hero p-6 shadow-[0_24px_50px_-30px_rgba(60,30,110,0.6)] sm:p-9', t.bg)}>
         <div aria-hidden className="absolute -right-16 -top-20 size-64 rounded-full bg-white/15" />
         <div aria-hidden className="ps-dots absolute bottom-6 right-[30%] hidden size-24 opacity-30 sm:block" />
         <div aria-hidden className="ps-spin absolute right-8 bottom-8 hidden size-16 sm:block">

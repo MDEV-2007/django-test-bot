@@ -54,7 +54,7 @@ export default function BentoGrid() {
                 </div>
               </div>
               <span className="rounded-full bg-[#4C806B]/12 px-3 py-1 font-mono text-[12px] font-bold text-[#3A6654]">
-                96% Aniqlik
+                Javoblaringiz asosida
               </span>
             </div>
 

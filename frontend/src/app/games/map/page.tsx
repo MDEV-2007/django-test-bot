@@ -78,7 +78,7 @@ export default function MapGamePage() {
         {loaded && !challenge && <GameEmpty icon={MapPin} text="Bu fanda hozircha challenge yo'q." />}
 
         {challenge && (
-          <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+          <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
             <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-green)] opacity-10" />
             <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-green)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-white">
               <MapPin className="size-3.5" /> Joylashuvni toping
@@ -87,7 +87,7 @@ export default function MapGamePage() {
             <p className="relative mt-2 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{challenge.description}</p>
 
             {challenge.map_image_url && (
-              <div className="relative mt-5 overflow-hidden rounded-[24px] bg-[var(--ps-neutral)]">
+              <div className="relative mt-5 overflow-hidden rounded-card bg-[var(--ps-neutral)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={challenge.map_image_url} alt="Xarita" className="max-h-80 w-full object-cover" />
               </div>
@@ -105,7 +105,7 @@ export default function MapGamePage() {
                     disabled={!!selected}
                     onClick={() => answer(o)}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-3 rounded-[22px] p-2.5 pr-4 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99]',
+                      'flex w-full cursor-pointer items-center gap-3 rounded-tile p-2.5 pr-4 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99]',
                       isCorrect
                         ? 'bg-[var(--ps-green)] text-white'
                         : wrong

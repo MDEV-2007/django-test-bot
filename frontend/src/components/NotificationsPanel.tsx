@@ -125,7 +125,7 @@ export default function NotificationsPanel({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className="absolute right-3 top-[72px] w-[calc(100vw-1.5rem)] max-w-sm origin-top-right overflow-hidden rounded-[30px] bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_30px_60px_-24px_rgba(40,20,80,0.6)] sm:right-8 sm:w-[400px]"
+            className="absolute right-3 top-[72px] w-[calc(100vw-1.5rem)] max-w-sm origin-top-right overflow-hidden rounded-card bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_30px_60px_-24px_rgba(40,20,80,0.6)] sm:right-8 sm:w-[400px]"
           >
             {/* Sarlavha */}
             <div className="relative overflow-hidden bg-[var(--ps-purple)] px-5 pb-4 pt-5 text-white">
@@ -167,11 +167,11 @@ export default function NotificationsPanel({
             <div className="max-h-[min(400px,60svh)] space-y-2 overflow-y-auto p-3">
               {loading && items.length === 0 ? (
                 <>
-                  <Skeleton className="h-16 w-full rounded-[20px]" />
-                  <Skeleton className="h-16 w-full rounded-[20px]" />
+                  <Skeleton className="h-16 w-full rounded-tile" />
+                  <Skeleton className="h-16 w-full rounded-tile" />
                 </>
               ) : items.length === 0 ? (
-                <div className="flex flex-col items-center gap-2.5 rounded-[22px] bg-[var(--ps-neutral)] p-8 text-center">
+                <div className="flex flex-col items-center gap-2.5 rounded-tile bg-[var(--ps-neutral)] p-8 text-center">
                   <Ildizbek mood="resting" size={88} />
                   <p className="text-[14px] font-bold">Yangi bildirishnoma yo&apos;q</p>
                   <p className="max-w-[240px] text-[12px] text-[var(--text-muted)]">
@@ -187,7 +187,7 @@ export default function NotificationsPanel({
                       type="button"
                       onClick={() => !n.is_read && markOne(n.id)}
                       className={cn(
-                        'flex w-full cursor-pointer items-start gap-3 rounded-[20px] p-3 text-left transition-colors',
+                        'flex w-full cursor-pointer items-start gap-3 rounded-tile p-3 text-left transition-colors',
                         n.is_read ? 'bg-[var(--ps-neutral)] opacity-75 hover:opacity-100' : 'bg-[var(--ps-neutral)] ring-2 ring-[var(--ps-lilac)]'
                       )}
                     >

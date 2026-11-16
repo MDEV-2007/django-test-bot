@@ -291,7 +291,7 @@ export default function NeuralSprintView({
   return (
     <div className="relative min-h-[92vh] flex flex-col justify-between max-w-2xl mx-auto px-3.5 py-2.5 sm:py-4">
       {/* ─── A. JONLI BAROMETR HEADER (Top HUD) ─── */}
-      <header className="ps-runner-bar sticky top-2 z-30 mb-5 rounded-[28px] p-3 sm:top-3">
+      <header className="ps-runner-bar sticky top-2 z-30 mb-5 rounded-card p-3 sm:top-3">
         <div className="flex items-center justify-between gap-2.5 mb-2.5">
           {/* Chiqish tugmasi */}
           <button
@@ -370,7 +370,7 @@ export default function NeuralSprintView({
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="rounded-[24px] p-4 bg-[var(--ps-coral)] text-white text-center space-y-0.5"
+            className="rounded-card p-4 bg-[var(--ps-coral)] text-white text-center space-y-0.5"
           >
             <div className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--ps-orange)]">
               <Flame className="size-4 fill-current animate-bounce" />
@@ -393,7 +393,7 @@ export default function NeuralSprintView({
               transition={{ duration: 0.25 }}
               className="space-y-4"
             >
-              <div className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-9">
+              <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
                 {!currentQuestion.isOffline && (
                   <div className="mb-3 flex justify-end">
                     <SosAskButton
@@ -463,7 +463,7 @@ export default function NeuralSprintView({
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="fixed inset-0 z-50 p-3 sm:p-4 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center"
           >
-            <div className="w-full max-w-lg rounded-[30px] bg-[var(--ps-paper)] p-5 sm:p-6 shadow-2xl space-y-3.5 max-h-[85vh] overflow-y-auto overflow-x-hidden">
+            <div className="w-full max-w-lg rounded-card bg-[var(--ps-paper)] p-5 sm:p-6 shadow-2xl space-y-3.5 max-h-[85vh] overflow-y-auto overflow-x-hidden">
               {/* Sarlavha */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-wider">

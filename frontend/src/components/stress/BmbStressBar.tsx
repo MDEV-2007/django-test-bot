@@ -117,7 +117,7 @@ export default function BmbStressBar({
   return (
     <div className="w-full space-y-2">
       {/* Stress zali paneli — marjon pill (pastel tema bilan bir xil) */}
-      <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-[28px] bg-[#F0523D] p-2.5 pl-3 text-white shadow-[0_18px_36px_-22px_rgba(240,82,61,0.9)] sm:gap-3 sm:p-3 sm:pl-4">
+      <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-card bg-[#F0523D] p-2.5 pl-3 text-white shadow-[0_18px_36px_-22px_rgba(240,82,61,0.9)] sm:gap-3 sm:p-3 sm:pl-4">
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-white/15" />
         <div className="relative flex min-w-0 items-center gap-2.5">
           <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[#FFB82E]">
@@ -177,7 +177,7 @@ export default function BmbStressBar({
 
       {/* Nazoratchi e'loni */}
       {activeAnnouncement && (
-        <div className="animate-in fade-in slide-in-from-top flex items-start gap-3 rounded-[24px] bg-[#080808] p-3.5 text-[#FFFCF7] shadow-xl duration-300">
+        <div className="animate-in fade-in slide-in-from-top flex items-start gap-3 rounded-card bg-[#080808] p-3.5 text-[#FFFCF7] shadow-xl duration-300">
           <span className="flex size-9 shrink-0 animate-bounce items-center justify-center rounded-full bg-[#F0523D]">
             <Megaphone className="size-4 text-white" />
           </span>

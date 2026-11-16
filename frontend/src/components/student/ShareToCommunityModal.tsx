@@ -88,7 +88,7 @@ export default function ShareToCommunityModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="ps-shell max-h-[94svh] w-[calc(100%-1rem)] gap-0 overflow-y-auto rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-md sm:p-0 dark:bg-[var(--ps-paper)]"
+        className="ps-shell max-h-[94svh] w-[calc(100%-1rem)] gap-0 overflow-y-auto rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-md sm:p-0 dark:bg-[var(--ps-paper)]"
       >
         {/* Sarlavha */}
         <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5 sm:px-6">
@@ -126,7 +126,7 @@ export default function ShareToCommunityModal({
             date={date}
           />
 
-          <label className="block rounded-[22px] bg-[var(--ps-neutral)] px-5 pb-3 pt-2.5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+          <label className="block rounded-tile bg-[var(--ps-neutral)] px-5 pb-3 pt-2.5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
             <span className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Taassurotingiz · ixtiyoriy</span>
             <textarea
               value={caption}

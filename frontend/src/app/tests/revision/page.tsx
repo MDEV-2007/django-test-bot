@@ -110,8 +110,8 @@ export default function RevisionPage() {
       <div className="theme-pastel min-h-screen w-full">
         <AppShell />
         <main className="page-shell flex-1 space-y-6 p-4 pb-12 sm:p-6">
-          <Skeleton className="h-36 w-full rounded-[32px] bg-white/40" />
-          <Skeleton className="h-96 w-full rounded-[32px] bg-white/40" />
+          <Skeleton className="h-36 w-full rounded-hero bg-white/40" />
+          <Skeleton className="h-96 w-full rounded-hero bg-white/40" />
         </main>
       </div>
     );
@@ -138,11 +138,11 @@ export default function RevisionPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-[24px] bg-[var(--ps-coral)] px-5 py-4 text-white">
+            <div className="rounded-card bg-[var(--ps-coral)] px-5 py-4 text-white">
               <p className="ps-num text-[36px]">{data.total - data.mastered_count}</p>
               <p className="mt-1 text-[11px] font-semibold text-white/75">Faol xato</p>
             </div>
-            <div className="rounded-[24px] bg-[var(--ps-green)] px-5 py-4 text-white">
+            <div className="rounded-card bg-[var(--ps-green)] px-5 py-4 text-white">
               <p className="ps-num text-[36px]">{data.mastered_count}</p>
               <p className="mt-1 text-[11px] font-semibold text-white/75">Tuzatilgan</p>
             </div>
@@ -264,7 +264,7 @@ export default function RevisionPage() {
             }
             transition={{ duration: dur.base, ease: easeOut }}
           >
-            <div className="ps-card !rounded-[32px] p-5 sm:p-9 space-y-5">
+            <div className="ps-card !rounded-hero p-5 sm:p-9 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-card)]">
                 <span className="rounded-full bg-[var(--ps-orange)]/12 border border-[var(--ps-orange)]/25 px-3 py-1 font-mono text-[12px] font-bold text-[var(--ps-orange)]">
                   {item.topic}
@@ -327,7 +327,7 @@ export default function RevisionPage() {
               {result && (
                 <div className="animate-fadeIn space-y-4 pt-2">
                   <div className={cn(
-                    "rounded-[22px] border p-4 sm:p-5 space-y-2",
+                    "rounded-tile border p-4 sm:p-5 space-y-2",
                     result.correct
                       ? "border-[var(--ps-green)]/30 bg-[var(--ps-green)]/10"
                       : "border-[var(--ps-coral)]/30 bg-[var(--ps-coral)]/10"

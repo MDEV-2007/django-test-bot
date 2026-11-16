@@ -301,7 +301,7 @@ export default function FocusSprintSetup({
 
       {/* ── 3 ta mashq quroli ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="ps-mode-active relative overflow-hidden rounded-[28px] bg-[var(--ps-orange)] p-5 text-[#080808] sm:p-6">
+        <div className="ps-mode-active relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] sm:p-6">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/25" />
           <div className="relative flex items-center justify-between">
             <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
@@ -316,7 +316,7 @@ export default function FocusSprintSetup({
         <Link
           href="/learning"
           onClick={() => { soundFX.click(); tgHaptic('medium'); }}
-          className="group relative block overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white transition-transform hover:-translate-y-1 sm:p-6"
+          className="group relative block overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white transition-transform hover:-translate-y-1 sm:p-6"
         >
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
           <div className="relative flex items-center justify-between">
@@ -342,7 +342,7 @@ export default function FocusSprintSetup({
               router.push('/sprint?tab=arena');
             }
           }}
-          className="group relative block w-full cursor-pointer overflow-hidden rounded-[28px] bg-[var(--ps-coral)] p-5 text-left text-white transition-transform hover:-translate-y-1 sm:p-6"
+          className="group relative block w-full cursor-pointer overflow-hidden rounded-card bg-[var(--ps-coral)] p-5 text-left text-white transition-transform hover:-translate-y-1 sm:p-6"
         >
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
           <div className="relative flex items-center justify-between">
@@ -374,7 +374,7 @@ export default function FocusSprintSetup({
           whileTap={{ scale: 0.99 }}
           onClick={() => handleSubjectClick(heroSubject.id, true, heroSubject.name)}
           className={cn(
-            'relative flex w-full cursor-pointer select-none items-center justify-between gap-4 overflow-hidden rounded-[28px] p-5 text-left transition-all sm:p-6',
+            'relative flex w-full cursor-pointer select-none items-center justify-between gap-4 overflow-hidden rounded-card p-5 text-left transition-all sm:p-6',
             isHeroSelected ? 'bg-[#080808] text-[#FFFCF7]' : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
           )}
         >
@@ -411,7 +411,7 @@ export default function FocusSprintSetup({
                 whileTap={subj.is_available ? { scale: 0.98 } : {}}
                 onClick={() => handleSubjectClick(subj.id, subj.is_available, subj.name)}
                 className={cn(
-                  'relative flex select-none items-center justify-between gap-3 rounded-[24px] p-3.5 text-left transition-all sm:p-4',
+                  'relative flex select-none items-center justify-between gap-3 rounded-card p-3.5 text-left transition-all sm:p-4',
                   !subj.is_available && 'cursor-not-allowed bg-[var(--ps-paper)] opacity-45',
                   subj.is_available && !isSelected && 'cursor-pointer bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
                   isSelected && 'cursor-pointer bg-[var(--ps-paper)] ring-[3px] ring-[#080808] dark:ring-[#FFFCF7]',
@@ -452,7 +452,7 @@ export default function FocusSprintSetup({
                 type="button"
                 onClick={() => handleCountClick(item.count)}
                 className={cn(
-                  'relative flex cursor-pointer select-none flex-col items-center rounded-[24px] p-4 text-center transition-all sm:p-5',
+                  'relative flex cursor-pointer select-none flex-col items-center rounded-card p-4 text-center transition-all sm:p-5',
                   isSelected ? 'bg-[var(--ps-purple)] text-white shadow-[0_18px_34px_-20px_rgba(118,89,199,0.9)]' : 'bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
                 )}
               >

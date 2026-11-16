@@ -24,7 +24,7 @@ export default function IldizbekCard({
     <section
       aria-label="Ildizbek"
       className={cn(
-        'ps-card relative overflow-hidden !rounded-[28px] p-5 sm:p-6',
+        'ps-card relative overflow-hidden !rounded-card p-5 sm:p-6',
         alert && 'ring-2 ring-[var(--ps-coral)]/40',
       )}
     >

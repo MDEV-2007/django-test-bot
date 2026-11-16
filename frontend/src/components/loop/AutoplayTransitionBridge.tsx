@@ -30,7 +30,7 @@ export default function AutoplayTransitionBridge({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="ps-card relative mx-auto w-full max-w-lg overflow-hidden !rounded-[36px] p-6 text-center sm:p-8"
+      className="ps-card relative mx-auto w-full max-w-lg overflow-hidden !rounded-hero p-6 text-center sm:p-8"
     >
       <span aria-hidden className="pointer-events-none absolute -left-12 -top-12 size-40 rounded-full bg-[var(--ps-green)] opacity-15" />
       <span aria-hidden className="pointer-events-none absolute -bottom-14 -right-10 size-40 rounded-full bg-[var(--ps-orange)] opacity-20" />

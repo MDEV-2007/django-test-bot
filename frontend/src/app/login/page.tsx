@@ -10,7 +10,7 @@ import AuthShell from '@/components/auth/AuthShell';
 import type { Profile } from '@/lib/auth-store';
 
 const POINTS = [
-  { icon: Target, text: 'Rasmiy Milliy Sertifikat va BBA mock testlari + 96% aniq prognoz ball' },
+  { icon: Target, text: 'Rasmiy Milliy Sertifikat va BBA mock testlari va taxminiy prognoz ball' },
   { icon: Bot, text: "24/7 AI Mentor har bir xatongizni qadam-baqadam tahlil qiladi" },
   { icon: Swords, text: "1v1 Bilim Arenasi, Bilim Reels va interaktiv xotira kartalari" },
 ];
@@ -75,7 +75,7 @@ function LoginPageInner() {
     >
       <div className="space-y-5">
         {error && (
-          <div className="flex items-center gap-2.5 rounded-[18px] bg-[var(--ps-coral)] p-3.5 text-[13px] font-semibold text-white">
+          <div className="flex items-center gap-2.5 rounded-tile bg-[var(--ps-coral)] p-3.5 text-[13px] font-semibold text-white">
             <AlertCircle className="size-4 shrink-0" />
             <span>{error}</span>
           </div>

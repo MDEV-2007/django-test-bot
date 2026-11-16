@@ -129,7 +129,7 @@ export default function PremiumPage() {
         <div className="mx-auto max-w-6xl space-y-6">
           {/* 2. Hero */}
           <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-            <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9">
+            <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-orange)] opacity-20" />
               {/* Ildizbek: PRO bilan "uddalaysan" */}
               <Ildizbek
@@ -175,7 +175,7 @@ export default function PremiumPage() {
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className={cn('relative flex flex-col justify-between overflow-hidden rounded-[28px] p-5 transition-transform hover:-translate-y-1', item.tone)}>
+                  <div key={item.title} className={cn('relative flex flex-col justify-between overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1', item.tone)}>
                     <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
                     <span className="relative inline-flex size-10 items-center justify-center rounded-full bg-black/15">
                       <Icon className="size-5" />
@@ -221,7 +221,7 @@ export default function PremiumPage() {
                 <div
                   key={s.label}
                   className={cn(
-                    'flex items-center gap-4 rounded-[26px] p-4',
+                    'flex items-center gap-4 rounded-card p-4',
                     s.on ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-paper)] text-[var(--text-primary)]'
                   )}
                 >
@@ -254,7 +254,7 @@ export default function PremiumPage() {
             {!data && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-[440px] w-full rounded-[32px]" />
+                  <Skeleton key={i} className="h-[440px] w-full rounded-hero" />
                 ))}
               </div>
             )}
@@ -272,7 +272,7 @@ export default function PremiumPage() {
                     key={p.id}
                     onClick={() => setSelectedPlanId(p.id)}
                     className={cn(
-                      'relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[32px] p-6 transition-all duration-300 hover:-translate-y-1',
+                      'relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-6 transition-all duration-300 hover:-translate-y-1',
                       dark
                         ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 dark:bg-[#FFFCF7] dark:text-[#080808]'
                         : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]',
@@ -321,7 +321,7 @@ export default function PremiumPage() {
                       </div>
 
                       {isSingleTestPlan && (
-                        <p className="rounded-[18px] bg-[var(--ps-orange)] p-3 text-[12px] font-semibold leading-snug text-[#080808]">
+                        <p className="rounded-tile bg-[var(--ps-orange)] p-3 text-[12px] font-semibold leading-snug text-[#080808]">
                           <strong>Eslatma:</strong> bu tarif faqat siz tanlagan 1 ta mock imtihonni ochadi.
                         </p>
                       )}
@@ -385,7 +385,7 @@ export default function PremiumPage() {
 
           {/* 5. Taqqoslash — faqat backend narxlaridan */}
           {singlePlan && (proMaxPlan || monthlyPro) && (
-          <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9">
+          <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
             <span aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
             <div className="relative mx-auto max-w-2xl text-center">
               <span className="ps-chip"><Sparkles className="size-3.5 text-[var(--ps-purple)]" /> Taqqoslash</span>
@@ -393,7 +393,7 @@ export default function PremiumPage() {
               <p className="mt-2 text-[13.5px] text-[var(--text-muted)]">Narxlar to&apos;g&apos;ridan-to&apos;g&apos;ri tariflar ro&apos;yxatidan olinadi</p>
             </div>
             <div className="relative mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2 md:items-end">
-              <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-neutral)] p-6">
+              <div className="relative overflow-hidden rounded-card bg-[var(--ps-neutral)] p-6">
                 <p className="text-[11.5px] font-black uppercase tracking-wider text-[var(--text-muted)]">Alohida 1 ta test</p>
                 <p className="ps-num mt-2 text-[30px] leading-none">{Number(singlePlan.price).toLocaleString('uz-UZ')}</p>
                 <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">so&apos;m · har bir imtihon uchun</p>
@@ -404,7 +404,7 @@ export default function PremiumPage() {
                 </ul>
               </div>
               {proMaxPlan ? (
-                <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
+                <div className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
                   <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{proMaxPlan.name}</p>
                   <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(proMaxPlan.price).toLocaleString('uz-UZ')}</p>
                   <p className="relative mt-1 text-[12px] font-semibold text-white/80">
@@ -423,7 +423,7 @@ export default function PremiumPage() {
                   </ul>
                 </div>
               ) : monthlyPro && (
-                <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
+                <div className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
                   <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{monthlyPro.name}</p>
                   <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(monthlyPro.price).toLocaleString('uz-UZ')}</p>
                   <p className="relative mt-1 text-[12px] font-semibold text-white/80">so&apos;m / {monthlyPro.duration_days} kun · mock testlar kirmaydi</p>
@@ -443,7 +443,7 @@ export default function PremiumPage() {
 
           {/* 6. FAQ */}
           <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
-            <div className="relative overflow-hidden rounded-[36px] bg-[var(--ps-orange)] p-6 text-[#080808] sm:p-8">
+            <div className="relative overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[#080808] sm:p-8">
               <span aria-hidden className="absolute -bottom-10 -right-10 size-40 rounded-full bg-white/25" />
               <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
                 <HelpCircle className="size-6" />
@@ -452,7 +452,7 @@ export default function PremiumPage() {
               <p className="relative mt-2 text-[13.5px] font-semibold opacity-75">To&apos;lov va obunalar bo&apos;yicha ma&apos;lumot</p>
             </div>
 
-            <div className="ps-card space-y-2.5 !rounded-[36px] p-4 sm:p-5">
+            <div className="ps-card space-y-2.5 !rounded-hero p-4 sm:p-5">
               {[
                 {
                   q: "To'lov qilgandan keyin obuna qachon faollashadi?",
@@ -468,7 +468,7 @@ export default function PremiumPage() {
                   a: "Click, Payme, Uzum Bank yoki istalgan bank ilovasi (Uzcard / Humo) orqali ko'rsatilgan kartaga o'tkazib, chek skrinshotini yuklashingiz kifoya.",
                 },
               ].map((faq, i) => (
-                <div key={i} className="flex gap-3.5 rounded-[24px] bg-[var(--ps-neutral)] p-4 sm:p-5">
+                <div key={i} className="flex gap-3.5 rounded-card bg-[var(--ps-neutral)] p-4 sm:p-5">
                   <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] font-mono text-[13px] font-black text-white">
                     {i + 1}
                   </span>

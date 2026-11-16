@@ -40,7 +40,7 @@ export default function RegionPrompt() {
   }
 
   return (
-    <section className="ps-card relative !rounded-[28px] p-4 sm:p-5">
+    <section className="ps-card relative !rounded-card p-4 sm:p-5">
       <button type="button" aria-label="Keyinroq" onClick={() => { localStorage.setItem(DISMISS_KEY, String(Date.now())); setHidden(true); }}
         className="absolute right-3 top-3 rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--ps-neutral)]">
         <X className="size-4" />

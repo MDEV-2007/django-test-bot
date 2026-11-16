@@ -75,7 +75,7 @@ function DialogContent({
               aria-label="Yopish"
             >
               <XIcon className="size-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Yopish</span>
             </button>
           </DialogPrimitive.Close>
         )}

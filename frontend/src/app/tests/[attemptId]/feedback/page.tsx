@@ -302,8 +302,8 @@ export default function FeedbackPage() {
       <div className="theme-pastel min-h-screen w-full">
         <AppShell />
         <main className="page-shell flex-1 space-y-6 p-4 sm:p-6">
-          <Skeleton className="h-64 w-full rounded-[32px] bg-white/40" />
-          <Skeleton className="h-56 w-full rounded-[28px] bg-white/40" />
+          <Skeleton className="h-64 w-full rounded-hero bg-white/40" />
+          <Skeleton className="h-56 w-full rounded-card bg-white/40" />
         </main>
       </div>
     );
@@ -345,26 +345,11 @@ export default function FeedbackPage() {
       <AppShell />
       <main className="page-shell flex-1 space-y-8 p-4 pb-12 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Natija birinchi ko'rinadi. Ulashish tugmalari xulosa oxirida; "Natija kartasi"
+              va "Xatolar ustida ishlash" xulosa ichidagi o'z bloklarida turadi. */}
           <Link href="/tests" className="ps-chip transition-transform hover:-translate-x-0.5">
             <ChevronLeft className="size-4" /> Testlar ro&apos;yxati
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setCertOpen(true)} className="ps-chip cursor-pointer !bg-[var(--ps-orange)] !text-[#080808]">
-              <Award className="size-4" /> Natija kartasi
-            </button>
-            <StoryShareButton attemptId={attemptId} />
-            <button type="button" onClick={handleChallengeFriend} className="ps-chip cursor-pointer !bg-[var(--ps-coral)] !text-white">
-              <Swords className="size-4" /> Do&apos;stni duelga chaqirish
-            </button>
-            <button type="button" onClick={() => setCommunityModalOpen(true)} className="ps-chip cursor-pointer !bg-[var(--ps-purple)] !text-white">
-              <Sparkles className="size-4" /> Hamjamiyatga ulashish (+15 XP)
-            </button>
-            {a.score < 100 && (
-              <button type="button" onClick={startMistakesTest} className="ps-chip cursor-pointer !bg-[#080808] !text-[#FFFCF7]">
-                <RotateCcw className="size-4" /> Xatolar ustida ishlash
-              </button>
-            )}
-          </div>
         </div>
 
         {mistakesError && (
@@ -379,7 +364,7 @@ export default function FeedbackPage() {
         {(() => {
           const r = getResultReaction(a.score || 0);
           return (
-            <div className="ps-card mx-auto flex w-full max-w-lg items-center gap-4 !rounded-[28px] p-4 sm:p-5">
+            <div className="ps-card mx-auto flex w-full max-w-lg items-center gap-4 !rounded-card p-4 sm:p-5">
               <Ildizbek mood={r.mood} size={88} className="shrink-0" />
               <div className="min-w-0">
                 <p className="text-base font-black leading-tight">{r.title}</p>
@@ -558,7 +543,7 @@ export default function FeedbackPage() {
             { text: "Ko'proq mashq zarur", tone: 'bg-[var(--ps-coral)] text-white' };
 
           return (
-            <section className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-9">
+            <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
               <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-[var(--ps-purple)] opacity-15" />
               <div aria-hidden className="ps-dots pointer-events-none absolute bottom-8 right-8 hidden size-20 text-[var(--ps-purple)] opacity-25 sm:block" />
 
@@ -613,17 +598,17 @@ export default function FeedbackPage() {
                   </div>
 
                   <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-                    <div className="rounded-[22px] bg-[var(--ps-green)] p-3.5 text-left text-white sm:p-4">
+                    <div className="rounded-tile bg-[var(--ps-green)] p-3.5 text-left text-white sm:p-4">
                       <CheckCircle2 className="size-4" />
                       <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.correct_answers}</p>
                       <p className="mt-1 text-[11px] font-semibold text-white/75">To&apos;g&apos;ri</p>
                     </div>
-                    <div className="rounded-[22px] bg-[var(--ps-coral)] p-3.5 text-left text-white sm:p-4">
+                    <div className="rounded-tile bg-[var(--ps-coral)] p-3.5 text-left text-white sm:p-4">
                       <XCircle className="size-4" />
                       <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.wrong_answers}</p>
                       <p className="mt-1 text-[11px] font-semibold text-white/75">Xato</p>
                     </div>
-                    <div className="rounded-[22px] bg-[var(--ps-neutral)] p-3.5 text-left sm:p-4">
+                    <div className="rounded-tile bg-[var(--ps-neutral)] p-3.5 text-left sm:p-4">
                       <HelpCircle className="size-4 text-[var(--text-muted)]" />
                       <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.skipped_answers}</p>
                       <p className="mt-1 text-[11px] font-semibold text-[var(--text-muted)]">Javobsiz</p>
@@ -662,7 +647,7 @@ export default function FeedbackPage() {
               </div>
 
               {/* Keyingi qadam */}
-              <div className="relative mt-8 flex flex-col items-start justify-between gap-4 rounded-[26px] bg-[#080808] p-5 text-[#FFFCF7] sm:flex-row sm:items-center sm:p-6">
+              <div className="relative mt-8 flex flex-col items-start justify-between gap-4 rounded-card bg-[#080808] p-5 text-[#FFFCF7] sm:flex-row sm:items-center sm:p-6">
                 <div className="min-w-0">
                   <p className="ps-eyebrow text-[var(--ps-orange)]">Keyingi qadam</p>
                   <p className="ps-display mt-2 text-[22px] sm:text-[26px]">
@@ -844,7 +829,7 @@ export default function FeedbackPage() {
           const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrUrl)}&color=0f172a&bgcolor=fefcf6`;
 
           return (
-            <section className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+            <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
               {/* Sarlavha */}
               <div className="relative mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -936,7 +921,7 @@ export default function FeedbackPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="size-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 p-0.5 shadow-lg shadow-amber-500/25 flex items-center justify-center shrink-0">
-                  <div className="size-full rounded-[14px] bg-gradient-to-br from-amber-400 via-amber-300 to-yellow-400 flex items-center justify-center shadow-inner">
+                  <div className="size-full rounded-tile bg-gradient-to-br from-amber-400 via-amber-300 to-yellow-400 flex items-center justify-center shadow-inner">
                     <Gift className="size-7 text-amber-950 animate-bounce" />
                   </div>
                 </div>
@@ -1161,6 +1146,21 @@ export default function FeedbackPage() {
           </Card>
         )}
 
+        {/* Natijani ulashish */}
+        <section className="ps-card p-5 sm:p-6">
+          <p className="ps-eyebrow text-[var(--text-muted)]">Ulashish</p>
+          <h2 className="ps-display mt-2 text-[24px] sm:text-[28px]">Natijangizni ulashing</h2>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <StoryShareButton attemptId={attemptId} />
+            <button type="button" onClick={handleChallengeFriend} className="ps-chip cursor-pointer !bg-[var(--ps-coral)] !text-white">
+              <Swords className="size-4" /> Do&apos;stni duelga chaqirish
+            </button>
+            <button type="button" onClick={() => setCommunityModalOpen(true)} className="ps-chip cursor-pointer !bg-[var(--ps-purple)] !text-white">
+              <Sparkles className="size-4" /> Hamjamiyatga ulashish (+15 XP)
+            </button>
+          </div>
+        </section>
+
           </div>
         )}
 
@@ -1212,7 +1212,7 @@ export default function FeedbackPage() {
                     {r.section.title ? ` · ${r.section.title}` : ''}
                   </h3>
                 )}
-                <article className="ps-card relative overflow-hidden !rounded-[28px] p-4 sm:p-6">
+                <article className="ps-card relative overflow-hidden !rounded-card p-4 sm:p-6">
                   <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1.5', status === 'correct' ? 'bg-[var(--ps-green)]' : status === 'wrong' ? 'bg-[var(--ps-coral)]' : 'bg-[var(--ds-track)]')} />
 
                   {/* Sarlavha qatori */}
@@ -1233,13 +1233,13 @@ export default function FeedbackPage() {
                   {(r.your_answer || (!r.is_correct && r.correct_answer)) && (
                     <div className="mt-4 grid gap-2 sm:grid-cols-2">
                       {r.your_answer && (
-                        <div className={cn('rounded-[20px] px-4 py-3', r.is_correct ? 'bg-[var(--ps-green)]/12' : 'bg-[var(--ps-coral)]/12')}>
+                        <div className={cn('rounded-tile px-4 py-3', r.is_correct ? 'bg-[var(--ps-green)]/12' : 'bg-[var(--ps-coral)]/12')}>
                           <p className="text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">Sizning javobingiz</p>
                           <p className={cn('mt-1 line-clamp-4 text-[14px] font-bold', r.is_correct ? 'text-[var(--ps-green)]' : 'text-[var(--ps-coral)]')}>{r.your_answer}</p>
                         </div>
                       )}
                       {!r.is_correct && r.correct_answer && (
-                        <div className="rounded-[20px] bg-[var(--ps-green)]/12 px-4 py-3">
+                        <div className="rounded-tile bg-[var(--ps-green)]/12 px-4 py-3">
                           <p className="text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)]">To&apos;g&apos;ri javob</p>
                           <p className="mt-1 text-[14px] font-bold text-[var(--ps-green)]">{r.correct_answer}</p>
                         </div>
@@ -1249,7 +1249,7 @@ export default function FeedbackPage() {
                   {r.grading_note && <p className="mt-2 text-[12.5px] italic text-[var(--text-secondary)]">{r.grading_note}</p>}
 
                   {/* Tushuntirish va ovozli tahlil */}
-                  <div className="mt-4 flex flex-col gap-3 rounded-[22px] bg-[var(--ps-neutral)] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
+                  <div className="mt-4 flex flex-col gap-3 rounded-tile bg-[var(--ps-neutral)] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
                     <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
                         <Lightbulb className="size-3.5" />

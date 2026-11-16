@@ -104,7 +104,7 @@ export default function TargetedAdBanner({
       <div
         ref={bannerRef}
         className={cn(
-          'ps-gold-card relative isolate w-full overflow-hidden rounded-[28px] p-5 text-[#2A1A00] sm:p-6 md:p-7',
+          'ps-gold-card relative isolate w-full overflow-hidden rounded-card p-5 text-[#2A1A00] sm:p-6 md:p-7',
           className
         )}
       >

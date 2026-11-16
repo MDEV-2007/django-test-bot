@@ -104,11 +104,11 @@ export default function AuthShell({
           transition={{ duration: dur.slow, ease: easeOut, delay: 0.05 }}
           className="mx-auto w-full max-w-[460px] lg:col-span-6"
         >
-          <div className="ps-card relative overflow-hidden !rounded-[32px] p-6 sm:p-8">
+          <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
             <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full bg-[var(--ps-purple)] opacity-15" />
             <div className="relative mb-6">
-              <span className="inline-flex size-14 items-center justify-center rounded-[18px] bg-[var(--ps-neutral)] ring-4 ring-[var(--ps-lilac)]">
-                <BrandMark size={40} rounded="rounded-[14px]" />
+              <span className="inline-flex size-14 items-center justify-center rounded-tile bg-[var(--ps-neutral)] ring-4 ring-[var(--ps-lilac)]">
+                <BrandMark size={40} rounded="rounded-tile" />
               </span>
               <h1 className="ps-display mt-5 text-[32px] sm:text-[38px]">{title}</h1>
               <p className="mt-2 text-[14px] text-[var(--text-muted)]">{description}</p>

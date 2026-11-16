@@ -48,7 +48,7 @@ function generateAiReply(userText: string): { text: string; action?: { text: str
 
   if (query.includes('dtm') || query.includes('ball') || query.includes('bashorat')) {
     return {
-      text: "DTM ball bashorati — siz yechgan testlarning qiyinlik darajasi, sarflangan soniyalar va xatolar tahlili asosida real imtihondagi ehtimoliy ballingizni 96% aniqlikda hisoblab boruvchi sun'iy intellekt tizimidir.",
+      text: "DTM ball bashorati — siz yechgan testlarning qiyinlik darajasi, sarflangan soniyalar va xatolar tahlili asosida real imtihondagi ehtimoliy ballingizni taxminan hisoblab boruvchi sun'iy intellekt tizimidir.",
       action: { text: "Test yechib ko'rish", href: "/register" },
     };
   }
@@ -166,7 +166,7 @@ export default function LandingAiChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-36 right-4 z-50 flex h-[520px] max-h-[calc(100svh-10rem)] w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-[32px] bg-[#FFFCF7] shadow-[0_30px_70px_-24px_rgba(40,20,80,0.6)] sm:bottom-24 sm:right-6 sm:w-[390px]"
+            className="fixed bottom-36 right-4 z-50 flex h-[520px] max-h-[calc(100svh-10rem)] w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-hero bg-[#FFFCF7] shadow-[0_30px_70px_-24px_rgba(40,20,80,0.6)] sm:bottom-24 sm:right-6 sm:w-[390px]"
           >
             {/* Sarlavha */}
             <div className="relative overflow-hidden bg-[#7659C7] px-5 pb-4 pt-5 text-white">
@@ -214,7 +214,7 @@ export default function LandingAiChatWidget() {
                 <div key={m.id} className={`flex items-end gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {m.sender !== 'user' && <IldizbekAvatar size={30} />}
                   <div
-                    className={`max-w-[80%] rounded-[20px] px-4 py-2.5 leading-relaxed ${
+                    className={`max-w-[80%] rounded-tile px-4 py-2.5 leading-relaxed ${
                       m.sender === 'user'
                         ? 'rounded-br-md bg-[#080808] font-medium text-[#FFFCF7]'
                         : 'rounded-bl-md bg-[#F2EADF] text-[#080808]'
@@ -238,7 +238,7 @@ export default function LandingAiChatWidget() {
               {isTyping && (
                 <div className="flex items-end gap-2">
                   <IldizbekAvatar size={30} mood="reading" />
-                  <div className="rounded-[20px] rounded-bl-md bg-[#F2EADF] px-4 py-3">
+                  <div className="rounded-tile rounded-bl-md bg-[#F2EADF] px-4 py-3">
                     <span className="inline-flex items-center gap-1">
                       <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7]" />
                       <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7] [animation-delay:0.2s]" />

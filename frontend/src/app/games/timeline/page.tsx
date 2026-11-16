@@ -94,7 +94,7 @@ export default function TimelineGamePage() {
         {loaded && events.length < 4 && !result && <GameEmpty icon={History} text="Bu fanda hozircha yetarli voqea yo'q." />}
 
         {events.length >= 4 && (
-          <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+          <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
             <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-blue)] opacity-20" />
             <div className="relative flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-blue)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[#080808]">
@@ -117,7 +117,7 @@ export default function TimelineGamePage() {
                       layout={!reduce}
                       transition={spring}
                       className={cn(
-                        'relative flex items-center gap-3 rounded-[22px] p-2 pr-2.5 transition-colors',
+                        'relative flex items-center gap-3 rounded-tile p-2 pr-2.5 transition-colors',
                         result
                           ? isCorrectPos
                             ? 'bg-[var(--ps-green)] text-white'

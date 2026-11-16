@@ -79,7 +79,7 @@ export default function StudentSpiderRadar({ radar, className }: StudentSpiderRa
   return (
     <div
       className={cn(
-        'relative flex flex-col items-center justify-center overflow-hidden rounded-[28px] bg-[var(--ps-paper,var(--surface-card))] p-6 text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] sm:p-7',
+        'relative flex flex-col items-center justify-center overflow-hidden rounded-card bg-[var(--ps-paper,var(--surface-card))] p-6 text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] sm:p-7',
         className,
       )}
     >
@@ -190,7 +190,7 @@ export default function StudentSpiderRadar({ radar, className }: StudentSpiderRa
         </svg>
       </div>
 
-      <div className="relative mt-2 w-full space-y-1.5 rounded-[20px] bg-[var(--ps-neutral,var(--surface-input))] p-4 text-[12px] text-[var(--text-muted)]">
+      <div className="relative mt-2 w-full space-y-1.5 rounded-tile bg-[var(--ps-neutral,var(--surface-input))] p-4 text-[12px] text-[var(--text-muted)]">
         {strongest ? (
           <div className="flex items-center justify-between gap-2">
             <span>Eng kuchli tomon: <b>{strongest.label} ({strongest.value}%)</b></span>

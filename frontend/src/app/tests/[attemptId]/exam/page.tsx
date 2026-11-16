@@ -518,7 +518,7 @@ export default function CefrExamPage() {
         {/* =========================================================
             TOP HEADER BAR (Timer, Mode Switch, Palette, Submit)
             ========================================================= */}
-        <header className="ps-runner-bar sticky top-2 z-30 mb-5 rounded-[28px] px-3 py-2.5 sm:top-3 sm:px-4 sm:py-3 min-w-0 max-w-full">
+        <header className="ps-runner-bar sticky top-2 z-30 mb-5 rounded-card px-3 py-2.5 sm:top-3 sm:px-4 sm:py-3 min-w-0 max-w-full">
           <div className="flex items-center justify-between gap-2 min-w-0">
             
             {/* Left: Exit or Back to Hub */}
@@ -642,7 +642,7 @@ export default function CefrExamPage() {
             <div className="mx-auto max-w-6xl space-y-5 py-2">
               {/* Banner */}
               <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-                <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+                <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
                   <span className="ps-chip relative"><GraduationCap className="size-3.5 text-[var(--ps-purple)]" /> CEFR Multi-Level mock</span>
                   <h1 className="ps-display relative mt-5 text-[38px] sm:text-[52px]">
@@ -654,7 +654,7 @@ export default function CefrExamPage() {
                   </p>
                 </div>
 
-                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-[36px] bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
                   <div className="relative">
                     <p className="ps-eyebrow opacity-60">Umumiy progress</p>
@@ -681,7 +681,7 @@ export default function CefrExamPage() {
                   const started = st.answered > 0;
                   const tone = done ? 'bg-[var(--ps-green)] text-white' : sk.tone;
                   return (
-                    <div key={sk.key} className="group flex flex-col overflow-hidden rounded-[32px] bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] transition-transform duration-300 hover:-translate-y-1">
+                    <div key={sk.key} className="group flex flex-col overflow-hidden rounded-hero bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] transition-transform duration-300 hover:-translate-y-1">
                       {/* Rangli sahna */}
                       <div className={cn('relative overflow-hidden p-6', tone)}>
                         <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
@@ -733,7 +733,7 @@ export default function CefrExamPage() {
               </div>
 
               {/* Yakunlash */}
-              <section className="relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-[32px] bg-[var(--ps-green)] p-6 text-white sm:flex-row sm:p-7">
+              <section className="relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-hero bg-[var(--ps-green)] p-6 text-white sm:flex-row sm:p-7">
                 <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-white/15" />
                 <span aria-hidden className="absolute -bottom-10 left-1/3 size-24 rounded-full bg-[var(--ps-orange)] opacity-70" />
                 <div className="relative flex items-center gap-4 text-center sm:text-left">
@@ -974,7 +974,7 @@ export default function CefrExamPage() {
           <div className="space-y-4">
             
             {/* Reading Part Navigation Bar */}
-            <div className="flex min-w-0 max-w-full flex-col justify-between gap-2.5 rounded-[28px] bg-[var(--ps-paper,var(--surface-card))] p-2.5 shadow-[var(--ds-panel-shadow)] sm:flex-row sm:items-center sm:p-3">
+            <div className="flex min-w-0 max-w-full flex-col justify-between gap-2.5 rounded-card bg-[var(--ps-paper,var(--surface-card))] p-2.5 shadow-[var(--ds-panel-shadow)] sm:flex-row sm:items-center sm:p-3">
               <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto">
                 <Button
                   variant="ghost"
@@ -1047,7 +1047,7 @@ export default function CefrExamPage() {
 
             {/* Instruction if any */}
             {currentReadingSection.instruction && (
-              <div className="flex items-start gap-3 rounded-[24px] bg-[var(--ps-lilac,#E6B5F2)]/45 p-4 text-[13.5px] font-semibold leading-relaxed text-[var(--text-primary)] dark:bg-[var(--ps-purple,#7659C7)]/20">
+              <div className="flex items-start gap-3 rounded-card bg-[var(--ps-lilac,#E6B5F2)]/45 p-4 text-[13.5px] font-semibold leading-relaxed text-[var(--text-primary)] dark:bg-[var(--ps-purple,#7659C7)]/20">
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple,#7659C7)] text-white">
                   <BookOpen className="size-4" />
                 </span>
@@ -1093,7 +1093,7 @@ export default function CefrExamPage() {
                   {hasPassage ? (
                     <div
                       className={cn(
-                        'space-y-4 rounded-[32px] bg-[var(--ps-paper,var(--surface-card))] p-6 shadow-[var(--ds-panel-shadow)] sm:p-8',
+                        'space-y-4 rounded-hero bg-[var(--ps-paper,var(--surface-card))] p-6 shadow-[var(--ds-panel-shadow)] sm:p-8',
                         hasSide ? 'lg:sticky lg:top-24 lg:col-span-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto' : 'lg:col-span-12'
                       )}
                     >
@@ -1109,7 +1109,7 @@ export default function CefrExamPage() {
                       )}
 
                       {sec.image && (
-                        <img src={sec.image} alt="" className="w-full rounded-[22px]" />
+                        <img src={sec.image} alt="" className="w-full rounded-tile" />
                       )}
 
                       {sec.passage && (

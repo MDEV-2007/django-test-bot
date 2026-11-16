@@ -29,7 +29,7 @@ export default function DeleteAccount() {
   }
 
   return (
-    <section className="ps-card space-y-3 !rounded-[28px] p-4 sm:p-5">
+    <section className="ps-card space-y-3 !rounded-card p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--ps-coral)]">
           <Trash2 className="size-5" />

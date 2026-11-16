@@ -171,7 +171,7 @@ export default function PricingSection({ plans }: PricingSectionProps) {
           return (
             <div
               key={plan.name}
-              className={`relative flex w-full flex-col justify-between rounded-[32px] p-6 transition-all duration-200 sm:w-[calc(50%-10px)] sm:p-7 lg:w-[calc(33.333%-14px)] xl:w-[calc(25%-15px)] ${
+              className={`relative flex w-full flex-col justify-between rounded-hero p-6 transition-all duration-200 sm:w-[calc(50%-10px)] sm:p-7 lg:w-[calc(33.333%-14px)] xl:w-[calc(25%-15px)] ${
                 isPro
                   ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 [&_h3]:!text-[#FFFCF7] [&_p]:!text-white/70 [&_li]:!text-white/85 [&_.font-mono]:!text-[#FFFCF7] [&_.border-y]:!border-white/10'
                   : 'bg-[#FFFCF7] shadow-[0_18px_40px_-24px_rgba(60,30,110,0.45)] hover:-translate-y-1'

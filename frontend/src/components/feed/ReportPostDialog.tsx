@@ -64,7 +64,7 @@ export default function ReportPostDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!sending) onOpenChange(o); }}>
       <DialogContent
         showCloseButton={false}
-        className="ps-shell flex max-h-[90svh] w-[calc(100%-1.25rem)] flex-col gap-0 overflow-hidden rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 sm:max-w-xl sm:p-0 dark:bg-[var(--ps-paper)]"
+        className="ps-shell flex max-h-[90svh] w-[calc(100%-1.25rem)] flex-col gap-0 overflow-hidden rounded-hero border-0 bg-[var(--ps-paper)] p-0 sm:max-w-xl sm:p-0 dark:bg-[var(--ps-paper)]"
       >
         {/* Sarlavha */}
         <div className="relative shrink-0 overflow-hidden bg-[var(--ps-coral)] p-6 pb-5 text-white">
@@ -104,7 +104,7 @@ export default function ReportPostDialog({
                   aria-checked={active}
                   onClick={() => setReason(r.key)}
                   className={cn(
-                    'flex cursor-pointer items-center gap-3 rounded-[20px] p-2.5 pr-3 text-left transition-all',
+                    'flex cursor-pointer items-center gap-3 rounded-tile p-2.5 pr-3 text-left transition-all',
                     active
                       ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                       : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'
@@ -125,7 +125,7 @@ export default function ReportPostDialog({
           </div>
 
           {selected?.key === 'child_safety' && (
-            <p className="mt-4 rounded-[20px] bg-[var(--ps-coral)] p-4 text-[12.5px] font-semibold leading-relaxed text-white">
+            <p className="mt-4 rounded-tile bg-[var(--ps-coral)] p-4 text-[12.5px] font-semibold leading-relaxed text-white">
               Bu turdagi shikoyat bo&apos;yicha post darhol lentadan yashiriladi va moderator tomonidan ustuvor ko&apos;rib chiqiladi.
               Agar bola real xavf ostida bo&apos;lsa, zudlik bilan 102 (politsiya) raqamiga murojaat qiling.
             </p>
@@ -142,7 +142,7 @@ export default function ReportPostDialog({
                 onChange={(e) => setDetails(e.target.value.slice(0, 500))}
                 rows={3}
                 placeholder="Moderatorga nimani bilishi kerakligini yozing…"
-                className="mt-2 w-full resize-none rounded-[20px] bg-[var(--ps-neutral)] p-4 text-[13.5px] text-[var(--text-primary)] outline-none ring-2 ring-transparent transition placeholder:text-[var(--text-faint)] focus:ring-[var(--ps-purple)]"
+                className="mt-2 w-full resize-none rounded-tile bg-[var(--ps-neutral)] p-4 text-[13.5px] text-[var(--text-primary)] outline-none ring-2 ring-transparent transition placeholder:text-[var(--text-faint)] focus:ring-[var(--ps-purple)]"
               />
               <p className="mt-1 text-right text-[11px] text-[var(--text-faint)]">{details.length}/500</p>
             </div>

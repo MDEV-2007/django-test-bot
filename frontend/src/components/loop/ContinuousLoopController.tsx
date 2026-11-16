@@ -387,7 +387,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     <div className="theme-pastel ps-shell fixed inset-0 z-50 flex select-none flex-col overflow-y-auto text-[var(--text-primary)]">
       {/* ── 1. Sarlavha va bosqichlar zanjiri ── */}
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="mx-auto w-full max-w-5xl rounded-[28px] bg-[var(--ps-paper)]/90 p-3 shadow-[0_20px_40px_-28px_rgba(40,20,80,0.6)] backdrop-blur-xl sm:p-4">
+        <div className="mx-auto w-full max-w-5xl rounded-card bg-[var(--ps-paper)]/90 p-3 shadow-[0_20px_40px_-28px_rgba(40,20,80,0.6)] backdrop-blur-xl sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#080808] px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
@@ -502,7 +502,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   </span>
                 </div>
 
-                <section className="ps-card relative overflow-hidden !rounded-[32px] p-5 sm:p-8">
+                <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
                   <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-purple)] opacity-10" />
                   <h2 className="ps-display relative text-[26px] sm:text-[34px]">
                     {stageData?.warmup?.title || topic?.title || 'Oltin qoidalar & BMB qopqonlari'}
@@ -525,7 +525,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                             'Tarixiy shaxslar yoki ilmiy tushunchalarning davrini xato tanlash',
                           ]
                       ).map((trap, idx) => (
-                        <div key={idx} className="flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2 pr-4">
+                        <div key={idx} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2 pr-4">
                           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-coral)] font-[family-name:var(--font-grotesk)] text-[13px] font-bold text-white">
                             {idx + 1}
                           </span>
@@ -572,7 +572,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   />
                 </div>
 
-                <section className="ps-card !rounded-[32px] p-5 sm:p-7">
+                <section className="ps-card !rounded-hero p-5 sm:p-7">
                   <div className="text-[16px] font-bold leading-relaxed sm:text-[18px] [&_p]:m-0" dangerouslySetInnerHTML={{ __html: formatRichText(sprintQuestions[sprintIndex].text) }} />
                 </section>
 
@@ -587,7 +587,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                         type="button"
                         onClick={() => handleSelectSprintOption(opt.id)}
                         disabled={isAnswerChecked}
-                        className={`flex w-full cursor-pointer items-center gap-3 rounded-[22px] p-2.5 pr-4 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99] ${
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-tile p-2.5 pr-4 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99] ${
                           showCorrect
                             ? 'bg-[var(--ps-green)] text-white'
                             : showWrong
@@ -627,7 +627,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 {stageData.cleanup.cards[cleanupIndex] && (
                   <div
                     onClick={handleFlipCard}
-                    className={`relative flex min-h-[240px] cursor-pointer flex-col justify-between overflow-hidden rounded-[32px] p-6 shadow-[0_30px_60px_-34px_rgba(40,20,80,0.7)] transition-colors sm:p-8 ${
+                    className={`relative flex min-h-[240px] cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-6 shadow-[0_30px_60px_-34px_rgba(40,20,80,0.7)] transition-colors sm:p-8 ${
                       isCardFlipped ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-paper)]'
                     }`}
                   >
@@ -646,7 +646,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                           className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[24px] [&_p]:m-0"
                           dangerouslySetInnerHTML={{ __html: formatRichText(stageData.cleanup.cards[cleanupIndex].back) }}
                         />
-                        <div className="flex items-start gap-2 rounded-[18px] bg-white/15 p-3 text-[13px] font-medium leading-relaxed">
+                        <div className="flex items-start gap-2 rounded-tile bg-white/15 p-3 text-[13px] font-medium leading-relaxed">
                           <Lightbulb className="mt-0.5 size-4 shrink-0" />
                           <div
                             className="flex-1 [&_p]:m-0"
@@ -675,7 +675,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
             {/* ── 4-BOSQICH: 1v1 ARENA ── */}
             {currentStage === 'STAGE_4_ARENA' && stageData?.arena && arenaQuestions[arenaIndex] && (
               <motion.div key="stage_4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full space-y-4">
-                <section className="ps-card grid grid-cols-[1fr_auto_1fr] items-center gap-3 !rounded-[32px] p-4 sm:p-5">
+                <section className="ps-card grid grid-cols-[1fr_auto_1fr] items-center gap-3 !rounded-hero p-4 sm:p-5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] text-[13px] font-black text-white">SIZ</span>
                     <div className="min-w-0">
@@ -697,7 +697,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   </div>
                 </section>
 
-                <section className="ps-card !rounded-[32px] p-5 sm:p-7">
+                <section className="ps-card !rounded-hero p-5 sm:p-7">
                   <span className="text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-coral)]">
                     Tezkor duel savoli · {arenaIndex + 1}/{arenaQuestions.length}
                   </span>
@@ -711,7 +711,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                       type="button"
                       onClick={() => handleArenaAnswer(opt.id)}
                       disabled={isArenaSubmitting}
-                      className="group flex cursor-pointer items-center gap-3 rounded-[22px] bg-[var(--ps-paper)] p-2.5 pr-4 text-left text-[14.5px] font-semibold shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60"
+                      className="group flex cursor-pointer items-center gap-3 rounded-tile bg-[var(--ps-paper)] p-2.5 pr-4 text-left text-[14.5px] font-semibold shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60"
                     >
                       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-grotesk)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[#080808]">
                         {LETTERS[oi] || oi + 1}
@@ -775,7 +775,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
               </span>
               <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-muted)]">Aha moment</span>
             </div>
-            <div className="space-y-2.5 rounded-[22px] bg-[var(--ps-neutral)] p-4">
+            <div className="space-y-2.5 rounded-tile bg-[var(--ps-neutral)] p-4">
               <div
                 className="text-[14.5px] font-bold leading-snug [&_p]:m-0"
                 dangerouslySetInnerHTML={{ __html: formatRichText(activeHint.aha_moment) }}

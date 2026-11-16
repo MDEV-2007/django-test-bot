@@ -157,7 +157,7 @@ export default function MagneticLoopCard({
 
   return (
     <>
-      <section className="ps-card relative overflow-hidden !rounded-[36px] p-5 sm:p-8">
+      <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
         <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-purple)] opacity-10" />
         <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-44 rounded-full bg-[var(--ps-orange)] opacity-10" />
 
@@ -260,7 +260,7 @@ export default function MagneticLoopCard({
           </div>
 
           {/* Eco-daraxt vidjeti */}
-          <div className="relative overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white">
+          <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
             <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
             <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-14 w-28 opacity-20" />
             <div className="relative flex items-center gap-3">
@@ -310,7 +310,7 @@ export default function MagneticLoopCard({
             return (
               <div
                 key={step.id}
-                className={`relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-[24px] p-4 transition-transform hover:-translate-y-0.5 ${
+                className={`relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-card p-4 transition-transform hover:-translate-y-0.5 ${
                   step.isCurrent
                     ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                     : step.isDone
@@ -348,7 +348,7 @@ export default function MagneticLoopCard({
         <button
           type="button"
           onClick={() => setControllerOpen(true)}
-          className="group relative mt-5 flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-3 pr-4 text-left text-white transition-transform hover:-translate-y-0.5 active:scale-[0.99] sm:p-4 sm:pr-5"
+          className="group relative mt-5 flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-card bg-[var(--ps-purple)] p-3 pr-4 text-left text-white transition-transform hover:-translate-y-0.5 active:scale-[0.99] sm:p-4 sm:pr-5"
         >
           <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/10" />
           <span className="relative flex min-w-0 items-center gap-3">

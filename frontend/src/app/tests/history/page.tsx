@@ -53,7 +53,7 @@ export default function HistoryPage() {
             </p>
           </div>
           {data && (
-            <div className="flex items-center gap-3 rounded-[28px] bg-[#080808] px-6 py-5 text-[#FFFCF7]">
+            <div className="flex items-center gap-3 rounded-card bg-[#080808] px-6 py-5 text-[#FFFCF7]">
               <History className="size-6 text-[var(--ps-orange)]" />
               <div>
                 <p className="ps-num text-[40px]">{data.results.length}</p>
@@ -65,7 +65,7 @@ export default function HistoryPage() {
 
         {!data && (
           <div className="space-y-3">
-            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px] w-full rounded-[28px] bg-white/40" />)}
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px] w-full rounded-card bg-white/40" />)}
           </div>
         )}
 
@@ -92,7 +92,7 @@ export default function HistoryPage() {
             return (
               <div key={e.id} className="ps-card ps-lift group flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
                 <Link href={`/tests/${e.id}/feedback`} className="flex min-w-0 flex-1 items-center gap-4">
-                  <span className={cn('flex size-16 shrink-0 flex-col items-center justify-center rounded-[20px]', tone)}>
+                  <span className={cn('flex size-16 shrink-0 flex-col items-center justify-center rounded-tile', tone)}>
                     <span className="ps-num text-[22px]">{score !== null ? `${score.toFixed(0)}%` : '—'}</span>
                   </span>
                   <span className="min-w-0 space-y-1.5">

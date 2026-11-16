@@ -549,8 +549,8 @@ export default function TestScreenPage() {
       <div className="theme-pastel min-h-screen w-full">
         <AppShell />
         <main className="page-shell-focus flex-1 space-y-5 p-4 sm:p-6">
-          <Skeleton className="h-20 w-full rounded-[28px] bg-white/40" />
-          <Skeleton className="h-96 w-full rounded-[32px] bg-white/40" />
+          <Skeleton className="h-20 w-full rounded-card bg-white/40" />
+          <Skeleton className="h-96 w-full rounded-hero bg-white/40" />
         </main>
       </div>
     );
@@ -579,7 +579,7 @@ export default function TestScreenPage() {
         )}
 
         {/* ── Yuqori boshqaruv paneli: suzuvchi pill ─────────────────── */}
-        <div className="ps-runner-bar sticky top-2 z-30 rounded-[28px] p-2.5 sm:top-3 sm:p-3">
+        <div className="ps-runner-bar sticky top-2 z-30 rounded-card p-2.5 sm:top-3 sm:p-3">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <button
@@ -733,7 +733,7 @@ export default function TestScreenPage() {
         {/* ── Savol ────────────────────────────────────────────────── */}
         <div className={cn("space-y-6", isStressMode && "lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0")}>
           <div className={cn(isStressMode ? "lg:col-span-8 space-y-6" : "space-y-6")}>
-            <section className="ps-card relative overflow-hidden !rounded-[32px] p-5 sm:p-9">
+            <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-9">
               <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-purple)] opacity-20" />
               <div aria-hidden className="ps-dots pointer-events-none absolute right-8 top-8 hidden size-16 text-[var(--ps-purple)] opacity-30 sm:block" />
 
@@ -780,7 +780,7 @@ export default function TestScreenPage() {
                 />
 
                 {q.image && (
-                  <div className="overflow-hidden rounded-[24px] bg-[var(--ps-neutral)]">
+                  <div className="overflow-hidden rounded-card bg-[var(--ps-neutral)]">
                     <img src={q.image} alt="" className="max-h-72 w-full object-contain" />
                   </div>
                 )}

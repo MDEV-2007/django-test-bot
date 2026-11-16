@@ -121,7 +121,7 @@ export default function Stage5RewardCeremony({
     <div className="relative mx-auto w-full max-w-xl px-1 py-2 text-center">
       {!chestOpened ? (
         /* ── 1. Sandiqni ochish ── */
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
           <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-orange)] opacity-20" />
           <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-[var(--ps-purple)] opacity-10" />
           <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-green)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-white">
@@ -167,7 +167,7 @@ export default function Stage5RewardCeremony({
           </div>
 
           {/* Daraxt */}
-          <section className="relative overflow-hidden rounded-[28px] bg-[var(--ps-green)] p-5 text-white">
+          <section className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
             <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
             <div className="relative flex items-center gap-3.5">
               <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
@@ -211,7 +211,7 @@ export default function Stage5RewardCeremony({
             {rewards.map((r) => {
               const Icon = r.icon;
               return (
-                <div key={r.label} className="rounded-[22px] bg-[var(--ps-paper)] p-3 text-center shadow-sm">
+                <div key={r.label} className="rounded-tile bg-[var(--ps-paper)] p-3 text-center shadow-sm">
                   <span className={`mx-auto inline-flex size-9 items-center justify-center rounded-full ${r.tone}`}>
                     <Icon className="size-4" />
                   </span>
@@ -223,7 +223,7 @@ export default function Stage5RewardCeremony({
           </div>
 
           {/* Lentaga ulashish */}
-          <section className="flex flex-col items-start justify-between gap-3 rounded-[24px] bg-[var(--ps-paper)] p-4 shadow-sm sm:flex-row sm:items-center">
+          <section className="flex flex-col items-start justify-between gap-3 rounded-card bg-[var(--ps-paper)] p-4 shadow-sm sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
                 <Share2 className="size-4" />
@@ -247,7 +247,7 @@ export default function Stage5RewardCeremony({
 
           {/* Keyingi raund avtopiloti */}
           {nextRound && (
-            <section className="ps-card space-y-3 !rounded-[28px] p-4 sm:p-5">
+            <section className="ps-card space-y-3 !rounded-card p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-black uppercase ${nextRound.tone}`}>
                   <Flame className="size-3.5 fill-current" /> {nextRound.chip}
@@ -277,7 +277,7 @@ export default function Stage5RewardCeremony({
           )}
 
           {cycleNumber >= 3 && (
-            <section className="relative space-y-3 overflow-hidden rounded-[28px] bg-[var(--ps-purple)] p-4 text-white sm:p-5">
+            <section className="relative space-y-3 overflow-hidden rounded-card bg-[var(--ps-purple)] p-4 text-white sm:p-5">
               <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-white/15" />
               <div className="relative flex items-center gap-3">
                 <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
@@ -288,7 +288,7 @@ export default function Stage5RewardCeremony({
                   <p className="mt-0.5 text-[12.5px] text-white/80">Bugungi 60 daqiqalik marafonning 3 ta raundini to&apos;liq yopdingiz.</p>
                 </div>
               </div>
-              <div className="relative flex items-center gap-3 rounded-[20px] bg-white/15 p-3">
+              <div className="relative flex items-center gap-3 rounded-tile bg-white/15 p-3">
                 <ShieldAlert className="size-5 shrink-0" />
                 <p className="text-[12.5px]"><b className="block">Kunlik boss sinovi ochildi!</b> 15 daqiqalik mini-BMB stress sinovi orqali super-reyting oling.</p>
               </div>

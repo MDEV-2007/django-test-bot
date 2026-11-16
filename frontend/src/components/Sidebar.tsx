@@ -90,8 +90,8 @@ export default function Sidebar({
         <div className="flex items-center justify-between gap-2 px-1.5">
           <Link href="/dashboard" onClick={onMobileClose} className="ps-sb-brand group flex min-w-0 flex-1 items-center gap-3">
             <span className="relative shrink-0">
-              <span className="ps-sb-logo relative flex size-11 items-center justify-center overflow-hidden rounded-[14px] border border-border bg-background shadow-2xs transition-transform group-hover:scale-105">
-                <BrandMark size={44} rounded="rounded-[14px]" />
+              <span className="ps-sb-logo relative flex size-11 items-center justify-center overflow-hidden rounded-tile border border-border bg-background shadow-2xs transition-transform group-hover:scale-105">
+                <BrandMark size={44} rounded="rounded-tile" />
               </span>
               <span className="ps-sb-pro absolute -bottom-1.5 -right-2 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold leading-none text-white uppercase">
                 PRO

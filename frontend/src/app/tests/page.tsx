@@ -1120,7 +1120,7 @@ export default function TestsPage() {
                 );
               })}
               {!data &&
-                Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-60 w-full rounded-[28px] bg-white/40" />)}
+                Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-60 w-full rounded-card bg-white/40" />)}
             </div>
 
             <PromoBand
@@ -1177,7 +1177,7 @@ export default function TestsPage() {
               const tone = TONE[TONE_CYCLE[idx % TONE_CYCLE.length]];
               return (
                 <InViewItem>
-                  <section className="ps-card ps-ink relative overflow-hidden !border-0 !rounded-[32px] p-6 sm:p-8">
+                  <section className="ps-card ps-ink relative overflow-hidden !border-0 !rounded-hero p-6 sm:p-8">
                     <div aria-hidden className={cn('absolute -right-16 -top-16 size-64 rounded-full opacity-90', tone.bg)} />
                     <div aria-hidden className="ps-stripes absolute -bottom-10 right-1/3 size-32 rounded-full text-white/15" />
                     <div className="relative flex flex-wrap items-end justify-between gap-6">
@@ -1272,7 +1272,7 @@ export default function TestsPage() {
 
             {!data && !errorMessage && (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-[28px] bg-white/40" />)}
+                {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-card bg-white/40" />)}
               </div>
             )}
 

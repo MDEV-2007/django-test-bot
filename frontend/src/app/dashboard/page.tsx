@@ -113,10 +113,10 @@ function DashboardSkeleton() {
           <Skeleton className="mx-auto aspect-square w-full max-w-[380px] rounded-full bg-white/40" />
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-12">
-          <Skeleton className="col-span-2 h-48 rounded-[28px] bg-white/40 lg:col-span-4" />
-          <Skeleton className="h-48 rounded-[28px] bg-white/40 lg:col-span-3" />
-          <Skeleton className="h-48 rounded-[28px] bg-white/40 lg:col-span-3" />
-          <Skeleton className="col-span-2 h-48 rounded-[28px] bg-white/40 lg:col-span-2" />
+          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-4" />
+          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
+          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
+          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-2" />
         </div>
       </div>
     </div>

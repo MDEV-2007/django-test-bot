@@ -83,13 +83,13 @@ function RegisterPageInner() {
     >
       <div className="space-y-5">
         {partner && (
-          <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--ps-paper)] p-3.5 text-[13px] leading-snug text-[var(--text-primary)]">
+          <div className="flex items-start gap-2.5 rounded-tile bg-[var(--ps-paper)] p-3.5 text-[13px] leading-snug text-[var(--text-primary)]">
             <Users className="mt-0.5 size-4 shrink-0" />
             <span><strong>Hamkor havolasi:</strong> {partner.disclosure}</span>
           </div>
         )}
         {refCode && !isPartnerCode && (
-          <div className="flex items-start gap-2.5 rounded-[20px] bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[#080808]">
+          <div className="flex items-start gap-2.5 rounded-tile bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[#080808]">
             <Gift className="mt-0.5 size-4 shrink-0" />
             <span>
               <strong>Taklif bonusi:</strong> birinchi testingizni tugatganingizda sizga va do&apos;stingizga{' '}
@@ -99,7 +99,7 @@ function RegisterPageInner() {
         )}
 
         {error && (
-          <div className="flex items-center gap-2.5 rounded-[18px] bg-[var(--ps-coral)] p-3.5 text-[13px] font-semibold text-white">
+          <div className="flex items-center gap-2.5 rounded-tile bg-[var(--ps-coral)] p-3.5 text-[13px] font-semibold text-white">
             <AlertCircle className="size-4 shrink-0" />
             <span>{error}</span>
           </div>

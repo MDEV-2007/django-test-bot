@@ -129,7 +129,7 @@ export default function SprintGuideModal({ open, onOpenChange }: SprintGuideModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="ps-shell max-h-[92vh] w-[calc(100%-1rem)] max-w-xl gap-0 overflow-y-auto rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:p-0 dark:bg-[var(--ps-paper)]"
+        className="ps-shell max-h-[92vh] w-[calc(100%-1rem)] max-w-xl gap-0 overflow-y-auto rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:p-0 dark:bg-[var(--ps-paper)]"
       >
         {/* Sarlavha — rangli lenta */}
         <div className="relative overflow-hidden bg-[var(--ps-purple)] px-6 pb-6 pt-6 text-white sm:px-8">
@@ -191,7 +191,7 @@ export default function SprintGuideModal({ open, onOpenChange }: SprintGuideModa
               {CONTENT[activeTab].map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="flex gap-3.5 rounded-[24px] bg-[var(--ps-neutral)] p-4">
+                  <div key={item.title} className="flex gap-3.5 rounded-card bg-[var(--ps-neutral)] p-4">
                     <span className={cn('relative inline-flex size-11 shrink-0 items-center justify-center rounded-full', item.tone)}>
                       <Icon className="size-5" />
                       <span className="absolute -right-1 -top-1 inline-flex size-5 items-center justify-center rounded-full bg-[var(--ps-paper)] text-[10px] font-black text-[var(--text-primary)]">

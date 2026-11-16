@@ -46,7 +46,7 @@ export default function LossAversionExitModal({
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           role="dialog"
           aria-label="Chiqishni tasdiqlash"
-          className="relative w-full max-w-md overflow-hidden rounded-[32px] bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)]"
+          className="relative w-full max-w-md overflow-hidden rounded-hero bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)]"
         >
           <div className="relative overflow-hidden bg-[var(--ps-coral)] px-6 pb-6 pt-6 text-white">
             <span aria-hidden className="absolute -right-10 -top-12 size-40 rounded-full bg-white/15" />
@@ -61,7 +61,7 @@ export default function LossAversionExitModal({
             {losses.map((l, i) => {
               const Icon = l.icon;
               return (
-                <div key={i} className="flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2 pr-4">
+                <div key={i} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2 pr-4">
                   <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full ${l.tone}`}>
                     <Icon className="size-4" />
                   </span>

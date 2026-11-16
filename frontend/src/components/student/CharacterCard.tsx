@@ -26,7 +26,7 @@ export default function CharacterCard({
   const initial = name.trim().charAt(0).toUpperCase();
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-[var(--ps-purple)]">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-[var(--ps-purple)]">
       {imageUrl ? (
         /* Ataylab `next/image` EMAS, oddiy `<img>`: `avatar_url` — admin kiritadigan
            ixtiyoriy tashqi manzil, `next/image` esa har bir hostni ruxsat ro'yxatida talab qiladi. */

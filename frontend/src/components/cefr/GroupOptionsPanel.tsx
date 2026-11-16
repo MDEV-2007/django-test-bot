@@ -47,7 +47,7 @@ export default function GroupOptionsPanel({
         return (
           <div
             key={group.id}
-            className="overflow-hidden rounded-[32px] bg-[var(--ps-paper,var(--surface-card))] shadow-[var(--ds-panel-shadow)] transition-all"
+            className="overflow-hidden rounded-hero bg-[var(--ps-paper,var(--surface-card))] shadow-[var(--ds-panel-shadow)] transition-all"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[var(--ps-purple,#7659C7)] p-5 text-white sm:p-6">
@@ -107,7 +107,7 @@ export default function GroupOptionsPanel({
                     <div
                       key={option.id}
                       className={cn(
-                        'group flex items-start gap-3 rounded-[20px] p-3 transition-all',
+                        'group flex items-start gap-3 rounded-tile p-3 transition-all',
                         isUsed
                           ? 'bg-[var(--ps-neutral,var(--surface-input))] opacity-75'
                           : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5'

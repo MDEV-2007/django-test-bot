@@ -195,7 +195,7 @@ export default function BuddyStreakModal({
   );
 
   const person = (p?: { name?: string; avatar_url?: string; is_active_today?: boolean } | null, fallback = 'U') => (
-    <div className="flex min-w-0 flex-col items-center rounded-[24px] bg-[var(--ps-neutral)] p-4 text-center">
+    <div className="flex min-w-0 flex-col items-center rounded-card bg-[var(--ps-neutral)] p-4 text-center">
       <Avatar className={cn('size-14 ring-4', p?.is_active_today ? 'ring-[var(--ps-green)]/40' : 'ring-[var(--ps-orange)]/40')}>
         <AvatarImage src={p?.avatar_url} />
         <AvatarFallback className="font-bold">{p?.name?.[0] || fallback}</AvatarFallback>
@@ -215,7 +215,7 @@ export default function BuddyStreakModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="ps-shell max-h-[94svh] w-[calc(100%-1rem)] max-w-[460px] gap-0 overflow-y-auto rounded-[32px] border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:p-0"
+        className="ps-shell max-h-[94svh] w-[calc(100%-1rem)] max-w-[460px] gap-0 overflow-y-auto rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:p-0"
       >
         {/* Sarlavha lentasi */}
         <DialogHeader className="relative overflow-hidden bg-[var(--ps-orange)] px-6 pb-6 pt-6 text-left text-[#080808]">
@@ -250,7 +250,7 @@ export default function BuddyStreakModal({
           ) : buddyData?.status === 'active' && buddyData.partner ? (
             <>
               {/* Umumiy zanjir */}
-              <div className="relative overflow-hidden rounded-[24px] bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <div className="relative overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
                 <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-orange)] opacity-70" />
                 <div className="relative flex items-end justify-between gap-3">
                   <div>
@@ -276,7 +276,7 @@ export default function BuddyStreakModal({
               </div>
 
               {!buddyData.partner?.is_active_today ? (
-                <div className="rounded-[24px] bg-[var(--ps-neutral)] p-4">
+                <div className="rounded-card bg-[var(--ps-neutral)] p-4">
                   <p className="flex items-start gap-2.5 text-[13px] font-medium leading-snug text-[var(--text-secondary)]">
                     <AlertCircle className="mt-0.5 size-4 shrink-0 text-[var(--ps-coral)]" />
                     Do&apos;stingiz bugun hali test ishlamadi. Soat 24:00 gacha kirmasa, olovingiz so&apos;nadi.
@@ -292,7 +292,7 @@ export default function BuddyStreakModal({
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3 rounded-[24px] bg-[var(--ps-green)] p-4 text-[13px] font-semibold text-white">
+                <div className="flex items-center gap-3 rounded-card bg-[var(--ps-green)] p-4 text-[13px] font-semibold text-white">
                   <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
                     <ShieldCheck className="size-5 text-[var(--ps-green)]" />
                   </span>
@@ -307,7 +307,7 @@ export default function BuddyStreakModal({
                 {benefits.map((b, i) => {
                   const Icon = b.icon;
                   return (
-                    <div key={i} className="flex items-center gap-3 rounded-[20px] bg-[var(--ps-neutral)] p-2 pr-4">
+                    <div key={i} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2 pr-4">
                       <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full', b.tone)}>
                         <Icon className="size-4" />
                       </span>
@@ -319,7 +319,7 @@ export default function BuddyStreakModal({
 
               {/* Taklif kodi */}
               {buddyData?.invite_code ? (
-                <div className="relative overflow-hidden rounded-[24px] bg-[var(--ps-purple)] p-5 text-center text-white">
+                <div className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-center text-white">
                   <span aria-hidden className="absolute -left-8 -top-8 size-24 rounded-full bg-white/15" />
                   <p className="relative text-[11px] font-black uppercase tracking-wider opacity-75">Sizning taklif kodingiz</p>
                   <button

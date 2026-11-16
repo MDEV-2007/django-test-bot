@@ -212,7 +212,7 @@ export default function SmartB2BSuggestionCard() {
 
   return (
     <>
-      <div ref={cardRef} className="relative isolate overflow-hidden rounded-[28px] bg-[#FFFCF7] p-5 text-[#080808] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#1C1726] dark:text-[#F6F1EA]">
+      <div ref={cardRef} className="relative isolate overflow-hidden rounded-card bg-[#FFFCF7] p-5 text-[#080808] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#1C1726] dark:text-[#F6F1EA]">
         {/* Dekor: apelsin burchak + punktir halqa */}
         <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-32 rounded-full bg-[#FFB82E] opacity-90" />
         <span aria-hidden className="absolute -right-2 -top-2 -z-10 size-16 rounded-full border-2 border-dashed border-[#FFFCF7]/80" />
@@ -224,7 +224,7 @@ export default function SmartB2BSuggestionCard() {
 
         {/* AI tavsiyasi — faqat haqiqiy test natijasi bo'lsa */}
         {diagnosis && (
-          <div className="mt-4 space-y-1.5 rounded-[20px] bg-[#F7F4EF] p-3.5 dark:bg-white/8">
+          <div className="mt-4 space-y-1.5 rounded-tile bg-[#F7F4EF] p-3.5 dark:bg-white/8">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A5A00] dark:text-[#FFB82E]">
               <Sparkles className="size-3.5" />
               <span>{t('AI tavsiyasi: zaif mavzu')}</span>
@@ -239,9 +239,9 @@ export default function SmartB2BSuggestionCard() {
 
         {/* O'quv markaz */}
         <div className="mt-4 flex items-start gap-3.5">
-          <Avatar className="size-14 shrink-0 rounded-[18px] ring-2 ring-[#FFB82E] ring-offset-2 ring-offset-[#FFFCF7] dark:ring-offset-[#1C1726]">
+          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[#FFB82E] ring-offset-2 ring-offset-[#FFFCF7] dark:ring-offset-[#1C1726]">
             <AvatarImage src={campaign.logo} alt={campaign.center_name} className="object-cover" />
-            <AvatarFallback className="rounded-[18px] bg-[#FFB82E] font-bold text-[#080808]">
+            <AvatarFallback className="rounded-tile bg-[#FFB82E] font-bold text-[#080808]">
               {campaign.center_name.slice(0, 2)}
             </AvatarFallback>
           </Avatar>
@@ -266,7 +266,7 @@ export default function SmartB2BSuggestionCard() {
         <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#5E5868] dark:text-white/70">{campaign.title}</p>
 
         {isDone ? (
-          <div className="mt-4 flex items-start gap-2 rounded-[20px] bg-[#4C806B] px-4 py-3 text-[13px] font-bold text-white">
+          <div className="mt-4 flex items-start gap-2 rounded-tile bg-[#4C806B] px-4 py-3 text-[13px] font-bold text-white">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
             <span>
               {submitState === 'submitted'
@@ -373,7 +373,7 @@ export default function SmartB2BSuggestionCard() {
               />
               <span>{t("Men 18 yoshdan kattaman yoki ota-onam (vasiyim) roziligi bor.")}</span>
             </label>
-            <p className="rounded-[18px] bg-[var(--ps-neutral)] p-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            <p className="rounded-tile bg-[var(--ps-neutral)] p-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
               {t("Tasdiqlash orqali o'quv markaz mutaxassisi siz bilan bog'lanib, bepul dars vaqtini belgilashiga rozilik bildirasiz.")}
             </p>
 

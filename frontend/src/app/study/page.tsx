@@ -787,7 +787,7 @@ export default function StudyRoomPage() {
                       soundFX.click();
                     }}
                     className={cn(
-                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-[24px] p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
+                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-card p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
                       tab.tone,
                       active && 'ps-mode-active',
                     )}
@@ -903,7 +903,7 @@ export default function StudyRoomPage() {
                     <Link
                       key={game.title}
                       href={game.href}
-                      className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-[28px] p-5 transition-transform hover:-translate-y-1 sm:p-6', game.tone)}
+                      className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1 sm:p-6', game.tone)}
                     >
                       <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
                       <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-black/15">
@@ -1046,7 +1046,7 @@ export default function StudyRoomPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* ASOSIY STUDY SESSION KARTASI (Col 8) */}
               <div className="lg:col-span-8 space-y-6">
-                <Card className="ps-card !border-0 !rounded-[32px] p-6 sm:p-8">
+                <Card className="ps-card !border-0 !rounded-hero p-6 sm:p-8">
                   {/* Header: Fan & Mavzu */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                     <div className="space-y-1">

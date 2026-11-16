@@ -108,8 +108,8 @@ export default function LandingNav() {
 
       {/* iOS Inset Grouped Sheet Dropdown for Mobile */}
       {open && (
-        <div className="mx-auto mt-2 max-w-7xl animate-scaleIn rounded-[28px] bg-[#FFFCF7] p-3 shadow-[0_30px_60px_-24px_rgba(60,30,110,0.6)] lg:hidden">
-          <div className="divide-y divide-black/[0.06] rounded-[22px] bg-[#F7F4EF] px-4">
+        <div className="mx-auto mt-2 max-w-7xl animate-scaleIn rounded-card bg-[#FFFCF7] p-3 shadow-[0_30px_60px_-24px_rgba(60,30,110,0.6)] lg:hidden">
+          <div className="divide-y divide-black/[0.06] rounded-tile bg-[#F7F4EF] px-4">
             {LINKS.map((l) => (
               <a
                 key={l.href}

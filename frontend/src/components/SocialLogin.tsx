@@ -112,7 +112,7 @@ export default function SocialLogin({ refCode, onSuccess }: { refCode?: string; 
   return (
     <div className="space-y-2.5">
       {error && (
-        <div className="flex items-center gap-2 rounded-[16px] bg-[var(--ps-coral,#F0523D)] p-3 text-xs font-semibold text-white">
+        <div className="flex items-center gap-2 rounded-tile bg-[var(--ps-coral,#F0523D)] p-3 text-xs font-semibold text-white">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

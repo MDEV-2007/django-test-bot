@@ -109,7 +109,7 @@ export default function ShopPage() {
         <div className="mx-auto max-w-6xl space-y-6">
           {/* 1. Hero + balans */}
           <section className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
-            <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-8">
+            <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
               <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
               <span aria-hidden className="ps-dots pointer-events-none absolute bottom-5 right-6 hidden h-16 w-28 opacity-30 xl:block" />
               <span className="ps-chip relative">
@@ -134,7 +134,7 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
               <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-orange)] opacity-90" />
               <span aria-hidden className="absolute -bottom-10 -left-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-70" />
               <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
@@ -151,13 +151,13 @@ export default function ShopPage() {
 
           {!data && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-[28px]" />)}
+              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-card" />)}
             </div>
           )}
 
           {/* 2. Tanga yetmasa — yo'l-yo'riq */}
           {nothingAffordable && (
-            <section className="relative flex flex-col gap-4 overflow-hidden rounded-[28px] bg-[var(--ps-orange)] p-5 text-[#080808] sm:flex-row sm:items-center sm:justify-between">
+            <section className="relative flex flex-col gap-4 overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] sm:flex-row sm:items-center sm:justify-between">
               <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/25" />
               <div className="relative flex items-start gap-3">
                 <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
@@ -215,7 +215,7 @@ export default function ShopPage() {
               const Icon = isPremiumUnlock ? Crown : categoryIcon(activeTab || item.category_display || item.category);
               return (
                 <Reveal key={item.id} index={itemIdx} className="h-full">
-                  <div className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] transition-transform duration-300 hover:-translate-y-1">
+                  <div className="group flex h-full flex-col overflow-hidden rounded-card bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] transition-transform duration-300 hover:-translate-y-1">
                     {/* Sahna */}
                     <div className={cn('relative flex h-36 items-center justify-center overflow-hidden', r.stage)}>
                       <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
@@ -308,7 +308,7 @@ export default function ShopPage() {
           </div>
 
           {data && items.length === 0 && (
-            <div className="flex flex-col items-center gap-3 rounded-[28px] bg-[var(--ps-paper)] p-10 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-paper)] p-10 text-center">
               <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-muted)]">
                 <PackageOpen className="size-6" />
               </span>

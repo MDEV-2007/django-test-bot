@@ -494,7 +494,7 @@ export default function MockLobbyPage() {
               ========================================================= */}
           <div className="lg:col-span-7 xl:col-span-7 space-y-6">
             <Reveal>
-              <div className="relative overflow-hidden ps-card !rounded-[32px] p-6 sm:p-9">
+              <div className="relative overflow-hidden ps-card !rounded-hero p-6 sm:p-9">
                 {/* Decorative background ambient glows */}
                 <div className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-[var(--ps-orange)] opacity-30" />
                 <div className="pointer-events-none absolute -left-16 -bottom-16 size-40 rounded-tr-full bg-[var(--ps-purple)] opacity-20" />
@@ -716,7 +716,7 @@ export default function MockLobbyPage() {
                     </div>
                   ) : isLiveNow || data.has_active_attempt ? (
                     data.is_premium && !data.is_unlocked && !data.has_active_attempt ? (
-                      <div className="rounded-[26px] border border-amber-500/40 bg-amber-500/10 p-5 sm:p-6 space-y-4">
+                      <div className="rounded-card border border-amber-500/40 bg-amber-500/10 p-5 sm:p-6 space-y-4">
                         <div className="flex items-center justify-between">
                           <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                             Imtihon boshlangan — Kirish uchun to&apos;lov talab qilinadi
@@ -734,7 +734,7 @@ export default function MockLobbyPage() {
                         )}
                       </div>
                     ) : (
-                    <div className="rounded-[26px] bg-[var(--ps-green)] text-white p-5 sm:p-6 space-y-4">
+                    <div className="rounded-card bg-[var(--ps-green)] text-white p-5 sm:p-6 space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="relative flex size-3">
@@ -1057,7 +1057,7 @@ export default function MockLobbyPage() {
 
             {/* Telegram Info Card */}
             <Reveal delay={0.2}>
-              <div className="rounded-[26px] bg-[var(--ps-blue)] text-[#080808] p-5 space-y-2.5">
+              <div className="rounded-card bg-[var(--ps-blue)] text-[#080808] p-5 space-y-2.5">
                 <div className="flex items-center gap-2 text-sky-400 font-bold text-xs sm:text-sm">
                   <Send className="size-4" /> Telegram Bot xabarnomasi
                 </div>

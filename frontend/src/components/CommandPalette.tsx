@@ -89,7 +89,7 @@ export default function CommandPalette() {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Sahifa qidirish"
-        className="animate-scaleIn w-full max-w-xl overflow-hidden rounded-[32px] bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)]"
+        className="animate-scaleIn w-full max-w-xl overflow-hidden rounded-hero bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)]"
       >
         {/* Qidiruv maydoni */}
         <div className="p-3 pb-2">
@@ -112,7 +112,7 @@ export default function CommandPalette() {
         {/* Natijalar */}
         <div className="max-h-[min(420px,60svh)] space-y-1 overflow-y-auto px-3 pb-3">
           {filtered.length === 0 && (
-            <div className="flex flex-col items-center gap-2 rounded-[22px] bg-[var(--ps-neutral)] px-4 py-8 text-center">
+            <div className="flex flex-col items-center gap-2 rounded-tile bg-[var(--ps-neutral)] px-4 py-8 text-center">
               <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--ps-paper)] text-[var(--text-muted)]">
                 <Search className="size-5" />
               </span>
@@ -128,7 +128,7 @@ export default function CommandPalette() {
                 key={item.href}
                 onClick={() => go(item)}
                 onMouseEnter={() => setActive(i)}
-                className={`flex w-full cursor-pointer items-center gap-3 rounded-[22px] p-2 pr-3 text-left transition-colors ${
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-tile p-2 pr-3 text-left transition-colors ${
                   isActive
                     ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
                     : 'text-[var(--text-primary)] hover:bg-[var(--ps-neutral)]'

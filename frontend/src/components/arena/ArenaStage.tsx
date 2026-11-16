@@ -13,8 +13,8 @@ export default function ArenaStage({
 }) {
   return (
     <div className="ps-shell relative mx-auto w-full max-w-2xl px-3 py-10 sm:px-8 sm:py-14">
-      <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-6 top-16 -rotate-[5deg] rounded-[40px] bg-[var(--ps-orange)] shadow-[0_30px_60px_-30px_rgba(120,70,0,0.45)] sm:inset-x-10" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-4 bottom-10 top-10 rotate-[3.5deg] rounded-[40px] bg-[var(--ps-purple)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:inset-x-6">
+      <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-6 top-16 -rotate-[5deg] rounded-hero bg-[var(--ps-orange)] shadow-[0_30px_60px_-30px_rgba(120,70,0,0.45)] sm:inset-x-10" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-4 bottom-10 top-10 rotate-[3.5deg] rounded-hero bg-[var(--ps-purple)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:inset-x-6">
         <span className="ps-dots absolute right-6 top-6 h-20 w-28 opacity-30" />
       </div>
       <span aria-hidden className="ps-float pointer-events-none absolute -left-1 top-24 z-20 size-14 rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-green)] sm:-left-3 sm:size-16" />
@@ -25,7 +25,7 @@ export default function ArenaStage({
 
       <div
         className={cn(
-          'relative z-10 flex min-h-[600px] w-full select-none flex-col overflow-hidden rounded-[36px] bg-[var(--ps-paper)] p-5 shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] sm:p-7',
+          'relative z-10 flex min-h-[600px] w-full select-none flex-col overflow-hidden rounded-hero bg-[var(--ps-paper)] p-5 shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] sm:p-7',
           className
         )}
       >
