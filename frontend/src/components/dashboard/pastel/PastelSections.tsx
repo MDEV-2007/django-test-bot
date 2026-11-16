@@ -13,6 +13,8 @@ import {
   CircleCheck,
   Clock,
   Flame,
+  Gift,
+  GraduationCap,
   History,
   Snowflake,
   Target,
@@ -92,22 +94,21 @@ export function PastelHero({
   greeting,
   firstName,
   level,
-  rank,
   isPremium,
   heroLine,
   isNewUser,
-  streak,
+  dtmScore,
   solvedToday,
   elo,
 }: {
   greeting: string;
   firstName: string;
   level: number;
-  rank?: number;
   isPremium: boolean;
   heroLine: string;
   isNewUser: boolean;
-  streak: number;
+  /** Taxminiy DTM bali; hali hisoblanmagan bo'lsa chip ko'rsatilmaydi. */
+  dtmScore?: number | null;
   solvedToday: number;
   elo: number;
 }) {
@@ -124,7 +125,6 @@ export function PastelHero({
           <span className="ps-chip">
             <span className="size-2 rounded-full bg-[var(--ps-orange)]" /> {level}-daraja
           </span>
-          {rank ? <span className="ps-chip">Reytingda #{fmt(rank)}</span> : null}
           {isPremium && <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">Premium</span>}
         </motion.div>
 
@@ -238,11 +238,13 @@ export function PastelHero({
         </div>
 
         {/* Suzuvchi chiplar — real ko'rsatkichlar */}
-        <div className="ps-float absolute -left-2 top-[46%] sm:-left-8">
-          <span className="ps-chip text-[13px]">
-            <Flame className="size-4 text-[var(--ps-coral)]" /> {streak} kunlik seriya
-          </span>
-        </div>
+        {dtmScore != null && (
+          <div className="ps-float absolute -left-2 top-[46%] sm:-left-8">
+            <Link href="/leaderboard?tab=otm_simulator" className="ps-chip text-[13px]" title="Javoblaringiz asosida taxmin">
+              <GraduationCap className="size-4 text-[var(--ps-coral)]" /> DTM ~{dtmScore.toFixed(1)} ball
+            </Link>
+          </div>
+        )}
         <div className="ps-float-slow absolute -right-1 top-[18%] sm:-right-6">
           <span className="ps-chip !bg-[#080808] !text-[#FFFCF7] text-[13px]">
             <Zap className="size-4 text-[var(--ps-orange)]" /> {solvedToday} ta savol bugun
@@ -955,7 +957,27 @@ export function ActivityCard({
   );
 }
 
-/* ── 7. Yakuniy CTA — kunlik sandiq ──────────────────────────────────── */
+/* ── 7. Kunlik sandiq ────────────────────────────────────────────────── */
+
+/** Ixcham lenta: faqat sandiq ochishga tayyor bo'lganda ko'rsatiladi. */
+export function ChestReadyBanner({ onOpenChest }: { onOpenChest: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpenChest}
+      className="ps-card ps-purple ps-arrow-host flex w-full cursor-pointer items-center gap-3 !border-0 p-4 text-left sm:p-5"
+    >
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink)]">
+        <Gift className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-bold">Kunlik sandiq tayyor!</span>
+        <span className="block truncate text-xs text-white/75">Tanga va XP mukofotingizni oling.</span>
+      </span>
+      <span className="ps-btn-arrow !m-0 shrink-0 !bg-white"><ArrowUpRight className="size-4" /></span>
+    </button>
+  );
+}
 
 export function ChestFinale({
   canClaim,

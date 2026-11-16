@@ -18,6 +18,9 @@ interface StreakModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: Profile | null;
+  /** Berilsa "Ulash" Do'stlik Zanjiri modalini shu yerning o'zida ochadi; aks holda
+   *  dashboard'ga (?open_buddy=1) yo'naltiradi. */
+  onOpenBuddy?: () => void;
 }
 
 const WEEKDAYS = [
@@ -30,7 +33,7 @@ const WEEKDAYS = [
   { key: 'sun', label: 'Ya' },
 ];
 
-export default function StreakModal({ open, onOpenChange, user }: StreakModalProps) {
+export default function StreakModal({ open, onOpenChange, user, onOpenBuddy }: StreakModalProps) {
   if (!user) return null;
 
   const streak = user.streak || 0;
@@ -142,13 +145,23 @@ export default function StreakModal({ open, onOpenChange, user }: StreakModalPro
               </p>
             </div>
           </div>
-          <Link
-            href="/dashboard"
-            onClick={() => onOpenChange(false)}
-            className="ios-spring shrink-0 inline-flex items-center gap-1.5 rounded-full bg-amber-500 hover:bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs"
-          >
-            <span>Ulash</span>
-          </Link>
+          {onOpenBuddy ? (
+            <button
+              type="button"
+              onClick={onOpenBuddy}
+              className="ios-spring shrink-0 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-500 hover:bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs"
+            >
+              Ulash
+            </button>
+          ) : (
+            <Link
+              href="/dashboard?open_buddy=1"
+              onClick={() => onOpenChange(false)}
+              className="ios-spring shrink-0 inline-flex items-center gap-1.5 rounded-full bg-amber-500 hover:bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs"
+            >
+              Ulash
+            </Link>
+          )}
         </div>
 
         {/* CTA Button */}

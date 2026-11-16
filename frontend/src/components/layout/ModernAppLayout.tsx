@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
+import BuddyStreakModal from '@/components/gamification/BuddyStreakModal';
 import ModernTopbar from './ModernTopbar';
 import MobileTabBar from '@/components/MobileTabBar';
 import StreakModal from '@/components/student/StreakModal';
@@ -17,6 +18,9 @@ interface ModernAppLayoutProps {
   onLogout?: () => void;
   /** "pastel" — editorial pastel tema (hozircha faqat Dashboard). */
   variant?: 'default' | 'pastel';
+  /** Do'stlik Zanjiri modalini ochish so'rovi (taklif havolasi yoki ?open_buddy=1).
+   *  `code` berilsa "Bog'lanish" maydoniga oldindan yoziladi. */
+  buddyRequest?: { code?: string } | null;
 }
 
 export default function ModernAppLayout({
@@ -26,9 +30,15 @@ export default function ModernAppLayout({
   onNotificationsClick,
   onLogout,
   variant = 'default',
+  buddyRequest,
 }: ModernAppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
+  const [buddyModalOpen, setBuddyModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (buddyRequest) setBuddyModalOpen(true);
+  }, [buddyRequest]);
   const { logout } = useAuthStore();
   const handleLogout = onLogout || logout;
 
@@ -86,8 +96,19 @@ export default function ModernAppLayout({
           open={streakModalOpen}
           onOpenChange={setStreakModalOpen}
           user={user}
+          onOpenBuddy={() => {
+            setStreakModalOpen(false);
+            setBuddyModalOpen(true);
+          }}
         />
       )}
+
+      {/* Do'stlik Zanjiri — streak modalidan ochiladi */}
+      <BuddyStreakModal
+        open={buddyModalOpen}
+        onOpenChange={setBuddyModalOpen}
+        initialJoinCode={buddyRequest?.code}
+      />
     </div>
   );
 }
