@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import {
   Flame,
-  Users,
   Copy,
   Check,
   Send,
@@ -30,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { soundFX } from '@/lib/soundFX';
 import { openTelegramLink } from '@/lib/telegram';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 type BuddyState = {
   has_buddy: boolean;
@@ -229,8 +229,10 @@ export default function BuddyStreakModal({
           >
             <X className="size-4" />
           </button>
-          <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[#FFFCF7]">
-            <Users className="size-6 text-[var(--ps-coral)]" />
+          {/* Ikki Ildizbek yonma-yon — birga o'qiyotgan do'stlar */}
+          <span className="relative flex items-end">
+            <Ildizbek mood="happy" size={64} />
+            <Ildizbek mood="reading" size={64} className="-ml-3" />
           </span>
           <DialogTitle className="ps-display relative mt-3 text-[28px] text-[#080808] sm:text-[32px]">
             Do&apos;stlik zanjiri

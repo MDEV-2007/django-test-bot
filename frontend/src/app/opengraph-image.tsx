@@ -1,4 +1,6 @@
 import { ImageResponse } from 'next/og';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 export const runtime = 'nodejs';
 
@@ -9,7 +11,18 @@ export const size = {
 };
 export const contentType = 'image/png';
 
+/* Ildizbek maskoti (PNG — Satori WebP'ni o'qimaydi). Fayl topilmasa rasm chizilmaydi. */
+async function mascotDataUrl(): Promise<string | null> {
+  try {
+    const buf = await readFile(join(process.cwd(), 'public/images/ildizbek/hero-og.png'));
+    return `data:image/png;base64,${buf.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
 export default async function Image() {
+  const mascot = await mascotDataUrl();
   return new ImageResponse(
     (
       <div
@@ -112,15 +125,16 @@ export default async function Image() {
           </div>
         </div>
 
-        {/* Center Main Hero & Score Card */}
+        {/* Center Main Hero & Score Card + Ildizbek */}
+        <div style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: '24px' }}>
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
+            alignItems: mascot ? 'flex-start' : 'center',
+            textAlign: mascot ? 'left' : 'center',
             gap: '20px',
-            maxWidth: '1000px',
+            maxWidth: mascot ? '700px' : '1000px',
           }}
         >
           <div
@@ -144,7 +158,7 @@ export default async function Image() {
 
           <div
             style={{
-              fontSize: '52px',
+              fontSize: '48px',
               fontWeight: 900,
               lineHeight: 1.15,
               letterSpacing: '-0.03em',
@@ -196,6 +210,12 @@ export default async function Image() {
               </div>
             </div>
           </div>
+        </div>
+
+        {mascot && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={mascot} width={270} height={317} alt="" style={{ objectFit: 'contain' }} />
+        )}
         </div>
 
         {/* Bottom Footer Details */}

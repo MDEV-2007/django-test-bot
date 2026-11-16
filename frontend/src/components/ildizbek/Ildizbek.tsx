@@ -16,6 +16,7 @@ const MOOD_ALT: Record<IldizbekMood, string> = {
   surprised: 'Ildizbek hayron',
   wilted: "Ildizbek so'lib qolgan",
   comeback: 'Ildizbek qaytishga chaqiryapti',
+  hero: 'Ildizbek — IlmIldizi maskoti',
 };
 
 export default function Ildizbek({

@@ -9,14 +9,12 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
-  CalendarDays,
   Circle,
   CircleCheck,
   Clock,
   Flame,
   History,
   Snowflake,
-  Sparkles,
   Target,
   Trophy,
   Zap,
@@ -24,6 +22,7 @@ import {
 } from 'lucide-react';
 import { cn, formatCompact } from '@/lib/utils';
 import { formatMinutes } from '@/components/design/kit';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 /* ── Umumiy yordamchilar ─────────────────────────────────────────────── */
 
@@ -631,8 +630,8 @@ export function UpcomingCard({
 
       {mocks.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-3xl border-2 border-dashed border-[var(--border-strong)] px-5 py-8 text-center">
-          <CalendarDays className="size-8 text-[var(--ps-purple)]" />
-          <p className="mt-3 text-sm font-semibold">Yaqin kunlarda imtihon yo&apos;q</p>
+          <Ildizbek mood="reading" size={80} />
+          <p className="mt-2 text-sm font-semibold">Yaqin kunlarda imtihon yo&apos;q</p>
           <Link href="/tests" className="mt-1 text-xs font-bold text-[var(--brand-text)] underline-offset-4 hover:underline">
             Mock test tanlash →
           </Link>
@@ -738,8 +737,8 @@ export function SubjectsSection({
 
         {empty ? (
           <div className="flex flex-col items-center justify-center rounded-3xl bg-[var(--ps-neutral)] p-8 text-center">
-            <Sparkles className="size-8 text-[var(--ps-orange)]" />
-            <p className="mt-3 max-w-xs text-sm text-[var(--text-muted)]">
+            <Ildizbek mood="happy" size={88} />
+            <p className="mt-2 max-w-xs text-sm text-[var(--text-muted)]">
               Test yechganingizdan keyin har bir fan bo&apos;yicha o&apos;zlashtirish shu yerda ko&apos;rinadi.
             </p>
             <Link href="/tests" className="mt-3 text-sm font-bold text-[var(--brand-text)]">Test yechish →</Link>
@@ -928,7 +927,11 @@ export function ActivityCard({
       </div>
       {items.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-3xl bg-[var(--ps-neutral)] px-5 py-8 text-center">
-          <Clock className="size-7 text-[var(--text-faint)]" />
+          {loading ? (
+            <Clock className="size-7 text-[var(--text-faint)]" />
+          ) : (
+            <Ildizbek mood="resting" size={80} />
+          )}
           <p className="mt-2 text-sm text-[var(--text-muted)]">{loading ? 'Yuklanmoqda…' : "Hozircha faollik yo'q."}</p>
         </div>
       ) : (

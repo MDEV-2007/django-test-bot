@@ -49,6 +49,7 @@ import AutoShareModal from '@/components/feed/AutoShareModal';
 import ImageLightbox from '@/components/feed/ImageLightbox';
 import ReportPostDialog from '@/components/feed/ReportPostDialog';
 import { useTransliterate } from '@/lib/transliterate';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 type PostItem = {
   id: number;
@@ -1310,9 +1311,7 @@ export default function CommunityFeedPage() {
                 ) : userAttempts.length === 0 ? (
                   <div className="relative flex flex-col items-center gap-3 overflow-hidden rounded-[26px] bg-[var(--ps-neutral)] px-5 py-8 text-center">
                     <span aria-hidden className="ps-dots absolute right-4 top-4 h-10 w-16 opacity-20" />
-                    <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
-                      <Award className="size-7" />
-                    </span>
+                    <Ildizbek mood="happy" size={96} />
                     <div>
                       <p className="ps-display text-[20px]">Hali topshirilgan testlar yo&apos;q</p>
                       <p className="mx-auto mt-1 max-w-xs text-[13px] text-[var(--text-secondary)]">

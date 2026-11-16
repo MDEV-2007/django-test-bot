@@ -15,6 +15,7 @@ import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 type Plan = {
   id: number;
@@ -130,6 +131,12 @@ export default function PremiumPage() {
           <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
             <div className="ps-card relative overflow-hidden !rounded-[36px] p-6 sm:p-9">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-orange)] opacity-20" />
+              {/* Ildizbek: PRO bilan "uddalaysan" */}
+              <Ildizbek
+                mood="proud"
+                size={170}
+                className="pointer-events-none absolute -bottom-2 right-4 hidden md:block lg:hidden xl:block xl:right-6"
+              />
               <span className="ps-chip relative">
                 <Crown className="size-3.5 text-[var(--ps-orange)]" />
                 IlmIldizi One PRO
@@ -144,7 +151,7 @@ export default function PremiumPage() {
                 </span>{' '}
                 ekotizim<span className="text-[var(--ps-coral)]">.</span>
               </h1>
-              <p className="relative mt-5 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+              <p className="relative mt-5 max-w-lg text-[14.5px] md:pr-40 lg:pr-0 xl:pr-36 leading-relaxed text-[var(--text-secondary)]">
                 PRO — kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvi.{proMaxPlan ? ` ${proMaxPlan.name.split(' — ')[0]} — shularga qo'shimcha har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihon.` : ' Mock imtihonlar alohida sotib olinadi.'}
               </p>
               <div className="relative mt-6 flex flex-wrap items-center gap-3">

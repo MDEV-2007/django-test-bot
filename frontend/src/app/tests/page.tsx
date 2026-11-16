@@ -28,6 +28,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import VerifiedBadge from '@/components/ui/verified-badge';
 import BmbStressLaunchModal from '@/components/stress/BmbStressLaunchModal';
 import { useTransliterate } from '@/lib/transliterate';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 type AnswerMode = 'open' | 'closed' | 'mixed' | null;
 
@@ -1433,10 +1434,8 @@ export default function TestsPage() {
 
             {data?.tests.length === 0 && (
               <div className="ps-card flex flex-col items-center px-6 py-14 text-center">
-                <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
-                  <FileCheck2 className="size-7" />
-                </span>
-                <h4 className="ps-display mt-4 text-[24px]">
+                <Ildizbek mood="surprised" size={112} />
+                <h4 className="ps-display mt-3 text-[24px]">
                   {search ? `"${search}" bo'yicha test topilmadi` : "Bu bo'limda hozircha testlar yo'q"}
                 </h4>
                 <p className="mt-2 max-w-sm text-sm text-[var(--text-muted)]">

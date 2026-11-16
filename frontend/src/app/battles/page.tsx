@@ -31,6 +31,7 @@ import GhostBattleArena from '@/components/arena/GhostBattleArena';
 import ArenaStage from '@/components/arena/ArenaStage';
 import ViralDuelModal from '@/components/growth/ViralDuelModal';
 import ClassBattleStudentModal from '@/components/arena/ClassBattleStudentModal';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 type ArenaData = {
   total_battles: number; wins: number; losses: number; draws: number; elo_rating: number;
@@ -1028,9 +1029,7 @@ export default function BattlesPage() {
           <ArenaStage>
             <div className="relative my-auto flex flex-col items-center py-4 text-center">
               <div className="relative">
-                <span className={cn('inline-flex size-24 items-center justify-center rounded-full', isWin ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]')}>
-                  {isWin ? <Trophy className="size-11" /> : <Shield className="size-11" />}
-                </span>
+                <Ildizbek mood={isWin ? 'proud' : 'comeback'} size={128} />
                 {isWin && (
                   <span className="absolute -right-3 -top-1 rotate-12 rounded-full bg-[var(--ps-green)] px-2.5 py-1 text-[11px] font-bold uppercase text-white">
                     G&apos;alaba!

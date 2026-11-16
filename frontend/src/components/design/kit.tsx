@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 /* ── Panel ─────────────────────────────────────────────────────────────── */
 
@@ -408,8 +409,9 @@ export function Initials({
 
 export function EmptyNote({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="ds-empty rounded-xl border border-dashed border-[var(--border-card)] px-4 py-6 text-center">
-      <p className="text-xs text-muted-foreground">{children}</p>
+    <div className="ds-empty flex flex-col items-center rounded-xl border border-dashed border-[var(--border-card)] px-4 py-6 text-center">
+      <Ildizbek mood="resting" size={64} animate={false} />
+      <p className="mt-1 text-xs text-muted-foreground">{children}</p>
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

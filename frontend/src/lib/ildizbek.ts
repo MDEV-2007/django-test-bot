@@ -15,7 +15,8 @@ export type IldizbekMood =
   | 'resting'    // Biroz dam ol...
   | 'surprised'  // Hayronman!
   | 'wilted'     // So'liydi...
-  | 'comeback';  // Kel, yana o'qishni boshlaylik!
+  | 'comeback'   // Kel, yana o'qishni boshlaylik!
+  | 'hero';      // Asosiy poza: kitob bilan, bosh barmoq yuqorida (tanishtirish)
 
 export type IldizbekStage = 1 | 3 | 7 | 14;
 

@@ -10,6 +10,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 export type NotificationItem = {
   id: number;
@@ -171,9 +172,7 @@ export default function NotificationsPanel({
                 </>
               ) : items.length === 0 ? (
                 <div className="flex flex-col items-center gap-2.5 rounded-[22px] bg-[var(--ps-neutral)] p-8 text-center">
-                  <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-paper)] text-[var(--text-muted)]">
-                    <Bell className="size-5" />
-                  </span>
+                  <Ildizbek mood="resting" size={88} />
                   <p className="text-[14px] font-bold">Yangi bildirishnoma yo&apos;q</p>
                   <p className="max-w-[240px] text-[12px] text-[var(--text-muted)]">
                     Hamjamiyatda post yozing, darslarni bajaring yoki bellashuvlarda qatnashing!

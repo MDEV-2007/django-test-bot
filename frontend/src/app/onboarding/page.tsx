@@ -10,11 +10,14 @@ import { BrandMark } from '@/components/BrandMark';
 import type { SprintSubject } from '@/types/sprint';
 import { cn } from '@/lib/utils';
 import DopamineOnboarding from '@/components/growth/DopamineOnboarding';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
+import type { IldizbekMood } from '@/lib/ildizbek';
 
-const STEPS: { badge: string; icon: LucideIcon; title: string; description: string; points: string[] }[] = [
+const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: string; description: string; points: string[] }[] = [
   {
     badge: 'ILMIY GAMIFIKATSIYA',
     icon: Sprout,
+    mood: 'hero',
     title: "Har bir to'g'ri javob — bilim ildizingizni mustahkamlaydi",
     description:
       "Tarix, Milliy Sertifikat va BBA imtihonlariga tayyorlanishda XP to'plang, darajalarni oching, streak (ketma-ketlik) saqlang va do'stlar bilan bellashing.",
@@ -26,6 +29,7 @@ const STEPS: { badge: string; icon: LucideIcon; title: string; description: stri
   {
     badge: 'BATTLE ARENA & MENTOR',
     icon: Swords,
+    mood: 'proud',
     title: 'Jonli duellar va 24/7 shaxsiy AI Mentor',
     description:
       "Boshqa abituriyentlar bilan 1v1 intellektual janglarda kuch sinashing, tangalar yuting va avatar ramkalarini kolleksiya qiling.",
@@ -37,6 +41,7 @@ const STEPS: { badge: string; icon: LucideIcon; title: string; description: stri
   {
     badge: '3 DAQIQALIK ILK SINOV',
     icon: Target,
+    mood: 'reading',
     title: 'Fanni tanlang va darajangizni aniqlang',
     description:
       "Qaysi fandan imtihon topshirasiz? Tanlang — o'sha fan bo'yicha 7 ta savollik ekspress diagnostikadan o'tib, qaysi mavzularni takrorlash kerakligini bilib oling.",
@@ -157,8 +162,8 @@ export default function OnboardingPage() {
             <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute right-[8%] bottom-[10%] size-[16%] text-[#080808] dark:text-[#FFFCF7]">
               <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
             </svg>
-            <div className="absolute inset-[22%] grid place-items-center rounded-full border-[8px] border-[#FFFCF7] bg-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-              <step.icon className={cn('size-[42%]', tone.icon)} strokeWidth={1.6} />
+            <div className="absolute inset-[18%] grid place-items-center overflow-hidden rounded-full border-[8px] border-[#FFFCF7] bg-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+              <Ildizbek mood={step.mood} size={260} className="!size-[88%] translate-y-[6%]" />
             </div>
             <span className="ps-display absolute left-[2%] top-[4%] text-[64px] leading-none text-[#080808]/90 dark:text-[#FFFCF7]/90 sm:text-[84px]">
               0{currentStep + 1}

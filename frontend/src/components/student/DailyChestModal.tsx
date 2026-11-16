@@ -22,6 +22,7 @@ import { apiFetch } from '@/lib/api-client';
 import { toast } from 'sonner';
 import PremiumIcon from '@/components/ui/premium-icon';
 import { cn } from '@/lib/utils';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 export interface DailyChestClaimData {
   reward_type: string;
@@ -227,6 +228,12 @@ export default function DailyChestModal({
 
         {/* 2. 3D APPLE SQUIRCLE CHEST STAGE */}
         <div className="relative z-10 my-6 flex flex-col items-center justify-center">
+          {/* Ildizbek sandiq yonida: qulf — o'qiydi, tayyor — hayron, ochildi — g'olib */}
+          <Ildizbek
+            mood={isAlreadyClaimed ? 'proud' : isLocked ? 'reading' : 'surprised'}
+            size={88}
+            className="pointer-events-none absolute -bottom-2 left-0 sm:left-2"
+          />
           {!isAlreadyClaimed ? (
             <motion.button
               type="button"

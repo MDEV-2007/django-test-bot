@@ -5,12 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Swords,
   Zap,
-  Trophy,
   Sparkles,
   CheckCircle2,
   XCircle,
   RotateCcw,
-  Shield,
   Clock,
   Send,
   Radio,
@@ -23,6 +21,7 @@ import { celebrate } from '@/lib/confetti';
 import { cn, formatRichText } from '@/lib/utils';
 import ArenaStage from './ArenaStage';
 import { toast } from 'sonner';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 interface Choice {
   id: number;
@@ -667,14 +666,7 @@ export default function GhostBattleArena({
             className="relative my-auto flex flex-col items-center py-4 text-center"
           >
             <div className="relative">
-              <span
-                className={cn(
-                  'inline-flex size-24 items-center justify-center rounded-full',
-                  isWinner ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]'
-                )}
-              >
-                {isWinner ? <Trophy className="size-11" /> : <Shield className="size-11" />}
-              </span>
+              <Ildizbek mood={isWinner ? 'proud' : 'comeback'} size={128} />
               {isWinner && (
                 <span className="absolute -right-3 -top-1 rotate-12 rounded-full bg-[var(--ps-green)] px-2.5 py-1 text-[11px] font-bold uppercase text-white">
                   G&apos;alaba!

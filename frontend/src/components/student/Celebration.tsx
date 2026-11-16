@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { soundFX } from '@/lib/soundFX';
 import { springBouncy } from '@/lib/motion';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 /* Nishonlash lahzalari.
 
@@ -107,8 +108,11 @@ export default function Celebration({
         >
           <Card className={tone}>
             <CardContent className="flex items-center gap-4 pt-6">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-hover)]">
-                <Icon className="size-6" />
+              <div className="relative shrink-0">
+                <Ildizbek mood={moment.icon === 'first' ? 'happy' : 'proud'} size={72} />
+                <span className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-[var(--surface-hover)] ring-2 ring-[var(--bg-card,transparent)]">
+                  <Icon className="size-4" />
+                </span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-voice text-lg font-bold">{moment.title}</p>

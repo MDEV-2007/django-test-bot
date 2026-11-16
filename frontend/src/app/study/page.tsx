@@ -31,6 +31,7 @@ import PremiumIcon from '@/components/ui/premium-icon';
 import { cn } from '@/lib/utils';
 import { useTransliterate } from '@/lib/transliterate';
 import { useApiQuery } from '@/lib/api-cache';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 // Ambient Sound Presets
 type AmbientSound = {
@@ -736,6 +737,12 @@ export default function StudyRoomPage() {
                   <span className="ps-num mt-1 text-[44px] sm:text-[56px]">{formatTime(timeLeft)}</span>
                   <span className="mt-1 text-[11px] font-semibold text-[var(--ps-orange)]">{isRunning ? 'Davom etmoqda' : 'Tayyor'}</span>
                 </div>
+                {/* Ildizbek: taymer ishlayotganda kitob o'qiydi */}
+                <Ildizbek
+                  mood={isRunning ? 'reading' : 'happy'}
+                  size={150}
+                  className="pointer-events-none absolute -bottom-[6%] -left-[10%] !size-[48%]"
+                />
               </div>
             </section>
 
