@@ -25,6 +25,7 @@ import { AuthRedirect } from '@/components/landing/AuthRedirect';
 import LandingForceLight from '@/components/landing/LandingForceLight';
 import { BrandMark } from '@/components/BrandMark';
 import IldizbekHeroVideo from '@/components/ildizbek/IldizbekHeroVideo';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ilmildizi.uz';
 const BOT_URL = 'https://t.me/ilmildiziuz_bot?start=landing';
@@ -353,8 +354,8 @@ export default async function LandingPage() {
 
             {/* 4. Telegram bot & AI Ustoz */}
             <div className="rounded-3xl border border-black/[0.07] bg-white p-6 shadow-sm hover:shadow-md transition-all">
-              <span className="text-3xl">🤖</span>
-              <h3 className="mt-4 text-lg font-bold text-[#080808]">@ilmildiziuz_bot &amp; AI Ustoz</h3>
+              <Ildizbek mood="reading" size={56} className="-mb-1" />
+              <h3 className="mt-3 text-lg font-bold text-[#080808]">@ilmildiziuz_bot &amp; AI Ustoz</h3>
               <p className="mt-2 text-xs text-[#6B6577] leading-relaxed">
                 Rasmiy <a href="https://t.me/ilmildiziuz_bot" target="_blank" rel="noopener noreferrer" className="text-[#7659C7] font-semibold underline">@ilmildiziuz_bot</a> Telegram boti orqali kunlik mashqlar, UZBMB viktorinalari va <Link href="/mentor" className="text-[#7659C7] font-semibold underline">AI Ustoz (/mentor)</Link> bilan xatolarni tahlil qilish.
               </p>

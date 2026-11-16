@@ -2,7 +2,20 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ArrowUp, Sparkles, ArrowRight } from 'lucide-react';
+import { X, ArrowUp, ArrowRight } from 'lucide-react';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
+
+/* Chat avatari: oq doira ichida Ildizbek. */
+function IldizbekAvatar({ size, mood = 'happy' }: { size: number; mood?: 'happy' | 'reading' }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-end justify-center overflow-hidden rounded-full bg-[#E3F5EC]"
+      style={{ width: size, height: size }}
+    >
+      <Ildizbek mood={mood} size={Math.round(size * 0.92)} animate={false} />
+    </span>
+  );
+}
 
 interface Message {
   id: string;
@@ -56,7 +69,7 @@ function generateAiReply(userText: string): { text: string; action?: { text: str
 
   if (query.includes('salom') || query.includes('assalomu') || query.includes('qalay')) {
     return {
-      text: "Assalomu alaykum! IlmIldizi ta'lim platformasiga xush kelibsiz. Sizga qanday yordam bera olaman?",
+      text: "Assalomu alaykum! Men Ildizbekman, IlmIldizi'ga xush kelibsiz. Sizga qanday yordam bera olaman?",
     };
   }
 
@@ -72,7 +85,7 @@ export default function LandingAiChatWidget() {
     {
       id: 'm-1',
       sender: 'ai',
-      text: "Assalomu alaykum! Men IlmIldizi AI yordamchisiman. Platforma, testlar yoki imtihonga tayyorgarlik bo'yicha qanday savolingiz bor?",
+      text: "Assalomu alaykum! Men Ildizbek — IlmIldizi'ning AI yordamchisiman. Platforma, testlar yoki imtihonga tayyorgarlik bo'yicha qanday savolingiz bor?",
     },
   ]);
   const [input, setInput] = useState('');
@@ -124,19 +137,21 @@ export default function LandingAiChatWidget() {
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
           onClick={() => setIsOpen((v) => !v)}
-          aria-label={isOpen ? "Chatni yopish" : "AI Yordamchi bilan suhbatlashish"}
-          className="flex items-center gap-2.5 rounded-full bg-[#080808] py-2 pl-2 pr-4 text-[#FFFCF7] shadow-[0_18px_40px_-16px_rgba(8,8,8,0.7)] transition-all"
+          aria-label={isOpen ? "Chatni yopish" : "Ildizbek — AI yordamchi bilan suhbatlashish"}
+          className="relative flex items-center gap-2.5 rounded-full bg-[#080808] py-2 pl-2 pr-4 text-[#FFFCF7] shadow-[0_18px_40px_-16px_rgba(8,8,8,0.7)] transition-all"
         >
           {isOpen ? (
             <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#FFB82E] text-[#080808]"><X className="size-4" /></span>
           ) : (
             <>
-              <div className="relative flex size-8 items-center justify-center rounded-full bg-[#7659C7] text-white">
-                <Sparkles className="size-4" />
-                <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#4C806B] ring-2 ring-[#080808]" />
-              </div>
-              <span className="hidden text-[13px] font-bold tracking-tight sm:inline-block">
-                AI Yordamchi
+              {/* Ildizbek tugmadan chiqib turadi */}
+              <span className="relative h-8 w-12">
+                <Ildizbek mood="happy" size={54} className="absolute -left-1 -top-6" />
+                <span className="absolute right-0 top-0 size-2.5 rounded-full bg-[#34C759] ring-2 ring-[#080808]" />
+              </span>
+              <span className="text-left leading-tight">
+                <span className="block text-[13px] font-bold tracking-tight">Ildizbek</span>
+                <span className="hidden text-[10.5px] font-semibold text-white/60 sm:block">AI yordamchi</span>
               </span>
             </>
           )}
@@ -159,18 +174,18 @@ export default function LandingAiChatWidget() {
               <span aria-hidden className="absolute -bottom-8 right-24 size-14 rounded-full bg-[#FFB82E] opacity-80" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="relative inline-flex size-11 items-center justify-center rounded-full bg-white text-[#7659C7]">
-                    <Sparkles className="size-5" />
-                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#4C806B] ring-2 ring-[#7659C7]" />
+                  <span className="relative">
+                    <IldizbekAvatar size={48} />
+                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#34C759] ring-2 ring-[#7659C7]" />
                   </span>
                   <div>
                     <div className="flex items-center gap-1.5">
                       <h4 className="font-[family-name:var(--font-grotesk)] text-[18px] font-bold tracking-[-0.02em]">
-                        <span data-no-translit>IlmIldizi</span> AI
+                        Ildizbek
                       </h4>
                       <span className="rounded-full bg-[#FFB82E] px-2 py-0.5 text-[10.5px] font-black uppercase text-[#080808]">Beta</span>
                     </div>
-                    <p className="text-[12px] font-semibold text-white/80">AI mentor · 24/7 onlayn</p>
+                    <p className="text-[12px] font-semibold text-white/80"><span data-no-translit>IlmIldizi</span> AI yordamchisi · 24/7 onlayn</p>
                   </div>
                 </div>
                 <button
@@ -185,16 +200,19 @@ export default function LandingAiChatWidget() {
 
             {/* Suhbat */}
             <div className="flex-1 space-y-3 overflow-y-auto bg-[#FFFCF7] p-4 text-[13.5px]">
+              {messages.length === 1 && (
+                <div className="flex flex-col items-center pb-1 pt-2 text-center">
+                  <Ildizbek mood="hero" size={120} />
+                  <p className="mt-1 text-[12.5px] font-bold text-[#080808]">Salom! Men Ildizbekman</p>
+                  <p className="text-[11.5px] font-semibold text-[#8A8494]">Savolingizni yozing yoki pastdagisini tanlang</p>
+                </div>
+              )}
               <div className="flex justify-center">
-                <span className="rounded-full bg-[#F7F4EF] px-3 py-1 text-[11.5px] font-bold text-[#8A8494]">Bugun · AI mentor</span>
+                <span className="rounded-full bg-[#F7F4EF] px-3 py-1 text-[11.5px] font-bold text-[#8A8494]">Bugun · Ildizbek</span>
               </div>
               {messages.map((m) => (
                 <div key={m.id} className={`flex items-end gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  {m.sender !== 'user' && (
-                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#7659C7] text-white">
-                      <Sparkles className="size-3.5" />
-                    </span>
-                  )}
+                  {m.sender !== 'user' && <IldizbekAvatar size={30} />}
                   <div
                     className={`max-w-[80%] rounded-[20px] px-4 py-2.5 leading-relaxed ${
                       m.sender === 'user'
@@ -219,9 +237,7 @@ export default function LandingAiChatWidget() {
 
               {isTyping && (
                 <div className="flex items-end gap-2">
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#7659C7] text-white">
-                    <Sparkles className="size-3.5" />
-                  </span>
+                  <IldizbekAvatar size={30} mood="reading" />
                   <div className="rounded-[20px] rounded-bl-md bg-[#F2EADF] px-4 py-3">
                     <span className="inline-flex items-center gap-1">
                       <span className="size-1.5 animate-bounce rounded-full bg-[#7659C7]" />
