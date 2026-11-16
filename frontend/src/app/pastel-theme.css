@@ -1091,16 +1091,6 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
 [data-theme='dark'] .ps-dash-hero-bg::after {
   background: linear-gradient(90deg, rgba(14, 30, 46, 0.96) 0%, rgba(14, 30, 46, 0.86) 38%, rgba(14, 30, 46, 0.5) 60%, rgba(14, 30, 46, 0.3) 100%);
 }
-@media (max-width: 1023px) {
-  .ps-dash-hero-bg img { object-position: var(--hero-focus, 72% 58%); }
-  .ps-dash-hero-bg::after {
-    background: linear-gradient(180deg, rgba(255, 253, 248, 0.92) 0%, rgba(255, 253, 248, 0.78) 38%, rgba(255, 253, 248, 0.3) 62%, rgba(255, 253, 248, 0.15) 100%);
-  }
-  .dark .ps-dash-hero-bg::after,
-  [data-theme='dark'] .ps-dash-hero-bg::after {
-    background: linear-gradient(180deg, rgba(14, 30, 46, 0.94) 0%, rgba(14, 30, 46, 0.8) 38%, rgba(14, 30, 46, 0.35) 62%, rgba(14, 30, 46, 0.2) 100%);
-  }
-}
 /* Profil: matn o'ngda, parda o'ngdan (rasm ko'zgulanmaydi — unda yozuvlar bor). */
 @media (min-width: 1024px) {
   .ps-dash-hero-bg--flip::after {
@@ -1115,13 +1105,31 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
 @media (min-width: 1024px) {
   .ps-dash-hero-bg--mirror img { transform: scaleX(-1); }
 }
-/* Profil mobile: avatar tepada, matn pastda — parda pastdan kuchli. */
+/* Mobile/planshet: karta tor va baland — rasm "cover" bilan qirqilib qolmasin.
+   Rasm karta tepasida o'z nisbatida (16:9) to'liq banner bo'lib turadi, pastga qarab
+   karta foniga so'nadi; kontent banner ostidan boshlanadi. */
 @media (max-width: 1023px) {
-  .ps-dash-hero-bg--flip::after {
-    background: linear-gradient(0deg, rgba(255, 253, 248, 0.95) 0%, rgba(255, 253, 248, 0.86) 45%, rgba(255, 253, 248, 0.35) 70%, rgba(255, 253, 248, 0.2) 100%);
+  .ps-dash-hero {
+    background: rgb(255, 253, 248);
+    padding-top: calc(56.28% * 0.86);
   }
+  .dark .ps-dash-hero,
+  [data-theme='dark'] .ps-dash-hero { background: rgb(14, 30, 46); }
+  .ps-dash-hero-bg {
+    inset: 0 0 auto 0;
+    aspect-ratio: 1672 / 941;
+  }
+  .ps-dash-hero-bg img { object-position: 50% 50%; transform: none; }
+  .dark .ps-dash-hero-bg img,
+  [data-theme='dark'] .ps-dash-hero-bg img { filter: saturate(0.9) brightness(0.85); }
+  .ps-dash-hero-bg::after,
+  .ps-dash-hero-bg--flip::after {
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, rgba(255, 253, 248, 0) 62%, rgb(255, 253, 248) 100%);
+  }
+  .dark .ps-dash-hero-bg::after,
+  [data-theme='dark'] .ps-dash-hero-bg::after,
   .dark .ps-dash-hero-bg--flip::after,
   [data-theme='dark'] .ps-dash-hero-bg--flip::after {
-    background: linear-gradient(0deg, rgba(14, 30, 46, 0.97) 0%, rgba(14, 30, 46, 0.9) 45%, rgba(14, 30, 46, 0.4) 70%, rgba(14, 30, 46, 0.25) 100%);
+    background: linear-gradient(180deg, rgba(14, 30, 46, 0) 0%, rgba(14, 30, 46, 0) 62%, rgb(14, 30, 46) 100%);
   }
 }
