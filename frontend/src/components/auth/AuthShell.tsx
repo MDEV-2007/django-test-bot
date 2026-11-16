@@ -72,12 +72,12 @@ export default function AuthShell({
           </p>
 
           <div className="mt-8 grid grid-cols-[auto_1fr] items-center gap-6">
-            {/* Jamoa rasmi doirada (dashboard bilan bir xil) */}
+            {/* Ildizbek maskoti doirada (dashboard bilan bir xil) */}
             <div className="relative size-40 xl:size-44">
               <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
               <div aria-hidden className="absolute -bottom-1 -left-3 size-14 rounded-tr-full bg-[var(--ps-purple)]" />
               <div className="absolute inset-[9%] overflow-hidden rounded-full border-[5px] border-[#FFFCF7] bg-[var(--ps-sky)]">
-                <Image src="/images/dashboard-hero-team.webp" alt="IlmIldizi jamoasi" fill sizes="176px" className="object-cover object-[50%_32%]" />
+                <Image src="/images/ildizbek/hero.webp" alt="Ildizbek — IlmIldizi maskoti" fill sizes="176px" className="object-contain object-bottom px-[8%] pt-[10%]" />
               </div>
             </div>
             {/* Afzalliklar */}

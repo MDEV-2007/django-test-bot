@@ -217,14 +217,14 @@ export function PastelHero({
           className="absolute -right-1 bottom-[16%] h-[13%] w-[38%] rotate-[-18deg] rounded-full bg-[var(--ps-green)]"
         />
 
-        {/* Jamoa rasmi — doira ichida */}
+        {/* Ildizbek maskoti — doira ichida */}
         <div className="absolute inset-[12%] overflow-hidden rounded-full border-[6px] border-[#FFFCF7] bg-[var(--ps-sky)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
           <Image
-            src="/images/dashboard-hero-team.webp"
-            alt="IlmIldizi jamoasi"
+            src="/images/ildizbek/hero.webp"
+            alt="Ildizbek — IlmIldizi maskoti"
             fill
             sizes="(max-width: 640px) 260px, 360px"
-            className="object-cover object-[50%_32%]"
+            className="object-contain object-bottom px-[8%] pt-[10%]"
           />
         </div>
 
