@@ -6,10 +6,12 @@ single dropped SYN doesn't surface as a user-visible failure.
 """
 import json
 import logging
+import time
 
 import requests
 from django.conf import settings
 from requests.adapters import HTTPAdapter
+from urllib3.exceptions import ProtocolError
 from urllib3.util.retry import Retry
 
 logger = logging.getLogger(__name__)
@@ -30,6 +32,25 @@ DOWN_COOLDOWN = 300  # 5 minutes
 # Network-level failures mean Telegram could not be reached at all (blocked proxy,
 # firewall, DNS). Retrying those on every request just burns the timeout budget.
 _UNREACHABLE = (requests.exceptions.ConnectionError, requests.exceptions.Timeout)
+
+# sendPhoto: how many times to send when the connection is reset mid-request.
+PHOTO_ATTEMPTS = 3
+PHOTO_BACKOFF = 0.5  # seconds, grows linearly per attempt
+
+
+def _is_stale_connection(exc):
+    """True for "Connection aborted / reset by peer" on an already-open connection.
+
+    The shared SESSION keeps connections alive; Telegram (or a middlebox) may close an
+    idle one, and the next POST on it dies with ECONNRESET. That is transient and safe
+    to resend — unlike a connect failure (blocked host, DNS), which means Telegram is
+    unreachable and must trip the circuit breaker."""
+    if not isinstance(exc, requests.exceptions.ConnectionError):
+        return False
+    if isinstance(exc, requests.exceptions.ConnectTimeout):
+        return False
+    reason = exc.args[0] if exc.args else None
+    return isinstance(reason, (ProtocolError, ConnectionResetError))
 
 
 def api_call(method, **params):
@@ -60,7 +81,14 @@ def api_call(method, **params):
 
         # (connect, read): fail fast on a dead connection instead of burning the
         # read-timeout window meant for slow responses.
-        resp = SESSION.post(api_url(method), data=clean_params, timeout=(5, 15))
+        try:
+            resp = SESSION.post(api_url(method), data=clean_params, timeout=(5, 15))
+        except requests.exceptions.ConnectionError as exc:
+            # A reset idle keep-alive connection is not an outage: resend once on a
+            # fresh connection before tripping the breaker for everyone.
+            if not _is_stale_connection(exc):
+                raise
+            resp = SESSION.post(api_url(method), data=clean_params, timeout=(5, 15))
         data = resp.json()
         if not data.get('ok'):
             logger.warning("Telegram API %s failed: %s", method, data)
@@ -158,10 +186,28 @@ def send_photo(chat_id, photo, caption=None, reply_markup=None, parse_mode='HTML
             files = {'photo': ('screenshot.jpg', photo, 'image/jpeg')}
 
         url = api_url('sendPhoto')
-        if files:
-            resp = SESSION.post(url, data=data, files=files, timeout=(10, 35))
-        else:
-            resp = SESSION.post(url, data=data, timeout=(10, 35))
+        resp = None
+        for attempt in range(1, PHOTO_ATTEMPTS + 1):
+            if file_obj is not None:
+                # The previous attempt already streamed the file; rewind it.
+                file_obj.seek(0)
+            try:
+                if files:
+                    resp = SESSION.post(url, data=data, files=files, timeout=(10, 35))
+                else:
+                    resp = SESSION.post(url, data=data, timeout=(10, 35))
+                break
+            except requests.exceptions.ConnectionError as exc:
+                if not _is_stale_connection(exc) or attempt == PHOTO_ATTEMPTS:
+                    logger.warning("Telegram sendPhoto to %s failed after %s attempt(s): %s",
+                                   chat_id, attempt, exc)
+                    return {'ok': False, 'description': f'sendPhoto connection error: {exc}'}
+                time.sleep(PHOTO_BACKOFF * attempt)
+            except requests.exceptions.Timeout as exc:
+                # Read timeout: Telegram may have already delivered the photo, so do not
+                # resend (that could post it twice).
+                logger.warning("Telegram sendPhoto to %s timed out: %s", chat_id, exc)
+                return {'ok': False, 'description': f'sendPhoto timeout: {exc}'}
 
         data_resp = resp.json()
         if not data_resp.get('ok'):

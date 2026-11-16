@@ -188,6 +188,46 @@ def _groq_model_candidates():
     return alive or ordered[-1:]
 
 
+def _is_json_validate_failed(status, body):
+    """Groq JSON rejimida model javobi JSON validatsiyasidan o'tmadi. Bu so'rov yoki
+    model nomi xatosi emas — model tasodifan buzuq JSON yozgan (masalan, satr ichida
+    qochirilmagan qo'shtirnoq yoki xom yangi qator). Boshqa model yoki qayta urinish
+    odatda yordam beradi."""
+    return status == 400 and 'json_validate_failed' in body
+
+
+def _parse_json_lenient(text):
+    """Buzuq JSON'ni tiklashga urinish: kod bloklarini olib tashlaydi, birinchi `{` va
+    oxirgi `}` orasini oladi, satr ichidagi xom yangi qatorlarga ruxsat beradi
+    (`strict=False`). Muvaffaqiyatli bo'lsa toza JSON matnini, aks holda None qaytaradi."""
+    if not isinstance(text, str):
+        return None
+    s = text.strip()
+    if s.startswith('```'):
+        s = s.strip('`')
+        if s.lower().startswith('json'):
+            s = s[4:]
+    start, end = s.find('{'), s.rfind('}')
+    if start == -1 or end <= start:
+        return None
+    try:
+        data = json.loads(s[start:end + 1], strict=False)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    return json.dumps(data, ensure_ascii=False)
+
+
+def _recover_failed_generation(exc):
+    """`json_validate_failed` javobidagi `failed_generation` dan JSON'ni tiklaydi."""
+    try:
+        err = (exc.response.json() or {}).get('error') or {}
+    except Exception:
+        return None
+    return _parse_json_lenient(err.get('failed_generation'))
+
+
 def _http_error_details(exc):
     status = exc.response.status_code if exc.response is not None else None
     body = (exc.response.text or '')[:300] if exc.response is not None else ''
@@ -251,6 +291,16 @@ def _ask_groq(messages, temperature, response_format, timeout, on_error=None):
             if _is_model_missing(status, body):
                 # Model nomi xato — eslab qolamiz va keyingi modelni sinaymiz.
                 _mark_model_dead(model_name, status, body)
+                continue
+            if _is_json_validate_failed(status, body):
+                # Model JSON'ni buzib yozdi. Avval Groq qaytargan `failed_generation`
+                # ni tiklashga urinamiz; bo'lmasa keyingi modelni sinaymiz. Model o'lik
+                # deb belgilanmaydi — bu tasodifiy xato, model ishlayapti.
+                recovered = _recover_failed_generation(exc)
+                if recovered is not None:
+                    logger.info("Groq json_validate_failed (%s): failed_generation tiklandi", model_name)
+                    return recovered
+                logger.warning("Groq json_validate_failed (%s) — keyingi model sinaladi", model_name)
                 continue
             # 401/429/5xx — model emas, kalit/limit/server muammosi: boshqa model ham
             # yordam bermaydi, darhol Ollama/qoida-asosli fallback'ga o'tamiz.
