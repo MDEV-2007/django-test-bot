@@ -1158,7 +1158,7 @@ export default function TestsPage() {
                       className={cn(
                         'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95',
                         active
-                          ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                          ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                           : 'bg-[var(--ps-paper)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
                       )}
                     >
@@ -1240,7 +1240,7 @@ export default function TestsPage() {
                       <TabsTrigger
                         key={m.value}
                         value={m.value}
-                        className="rounded-full px-3.5 py-1.5 text-xs font-bold data-[state=active]:bg-[#080808] data-[state=active]:text-[#FFFCF7] dark:data-[state=active]:bg-[#FFFCF7] dark:data-[state=active]:text-[#080808]"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-bold data-[state=active]:bg-[var(--ps-ink-solid)] data-[state=active]:text-[var(--ps-on-ink)] dark:data-[state=active]:bg-[var(--ps-on-ink)] dark:data-[state=active]:text-[var(--ps-ink-solid)]"
                       >
                         {t(m.label)}
                       </TabsTrigger>
@@ -1266,7 +1266,7 @@ export default function TestsPage() {
                   <span className="ps-chip">Jami urinishlar: <b className="tabular-nums">{data.total_attempts}</b></span>
                   <span className="ps-chip">O&apos;rtacha natija: <b className="tabular-nums text-[var(--ps-purple)]">{data.avg_score.toFixed(0)}%</b></span>
                 </div>
-                <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">{data.tests.length} ta test topildi</span>
+                <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">{data.tests.length} ta test topildi</span>
               </div>
             )}
 
@@ -1312,7 +1312,7 @@ export default function TestsPage() {
                       <div className="relative flex flex-wrap items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {isNew && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[#080808]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-ink-solid)]">
                               <Sparkles className="size-3" /> Yangi
                             </span>
                           )}
@@ -1331,7 +1331,7 @@ export default function TestsPage() {
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                           <Clock className="size-3" />
                           {isLiveMock && t.scheduled_at ? formatScheduledTime(t.scheduled_at) : `${t.duration_minutes} daq`}
                         </span>
@@ -1370,14 +1370,14 @@ export default function TestsPage() {
                       {/* Harakat */}
                       <div className="relative mt-5">
                         {locked ? (
-                          <Link href={buyHref} className="ps-btn w-full justify-between bg-[var(--ps-orange)] text-[#080808]">
+                          <Link href={buyHref} className="ps-btn w-full justify-between bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                             <span className="inline-flex items-center gap-2">
                               <Lock className="size-4" />
                               {data.mock_plan
                                 ? `${Number(t.price ?? data.mock_plan.price).toLocaleString('uz-UZ')} so'mga ochish`
                                 : (t.price ? `${Number(t.price).toLocaleString('uz-UZ')} so'mga ochish` : 'PRO obuna bilan ochiladi')}
                             </span>
-                            <span className="ps-btn-arrow !bg-[#080808] !text-[var(--ps-orange)]"><ArrowUpRight className="size-4" /></span>
+                            <span className="ps-btn-arrow !bg-[var(--ps-ink-solid)] !text-[var(--ps-orange)]"><ArrowUpRight className="size-4" /></span>
                           </Link>
                         ) : isLiveMock && isScheduledFuture ? (
                           <Link href={`/tests/mock/${t.id}`} className="ps-btn w-full justify-between bg-[var(--ps-purple)] text-white">

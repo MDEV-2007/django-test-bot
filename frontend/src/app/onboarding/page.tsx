@@ -57,7 +57,7 @@ const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: strin
 const STEP_TONES = [
   { bg: 'bg-[var(--ps-purple)]', onBg: 'text-white', accent: 'bg-[var(--ps-orange)]', icon: 'text-[var(--ps-purple)]' },
   { bg: 'bg-[var(--ps-coral)]', onBg: 'text-white', accent: 'bg-[var(--ps-purple)]', icon: 'text-[var(--ps-coral)]' },
-  { bg: 'bg-[var(--ps-orange)]', onBg: 'text-[#080808]', accent: 'bg-[var(--ps-green)]', icon: 'text-[#B87A00]' },
+  { bg: 'bg-[var(--ps-orange)]', onBg: 'text-[var(--ps-ink-solid)]', accent: 'bg-[var(--ps-green)]', icon: 'text-[#B87A00]' },
 ];
 
 export default function OnboardingPage() {
@@ -159,13 +159,13 @@ export default function OnboardingPage() {
             <div aria-hidden className={cn('absolute inset-[6%] rounded-full', tone.bg)} />
             <div aria-hidden className={cn('absolute -left-2 bottom-[4%] size-[32%] rounded-tl-full', tone.accent)} />
             <div aria-hidden className="ps-dots absolute right-[2%] top-[2%] size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-            <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute right-[8%] bottom-[10%] size-[16%] text-[#080808] dark:text-[#FFFCF7]">
+            <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute right-[8%] bottom-[10%] size-[16%] text-[var(--ps-ink-solid)] dark:text-[var(--ps-on-ink)]">
               <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
             </svg>
-            <div className="absolute inset-[18%] grid place-items-center overflow-hidden rounded-full border-[8px] border-[#FFFCF7] bg-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+            <div className="absolute inset-[18%] grid place-items-center overflow-hidden rounded-full border-[8px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
               <Ildizbek mood={step.mood} size={260} className="!size-[88%] translate-y-[6%]" />
             </div>
-            <span className="ps-display absolute left-[2%] top-[4%] text-[64px] leading-none text-[#080808]/90 dark:text-[#FFFCF7]/90 sm:text-[84px]">
+            <span className="ps-display absolute left-[2%] top-[4%] text-[64px] leading-none text-[var(--ps-ink-solid)]/90 dark:text-[var(--ps-on-ink)]/90 sm:text-[84px]">
               0{currentStep + 1}
             </span>
             <span className="ps-chip ps-float absolute bottom-[14%] left-0">
@@ -197,7 +197,7 @@ export default function OnboardingPage() {
                     onClick={() => setCurrentStep(idx)}
                     className={cn(
                       'h-2.5 cursor-pointer rounded-full transition-all duration-300',
-                      idx === currentStep ? 'w-10 bg-[#080808] dark:bg-[#FFFCF7]' : idx < currentStep ? 'w-2.5 bg-[var(--ps-purple)]' : 'w-2.5 bg-[var(--ds-track)]'
+                      idx === currentStep ? 'w-10 bg-[var(--ps-ink-solid)] dark:bg-[var(--ps-on-ink)]' : idx < currentStep ? 'w-2.5 bg-[var(--ps-purple)]' : 'w-2.5 bg-[var(--ds-track)]'
                     )}
                   />
                 ))}

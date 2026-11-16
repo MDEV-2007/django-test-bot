@@ -16,13 +16,13 @@ export const REPORT_REASONS: { key: string; label: string; hint: string; icon: L
   { key: 'adult', label: '18+ kontent', hint: 'Yalang\'ochlik, shahvoniy material', icon: EyeOff, tone: 'bg-[var(--ps-coral)] text-white', severe: true },
   { key: 'violence', label: "Zo'ravonlik / tahdid", hint: "Qon, jarohat, zo'ravonlikka chaqiriq", icon: Gavel, tone: 'bg-[var(--ps-coral)] text-white', severe: true },
   { key: 'self_harm', label: "O'z-o'ziga zarar", hint: "Suitsid yoki o'ziga zarar yetkazish", icon: HeartCrack, tone: 'bg-[var(--ps-coral)] text-white', severe: true },
-  { key: 'hate', label: 'Nafrat / kamsitish', hint: 'Millat, din, jins bo\'yicha kamsitish', icon: Ban, tone: 'bg-[var(--ps-orange)] text-[#080808]' },
-  { key: 'harassment', label: "Ta'qib / bezorilik", hint: "Shaxsga hujum, qo'rqitish", icon: UserX, tone: 'bg-[var(--ps-orange)] text-[#080808]' },
-  { key: 'abuse', label: "Haqorat / so'kinish", hint: "Odobsiz so'zlar, haqorat", icon: MessageSquareWarning, tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+  { key: 'hate', label: 'Nafrat / kamsitish', hint: 'Millat, din, jins bo\'yicha kamsitish', icon: Ban, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
+  { key: 'harassment', label: "Ta'qib / bezorilik", hint: "Shaxsga hujum, qo'rqitish", icon: UserX, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
+  { key: 'abuse', label: "Haqorat / so'kinish", hint: "Odobsiz so'zlar, haqorat", icon: MessageSquareWarning, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
   { key: 'privacy', label: "Shaxsiy ma'lumot", hint: "Telefon, manzil, hujjat oshkor qilingan", icon: Lock, tone: 'bg-[var(--ps-purple)] text-white' },
   { key: 'misinformation', label: "Yolg'on ma'lumot", hint: "Noto'g'ri yoki chalg'ituvchi xabar", icon: AlertTriangle, tone: 'bg-[var(--ps-purple)] text-white' },
-  { key: 'spam', label: 'Spam / reklama', hint: 'Takroriy, reklama yoki havola', icon: Megaphone, tone: 'bg-[var(--ps-blue)] text-[#080808]' },
-  { key: 'cheating', label: 'Javob tarqatish', hint: "Test javoblarini ko'chirish/tarqatish", icon: ShieldAlert, tone: 'bg-[var(--ps-blue)] text-[#080808]' },
+  { key: 'spam', label: 'Spam / reklama', hint: 'Takroriy, reklama yoki havola', icon: Megaphone, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
+  { key: 'cheating', label: 'Javob tarqatish', hint: "Test javoblarini ko'chirish/tarqatish", icon: ShieldAlert, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
   { key: 'other', label: 'Boshqa', hint: 'Yuqoridagilarga kirmaydigan sabab', icon: Flag, tone: 'bg-[var(--ps-neutral)] text-[var(--text-primary)]' },
 ];
 
@@ -106,7 +106,7 @@ export default function ReportPostDialog({
                   className={cn(
                     'flex cursor-pointer items-center gap-3 rounded-tile p-2.5 pr-3 text-left transition-all',
                     active
-                      ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                      ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                       : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'
                   )}
                 >

@@ -745,14 +745,14 @@ export default function MockLobbyPage() {
                             {data.has_active_attempt ? "Imtihoningiz davom etmoqda" : "Imtihon ochiq — Hoziroq boshlang!"}
                           </span>
                         </div>
-                        <Badge className="rounded-full bg-[#080808] text-[var(--ps-orange)] font-bold text-xs">JONLI EFIR</Badge>
+                        <Badge className="rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)] font-bold text-xs">JONLI EFIR</Badge>
                       </div>
 
                       <Button
                         size="lg"
                         onClick={startTest}
                         disabled={starting}
-                        className="w-full rounded-full font-bold text-base sm:text-lg bg-[#080808] hover:bg-black text-[#FFFCF7] h-14 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                        className="w-full rounded-full font-bold text-base sm:text-lg bg-[var(--ps-ink-solid)] hover:bg-black text-[var(--ps-on-ink)] h-14 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
                       >
                         {starting ? 'Boshlanmoqda...' : data.has_active_attempt ? 'Davom ettirish 🚀' : 'Imtihonni boshlash 🚀'}
                         <ArrowRight className="size-5 ml-2" />
@@ -1057,7 +1057,7 @@ export default function MockLobbyPage() {
 
             {/* Telegram Info Card */}
             <Reveal delay={0.2}>
-              <div className="rounded-card bg-[var(--ps-blue)] text-[#080808] p-5 space-y-2.5">
+              <div className="rounded-card bg-[var(--ps-blue)] text-[var(--ps-ink-solid)] p-5 space-y-2.5">
                 <div className="flex items-center gap-2 text-sky-400 font-bold text-xs sm:text-sm">
                   <Send className="size-4" /> Telegram Bot xabarnomasi
                 </div>

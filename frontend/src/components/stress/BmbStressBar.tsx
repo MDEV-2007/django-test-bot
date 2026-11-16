@@ -120,7 +120,7 @@ export default function BmbStressBar({
       <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-card bg-[var(--ps-coral)] p-2.5 pl-3 text-white shadow-[0_18px_36px_-22px_rgba(240,82,61,0.9)] sm:gap-3 sm:p-3 sm:pl-4">
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-white/15" />
         <div className="relative flex min-w-0 items-center gap-2.5">
-          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
             <Flame className="size-5" />
             <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-ping rounded-full bg-[var(--ps-orange)]" />
           </span>
@@ -140,7 +140,7 @@ export default function BmbStressBar({
             <button
               type="button"
               onClick={onOpenBubbleDrawer}
-              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#FFFCF7] px-3.5 text-xs font-bold text-[#080808] lg:hidden"
+              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-on-ink)] px-3.5 text-xs font-bold text-[var(--ps-ink-solid)] lg:hidden"
             >
               <FileSpreadsheet className="size-3.5" />
               Titul
@@ -177,7 +177,7 @@ export default function BmbStressBar({
 
       {/* Nazoratchi e'loni */}
       {activeAnnouncement && (
-        <div className="animate-in fade-in slide-in-from-top flex items-start gap-3 rounded-card bg-[#080808] p-3.5 text-[#FFFCF7] shadow-xl duration-300">
+        <div className="animate-in fade-in slide-in-from-top flex items-start gap-3 rounded-card bg-[var(--ps-ink-solid)] p-3.5 text-[var(--ps-on-ink)] shadow-xl duration-300">
           <span className="flex size-9 shrink-0 animate-bounce items-center justify-center rounded-full bg-[var(--ps-coral)]">
             <Megaphone className="size-4 text-white" />
           </span>

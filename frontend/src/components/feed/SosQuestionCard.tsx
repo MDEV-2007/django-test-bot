@@ -103,16 +103,16 @@ export default function SosQuestionCard({
   return (
     <div className="relative w-full overflow-hidden rounded-hero bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]">
       {/* SOS lentasi */}
-      <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-[var(--ps-orange)] px-5 py-3 text-[#080808]">
+      <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-[var(--ps-orange)] px-5 py-3 text-[var(--ps-ink-solid)]">
         <span aria-hidden className="ps-stripes absolute inset-0 opacity-15" />
         <span className="relative inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-wider">
-          <span className="relative inline-flex size-6 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
-            <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[#080808] opacity-20" />
+          <span className="relative inline-flex size-6 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
+            <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-ink-solid)] opacity-20" />
             <HelpCircle className="relative size-3.5" />
           </span>
           SOS · Yordam so&apos;rovi
         </span>
-        <span className="relative truncate rounded-full bg-[#080808]/10 px-3 py-1 text-[11.5px] font-bold">{subjectName}</span>
+        <span className="relative truncate rounded-full bg-[var(--ps-ink-solid)]/10 px-3 py-1 text-[11.5px] font-bold">{subjectName}</span>
       </div>
 
       <div className="p-5 sm:p-6">
@@ -135,7 +135,7 @@ export default function SosQuestionCard({
         {caption && <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{caption}</p>}
 
         {/* Savol */}
-        <div className="relative mt-4 overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+        <div className="relative mt-4 overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
           <span className="relative text-[11px] font-black uppercase tracking-wider text-[var(--ps-orange)]">Savol</span>
           <p className="relative mt-1.5 whitespace-pre-wrap text-[15px] font-semibold leading-relaxed sm:text-[16px]">
@@ -191,7 +191,7 @@ export default function SosQuestionCard({
                             : isSelected
                               ? 'bg-white text-[var(--ps-coral)]'
                               : 'bg-[var(--ps-paper)] text-[var(--text-muted)]'
-                          : 'bg-[var(--ps-paper)] text-[var(--text-primary)] group-hover:bg-[#080808] group-hover:text-[var(--ps-orange)]'
+                          : 'bg-[var(--ps-paper)] text-[var(--text-primary)] group-hover:bg-[var(--ps-ink-solid)] group-hover:text-[var(--ps-orange)]'
                       )}
                     >
                       {letter}
@@ -255,7 +255,7 @@ export default function SosQuestionCard({
           <button
             type="button"
             onClick={onOpenComments}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#080808] px-4 py-2 text-[12.5px] font-bold text-[#FFFCF7] transition-transform hover:-translate-y-0.5 dark:bg-[#FFFCF7] dark:text-[#080808]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--ps-ink-solid)] px-4 py-2 text-[12.5px] font-bold text-[var(--ps-on-ink)] transition-transform hover:-translate-y-0.5 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
           >
             <MessageCircle className="size-4 text-[var(--ps-orange)]" />
             {commentsCount} ta izoh

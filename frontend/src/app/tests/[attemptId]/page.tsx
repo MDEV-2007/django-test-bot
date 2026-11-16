@@ -597,7 +597,7 @@ export default function TestScreenPage() {
                 aria-expanded={showJumpDrawer}
                 className="ps-runner-count flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-bold"
               >
-                <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                   <Layers className="size-3.5" />
                 </span>
                 <span className="tabular-nums">
@@ -608,7 +608,7 @@ export default function TestScreenPage() {
               {/* Holat: oflayn himoya / sinxron */}
               {!isOnline ? (
                 <span
-                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 text-xs font-bold text-[#080808] animate-pulse"
+                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 text-xs font-bold text-[var(--ps-ink-solid)] animate-pulse"
                   title="Internet aloqasi yo'q. Belgilangan javoblaringiz xavfsiz saqlanmoqda."
                 >
                   <WifiOff className="size-3.5" />
@@ -668,7 +668,7 @@ export default function TestScreenPage() {
                     'flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold tabular-nums',
                     timeLeft < 300
                       ? 'animate-pulse bg-[var(--ps-coral)] text-white'
-                      : 'bg-[var(--ps-orange)] text-[#080808]',
+                      : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
                   )}
                 >
                   <Clock className="size-4" />
@@ -711,7 +711,7 @@ export default function TestScreenPage() {
                     className={cn(
                       'h-10 cursor-pointer rounded-full text-xs font-bold tabular-nums transition-transform hover:-translate-y-0.5',
                       isCurrent
-                        ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                         : isAnswered
                           ? 'bg-[var(--ps-purple)] text-white'
                           : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]',
@@ -725,7 +725,7 @@ export default function TestScreenPage() {
             <div className="mt-4 flex flex-wrap gap-3 text-[11px] font-semibold text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--ps-purple)]" /> Yechilgan</span>
               <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--ps-neutral)] ring-1 ring-[var(--border-card)]" /> Yechilmagan</span>
-              <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#080808] dark:bg-[#FFFCF7]" /> Hozirgi</span>
+              <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[var(--ps-ink-solid)] dark:bg-[var(--ps-on-ink)]" /> Hozirgi</span>
             </div>
           </div>
         )}
@@ -756,13 +756,13 @@ export default function TestScreenPage() {
                         ? 'bg-[var(--ps-green)] text-white'
                         : q.difficulty === 'hard'
                           ? 'bg-[var(--ps-coral)] text-white'
-                          : 'bg-[var(--ps-orange)] text-[#080808]',
+                          : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
                     )}
                   >
                     {DIFFICULTY_LABEL[q.difficulty] || q.difficulty}
                   </span>
                   {data.q_idx >= 36 && (
-                    <span className="rounded-full bg-[#080808] px-3 py-1 text-[11px] font-bold text-[var(--ps-orange)]">
+                    <span className="rounded-full bg-[var(--ps-ink-solid)] px-3 py-1 text-[11px] font-bold text-[var(--ps-orange)]">
                       ⚡ AI BMB ekspert tekshiruvi
                     </span>
                   )}
@@ -861,7 +861,7 @@ export default function TestScreenPage() {
             <button
               type="button"
               onClick={() => setShowTitulDrawer(true)}
-              className="ps-btn relative bg-[var(--ps-blue)] text-[#080808] lg:hidden"
+              className="ps-btn relative bg-[var(--ps-blue)] text-[var(--ps-ink-solid)] lg:hidden"
             >
               <FileSpreadsheet className="size-4" />
               <span>Titul ({Object.keys(titulAnswers).length}/{data.total_questions})</span>

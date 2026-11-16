@@ -10,7 +10,7 @@ import { dur, easeOut } from '@/lib/motion';
 /* Har bir afzallik — o'z rangidagi doira (pastel palitra) */
 const POINT_TONES = [
   'bg-[var(--ps-purple)] text-white',
-  'bg-[var(--ps-orange)] text-[#080808]',
+  'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
   'bg-[var(--ps-green)] text-white',
   'bg-[var(--ps-coral)] text-white',
 ];
@@ -76,7 +76,7 @@ export default function AuthShell({
             <div className="relative size-40 xl:size-44">
               <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
               <div aria-hidden className="absolute -bottom-1 -left-3 size-14 rounded-tr-full bg-[var(--ps-purple)]" />
-              <div className="absolute inset-[9%] overflow-hidden rounded-full border-[5px] border-[#FFFCF7] bg-[var(--ps-sky)]">
+              <div className="absolute inset-[9%] overflow-hidden rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-sky)]">
                 <Image src="/images/ildizbek/hero.webp" alt="Ildizbek — IlmIldizi maskoti" fill sizes="176px" className="object-contain object-bottom px-[8%] pt-[10%]" />
               </div>
             </div>

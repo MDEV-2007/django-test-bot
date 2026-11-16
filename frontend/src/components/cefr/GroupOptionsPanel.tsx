@@ -173,7 +173,7 @@ export default function GroupOptionsPanel({
                             'shrink-0 rounded-full px-3 py-1.5 text-[12px] font-bold transition',
                             isForActiveQuestion
                               ? 'bg-[var(--ps-coral,#F0523D)] text-white'
-                              : 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                              : 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                           )}
                         >
                           {isForActiveQuestion ? 'Bekor' : 'Tanlash'}

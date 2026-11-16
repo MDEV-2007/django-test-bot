@@ -25,8 +25,8 @@ export type NotificationItem = {
 function iconFor(n: NotificationItem): { icon: LucideIcon; tone: string } {
   const s = `${n.type} ${n.title}`.toLowerCase();
   if (s.includes('battle') || s.includes('arena') || s.includes('duel') || s.includes('jang')) return { icon: Swords, tone: 'bg-[var(--ps-coral)] text-white' };
-  if (s.includes('comment') || s.includes('izoh') || s.includes('reply')) return { icon: MessageCircle, tone: 'bg-[var(--ps-blue)] text-[#080808]' };
-  if (s.includes('streak') || s.includes('seriya')) return { icon: Flame, tone: 'bg-[var(--ps-orange)] text-[#080808]' };
+  if (s.includes('comment') || s.includes('izoh') || s.includes('reply')) return { icon: MessageCircle, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' };
+  if (s.includes('streak') || s.includes('seriya')) return { icon: Flame, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' };
   if (s.includes('achievement') || s.includes('badge') || s.includes('yutuq') || s.includes('level')) return { icon: Trophy, tone: 'bg-[var(--ps-green)] text-white' };
   if (s.includes('gift') || s.includes('chest') || s.includes('sovg')) return { icon: Gift, tone: 'bg-[var(--ps-purple)] text-white' };
   return { icon: Bell, tone: 'bg-[var(--ps-purple)] text-white' };
@@ -212,7 +212,7 @@ export default function NotificationsPanel({
               <Link
                 href="/feed"
                 onClick={onClose}
-                className="flex items-center justify-center gap-1.5 rounded-full bg-[#080808] px-4 py-2.5 text-[12.5px] font-bold text-[#FFFCF7] transition-transform hover:-translate-y-0.5 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--ps-ink-solid)] px-4 py-2.5 text-[12.5px] font-bold text-[var(--ps-on-ink)] transition-transform hover:-translate-y-0.5 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
               >
                 Hamjamiyat muhokamalariga o&apos;tish <ChevronRight className="size-4 text-[var(--ps-orange)]" />
               </Link>

@@ -106,15 +106,15 @@ export default function Stage5RewardCeremony({
 
   const nextRound =
     cycleNumber === 1
-      ? { tone: 'bg-[var(--ps-orange)] text-[#080808]', chip: '2.0x super-combo', text: <>Daraxtingiz <b>35% suv</b> oldi. Hoziroq 2-raundni <b>2 barobar ko&apos;p XP</b> bilan boshlaymizmi?</>, cta: '2-raundni boshlash' }
+      ? { tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', chip: '2.0x super-combo', text: <>Daraxtingiz <b>35% suv</b> oldi. Hoziroq 2-raundni <b>2 barobar ko&apos;p XP</b> bilan boshlaymizmi?</>, cta: '2-raundni boshlash' }
       : cycleNumber === 2
         ? { tone: 'bg-[var(--ps-coral)] text-white', chip: '2.5x ultra-combo', text: <>Daraxtingiz <b>70% suv</b> oldi. 100% ga chiqib, daraxtni chinorga aylantirish va <b>kunlik boss sinovini</b> ochish uchun 3-raundni boshlang!</>, cta: '3-raundni boshlash' }
         : null;
 
   const rewards = [
-    { icon: Coins, tone: 'bg-[var(--ps-orange)] text-[#080808]', value: `+${coinsEarned}`, label: 'Tanga' },
+    { icon: Coins, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', value: `+${coinsEarned}`, label: 'Tanga' },
     { icon: Zap, tone: 'bg-[var(--ps-purple)] text-white', value: `+${xpEarned}`, label: 'XP' },
-    { icon: Sparkles, tone: 'bg-[var(--ps-lilac)] text-[#080808]', value: '+1', label: 'AI esse krediti' },
+    { icon: Sparkles, tone: 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]', value: '+1', label: 'AI esse krediti' },
   ];
 
   return (
@@ -142,7 +142,7 @@ export default function Stage5RewardCeremony({
             aria-label="Sandiqni ochish"
             className="relative mx-auto mt-6 grid size-40 cursor-pointer place-items-center rounded-full bg-[var(--ps-orange)] shadow-[0_30px_60px_-30px_rgba(255,184,46,0.9)] sm:size-48"
           >
-            <span className="absolute inset-3 rounded-full bg-[#FFFCF7]" />
+            <span className="absolute inset-3 rounded-full bg-[var(--ps-on-ink)]" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/gamification/chest-closed.svg" alt="" className="relative size-24 object-contain sm:size-28" />
           </motion.button>
@@ -170,7 +170,7 @@ export default function Stage5RewardCeremony({
           <section className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
             <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
             <div className="relative flex items-center gap-3.5">
-              <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
+              <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/brand/gamification/${treeArt}`} alt="" className="size-12 object-contain" />
               </span>
@@ -186,7 +186,7 @@ export default function Stage5RewardCeremony({
             </div>
             <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-white/20">
               <motion.div
-                className="h-full rounded-full bg-[#FFFCF7]"
+                className="h-full rounded-full bg-[var(--ps-on-ink)]"
                 initial={{ width: `${Math.max(0, waterLevel - 35)}%` }}
                 animate={{ width: `${waterLevel}%` }}
                 transition={{ duration: 1, ease: 'easeOut' }}
@@ -197,7 +197,7 @@ export default function Stage5RewardCeremony({
                 <span
                   key={r}
                   className={`inline-flex items-center justify-center gap-1 rounded-full py-1.5 text-[12px] font-bold ${
-                    cycleNumber >= r ? (r === 3 ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[#FFFCF7] text-[var(--ps-green)]') : 'bg-white/15 text-white/75'
+                    cycleNumber >= r ? (r === 3 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-on-ink)] text-[var(--ps-green)]') : 'bg-white/15 text-white/75'
                   }`}
                 >
                   <Droplets className="size-3.5" /> {r}-raund
@@ -225,7 +225,7 @@ export default function Stage5RewardCeremony({
           {/* Lentaga ulashish */}
           <section className="flex flex-col items-start justify-between gap-3 rounded-card bg-[var(--ps-paper)] p-4 shadow-sm sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]">
                 <Share2 className="size-4" />
               </span>
               <div>
@@ -238,7 +238,7 @@ export default function Stage5RewardCeremony({
               onClick={handleShare}
               disabled={shared || sharing}
               className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[12.5px] font-bold transition-all ${
-                shared ? 'bg-[var(--ps-green)] text-white' : 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                shared ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
               }`}
             >
               {shared ? <><Check className="size-4 stroke-[3]" /> Ulashildi · +15 XP</> : <><Share2 className="size-3.5" /> {sharing ? 'Chiqarilmoqda...' : 'Lentaga ulashish · +15 XP'}</>}
@@ -280,7 +280,7 @@ export default function Stage5RewardCeremony({
             <section className="relative space-y-3 overflow-hidden rounded-card bg-[var(--ps-purple)] p-4 text-white sm:p-5">
               <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-white/15" />
               <div className="relative flex items-center gap-3">
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                   <Trophy className="size-5" />
                 </span>
                 <div>

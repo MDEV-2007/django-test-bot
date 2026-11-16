@@ -113,7 +113,7 @@ export default function MapGamePage() {
                           : result
                             ? 'bg-[var(--ps-neutral)] opacity-55'
                             : isSelected
-                              ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                              ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                               : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                     )}
                   >

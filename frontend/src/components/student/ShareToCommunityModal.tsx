@@ -93,7 +93,7 @@ export default function ShareToCommunityModal({
         {/* Sarlavha */}
         <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5 sm:px-6">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#080808]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[var(--ps-ink-solid)]">
               <Sparkles className="size-3" /> +15 XP
             </span>
             <DialogTitle className="ps-display mt-2.5 text-[24px] sm:text-[28px]">Hamjamiyatga ulashish</DialogTitle>
@@ -105,7 +105,7 @@ export default function ShareToCommunityModal({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Yopish"
-            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-secondary)] transition-colors hover:bg-[#080808] hover:text-[#FFFCF7] dark:hover:bg-[#FFFCF7] dark:hover:text-[#080808]"
+            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)] dark:hover:bg-[var(--ps-on-ink)] dark:hover:text-[var(--ps-ink-solid)]"
           >
             <X className="size-4" />
           </button>

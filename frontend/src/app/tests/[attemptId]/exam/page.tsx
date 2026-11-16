@@ -562,7 +562,7 @@ export default function CefrExamPage() {
                 'flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 py-1 text-xs font-bold font-mono tracking-wider shrink-0',
                 secondsLeft <= 300
                   ? 'bg-rose-500/20 text-rose-500 animate-pulse border border-rose-500/40'
-                  : 'bg-[var(--ps-orange)] text-[#080808]',
+                  : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
               )}>
                 <Clock className="size-3 sm:size-3.5" />
                 {formatTime(secondsLeft)}
@@ -635,8 +635,8 @@ export default function CefrExamPage() {
           const pct = Math.round((totals.answered / Math.max(1, totals.total)) * 100);
           const SKILLS = [
             { key: 'listening' as const, n: 1, title: 'Listening', sub: 'Tinglab tushunish', desc: 'Audio asosida monolog, suhbatlar va xaritani belgilash.', icon: Headphones, tone: 'bg-[var(--ps-purple)] text-white', bar: 'bg-white', unit: 'savol' },
-            { key: 'reading' as const, n: 2, title: 'Reading', sub: "O'qish", desc: "Split-screen: chapda matn, o'ngda savollar va bo'shliqlar.", icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[#080808]', bar: 'bg-[#080808]', unit: 'savol' },
-            { key: 'writing' as const, n: 3, title: 'Writing', sub: 'Yozma ish', desc: "Task 1.1 (xat), Task 1.2 (rasmiy xat), Task 2 (insho). Jonli so'z sanagich bilan.", icon: FileEdit, tone: 'bg-[var(--ps-orange)] text-[#080808]', bar: 'bg-[#080808]', unit: 'topshiriq' },
+            { key: 'reading' as const, n: 2, title: 'Reading', sub: "O'qish", desc: "Split-screen: chapda matn, o'ngda savollar va bo'shliqlar.", icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', bar: 'bg-[var(--ps-ink-solid)]', unit: 'savol' },
+            { key: 'writing' as const, n: 3, title: 'Writing', sub: 'Yozma ish', desc: "Task 1.1 (xat), Task 1.2 (rasmiy xat), Task 2 (insho). Jonli so'z sanagich bilan.", icon: FileEdit, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', bar: 'bg-[var(--ps-ink-solid)]', unit: 'topshiriq' },
           ];
           return (
             <div className="mx-auto max-w-6xl space-y-5 py-2">
@@ -654,7 +654,7 @@ export default function CefrExamPage() {
                   </p>
                 </div>
 
-                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
                   <div className="relative">
                     <p className="ps-eyebrow opacity-60">Umumiy progress</p>
@@ -667,7 +667,7 @@ export default function CefrExamPage() {
                     className="relative grid size-24 shrink-0 place-items-center rounded-full"
                     style={{ background: `conic-gradient(var(--ps-orange) ${pct * 3.6}deg, rgba(255,255,255,0.12) 0deg)` }}
                   >
-                    <span className="grid size-[76px] place-items-center rounded-full bg-[#080808] font-mono text-[18px] font-black dark:bg-[#FFFCF7]">{pct}%</span>
+                    <span className="grid size-[76px] place-items-center rounded-full bg-[var(--ps-ink-solid)] font-mono text-[18px] font-black dark:bg-[var(--ps-on-ink)]">{pct}%</span>
                   </div>
                 </div>
               </section>
@@ -1011,7 +1011,7 @@ export default function CefrExamPage() {
                     className={cn(
                       'inline-flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-full py-1.5 pl-3.5 pr-1.5 text-[13px] font-bold transition-all',
                       idx === readingPartIndex
-                        ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                         : 'bg-[var(--ps-neutral,var(--surface-input))] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     )}
                   >
@@ -1022,7 +1022,7 @@ export default function CefrExamPage() {
                         sec.questions.length > 0 && sec.questions.every((q) => q.answered)
                           ? 'bg-[var(--ps-green,#4C806B)] text-white'
                           : idx === readingPartIndex
-                            ? 'bg-[var(--ps-orange,#FFB82E)] text-[#080808]'
+                            ? 'bg-[var(--ps-orange,#FFB82E)] text-[var(--ps-ink-solid)]'
                             : 'bg-[var(--ps-paper,var(--surface-card))]'
                       )}
                     >
@@ -1188,7 +1188,7 @@ export default function CefrExamPage() {
                               setReadingPartIndex((prev) => prev + 1);
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
-                            className="h-11 rounded-full bg-[#080808] px-5 font-bold text-[#FFFCF7] hover:bg-[#080808]/90 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                            className="h-11 rounded-full bg-[var(--ps-ink-solid)] px-5 font-bold text-[var(--ps-on-ink)] hover:bg-[var(--ps-ink-solid)]/90 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
                           >
                             Keyingi part <ChevronRight className="size-4 ml-1" />
                           </Button>

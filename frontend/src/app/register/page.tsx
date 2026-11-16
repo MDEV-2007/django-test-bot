@@ -89,7 +89,7 @@ function RegisterPageInner() {
           </div>
         )}
         {refCode && !isPartnerCode && (
-          <div className="flex items-start gap-2.5 rounded-tile bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[#080808]">
+          <div className="flex items-start gap-2.5 rounded-tile bg-[var(--ps-orange)] p-3.5 text-[13px] leading-snug text-[var(--ps-ink-solid)]">
             <Gift className="mt-0.5 size-4 shrink-0" />
             <span>
               <strong>Taklif bonusi:</strong> birinchi testingizni tugatganingizda sizga va do&apos;stingizga{' '}

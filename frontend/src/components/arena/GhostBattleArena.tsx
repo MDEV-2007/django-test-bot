@@ -362,7 +362,7 @@ export default function GhostBattleArena({
               </div>
 
               {/* VS */}
-              <span className="relative inline-flex size-14 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)] dark:bg-[#FFFCF7]">
+              <span className="relative inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-orange)] opacity-25" />
                 <Zap className="relative size-6 fill-current" />
               </span>
@@ -441,7 +441,7 @@ export default function GhostBattleArena({
                 initial={{ scale: 0, rotate: -30 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 14, delay: 0.15 }}
-                className="ps-display absolute left-1/2 top-1/2 inline-flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] border-[var(--ps-paper)] bg-[#080808] text-[22px] italic text-[var(--ps-orange)] sm:size-20 sm:text-[26px] dark:bg-[#FFFCF7]"
+                className="ps-display absolute left-1/2 top-1/2 inline-flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-ink-solid)] text-[22px] italic text-[var(--ps-orange)] sm:size-20 sm:text-[26px] dark:bg-[var(--ps-on-ink)]"
               >
                 VS
               </motion.span>
@@ -465,7 +465,7 @@ export default function GhostBattleArena({
             className="relative flex flex-1 flex-col gap-5"
           >
             {/* HUD */}
-            <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+            <div className="relative overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-4 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
               <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-40" />
               {/* Siz */}
               <div className="relative">
@@ -474,7 +474,7 @@ export default function GhostBattleArena({
                     <img src={meAvatar} alt="Siz" className="size-8 rounded-full border-2 border-[var(--ps-purple)] bg-white object-cover" />
                     <span className="truncate text-[13.5px] font-bold">{meName}</span>
                     {userCombo > 1 && (
-                      <span className="shrink-0 animate-pulse rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-bold text-[#080808]">
+                      <span className="shrink-0 animate-pulse rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">
                         🔥 {userCombo}x combo
                       </span>
                     )}
@@ -497,8 +497,8 @@ export default function GhostBattleArena({
                       <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-ping rounded-full bg-[var(--ps-green)]" />
                     </div>
                     <span className="truncate text-[13.5px] font-bold">{opponent?.name}</span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-bold text-[#080808]">
-                      <span className="size-1.5 rounded-full bg-[#080808]" /> {opponent?.is_ghost !== false ? 'Ghost yozuvi' : 'Jonli'}
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--ps-ink-solid)]">
+                      <span className="size-1.5 rounded-full bg-[var(--ps-ink-solid)]" /> {opponent?.is_ghost !== false ? 'Ghost yozuvi' : 'Jonli'}
                     </span>
                   </div>
                   <span className="ps-num shrink-0 text-[24px] leading-none text-[var(--ps-coral)]">
@@ -517,7 +517,7 @@ export default function GhostBattleArena({
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="relative mt-3 truncate rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-center text-[12px] font-bold text-[#080808]"
+                    className="relative mt-3 truncate rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-center text-[12px] font-bold text-[var(--ps-ink-solid)]"
                   >
                     {opponentToast}
                   </motion.div>
@@ -560,7 +560,7 @@ export default function GhostBattleArena({
             <div className="mt-auto space-y-2.5">
               {(currentQ?.choices || []).map((choice, i) => {
                 const isSelected = selectedChoiceId === choice.id;
-                let row = 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] hover:text-[#080808]';
+                let row = 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] hover:text-[var(--ps-ink-solid)]';
                 let letter = 'bg-[var(--ps-paper)] text-[var(--text-primary)]';
                 if (isAnswered) {
                   if (choice.is_correct) {
@@ -631,7 +631,7 @@ export default function GhostBattleArena({
                 <p className="ps-num text-[44px] leading-none text-[var(--ps-purple)]">{userScore}</p>
                 <p className="mt-1 text-[11.5px] font-semibold text-[var(--text-muted)]">Siz</p>
               </div>
-              <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#080808] text-[12px] font-black italic text-[var(--ps-orange)] dark:bg-[#FFFCF7]">VS</span>
+              <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[12px] font-black italic text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
               <div className="text-center">
                 <p className="ps-num text-[44px] leading-none text-[var(--ps-coral)]">{opponentScore}</p>
                 <p className="mt-1 max-w-[110px] truncate text-[11.5px] font-semibold text-[var(--text-muted)]">{opponent?.name || 'Raqib'}</p>
@@ -642,7 +642,7 @@ export default function GhostBattleArena({
             <div className="mt-6 grid w-full max-w-md grid-cols-3 gap-2.5">
               {[
                 { label: 'Tajriba', value: '+50 XP', tone: 'bg-[var(--ps-purple)] text-white' },
-                { label: 'Tanga', value: '+25 🪙', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                { label: 'Tanga', value: '+25 🪙', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
                 { label: 'Reyting', value: isWinner ? '+18 ELO' : '-10 ELO', tone: isWinner ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-coral)] text-white' },
               ].map((r) => (
                 <div key={r.label} className={cn('relative overflow-hidden rounded-tile p-3', r.tone)}>
@@ -660,7 +660,7 @@ export default function GhostBattleArena({
                   <p className="text-[11px] font-bold uppercase text-[var(--text-muted)]">Sizning natijangiz</p>
                   <p className="text-[16px] font-bold">{userScore} ball</p>
                 </div>
-                <span className="inline-flex size-8 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[11px] font-black text-[#080808]">VS</span>
+                <span className="inline-flex size-8 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[11px] font-black text-[var(--ps-ink-solid)]">VS</span>
                 <div className="text-right">
                   <p className="text-[11px] font-bold uppercase text-[var(--text-muted)]">Do&apos;stingiz</p>
                   <p className="text-[16px] font-bold text-[var(--text-muted)]">? ball</p>

@@ -121,7 +121,7 @@ export default function TargetedAdBanner({
               <span className="inline-flex items-center rounded-full bg-[#2A1A00]/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]">
                 {offer.sponsored_label || 'Reklama'}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#080808] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFD36B]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFD36B]">
                 <Sparkles className="size-3" />
                 {offer.badge_text || 'Homiylik taklifi'}
               </span>
@@ -155,13 +155,13 @@ export default function TargetedAdBanner({
             <button
               type="button"
               onClick={handleOpenModal}
-              className="group inline-flex min-h-12 w-full shrink-0 cursor-pointer items-center justify-between gap-3 rounded-full bg-[#080808] py-1.5 pl-5 pr-1.5 text-[13px] font-bold text-[#FFFCF7] shadow-[0_14px_28px_-14px_rgba(8,8,8,0.8)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto sm:text-sm"
+              className="group inline-flex min-h-12 w-full shrink-0 cursor-pointer items-center justify-between gap-3 rounded-full bg-[var(--ps-ink-solid)] py-1.5 pl-5 pr-1.5 text-[13px] font-bold text-[var(--ps-on-ink)] shadow-[0_14px_28px_-14px_rgba(8,8,8,0.8)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto sm:text-sm"
             >
               <span className="flex items-center gap-2">
                 <PhoneCall className="size-4 shrink-0 text-[#FFD36B]" />
                 <span>{(offer.cta_text || "1-bosishda ro'yxatdan o'tish (1-dars BEPUL)").replace(/^[📞\s]+/, '').trim()}</span>
               </span>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808] transition-transform group-hover:-rotate-45">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
                 <ChevronRight className="size-4" />
               </span>
             </button>

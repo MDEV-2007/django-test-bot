@@ -110,8 +110,8 @@ export function TestsHero({
           </svg>
         </div>
 
-        <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[#FFFCF7] bg-[#080808] text-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-          <span className="ps-eyebrow text-[#FFFCF7]/60">O&apos;rtacha ball</span>
+        <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+          <span className="ps-eyebrow text-[var(--ps-on-ink)]/60">O&apos;rtacha ball</span>
           <span className="ps-num mt-1 text-[56px] sm:text-[68px]">
             {avgScore == null ? '—' : Math.round(avgScore)}
             {avgScore != null && <span className="text-[0.45em] text-[var(--ps-orange)]">%</span>}
@@ -122,7 +122,7 @@ export function TestsHero({
           <span className="ps-chip text-[13px]">{fmt(testsCount)} ta test</span>
         </div>
         <div className="ps-float-slow absolute -right-1 top-[46%] sm:-right-5">
-          <span className="ps-chip !bg-[#080808] !text-[#FFFCF7] text-[13px]">{fmt(attempts)} urinish</span>
+          <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)] text-[13px]">{fmt(attempts)} urinish</span>
         </div>
       </motion.div>
     </section>
@@ -186,14 +186,14 @@ export function ModeBento({
                 <span
                   className={cn(
                     'inline-flex size-14 items-center justify-center rounded-2xl',
-                    look.dark ? 'bg-white/15' : 'bg-[#080808] text-[var(--ps-orange)]',
+                    look.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
                   )}
                 >
                   <Icon className="size-7" />
                 </span>
                 <span className="flex items-center gap-2">
                   {active && m.key !== 'sprint' && (
-                    <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', look.dark ? 'bg-white text-[#080808]' : 'bg-[#080808] text-white')}>
+                    <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', look.dark ? 'bg-white text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-ink-solid)] text-white')}>
                       Tanlangan
                     </span>
                   )}

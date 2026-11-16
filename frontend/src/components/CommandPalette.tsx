@@ -29,12 +29,12 @@ const ITEMS: Item[] = [
 
 /* Har bir sahifa — o'z rangli doirasi (pastel palitra) */
 const TONES = [
-  'bg-[var(--ps-blue)] text-[#080808]',
+  'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]',
   'bg-[var(--ps-purple)] text-white',
   'bg-[var(--ps-coral)] text-white',
-  'bg-[var(--ps-orange)] text-[#080808]',
+  'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
   'bg-[var(--ps-green)] text-white',
-  'bg-[var(--ps-lilac)] text-[#080808]',
+  'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]',
 ];
 
 export default function CommandPalette() {
@@ -130,7 +130,7 @@ export default function CommandPalette() {
                 onMouseEnter={() => setActive(i)}
                 className={`flex w-full cursor-pointer items-center gap-3 rounded-tile p-2 pr-3 text-left transition-colors ${
                   isActive
-                    ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-primary)] hover:bg-[var(--ps-neutral)]'
                 }`}
               >
@@ -143,7 +143,7 @@ export default function CommandPalette() {
                 </span>
                 <span
                   className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-all ${
-                    isActive ? 'bg-[var(--ps-orange)] text-[#080808]' : 'scale-75 opacity-0'
+                    isActive ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'scale-75 opacity-0'
                   }`}
                 >
                   <CornerDownLeft className="size-4" />

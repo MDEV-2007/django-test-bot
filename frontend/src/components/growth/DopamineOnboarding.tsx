@@ -292,7 +292,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
         <div className="relative size-44 sm:size-52">
           <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
           <div aria-hidden className="absolute -bottom-1 -left-3 size-16 rounded-tr-full bg-[var(--ps-purple)]" />
-          <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full border-[5px] border-[#FFFCF7] bg-[#080808] text-[#FFFCF7]">
+          <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
             <span className="ps-num text-[44px] sm:text-[52px]">
               {correctAnswersCount}
               <span className="text-[0.5em] text-[var(--ps-orange)]">/{total}</span>
@@ -363,7 +363,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
   if (noQuestions || questions.length === 0) {
     return (
       <div className="ps-card mx-auto flex max-w-xl flex-col items-center gap-3 !rounded-hero p-10 text-center">
-        <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+        <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
           <Zap className="size-7" />
         </span>
         <h3 className="ps-display text-[26px]">Bu fanda savollar hali yetarli emas</h3>
@@ -402,7 +402,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
               <X className="size-4" />
             </button>
             <span className="ps-runner-count flex h-10 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-bold">
-              <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+              <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                 <Zap className="size-3.5" />
               </span>
               <span className="tabular-nums">
@@ -477,7 +477,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
                 className={cn(
                   'rounded-full px-3 py-1 text-[11px] font-bold',
                   diff === 'EASY' && 'bg-[var(--ps-green)] text-white',
-                  diff === 'MEDIUM' && 'bg-[var(--ps-orange)] text-[#080808]',
+                  diff === 'MEDIUM' && 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
                   diff === 'HARD' && 'bg-[var(--ps-coral)] text-white',
                 )}
               >

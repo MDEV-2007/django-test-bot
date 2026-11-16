@@ -43,8 +43,8 @@ export default function AutoplayTransitionBridge({
         {currentStageNumber}-bosqich yakunlandi!
       </h3>
 
-      <div className="relative mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--ps-orange)] py-1.5 pl-2 pr-4 text-[13.5px] font-bold text-[#080808]">
-        <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#FFFCF7]">
+      <div className="relative mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--ps-orange)] py-1.5 pl-2 pr-4 text-[13.5px] font-bold text-[var(--ps-ink-solid)]">
+        <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
           <Flame className="size-4 fill-[var(--ps-coral)] text-[var(--ps-coral)]" />
         </span>
         Combo bonusingiz: {comboMultiplier.toFixed(1)}x

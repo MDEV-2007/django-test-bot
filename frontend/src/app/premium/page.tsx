@@ -169,8 +169,8 @@ export default function PremiumPage() {
             <div className="grid grid-cols-2 gap-3">
               {[
                 { icon: ShieldCheck, title: '100% rasmiy format', sub: 'Milliy Sertifikat va BBA', tone: 'bg-[var(--ps-green)] text-white' },
-                { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[#080808]' },
-                { icon: Zap, title: 'Tezkor faollashuv', sub: "To'lovdan so'ng 5 daqiqada", tone: 'bg-[var(--ps-blue)] text-[#080808]' },
+                { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
+                { icon: Zap, title: 'Tezkor faollashuv', sub: "To'lovdan so'ng 5 daqiqada", tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
                 { icon: Award, title: 'QR sertifikat', sub: 'Tasdiqlangan natija hujjati', tone: 'bg-[var(--ps-purple)] text-white' },
               ].map((item) => {
                 const Icon = item.icon;
@@ -274,7 +274,7 @@ export default function PremiumPage() {
                     className={cn(
                       'relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-6 transition-all duration-300 hover:-translate-y-1',
                       dark
-                        ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 dark:bg-[#FFFCF7] dark:text-[#080808]'
+                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                         : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]',
                       isSelected && 'ring-[3px] ring-[var(--ps-purple)] ring-offset-4 ring-offset-transparent'
                     )}
@@ -288,7 +288,7 @@ export default function PremiumPage() {
                         <span
                           className={cn(
                             'rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider',
-                            dark ? 'bg-[var(--ps-orange)] text-[#080808]' : isSingleTestPlan ? 'bg-[var(--ps-neutral)] text-[var(--text-muted)]' : 'bg-[var(--ps-lilac)] text-[#080808]'
+                            dark ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : isSingleTestPlan ? 'bg-[var(--ps-neutral)] text-[var(--text-muted)]' : 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]'
                           )}
                         >
                           {mConfig.ribbon}
@@ -321,7 +321,7 @@ export default function PremiumPage() {
                       </div>
 
                       {isSingleTestPlan && (
-                        <p className="rounded-tile bg-[var(--ps-orange)] p-3 text-[12px] font-semibold leading-snug text-[#080808]">
+                        <p className="rounded-tile bg-[var(--ps-orange)] p-3 text-[12px] font-semibold leading-snug text-[var(--ps-ink-solid)]">
                           <strong>Eslatma:</strong> bu tarif faqat siz tanlagan 1 ta mock imtihonni ochadi.
                         </p>
                       )}
@@ -370,7 +370,7 @@ export default function PremiumPage() {
                       ) : (
                         <Link
                           href={`/premium/checkout/${p.id}`}
-                          className={cn('ps-btn w-full', dark ? 'bg-[var(--ps-orange)] text-[#080808]' : isSelected ? 'ps-btn-ink' : 'ps-btn-ghost')}
+                          className={cn('ps-btn w-full', dark ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : isSelected ? 'ps-btn-ink' : 'ps-btn-ghost')}
                         >
                           Obunani boshlash
                           <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
@@ -443,9 +443,9 @@ export default function PremiumPage() {
 
           {/* 6. FAQ */}
           <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
-            <div className="relative overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[#080808] sm:p-8">
+            <div className="relative overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[var(--ps-ink-solid)] sm:p-8">
               <span aria-hidden className="absolute -bottom-10 -right-10 size-40 rounded-full bg-white/25" />
-              <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+              <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
                 <HelpCircle className="size-6" />
               </span>
               <h3 className="ps-display relative mt-5 text-[30px] sm:text-[36px]">Ko&apos;p beriladigan savollar</h3>

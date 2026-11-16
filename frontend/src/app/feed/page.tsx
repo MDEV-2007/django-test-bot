@@ -119,7 +119,7 @@ type FeedResponse = {
 };
 
 const REACTION_EMOJIS: Record<string, { icon: IlmIconName; label: string; activeClass: string }> = {
-  fire: { icon: 'fire', label: 'Olov', activeClass: 'bg-[var(--ps-orange)] text-[#080808]' },
+  fire: { icon: 'fire', label: 'Olov', activeClass: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
   clap: { icon: 'clap', label: 'Qarsak', activeClass: 'bg-[var(--ps-green)] text-white' },
   trophy: { icon: 'trophy', label: 'Kubok', activeClass: 'bg-[var(--ps-purple)] text-white' },
   heart: { icon: 'heart', label: 'Yurak', activeClass: 'bg-[var(--ps-coral)] text-white' },
@@ -734,7 +734,7 @@ export default function CommunityFeedPage() {
                   className={cn(
                     'ios-spring shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer',
                     isSel
-                      ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                      ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                       : 'bg-[var(--ps-paper)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   )}
                 >
@@ -884,7 +884,7 @@ export default function CommunityFeedPage() {
                               [post.id]: (prev[post.id] ? prev[post.id] + ' ' : '') + m.text,
                             }));
                           }}
-                          className="group/st inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-neutral)] pl-1.5 pr-3.5 text-[13px] font-bold text-[var(--text-primary)] transition-all hover:bg-[#080808] hover:text-[#FFFCF7] active:scale-95 dark:hover:bg-[#FFFCF7] dark:hover:text-[#080808]"
+                          className="group/st inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-neutral)] pl-1.5 pr-3.5 text-[13px] font-bold text-[var(--text-primary)] transition-all hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)] active:scale-95 dark:hover:bg-[var(--ps-on-ink)] dark:hover:text-[var(--ps-ink-solid)]"
                         >
                           <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--ps-paper)] transition-transform group-hover/st:-rotate-12 group-hover/st:scale-110">
                             <IlmIcon name={m.icon} className="size-5" />
@@ -1146,7 +1146,7 @@ export default function CommunityFeedPage() {
                       {post.test_id && (
                         <Link
                           href={`/tests/mock/${post.test_id}`}
-                          className="ios-spring flex items-center justify-between rounded-full bg-[#080808] px-5 py-3 text-xs font-bold text-[#FFFCF7] transition-transform hover:-translate-y-0.5 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                          className="ios-spring flex items-center justify-between rounded-full bg-[var(--ps-ink-solid)] px-5 py-3 text-xs font-bold text-[var(--ps-on-ink)] transition-transform hover:-translate-y-0.5 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
                         >
                           <span>Shu testni siz ham yechib ko&apos;ring</span>
                           <ArrowRight className="size-3.5" />
@@ -1177,7 +1177,7 @@ export default function CommunityFeedPage() {
                                 aria-label={meta.label}
                                 aria-pressed={isMyReaction}
                               >
-                                <span className={cn('inline-flex size-7 items-center justify-center rounded-full transition-transform group-hover/react:scale-110', isMyReaction ? 'bg-[#FFFCF7]' : 'bg-[var(--ps-paper)]')}>
+                                <span className={cn('inline-flex size-7 items-center justify-center rounded-full transition-transform group-hover/react:scale-110', isMyReaction ? 'bg-[var(--ps-on-ink)]' : 'bg-[var(--ps-paper)]')}>
                                   <IlmIcon name={meta.icon} className="size-5" />
                                 </span>
                                 {count > 0 && <span className="font-[family-name:var(--font-grotesk)] tabular-nums">{count}</span>}
@@ -1249,7 +1249,7 @@ export default function CommunityFeedPage() {
             <span aria-hidden className="ps-dots absolute bottom-3 left-1/2 h-10 w-24 opacity-25" />
             <div className="relative flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7] text-[var(--ps-green)]">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-green)]">
                   <Plus className="size-5 stroke-[3]" />
                 </span>
                 <div className="min-w-0">
@@ -1258,7 +1258,7 @@ export default function CommunityFeedPage() {
                   </DialogTitle>
                   <DialogDescription className="mt-1 text-[12.5px] !text-white/85">
                     Test natijangizni yoki fikringizni do&apos;stlaringiz bilan ulashing
-                    <span className="ml-1.5 inline-flex rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-black text-[#080808]">+15 XP</span>
+                    <span className="ml-1.5 inline-flex rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-black text-[var(--ps-ink-solid)]">+15 XP</span>
                   </DialogDescription>
                 </div>
               </div>
@@ -1266,7 +1266,7 @@ export default function CommunityFeedPage() {
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
                 aria-label="Yopish"
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white hover:text-[#080808]"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white hover:text-[var(--ps-ink-solid)]"
               >
                 <X className="size-4" />
               </button>
@@ -1289,7 +1289,7 @@ export default function CommunityFeedPage() {
                     className={cn(
                       'flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[12.5px] font-bold transition-all sm:text-[13px]',
                       active
-                        ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     )}
                   >
@@ -1342,7 +1342,7 @@ export default function CommunityFeedPage() {
                           scoreVal >= 80
                             ? 'bg-[var(--ps-green)] text-white'
                             : scoreVal >= 60
-                              ? 'bg-[var(--ps-orange)] text-[#080808]'
+                              ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                               : 'bg-[var(--ps-coral)] text-white';
                         return (
                           <button
@@ -1352,7 +1352,7 @@ export default function CommunityFeedPage() {
                             className={cn(
                               'flex w-full cursor-pointer items-center gap-3 rounded-tile p-2 pr-3 text-left transition-colors',
                               isSelected
-                                ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                                ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                                 : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:bg-[var(--ps-cream)]'
                             )}
                           >
@@ -1363,7 +1363,7 @@ export default function CommunityFeedPage() {
                               <span className="flex min-w-0 items-center gap-1.5">
                                 <span className="truncate text-[14px] font-bold">{att.test_title}</span>
                                 {isCert && (
-                                  <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[#080808]">
+                                  <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[var(--ps-ink-solid)]">
                                     Sertifikat
                                   </span>
                                 )}
@@ -1375,7 +1375,7 @@ export default function CommunityFeedPage() {
                             <span
                               className={cn(
                                 'inline-flex size-7 shrink-0 items-center justify-center rounded-full transition-all',
-                                isSelected ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-paper)]'
+                                isSelected ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-paper)]'
                               )}
                             >
                               {isSelected && <Check className="size-4 stroke-[3]" />}
@@ -1481,7 +1481,7 @@ export default function CommunityFeedPage() {
                         setImagePreviewUrl(null);
                       }}
                       aria-label="Rasmni olib tashlash"
-                      className="absolute right-3 top-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#080808]/75 text-white transition-colors hover:bg-[var(--ps-coral)]"
+                      className="absolute right-3 top-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-ink-solid)]/75 text-white transition-colors hover:bg-[var(--ps-coral)]"
                     >
                       <X className="size-4" />
                     </button>

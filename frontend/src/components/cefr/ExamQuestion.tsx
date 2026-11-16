@@ -105,8 +105,8 @@ function Body({ question, group, onAnswer, onActivate, hideInlineGap }: Omit<Pro
                 className={cn(
                   'rounded-full px-5 py-2.5 text-sm font-bold transition',
                   selected
-                    ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
-                    : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[#080808]',
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
+                    : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[var(--ps-ink-solid)]',
                 )}
               >
                 {option}
@@ -164,7 +164,7 @@ function Body({ question, group, onAnswer, onActivate, hideInlineGap }: Omit<Pro
                       'size-9 rounded-full text-xs font-black transition',
                       row.selected_right_key === option.right_key
                         ? 'bg-[var(--ps-purple,#7659C7)] text-white'
-                        : 'bg-[var(--ps-neutral,var(--surface-input))] hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[#080808]',
+                        : 'bg-[var(--ps-neutral,var(--surface-input))] hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[var(--ps-ink-solid)]',
                     )}
                   >
                     {option.right_key}
@@ -190,7 +190,7 @@ function Choice({ text, selected, onClick }: { text: string; selected: boolean; 
         'flex w-full items-start gap-3 rounded-tile p-3.5 text-left text-[0.95rem] leading-relaxed transition',
         selected
           ? 'bg-[var(--ps-purple,#7659C7)] text-white'
-          : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[#080808]',
+          : 'bg-[var(--ps-neutral,var(--surface-input))] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[var(--ps-ink-solid)]',
       )}
     >
       <span
@@ -237,7 +237,7 @@ function GroupedItemSelector({
                 'flex h-10 min-w-10 cursor-pointer select-none items-center justify-center rounded-full px-2 text-sm font-black transition-all active:scale-95',
                 selected
                   ? 'scale-105 bg-[var(--ps-purple,#7659C7)] text-white shadow-[0_8px_18px_-8px_rgba(118,89,199,0.9)]'
-                  : 'bg-[var(--ps-neutral,var(--surface-input))] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[#080808]'
+                  : 'bg-[var(--ps-neutral,var(--surface-input))] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac,#E6B5F2)] hover:text-[var(--ps-ink-solid)]'
               )}
             >
               {option.label}

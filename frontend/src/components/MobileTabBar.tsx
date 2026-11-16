@@ -57,7 +57,7 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
           'ilm-mobile-tabbar pointer-events-auto flex w-full max-w-[400px] items-center justify-between gap-1 rounded-full p-1.5 backdrop-blur-xl',
           isDark
             ? 'border border-white/[0.08] bg-[#1C1726]/92 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.75)]'
-            : 'border border-black/[0.05] bg-[#FFFCF7]/92 shadow-[0_18px_40px_-18px_rgba(60,30,110,0.55)]'
+            : 'border border-black/[0.05] bg-[var(--ps-on-ink)]/92 shadow-[0_18px_40px_-18px_rgba(60,30,110,0.55)]'
         )}
       >
         {tabs.map((tab) => {

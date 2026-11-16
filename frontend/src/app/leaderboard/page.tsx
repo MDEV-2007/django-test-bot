@@ -205,7 +205,7 @@ export default function LeaderboardPage() {
   /* Shohsupa */
   const PODIUM = [
     { idx: 1, place: 2, label: 'Kumush', pedestal: 'h-28 sm:h-32', tone: 'bg-[var(--ps-purple)] text-white', ring: 'ring-[var(--ps-purple)]', order: 'order-2 sm:order-1' },
-    { idx: 0, place: 1, label: 'Chempion', pedestal: 'h-36 sm:h-44', tone: 'bg-[var(--ps-orange)] text-[#080808]', ring: 'ring-[var(--ps-orange)]', order: 'order-1 sm:order-2' },
+    { idx: 0, place: 1, label: 'Chempion', pedestal: 'h-36 sm:h-44', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', ring: 'ring-[var(--ps-orange)]', order: 'order-1 sm:order-2' },
     { idx: 2, place: 3, label: 'Bronza', pedestal: 'h-24 sm:h-24', tone: 'bg-[var(--ps-coral)] text-white', ring: 'ring-[var(--ps-coral)]', order: 'order-3' },
   ];
 
@@ -215,7 +215,7 @@ export default function LeaderboardPage() {
       className={cn(
         'flex items-center justify-between gap-3 rounded-tile p-2.5 pr-4 transition-transform',
         isMe
-          ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+          ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
           : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'
       )}
     >
@@ -223,7 +223,7 @@ export default function LeaderboardPage() {
         <span
           className={cn(
             'inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full px-2 font-mono text-[13px] font-black',
-            isMe ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-paper)] text-[var(--text-secondary)]'
+            isMe ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-paper)] text-[var(--text-secondary)]'
           )}
         >
           #{rank}
@@ -241,7 +241,7 @@ export default function LeaderboardPage() {
             <VerifiedBadge role={r.role} isSuperadmin={r.is_superadmin} isTeacher={r.is_teacher} size="xs" />
             <CosmeticBadge cosmetics={r.cosmetics} />
             {isMe && (
-              <span className="ml-1 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-bold text-[#080808]">Siz</span>
+              <span className="ml-1 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">Siz</span>
             )}
           </p>
           <span className={cn('text-[12px] font-semibold', isMe ? 'opacity-70' : 'text-[var(--text-muted)]')}>
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
                   activeTab === 'republic'
-                    ? 'bg-[#080808] text-[#FFFCF7] shadow-sm dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -286,7 +286,7 @@ export default function LeaderboardPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
                   activeTab === 'micro_league'
-                    ? 'bg-[#080808] text-[#FFFCF7] shadow-sm dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -300,7 +300,7 @@ export default function LeaderboardPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
                   activeTab === 'otm_simulator'
-                    ? 'bg-[#080808] text-[#FFFCF7] shadow-sm dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -314,7 +314,7 @@ export default function LeaderboardPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
                   activeTab === 'clans'
-                    ? 'bg-[#080808] text-[#FFFCF7] shadow-sm dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -350,7 +350,7 @@ export default function LeaderboardPage() {
                   </p>
                 </div>
 
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-purple)] opacity-50" />
                   <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                   <p className="ps-eyebrow relative opacity-60">Sizning o&apos;rningiz</p>
@@ -381,7 +381,7 @@ export default function LeaderboardPage() {
                       className={cn(
                         'shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-all',
                         active
-                          ? 'bg-[#080808] text-[#FFFCF7] shadow-md dark:bg-[#FFFCF7] dark:text-[#080808]'
+                          ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-md dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                           : 'bg-[var(--ps-paper)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       )}
                     >
@@ -499,7 +499,7 @@ export default function LeaderboardPage() {
               {data && data.my_group.length > 1 && (
                 <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <div className="relative flex items-center gap-3">
-                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
+                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]">
                       <Users className="size-5" />
                     </span>
                     <div>
@@ -535,7 +535,7 @@ export default function LeaderboardPage() {
                       <span className="ps-chip">
                         <Crown className="size-3.5 text-[var(--ps-orange)]" /> Haftalik liga
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[#080808]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink-solid)]">
                         <Clock className="size-3.5" /> {formatSeconds(ml.seconds_until_reset)} qoldi
                       </span>
                     </div>
@@ -558,7 +558,7 @@ export default function LeaderboardPage() {
                     </div>
                   </div>
 
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                     <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-green)] opacity-60" />
                     <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                     <p className="ps-eyebrow relative opacity-60">Divizionda o&apos;rningiz</p>
@@ -589,7 +589,7 @@ export default function LeaderboardPage() {
                             className={cn(
                               'flex min-w-[170px] flex-1 items-center gap-2.5 rounded-tile p-2 pr-3',
                               isCurrent
-                                ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                                ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                                 : 'bg-[var(--ps-neutral)]',
                               !isCurrent && !isPassed && 'opacity-60',
                             )}
@@ -650,7 +650,7 @@ export default function LeaderboardPage() {
                             className={cn(
                               'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
                               r.is_me
-                                ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                                ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                                 : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                             )}
                           >
@@ -663,7 +663,7 @@ export default function LeaderboardPage() {
                                     : isDemotion
                                       ? 'bg-[var(--ps-coral)] text-white'
                                       : r.is_me
-                                        ? 'bg-[var(--ps-orange)] text-[#080808]'
+                                        ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                                         : 'bg-[var(--ps-paper)]',
                                 )}
                               >
@@ -674,7 +674,7 @@ export default function LeaderboardPage() {
                                   <span className="truncate">{r.name}</span>
                                   {r.has_gold_border && <Crown className="size-3.5 shrink-0 fill-[var(--ps-orange)] text-[var(--ps-orange)]" aria-label="Oltin hoshiya" />}
                                   {r.is_me && (
-                                    <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[#080808]">Siz</span>
+                                    <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[var(--ps-ink-solid)]">Siz</span>
                                   )}
                                 </p>
                                 <p className="flex items-center gap-2 text-[12px] font-semibold opacity-65">
@@ -743,7 +743,7 @@ export default function LeaderboardPage() {
               : status === 'grant'
                 ? 'bg-[var(--ps-green)] text-white'
                 : status === 'contract'
-                  ? 'bg-[var(--ps-orange)] text-[#080808]'
+                  ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                   : 'bg-[var(--ps-coral)] text-white';
             return (
               <div className="space-y-6">
@@ -793,7 +793,7 @@ export default function LeaderboardPage() {
                         className={cn(
                           'shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-all',
                           active
-                            ? 'bg-[#080808] text-[#FFFCF7] shadow-md dark:bg-[#FFFCF7] dark:text-[#080808]'
+                            ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-md dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                             : 'bg-[var(--ps-paper)] text-[var(--text-secondary)] shadow-sm hover:-translate-y-0.5',
                         )}
                       >
@@ -861,7 +861,7 @@ export default function LeaderboardPage() {
                   <div className={cn('relative mt-4 overflow-hidden rounded-card p-4 sm:p-5', statusTone)}>
                     <span aria-hidden className="absolute -right-8 -top-10 size-28 rounded-full bg-white/15" />
                     <div className="relative flex items-start gap-3">
-                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7] text-[#080808]">
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)]">
                         {!ready ? <Sparkles className="size-5" /> : status === 'grant' ? <Crown className="size-5 text-[var(--ps-green)]" /> : status === 'contract' ? <GraduationCap className="size-5" /> : <TrendingUp className="size-5 text-[var(--ps-coral)]" />}
                       </span>
                       <div>
@@ -916,10 +916,10 @@ export default function LeaderboardPage() {
               <span
                 className={cn(
                   'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold tabular-nums',
-                  rank === 1 ? 'bg-[var(--ps-orange)] text-[#080808]'
-                    : rank === 2 ? 'bg-[var(--ps-lilac)] text-[#080808]'
+                  rank === 1 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
+                    : rank === 2 ? 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]'
                     : rank === 3 ? 'bg-[var(--ps-coral)] text-white'
-                    : mine ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-paper)]',
+                    : mine ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-paper)]',
                 )}
               >
                 {rank}
@@ -944,7 +944,7 @@ export default function LeaderboardPage() {
                     </p>
                   </div>
 
-                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                     <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-coral)] opacity-60" />
                     <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                     <p className="ps-eyebrow relative opacity-60">Hududingiz o&apos;rni</p>
@@ -973,7 +973,7 @@ export default function LeaderboardPage() {
                         <p className="ps-num mt-1 text-[22px] leading-none text-[var(--ps-orange)] sm:text-[30px]">{reg1Xp.toLocaleString('uz-UZ')}</p>
                         <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">XP · {reg1Students} o&apos;quvchi</p>
                       </div>
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[#080808] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[#FFFCF7]">VS</span>
+                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
                       <div className="min-w-0 text-right">
                         <p className="truncate font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[26px]">{reg2Name}</p>
                         <p className="ps-num mt-1 text-[22px] leading-none text-[var(--ps-coral)] sm:text-[30px]">{reg2Xp.toLocaleString('uz-UZ')}</p>
@@ -1011,7 +1011,7 @@ export default function LeaderboardPage() {
                           key={reg.region}
                           className={cn(
                             'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
-                            reg.is_my_region ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
+                            reg.is_my_region ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -1019,7 +1019,7 @@ export default function LeaderboardPage() {
                             <div className="min-w-0">
                               <p className="flex items-center gap-1.5 text-[14.5px] font-bold">
                                 <span className="truncate">{reg.region}</span>
-                                {reg.is_my_region && <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[#080808]">Siz</span>}
+                                {reg.is_my_region && <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[var(--ps-ink-solid)]">Siz</span>}
                               </p>
                               <p className="truncate text-[12px] font-semibold opacity-65">
                                 {reg.students_count ?? (reg as any).students ?? 0} o&apos;quvchi{reg.avg_dtm != null ? ` · o'rtacha ${reg.avg_dtm} DTM` : ''}
@@ -1053,7 +1053,7 @@ export default function LeaderboardPage() {
                           key={`${sch.school}-${sch.region}`}
                           className={cn(
                             'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
-                            sch.is_my_school ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
+                            sch.is_my_school ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -1061,7 +1061,7 @@ export default function LeaderboardPage() {
                             <div className="min-w-0">
                               <p className="flex items-center gap-1.5 text-[14.5px] font-bold">
                                 <span className="truncate">{sch.school}</span>
-                                {sch.is_my_school && <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[#080808]">Siz</span>}
+                                {sch.is_my_school && <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[var(--ps-ink-solid)]">Siz</span>}
                               </p>
                               <p className="truncate text-[12px] font-semibold opacity-65">
                                 {sch.region} · {sch.students_count ?? (sch as any).students ?? 0} o&apos;quvchi

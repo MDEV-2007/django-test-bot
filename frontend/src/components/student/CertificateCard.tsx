@@ -85,13 +85,13 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       id={id}
       onClick={onClick}
       className={cn(
-        'relative w-full overflow-hidden rounded-card bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:rounded-hero',
+        'relative w-full overflow-hidden rounded-card bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.6)] sm:rounded-hero',
         onClick && 'cursor-pointer transition-transform duration-300 hover:-translate-y-1',
         className,
       )}
     >
       {/* Binafsha lenta */}
-      <div className={cn('relative overflow-hidden bg-[#7659C7] px-5 text-white sm:px-8', compact ? 'pb-12 pt-5' : 'pb-14 pt-6')}>
+      <div className={cn('relative overflow-hidden bg-[var(--ps-purple)] px-5 text-white sm:px-8', compact ? 'pb-12 pt-5' : 'pb-14 pt-6')}>
         <span aria-hidden className="absolute -right-10 -top-12 size-40 rounded-full bg-white/15 sm:size-44" />
         <span aria-hidden className="absolute -bottom-7 right-20 size-14 rounded-full bg-[var(--ps-orange)] opacity-80 sm:right-32 sm:size-16" />
         <div className="relative flex items-center justify-between gap-2">
@@ -117,7 +117,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       {/* Ball doirasi — lentadan chiqib turadi */}
       <div className="relative -mt-8 flex items-end justify-between gap-2 px-5 sm:gap-4 sm:px-8">
         <div className="flex min-w-0 items-end gap-2.5 sm:gap-3">
-          <span className="grid size-20 shrink-0 place-items-center rounded-full border-[5px] border-[#FFFCF7] bg-[var(--ps-orange)] text-[#080808] shadow-lg sm:size-24 sm:border-[6px]">
+          <span className="grid size-20 shrink-0 place-items-center rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] shadow-lg sm:size-24 sm:border-[6px]">
             <span className="text-center leading-none">
               <span className="block font-[family-name:var(--font-grotesk)] text-[24px] font-bold sm:text-[30px]">{c.scaledStr}</span>
               <span className="mt-0.5 block text-[9px] font-black uppercase sm:text-[10px]">ball</span>
@@ -128,7 +128,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
             <p className="truncate font-[family-name:var(--font-grotesk)] text-[16px] font-bold tracking-[-0.02em] sm:text-[20px]">{name}</p>
           </div>
         </div>
-        <span className="mb-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#080808] font-[family-name:var(--font-grotesk)] text-[16px] font-bold text-[var(--ps-orange)] sm:mb-2 sm:size-14 sm:text-[20px]">
+        <span className="mb-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[16px] font-bold text-[var(--ps-orange)] sm:mb-2 sm:size-14 sm:text-[20px]">
           {c.grade}
         </span>
       </div>
@@ -146,7 +146,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       {!compact && (
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-[#E6DED2] px-5 py-4 sm:gap-4 sm:px-8 sm:py-5">
           <div className="min-w-0">
-            <p className="text-[11px] font-black uppercase tracking-wider text-[#7659C7]">Rasmiy hujjat emas</p>
+            <p className="text-[11px] font-black uppercase tracking-wider text-[var(--ps-purple)]">Rasmiy hujjat emas</p>
             <p className="mt-1 text-[12px] leading-snug text-[#6B6577]">BMB formatidagi mashq testi natijasi. QR orqali natija sahifasini oching.</p>
             {footerHint}
           </div>

@@ -97,7 +97,7 @@ export default function TimelineGamePage() {
           <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
             <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-blue)] opacity-20" />
             <div className="relative flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-blue)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[#080808]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-blue)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-ink-solid)]">
                 <History className="size-3.5" /> {events.length} ta voqea
               </span>
               <span className="text-[12px] font-bold text-[var(--text-muted)]">↑ eng qadimgi · eng yangi ↓</span>
@@ -128,7 +128,7 @@ export default function TimelineGamePage() {
                       <span
                         className={cn(
                           'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[15px] font-bold',
-                          result ? 'bg-white/25' : 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]',
+                          result ? 'bg-white/25' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]',
                         )}
                       >
                         {i + 1}

@@ -390,7 +390,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
         <div className="mx-auto w-full max-w-5xl rounded-card bg-[var(--ps-paper)]/90 p-3 shadow-[0_20px_40px_-28px_rgba(40,20,80,0.6)] backdrop-blur-xl sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#080808] px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                 <Zap className="size-3 fill-[var(--ps-orange)] text-[var(--ps-orange)]" />
                 Avtopilot · #{loop?.cycle_number || 1}
               </span>
@@ -399,13 +399,13 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
               </h1>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[#080808]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink-solid)]">
                 <Flame className="size-3.5 fill-current" /> {(loop?.combo_multiplier ?? 1.0).toFixed(1)}x
               </span>
               <button
                 type="button"
                 onClick={() => handleRequestExit(onClose)}
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-secondary)] transition-colors hover:bg-[#080808] hover:text-[#FFFCF7] dark:hover:bg-[#FFFCF7] dark:hover:text-[#080808]"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)] dark:hover:bg-[var(--ps-on-ink)] dark:hover:text-[var(--ps-ink-solid)]"
                 title="Chiqish"
                 aria-label="Chiqish"
               >
@@ -423,13 +423,13 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 <React.Fragment key={step.id}>
                   <div
                     className={`flex shrink-0 items-center gap-1.5 rounded-full p-1 transition-all ${
-                      isCurrent ? 'bg-[#080808] pr-3 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : ''
+                      isCurrent ? 'bg-[var(--ps-ink-solid)] pr-3 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]' : ''
                     }`}
                   >
                     <span
                       className={`inline-flex size-7 items-center justify-center rounded-full sm:size-8 ${
                         isCurrent
-                          ? 'bg-[var(--ps-orange)] text-[#080808]'
+                          ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                           : isDone
                             ? 'bg-[var(--ps-green)] text-white'
                             : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]'
@@ -559,7 +559,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                     )}
                   </div>
                   {pendingRevengeCount > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[#080808]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink-solid)]">
                       <Clock className="size-3.5" /> {pendingRevengeCount} ta qasos kutmoqda
                     </span>
                   )}
@@ -593,13 +593,13 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                             : showWrong
                               ? 'bg-[var(--ps-coral)] text-white'
                               : isSelected
-                                ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                                ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                                 : 'bg-[var(--ps-paper)] shadow-sm hover:-translate-y-0.5'
                         }`}
                       >
                         <span
                           className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold ${
-                            showCorrect || showWrong ? 'bg-white/25' : isSelected ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-neutral)]'
+                            showCorrect || showWrong ? 'bg-white/25' : isSelected ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-neutral)]'
                           }`}
                         >
                           {showCorrect ? <Check className="size-4 stroke-[3]" /> : showWrong ? <X className="size-4 stroke-[3]" /> : LETTERS[oi] || oi + 1}
@@ -619,7 +619,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-coral)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-white">
                     <Swords className="size-3.5" /> 3-bosqich · xatolar {cleanupIndex + 1}/{stageData.cleanup.cards.length}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[#080808]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink-solid)]">
                     <Flame className="size-3.5 fill-current" /> 1.5x combo faol
                   </span>
                 </div>
@@ -684,7 +684,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                     </div>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[#080808] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[#FFFCF7]">VS</span>
+                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
                     <span className="mt-1 text-[11.5px] font-bold tabular-nums text-[var(--text-muted)]">{arenaTimeLeft}s</span>
                   </div>
                   <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
@@ -713,7 +713,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                       disabled={isArenaSubmitting}
                       className="group flex cursor-pointer items-center gap-3 rounded-tile bg-[var(--ps-paper)] p-2.5 pr-4 text-left text-[14.5px] font-semibold shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60"
                     >
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-grotesk)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[#080808]">
+                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-grotesk)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[var(--ps-ink-solid)]">
                         {LETTERS[oi] || oi + 1}
                       </span>
                       <span className="flex-1" dangerouslySetInnerHTML={{ __html: formatRichText(opt.text) }} />

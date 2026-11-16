@@ -26,10 +26,10 @@ type ShopData = { coins: number; categories: Record<string, Item[]> };
 
 /* Noyoblik darajasi — kartaning rangli "sahnasi" */
 const RARITY: Record<string, { label: string; stage: string; chip: string }> = {
-  common: { label: 'Oddiy', stage: 'bg-[var(--ps-blue)] text-[#080808]', chip: 'bg-black/10 text-[#080808]' },
+  common: { label: 'Oddiy', stage: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', chip: 'bg-black/10 text-[var(--ps-ink-solid)]' },
   rare: { label: 'Noyob', stage: 'bg-[var(--ps-green)] text-white', chip: 'bg-white/20 text-white' },
   epic: { label: 'Epik', stage: 'bg-[var(--ps-purple)] text-white', chip: 'bg-white/20 text-white' },
-  legendary: { label: 'Afsonaviy', stage: 'bg-[var(--ps-orange)] text-[#080808]', chip: 'bg-[#080808] text-[var(--ps-orange)]' },
+  legendary: { label: 'Afsonaviy', stage: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', chip: 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]' },
 };
 
 function categoryIcon(cat: string): LucideIcon {
@@ -134,10 +134,10 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[#080808] p-6 text-[#FFFCF7] sm:p-8 dark:bg-[#FFFCF7] dark:text-[#080808]">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
               <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-orange)] opacity-90" />
               <span aria-hidden className="absolute -bottom-10 -left-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-70" />
-              <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+              <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                 <Coins className="size-6" />
               </span>
               <div className="relative mt-8">
@@ -157,10 +157,10 @@ export default function ShopPage() {
 
           {/* 2. Tanga yetmasa — yo'l-yo'riq */}
           {nothingAffordable && (
-            <section className="relative flex flex-col gap-4 overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] sm:flex-row sm:items-center sm:justify-between">
+            <section className="relative flex flex-col gap-4 overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] sm:flex-row sm:items-center sm:justify-between">
               <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/25" />
               <div className="relative flex items-start gap-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
                   <Coins className="size-5" />
                 </span>
                 <p className="text-[13.5px] font-semibold leading-relaxed">
@@ -189,11 +189,11 @@ export default function ShopPage() {
                     className={cn(
                       'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] font-bold transition-all',
                       active
-                        ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_10px_22px_-12px_rgba(8,8,8,0.7)] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_10px_22px_-12px_rgba(8,8,8,0.7)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                         : 'bg-[var(--ps-paper)] text-[var(--text-secondary)] hover:-translate-y-0.5 hover:text-[var(--text-primary)]'
                     )}
                   >
-                    <span className={cn('inline-flex size-7 items-center justify-center rounded-full', active ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-neutral)] text-[var(--ps-orange)]')}>
+                    <span className={cn('inline-flex size-7 items-center justify-center rounded-full', active ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-neutral)] text-[var(--ps-orange)]')}>
                       <Icon className="size-3.5" />
                     </span>
                     {cat}
@@ -225,10 +225,10 @@ export default function ShopPage() {
                         {r.label}
                       </span>
                       {isPremiumUnlock && (
-                        <span className="absolute right-3 top-3 rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-orange)]">Bir martalik</span>
+                        <span className="absolute right-3 top-3 rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-orange)]">Bir martalik</span>
                       )}
                       {item.owned && !isPremiumUnlock && (
-                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-[#FFFCF7]">
+                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-on-ink)]">
                           <CheckCircle2 className="size-3" /> Sizda bor
                         </span>
                       )}
@@ -246,7 +246,7 @@ export default function ShopPage() {
 
                       <div className="mt-4 flex items-center justify-between gap-2">
                         <span className="ps-num inline-flex items-center gap-1.5 text-[24px] leading-none text-[var(--text-primary)]">
-                          <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                          <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                             <Coins className="size-3.5" />
                           </span>
                           {item.price_coins.toLocaleString('uz-UZ')}

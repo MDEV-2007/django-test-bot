@@ -77,7 +77,7 @@ function CircleLink({ href, label, className }: { href: string; label: string; c
       href={href}
       aria-label={label}
       className={cn(
-        'inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[#FFFCF7] transition-transform duration-300 hover:-rotate-45',
+        'inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform duration-300 hover:-rotate-45',
         className,
       )}
     >
@@ -126,7 +126,7 @@ export function PastelHero({
           <span className="ps-chip">
             <span className="size-2 rounded-full bg-[var(--ps-orange)]" /> {level}-daraja
           </span>
-          {isPremium && <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">Premium</span>}
+          {isPremium && <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">Premium</span>}
         </motion.div>
 
         <motion.h1
@@ -208,17 +208,15 @@ export function PastelHero({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
       >
-        {/* Orqa shakllar */}
-        <div aria-hidden className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
-        <div aria-hidden className="absolute -left-2 bottom-[4%] size-[34%] rounded-tl-full bg-[var(--ps-coral)] sm:-left-4" />
-        <div aria-hidden className="ps-dots absolute right-[2%] top-[2%] size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
+        {/* Orqada nozik girih gulchambar, ustida naqshli oltin halqa (landing bilan bir xil) */}
         <div
           aria-hidden
-          className="absolute -right-1 bottom-[16%] h-[13%] w-[38%] rotate-[-18deg] rounded-full bg-[var(--ps-green)]"
+          className="ps-girih absolute inset-0 rounded-full opacity-35 [mask-image:radial-gradient(closest-side,#000_60%,transparent_100%)]"
         />
+        <div aria-hidden className="ps-heritage-ring absolute inset-[7%]" />
 
-        {/* Ildizbek maskoti — doira ichida */}
-        <div className="absolute inset-[12%] overflow-hidden rounded-full border-[6px] border-[#FFFCF7] bg-[var(--ps-sky)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+        {/* Ildizbek maskoti — halqa ichida */}
+        <div className="absolute inset-[13%] overflow-hidden rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-sky)]">
           <Image
             src="/images/ildizbek/hero.webp"
             alt="Ildizbek — IlmIldizi maskoti"
@@ -228,11 +226,11 @@ export function PastelHero({
           />
         </div>
 
-        {/* Aylanuvchi yulduz-muhr */}
-        <div aria-hidden className="ps-spin absolute left-[2%] top-[8%] size-[22%] text-[var(--ps-ink)]">
+        {/* Sakkiz qirrali yulduz (xotam) — sekin aylanadi */}
+        <div aria-hidden className="ps-spin absolute left-[3%] top-[5%] size-[15%] text-[var(--ps-purple)]">
           <svg viewBox="0 0 100 100" className="size-full">
             <path
-              d="M50 0 L58 30 L88 14 L70 42 L100 50 L70 58 L88 86 L58 70 L50 100 L42 70 L12 86 L30 58 L0 50 L30 42 L12 14 L42 30 Z"
+              d="M50 4 L61 27 L85 15 L73 39 L96 50 L73 61 L85 85 L61 73 L50 96 L39 73 L15 85 L27 61 L4 50 L27 39 L15 15 L39 27 Z"
               fill="currentColor"
             />
           </svg>
@@ -248,7 +246,7 @@ export function PastelHero({
         )}
         {answeredToday != null && (
           <div className="ps-float-slow absolute -right-1 top-[18%] sm:-right-6">
-            <span className="ps-chip !bg-[#080808] !text-[#FFFCF7] text-[13px]">
+            <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)] text-[13px]">
               <Zap className="size-4 text-[var(--ps-orange)]" /> {answeredToday} ta savol bugun
             </span>
           </div>
@@ -289,8 +287,8 @@ export function StatBento({
       {/* Seriya — eng katta, apelsin */}
       <InView className="col-span-2 lg:col-span-4">
         <div className="ps-card ps-orange ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-6">
-          <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[#FFFCF7]/35" />
-          <div aria-hidden className="absolute -bottom-14 right-16 size-28 rounded-full border-[14px] border-[#080808]/10" />
+          <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-on-ink)]/35" />
+          <div aria-hidden className="absolute -bottom-14 right-16 size-28 rounded-full border-[14px] border-[var(--ps-ink-solid)]/10" />
           <div className="relative flex h-full flex-col justify-between gap-6">
             <div className="flex items-center justify-between">
               <p className="ps-eyebrow">Kunlik seriya</p>
@@ -298,7 +296,7 @@ export function StatBento({
             </div>
             <div className="flex items-end justify-between gap-3">
               <p className="ps-num text-[88px] sm:text-[104px]">{streak}</p>
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#080808] px-3 py-1.5 text-xs font-bold text-[#FFFCF7]">
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1.5 text-xs font-bold text-[var(--ps-on-ink)]">
                 <Snowflake className="size-3.5" /> {freezeCount} muzlatish
               </span>
             </div>
@@ -311,10 +309,10 @@ export function StatBento({
         <div className="ps-card ps-ink ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-5 sm:p-6">
           <div aria-hidden className="ps-stripes absolute -right-6 -top-6 size-28 rounded-full text-[var(--ps-purple)]/60" />
           <div className="relative flex h-full flex-col justify-between gap-6">
-            <p className="ps-eyebrow text-[#FFFCF7]/60">Jami XP</p>
+            <p className="ps-eyebrow text-[var(--ps-on-ink)]/60">Jami XP</p>
             <div>
               <p className="ps-num text-[38px] sm:text-[52px]" title={fmt(xp)}>{formatCompact(xp)}</p>
-              <p className="mt-2 text-xs text-[#FFFCF7]/60">{formatCompact(coins)} tanga hamyonda</p>
+              <p className="mt-2 text-xs text-[var(--ps-on-ink)]/60">{formatCompact(coins)} tanga hamyonda</p>
             </div>
           </div>
         </div>
@@ -399,31 +397,31 @@ export function GrowthCard({ level, xpProgress, xpRemaining }: { level: number; 
   const pct = Math.max(0, Math.min(100, xpProgress));
   return (
     <div className="ps-card ps-blue ps-lift ps-zoom-host relative h-full overflow-hidden !border-0 p-6 sm:p-7">
-      <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full bg-[#FFFCF7]/30" />
-      <div aria-hidden className="absolute bottom-0 left-0 h-24 w-full bg-gradient-to-t from-[#080808]/10 to-transparent" />
+      <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full bg-[var(--ps-on-ink)]/30" />
+      <div aria-hidden className="absolute bottom-0 left-0 h-24 w-full bg-gradient-to-t from-[var(--ps-ink-solid)]/10 to-transparent" />
 
       <div className="relative grid h-full grid-cols-[1fr_auto] gap-2">
         <div className="flex min-w-0 flex-col justify-between gap-6">
           <div>
-            <p className="ps-eyebrow text-[#080808]/60">O&apos;sish bosqichi</p>
+            <p className="ps-eyebrow text-[var(--ps-ink-solid)]/60">O&apos;sish bosqichi</p>
             <p className="ps-display mt-2 text-[44px] sm:text-[56px]">{stage.name}</p>
-            <p className="mt-1 text-sm font-semibold text-[#080808]/70">{level}-daraja</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--ps-ink-solid)]/70">{level}-daraja</p>
           </div>
           <div>
             <div className="flex items-baseline justify-between text-xs font-bold">
               <span>{level + 1}-darajagacha</span>
               <span className="ps-num text-lg">{pct}%</span>
             </div>
-            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[#080808]/12">
+            <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[var(--ps-ink-solid)]/12">
               <motion.div
-                className="h-full rounded-full bg-[#080808]"
+                className="h-full rounded-full bg-[var(--ps-ink-solid)]"
                 initial={{ width: 0 }}
                 whileInView={{ width: `${pct}%` }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.1, ease: EASE }}
               />
             </div>
-            <p className="mt-2 text-xs font-semibold text-[#080808]/70">{fmt(xpRemaining)} XP qoldi</p>
+            <p className="mt-2 text-xs font-semibold text-[var(--ps-ink-solid)]/70">{fmt(xpRemaining)} XP qoldi</p>
           </div>
         </div>
         {/* Daraxt — kartadan chiqib turadi */}
@@ -459,12 +457,12 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
       <div className="relative">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="ps-eyebrow text-[#FFFCF7]/55">Bugungi reja</p>
+            <p className="ps-eyebrow text-[var(--ps-on-ink)]/55">Bugungi reja</p>
             <h2 className="ps-display mt-2 text-[32px] sm:text-[40px]">Kunlik vazifalar</h2>
           </div>
           <p className="ps-num shrink-0 text-[44px] sm:text-[56px]">
             {done}
-            <span className="text-[#FFFCF7]/35">/{total}</span>
+            <span className="text-[var(--ps-on-ink)]/35">/{total}</span>
           </p>
         </div>
 
@@ -473,13 +471,13 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
           {Array.from({ length: Math.max(total, 1) }).map((_, i) => (
             <span
               key={i}
-              className={cn('h-2 flex-1 rounded-full', i < done ? 'bg-[var(--ps-orange)]' : 'bg-[#FFFCF7]/15')}
+              className={cn('h-2 flex-1 rounded-full', i < done ? 'bg-[var(--ps-orange)]' : 'bg-[var(--ps-on-ink)]/15')}
             />
           ))}
         </div>
 
         {total === 0 ? (
-          <p className="mt-6 rounded-2xl border border-dashed border-[#FFFCF7]/20 p-5 text-center text-sm text-[#FFFCF7]/60">
+          <p className="mt-6 rounded-2xl border border-dashed border-[var(--ps-on-ink)]/20 p-5 text-center text-sm text-[var(--ps-on-ink)]/60">
             Bugungi vazifalar hali tayyorlanmagan.
           </p>
         ) : (
@@ -489,20 +487,20 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
                 key={m.title}
                 className={cn(
                   'flex items-center gap-3 rounded-2xl p-3.5 transition-colors',
-                  m.is_completed ? 'bg-[#FFFCF7]/6' : 'bg-[#FFFCF7]/10 hover:bg-[#FFFCF7]/15',
+                  m.is_completed ? 'bg-[var(--ps-on-ink)]/6' : 'bg-[var(--ps-on-ink)]/10 hover:bg-[var(--ps-on-ink)]/15',
                 )}
               >
                 {m.is_completed ? (
                   <CircleCheck className="size-5 shrink-0 text-[var(--ps-orange)]" />
                 ) : (
-                  <Circle className="size-5 shrink-0 text-[#FFFCF7]/35" />
+                  <Circle className="size-5 shrink-0 text-[var(--ps-on-ink)]/35" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className={cn('truncate text-[13px] font-semibold', m.is_completed && 'text-[#FFFCF7]/45 line-through')}>
+                  <p className={cn('truncate text-[13px] font-semibold', m.is_completed && 'text-[var(--ps-on-ink)]/45 line-through')}>
                     {m.title}
                   </p>
                   {!m.is_completed && m.target_count > 1 && (
-                    <p className="text-[11px] tabular-nums text-[#FFFCF7]/50">
+                    <p className="text-[11px] tabular-nums text-[var(--ps-on-ink)]/50">
                       {m.current_count}/{m.target_count}
                     </p>
                   )}
@@ -510,7 +508,7 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
                 <span
                   className={cn(
                     'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold',
-                    m.is_completed ? 'bg-[#FFFCF7]/10 text-[#FFFCF7]/60' : 'bg-[var(--ps-orange)] text-[#080808]',
+                    m.is_completed ? 'bg-[var(--ps-on-ink)]/10 text-[var(--ps-on-ink)]/60' : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
                   )}
                 >
                   +{m.xp_reward} XP
@@ -592,7 +590,7 @@ export function WeeklyFocus({
             <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
               <div className="relative flex w-full max-w-[56px] flex-1 items-end">
                 {d.isPeak && (
-                  <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-[#080808] px-2 py-0.5 text-[10px] font-bold text-[#FFFCF7]">
+                  <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-[var(--ps-ink-solid)] px-2 py-0.5 text-[10px] font-bold text-[var(--ps-on-ink)]">
                     {formatMinutes(d.minutes)}
                   </span>
                 )}
@@ -885,12 +883,12 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
             className={cn(
               'inline-flex items-center justify-center rounded-2xl',
               big ? 'size-14' : 'size-11',
-              dark ? 'bg-white/20' : 'bg-[#080808] text-[#FFFCF7]',
+              dark ? 'bg-white/20' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]',
             )}
           >
             <Icon className={big ? 'size-7' : 'size-5'} />
           </span>
-          <span className={cn('shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold', dark ? 'bg-[#080808]/20' : 'bg-[var(--ps-paper)]')}>
+          <span className={cn('shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold', dark ? 'bg-[var(--ps-ink-solid)]/20' : 'bg-[var(--ps-paper)]')}>
             {rec.tag}
           </span>
         </div>
@@ -908,7 +906,7 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
             </p>
             <p className={cn('mt-2 truncate text-xs font-medium', dark ? 'opacity-75' : 'text-[var(--text-muted)]')}>{rec.meta}</p>
           </div>
-          <span className="ps-btn-arrow !m-0 shrink-0 !bg-[#080808] !text-[#FFFCF7]">
+          <span className="ps-btn-arrow !m-0 shrink-0 !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
             <ArrowUpRight className="size-4" />
           </span>
         </div>

@@ -13,8 +13,8 @@ type Tone = 'purple' | 'orange' | 'blue' | 'green' | 'coral';
 
 const TONE: Record<Tone, { bg: string; on: string; soft: string }> = {
   purple: { bg: 'bg-[var(--ps-purple)]', on: 'text-white', soft: 'text-[var(--ps-purple)]' },
-  orange: { bg: 'bg-[var(--ps-orange)]', on: 'text-[#080808]', soft: 'text-[var(--ps-orange)]' },
-  blue: { bg: 'bg-[var(--ps-blue)]', on: 'text-[#080808]', soft: 'text-[var(--ps-blue)]' },
+  orange: { bg: 'bg-[var(--ps-orange)]', on: 'text-[var(--ps-ink-solid)]', soft: 'text-[var(--ps-orange)]' },
+  blue: { bg: 'bg-[var(--ps-blue)]', on: 'text-[var(--ps-ink-solid)]', soft: 'text-[var(--ps-blue)]' },
   green: { bg: 'bg-[var(--ps-green)]', on: 'text-white', soft: 'text-[var(--ps-green)]' },
   coral: { bg: 'bg-[var(--ps-coral)]', on: 'text-white', soft: 'text-[var(--ps-coral)]' },
 };
@@ -54,7 +54,7 @@ export function GameHero({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] px-3.5 py-1.5 text-[12.5px] font-bold text-white">
             <Zap className="size-3.5 fill-current" /> +{xp} XP
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3.5 py-1.5 text-[12.5px] font-bold text-[#080808]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--ps-ink-solid)]">
             <Coins className="size-3.5" /> +{coins} tanga
           </span>
           <span className="inline-flex items-center rounded-full bg-[var(--ps-paper)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--text-secondary)] shadow-sm">
@@ -68,7 +68,7 @@ export function GameHero({
         <div className={cn('absolute inset-[8%] rounded-full', t.bg)} />
         <div className="absolute -left-1 bottom-[6%] size-[30%] rounded-tl-full bg-[var(--ps-coral)]" />
         <div className="ps-dots absolute right-0 top-0 size-[30%] rounded-2xl opacity-25" />
-        <div className="absolute inset-[26%] grid place-items-center rounded-full border-[7px] border-[#FFFCF7] bg-[#FFFCF7] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
+        <div className="absolute inset-[26%] grid place-items-center rounded-full border-[7px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
           <Icon className={cn('size-[44%]', t.soft)} strokeWidth={1.7} />
         </div>
       </div>
@@ -98,7 +98,7 @@ export function SubjectChips({
             className={cn(
               'shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-all',
               active
-                ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                 : 'bg-[var(--ps-paper)] text-[var(--text-secondary)] shadow-sm hover:-translate-y-0.5',
             )}
           >
@@ -143,7 +143,7 @@ export function ResultBanner({
     <div className={cn('relative overflow-hidden rounded-card p-5 text-white', correct ? 'bg-[var(--ps-green)]' : 'bg-[var(--ps-coral)]')}>
       <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/15" />
       <div className="relative flex items-start gap-3">
-        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
           {correct ? <Check className="size-5 stroke-[3] text-[var(--ps-green)]" /> : <X className="size-5 stroke-[3] text-[var(--ps-coral)]" />}
         </span>
         <div className="min-w-0 flex-1">

@@ -629,7 +629,7 @@ function ReelsInner() {
       <AppShell hideTopbarOnMobile />
       <main className="page-shell flex-1 w-full h-[var(--tg-viewport,100dvh)] lg:h-[calc(100dvh-3.75rem)] overflow-hidden flex items-stretch lg:items-center justify-center !p-0 sm:!p-3 !pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:!pb-4 select-none font-sans min-h-0">
         {/* Main iOS 18 Device Frame Container */}
-        <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[#FFFCF7] text-[#080808] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#1C1726] dark:text-[#F6F1EA] sm:rounded-hero lg:my-auto">
+        <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#1C1726] dark:text-[#F6F1EA] sm:rounded-hero lg:my-auto">
           
           {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
           <div className="shrink-0 px-3.5 pt-3">
@@ -637,7 +637,7 @@ function ReelsInner() {
           </div>
 
           {/* ── TOP HORIZONTAL iOS NAVIGATION & CAPSULES ── */}
-          <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b border-black/[0.06] bg-[#FFFCF7]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1726]/90">
+          <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b border-black/[0.06] bg-[var(--ps-on-ink)]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1726]/90">
             <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               {displayCategories.map((subj) => {
                 const isSel = selectedSubject === subj.slug;
@@ -648,8 +648,8 @@ function ReelsInner() {
                     className={cn(
                       "text-[12px] sm:text-[13px] px-3.5 py-1.5 rounded-full transition-all shrink-0 cursor-pointer active:scale-95",
                       isSel
-                        ? "bg-[#080808] font-bold text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]"
-                        : "bg-[#F7F4EF] font-semibold text-[#6B6577] hover:text-[#080808] dark:bg-white/[0.08] dark:text-[#A79FB8] dark:hover:text-white"
+                        ? "bg-[var(--ps-ink-solid)] font-bold text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
+                        : "bg-[#F7F4EF] font-semibold text-[#6B6577] hover:text-[var(--ps-ink-solid)] dark:bg-white/[0.08] dark:text-[#A79FB8] dark:hover:text-white"
                     )}
                   >
                     {subj.name}
@@ -668,7 +668,7 @@ function ReelsInner() {
               )}
               <button
                 onClick={() => { tgHaptic('medium'); setIsCreateModalOpen(true); }}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-[#7659C7] px-3 py-1.5 text-[12px] font-bold text-white transition-all hover:-translate-y-0.5 active:scale-95"
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-[var(--ps-purple)] px-3 py-1.5 text-[12px] font-bold text-white transition-all hover:-translate-y-0.5 active:scale-95"
                 title="O'z qiyin savolingizni qo'shing va +20 XP oling"
               >
                 <Plus className="size-3.5 stroke-[2.5]" />
@@ -680,7 +680,7 @@ function ReelsInner() {
                 className={cn(
                   "flex size-7 items-center justify-center rounded-full transition-all active:scale-90 cursor-pointer",
                   soundEnabled
-                    ? "bg-[#7659C7]/12 text-[#7659C7]"
+                    ? "bg-[var(--ps-purple)]/12 text-[var(--ps-purple)]"
                     : "bg-[var(--ps-coral)]/12 text-[var(--ps-coral)]"
                 )}
                 title={soundEnabled ? "Ovozsiz qilish" : "Ovozni yoqish"}
@@ -704,8 +704,8 @@ function ReelsInner() {
             </div>
           ) : reels.length === 0 ? (
             <div className="w-full flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
-              <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
-                <span aria-hidden className="absolute -right-2 -top-1 size-7 rounded-full bg-[#7659C7]" />
+              <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
+                <span aria-hidden className="absolute -right-2 -top-1 size-7 rounded-full bg-[var(--ps-purple)]" />
                 <BookOpen className="relative size-9" />
               </span>
               <h3 className="font-[family-name:var(--font-grotesk)] text-[26px] font-bold tracking-[-0.03em]">
@@ -718,7 +718,7 @@ function ReelsInner() {
               </p>
               <button
                 onClick={() => setSelectedSubject('all')}
-                className="cursor-pointer rounded-full bg-[#080808] px-5 py-3 text-[13px] font-bold text-[#FFFCF7] transition-all hover:-translate-y-0.5 active:scale-95 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                className="cursor-pointer rounded-full bg-[var(--ps-ink-solid)] px-5 py-3 text-[13px] font-bold text-[var(--ps-on-ink)] transition-all hover:-translate-y-0.5 active:scale-95 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
               >
                 Barchasini ko&apos;rish
               </button>
@@ -744,15 +744,15 @@ function ReelsInner() {
                     key={reel.id}
                     ref={(el) => { reelRefs.current[index] = el; }}
                     data-index={index}
-                    className="h-full w-full snap-start snap-always shrink-0 relative flex flex-col justify-between p-4 sm:p-5 overflow-y-auto no-scrollbar select-none bg-[#FFFCF7] text-[#080808] dark:bg-[#1C1726] dark:text-[#F6F1EA]"
+                    className="h-full w-full snap-start snap-always shrink-0 relative flex flex-col justify-between p-4 sm:p-5 overflow-y-auto no-scrollbar select-none bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] dark:bg-[#1C1726] dark:text-[#F6F1EA]"
                   >
                     {/* ── TOP SECTION: iOS Callout Card & Dynamic Island Timer ── */}
                     <div className="space-y-2.5 shrink-0">
                       {reel.author && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7659C7]/10 border border-[#7659C7]/20 text-[#7659C7] text-[12px] font-bold w-fit">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--ps-purple)]/10 border border-[var(--ps-purple)]/20 text-[var(--ps-purple)] text-[12px] font-bold w-fit">
                           <PremiumIcon icon={Sparkles} tone="sky" size="2xs" />
                           <span>Muallif: @{reel.author.username || reel.author.name}</span>
-                          <span className="text-[12px] bg-[#7659C7]/15 px-1.5 py-0.5 rounded-full font-bold">
+                          <span className="text-[12px] bg-[var(--ps-purple)]/15 px-1.5 py-0.5 rounded-full font-bold">
                             Hamjamiyat
                           </span>
                         </div>
@@ -773,7 +773,7 @@ function ReelsInner() {
                         </div>
                       ) : (
                         <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
-                          <span className="rounded-full bg-[#7659C7]/12 px-2.5 py-1 text-[#7659C7]">{reel.subject_name}</span>
+                          <span className="rounded-full bg-[var(--ps-purple)]/12 px-2.5 py-1 text-[var(--ps-purple)]">{reel.subject_name}</span>
                           {reel.category_badge && (
                             <span className="min-w-0 truncate rounded-full bg-[#767680]/[0.10] px-2.5 py-1 text-[#6B6577] dark:text-[#A79FB8]">
                               {reel.category_badge}
@@ -786,7 +786,7 @@ function ReelsInner() {
                       <div className="space-y-1.5 pt-0.5">
                         <div className="flex items-center justify-between text-[12px] sm:text-[13px] font-semibold">
                           <div className="flex items-center gap-2 text-[#8A8494]">
-                            <span className="size-2 rounded-full bg-[#7659C7] shrink-0" />
+                            <span className="size-2 rounded-full bg-[var(--ps-purple)] shrink-0" />
                             <span>{index + 1}-savol / {reels.length}</span>
                           </div>
                           <div className={cn(
@@ -795,7 +795,7 @@ function ReelsInner() {
                               ? "bg-[var(--ps-green)]/12 text-[var(--ps-green)]"
                               : timeLeft <= 4
                               ? "bg-[var(--ps-coral)]/15 text-[var(--ps-coral)] animate-pulse"
-                              : "bg-[#7659C7]/12 text-[#7659C7]"
+                              : "bg-[var(--ps-purple)]/12 text-[var(--ps-purple)]"
                           )}>
                             <Clock className="size-3.5" />
                             <span>{hasAnswered ? "Yechildi" : `${timeLeft}s`}</span>
@@ -811,7 +811,7 @@ function ReelsInner() {
                                 ? "bg-[var(--ps-green)]"
                                 : timeLeft <= 4
                                 ? "bg-[var(--ps-coral)]"
-                                : "bg-[#7659C7]"
+                                : "bg-[var(--ps-purple)]"
                             )}
                             style={{ width: `${hasAnswered ? 100 : Math.max(5, (timeLeft / 15) * 100)}%` }}
                           />
@@ -851,7 +851,7 @@ function ReelsInner() {
                               ))}
                             </div>
                             <div className="space-y-1 bg-white dark:bg-[#1C1726] p-2.5 rounded-lg border border-black/[0.05] dark:border-white/[0.07]">
-                              <span className="text-[12px] font-bold text-[#7659C7] uppercase block mb-1">
+                              <span className="text-[12px] font-bold text-[var(--ps-purple)] uppercase block mb-1">
                                 📝 Izohlar:
                               </span>
                               {formattedQ.letterItems.map((item, idx) => (
@@ -888,7 +888,7 @@ function ReelsInner() {
                           const isSelected = quizAnswer?.selectedIndex === optIdx;
                           const isCorrectOption = quizAnswer?.correctIndex === optIdx;
 
-                          let cardStyle = "border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF]/75 dark:bg-[#2A2338] hover:border-[#7659C7]/50 text-slate-900 dark:text-white";
+                          let cardStyle = "border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF]/75 dark:bg-[#2A2338] hover:border-[var(--ps-purple)]/50 text-slate-900 dark:text-white";
                           let badgeStyle = "bg-white dark:bg-[#1C1726] text-slate-800 dark:text-slate-200 shadow-xs";
 
                           if (hasAnswered) {
@@ -941,7 +941,7 @@ function ReelsInner() {
                             <button
                               onClick={() => { tgHaptic('light'); scrollToReel(index + 1); }}
                               disabled={index === reels.length - 1}
-                              className="text-[12px] text-[#7659C7] hover:underline flex items-center gap-1 font-bold cursor-pointer disabled:opacity-30"
+                              className="text-[12px] text-[var(--ps-purple)] hover:underline flex items-center gap-1 font-bold cursor-pointer disabled:opacity-30"
                             >
                               Keyingi savol &darr;
                             </button>
@@ -976,10 +976,10 @@ function ReelsInner() {
                         {/* Comment */}
                         <button
                           onClick={() => { tgHaptic('light'); handleOpenComments(reel); }}
-                          className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 hover:bg-[#767680]/[0.08] hover:text-[#7659C7] transition-all cursor-pointer active:scale-95"
+                          className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 hover:bg-[#767680]/[0.08] hover:text-[var(--ps-purple)] transition-all cursor-pointer active:scale-95"
                           title="Izohlar"
                         >
-                          <MessageCircle className="size-4 text-[#7659C7]" />
+                          <MessageCircle className="size-4 text-[var(--ps-purple)]" />
                           <span className="font-mono font-bold text-[12px]">{commentCounts[reel.id] ?? reel.comments_count ?? 0}</span>
                         </button>
 
@@ -1010,7 +1010,7 @@ function ReelsInner() {
 
                         <button
                           onClick={() => handleShare(reel)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#7659C7]/12 hover:bg-[#7659C7]/20 text-[#7659C7] transition-all cursor-pointer font-bold text-[12px] active:scale-95"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ps-purple)]/12 hover:bg-[var(--ps-purple)]/20 text-[var(--ps-purple)] transition-all cursor-pointer font-bold text-[12px] active:scale-95"
                           title="Telegram'ga ulashish"
                         >
                           <Share2 className="size-3.5" />
@@ -1051,7 +1051,7 @@ function ReelsInner() {
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-md bg-[#7659C7] text-white">
+                  <div className="flex size-8 items-center justify-center rounded-md bg-[var(--ps-purple)] text-white">
                     <MessageCircle className="size-4" />
                   </div>
                   <h3 className="font-bold text-[16px] text-slate-900 dark:text-white">
@@ -1092,9 +1092,9 @@ function ReelsInner() {
                   comments.map((c) => {
                     const isReply = Boolean(c.parent_id);
                     return (
-                      <div key={c.id} className={cn("flex gap-2.5 items-start group", isReply && "ml-5 pl-2 border-l-2 border-[#7659C7]/40")}>
-                        {isReply && <CornerDownRight className="size-3 text-[#7659C7] mt-2 shrink-0" />}
-                        <div className="size-7 rounded-full bg-gradient-to-tr from-[#7659C7] to-[#7659C7] flex items-center justify-center text-white font-bold text-[12px] shrink-0 shadow-xs overflow-hidden mt-0.5">
+                      <div key={c.id} className={cn("flex gap-2.5 items-start group", isReply && "ml-5 pl-2 border-l-2 border-[var(--ps-purple)]/40")}>
+                        {isReply && <CornerDownRight className="size-3 text-[var(--ps-purple)] mt-2 shrink-0" />}
+                        <div className="size-7 rounded-full bg-gradient-to-tr from-[var(--ps-purple)] to-[var(--ps-purple)] flex items-center justify-center text-white font-bold text-[12px] shrink-0 shadow-xs overflow-hidden mt-0.5">
                           {c.user_avatar ? (
                             <img src={c.user_avatar} alt={c.user_name} className="w-full h-full object-cover" />
                           ) : (
@@ -1117,7 +1117,7 @@ function ReelsInner() {
                                 setReplyingTo({ id: c.id, userName: c.user_name });
                                 setNewCommentText(`@${c.user_name} `);
                               }}
-                              className="text-[12px] font-bold text-[#7659C7] hover:underline cursor-pointer"
+                              className="text-[12px] font-bold text-[var(--ps-purple)] hover:underline cursor-pointer"
                             >
                               Javob berish
                             </button>
@@ -1136,9 +1136,9 @@ function ReelsInner() {
                     key={m.label}
                     type="button"
                     onClick={() => setNewCommentText((prev) => (prev ? prev + ' ' : '') + m.text)}
-                    className="group/st inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#F2EADF] pl-1.5 pr-3.5 text-[13px] font-bold text-[#080808] transition-all hover:bg-[#080808] hover:text-[#FFFCF7] active:scale-95 dark:bg-[#2A2338] dark:text-white dark:hover:bg-[#FFFCF7] dark:hover:text-[#080808]"
+                    className="group/st inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#F2EADF] pl-1.5 pr-3.5 text-[13px] font-bold text-[var(--ps-ink-solid)] transition-all hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)] active:scale-95 dark:bg-[#2A2338] dark:text-white dark:hover:bg-[var(--ps-on-ink)] dark:hover:text-[var(--ps-ink-solid)]"
                   >
-                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#FFFCF7] transition-transform group-hover/st:-rotate-12 group-hover/st:scale-110 dark:bg-[#1C1726]">
+                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--ps-on-ink)] transition-transform group-hover/st:-rotate-12 group-hover/st:scale-110 dark:bg-[#1C1726]">
                       <IlmIcon name={m.icon} className="size-5" />
                     </span>
                     {m.label}
@@ -1147,7 +1147,7 @@ function ReelsInner() {
               </div>
 
               {replyingTo && (
-                <div className="flex items-center justify-between text-xs px-3 py-1.5 bg-[#7659C7]/10 border border-[#7659C7]/20 rounded-md text-[#7659C7]">
+                <div className="flex items-center justify-between text-xs px-3 py-1.5 bg-[var(--ps-purple)]/10 border border-[var(--ps-purple)]/20 rounded-md text-[var(--ps-purple)]">
                   <span className="truncate">💬 <b>@{replyingTo.userName}</b> ga javob berilmoqda</span>
                   <button
                     type="button"
@@ -1167,12 +1167,12 @@ function ReelsInner() {
                   onChange={(e) => setNewCommentText(e.target.value)}
                   placeholder="Fikr, javob yoki stiker yozing..."
                   maxLength={500}
-                  className="flex-1 bg-[#767680]/[0.10] dark:bg-[#2A2338] border border-transparent focus:border-[#7659C7] rounded-full px-4 py-2.5 text-[13px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none transition-all"
+                  className="flex-1 bg-[#767680]/[0.10] dark:bg-[#2A2338] border border-transparent focus:border-[var(--ps-purple)] rounded-full px-4 py-2.5 text-[13px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none transition-all"
                 />
                 <button
                   type="submit"
                   disabled={!newCommentText.trim() || submittingComment}
-                  className="px-4 py-2.5 rounded-full bg-[#7659C7] hover:bg-[#5E45A8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[12px] flex items-center gap-1.5 shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
+                  className="px-4 py-2.5 rounded-full bg-[var(--ps-purple)] hover:bg-[#5E45A8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[12px] flex items-center gap-1.5 shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
                 >
                   <span>Yuborish</span>
                   <Send className="size-3.5" />
@@ -1197,7 +1197,7 @@ function ReelsInner() {
               {/* Modal Header */}
               <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-md bg-[#7659C7] text-white shadow-xs">
+                  <div className="flex size-9 items-center justify-center rounded-md bg-[var(--ps-purple)] text-white shadow-xs">
                     <Sparkles className="size-4.5" />
                   </div>
                   <div>
@@ -1227,7 +1227,7 @@ function ReelsInner() {
                   <select
                     value={createSubject}
                     onChange={(e) => setCreateSubject(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#7659C7]"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[var(--ps-purple)]"
                   >
                     <option value="tarix">Tarix</option>
                     <option value="ona-tili">Ona tili va adabiyot</option>
@@ -1248,7 +1248,7 @@ function ReelsInner() {
                     placeholder="Masalan: Qaysi sulola davrida Mirzo Ulug'bek madrasasi qurilgan?.."
                     required
                     maxLength={500}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none focus:border-[#7659C7] resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none focus:border-[var(--ps-purple)] resize-none"
                   />
                 </div>
 
@@ -1316,7 +1316,7 @@ function ReelsInner() {
                     placeholder="Nima uchun bu javob to'g'ri ekanligini qisqacha izohlang..."
                     required
                     maxLength={350}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none focus:border-[#7659C7] resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] bg-[#F7F4EF] dark:bg-[#2A2338] text-[14px] text-slate-900 dark:text-white placeholder:text-[#8A8494] focus:outline-none focus:border-[var(--ps-purple)] resize-none"
                   />
                 </div>
 
@@ -1341,7 +1341,7 @@ function ReelsInner() {
                   <button
                     type="submit"
                     disabled={isSubmittingQuestion}
-                    className="px-5 py-2.5 rounded-full bg-[#7659C7] hover:bg-[#5E45A8] text-white font-bold text-[13px] flex items-center gap-2 shadow-[0_4px_14px_rgba(118,89,199,0.28)] cursor-pointer disabled:opacity-50 transition-all active:scale-95"
+                    className="px-5 py-2.5 rounded-full bg-[var(--ps-purple)] hover:bg-[#5E45A8] text-white font-bold text-[13px] flex items-center gap-2 shadow-[0_4px_14px_rgba(118,89,199,0.28)] cursor-pointer disabled:opacity-50 transition-all active:scale-95"
                   >
                     {isSubmittingQuestion ? (
                       <span>Yuklanmoqda...</span>
@@ -1367,7 +1367,7 @@ export default function ReelsPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#F7F4EF] dark:bg-[#140F1E] flex items-center justify-center p-4">
-          <div className="size-10 rounded-full border-3 border-[#7659C7] border-t-transparent animate-spin" />
+          <div className="size-10 rounded-full border-3 border-[var(--ps-purple)] border-t-transparent animate-spin" />
         </div>
       }
     >

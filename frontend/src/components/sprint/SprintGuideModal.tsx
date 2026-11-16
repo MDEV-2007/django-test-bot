@@ -54,12 +54,12 @@ const CONTENT: Record<TabKey, GuideItem[]> = {
     },
     {
       icon: Clock,
-      tone: 'bg-[var(--ps-orange)] text-[#080808]',
+      tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
       title: 'Davomiylik va intensivlik',
       body: (
         <span className="mt-1 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-[var(--ps-paper)] px-2.5 py-1 text-[12px] font-bold">10 savol · ~5 daq · isinish</span>
-          <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[12px] font-bold text-[#080808]">20 savol · ~10 daq · tavsiya</span>
+          <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[12px] font-bold text-[var(--ps-ink-solid)]">20 savol · ~10 daq · tavsiya</span>
           <span className="rounded-full bg-[var(--ps-paper)] px-2.5 py-1 text-[12px] font-bold">30 savol · ~15 daq · Deep Flow</span>
         </span>
       ),
@@ -74,7 +74,7 @@ const CONTENT: Record<TabKey, GuideItem[]> = {
   mechanics: [
     {
       icon: Flame,
-      tone: 'bg-[var(--ps-orange)] text-[#080808]',
+      tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
       title: '2.0x combo va ko‘proq XP',
       body: <>Ketma-ket to&apos;g&apos;ri javoblarda combo ko&apos;paytirgich (1.5x va 2.0x) faollashadi — har to&apos;g&apos;ri javob uchun ko&apos;proq XP va tanga.</>,
     },
@@ -106,7 +106,7 @@ const CONTENT: Record<TabKey, GuideItem[]> = {
     },
     {
       icon: ShieldCheck,
-      tone: 'bg-[var(--ps-blue)] text-[#080808]',
+      tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]',
       title: 'Klaviatura tugmalari',
       body: <>Kompyuterda <Kbd>1–4</Kbd> yoki <Kbd>A–D</Kbd> bilan javob tanlang, <Kbd>Enter</Kbd> bilan keyingisiga o&apos;ting.</>,
     },
@@ -137,7 +137,7 @@ export default function SprintGuideModal({ open, onOpenChange }: SprintGuideModa
           <span aria-hidden className="absolute -bottom-10 -right-4 size-20 rounded-full bg-[var(--ps-orange)] opacity-80" />
           <span aria-hidden className="ps-dots absolute bottom-3 left-1/2 h-12 w-28 opacity-25" />
           <div className="relative flex items-center gap-2">
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
               <Zap className="size-5 fill-current" />
             </span>
             <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-black uppercase tracking-wider">Qo&apos;llanma</span>
@@ -167,7 +167,7 @@ export default function SprintGuideModal({ open, onOpenChange }: SprintGuideModa
                   className={cn(
                     'flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2.5 text-[12.5px] font-bold transition-all sm:text-[13px]',
                     active
-                      ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                      ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   )}
                 >

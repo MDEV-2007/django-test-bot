@@ -178,7 +178,7 @@ export default function RevisionPage() {
                   className={cn(
                     'shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition-all border active:scale-95',
                     active
-                      ? 'bg-[#080808] text-[#FFFCF7] border-[#080808] dark:bg-[#FFFCF7] dark:text-[#080808] dark:border-[#FFFCF7]'
+                      ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] border-[var(--ps-ink-solid)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)] dark:border-[var(--ps-on-ink)]'
                       : 'bg-[var(--ps-paper)] text-[var(--text-secondary)] border-transparent'
                   )}
                 >
@@ -242,7 +242,7 @@ export default function RevisionPage() {
             )}
             <p className="text-[13px] text-[var(--text-muted)]">Kunlik Marafon: 2/3-Qadam yopildi. Oxirgi qadam qoldi!</p>
             <div className="pt-3">
-              <Button asChild size="lg" className="h-auto min-h-12 whitespace-normal rounded-full bg-[#080808] px-6 py-3 font-bold text-[#FFFCF7] hover:bg-black dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <Button asChild size="lg" className="h-auto min-h-12 whitespace-normal rounded-full bg-[var(--ps-ink-solid)] px-6 py-3 font-bold text-[var(--ps-on-ink)] hover:bg-black dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                 <Link href="/battles">
                   <Swords className="size-4 shrink-0" />
                   <span>⚔️ Yakuniy 3-Qadam: 1v1 Arena Dueliga Kirish (🎁 Sirli Sandiqni ochish)</span>
@@ -319,7 +319,7 @@ export default function RevisionPage() {
               )}
 
               {!item.inline && !result && (
-                <Button onClick={markUnderstood} className="w-full rounded-full bg-[#080808] text-[#FFFCF7] hover:bg-black dark:bg-[#FFFCF7] dark:text-[#080808]" size="lg">
+                <Button onClick={markUnderstood} className="w-full rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] hover:bg-black dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]" size="lg">
                   Tushundim
                 </Button>
               )}
@@ -356,7 +356,7 @@ export default function RevisionPage() {
                         ? <><CheckCircle2 className="size-4 text-[var(--ps-green)]" /> Bu savol to&apos;liq o&apos;zlashtirildi</>
                         : 'Bu savol keyinroq yana takrorlanadi.'}
                     </span>
-                    <Button onClick={next} className="shrink-0 rounded-full bg-[#080808] px-5 text-[#FFFCF7] hover:bg-black dark:bg-[#FFFCF7] dark:text-[#080808]">
+                    <Button onClick={next} className="shrink-0 rounded-full bg-[var(--ps-ink-solid)] px-5 text-[var(--ps-on-ink)] hover:bg-black dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                       Keyingi xatoga o&apos;tish <ArrowRight className="size-4" />
                     </Button>
                   </div>

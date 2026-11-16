@@ -323,7 +323,7 @@ export default function NeuralSprintView({
             <div className={cn(
               'inline-flex h-9 items-center gap-1 px-3 rounded-full text-xs font-bold transition-all duration-300',
               combo.multiplier >= 2.0
-                ? 'bg-[var(--ps-orange)] text-[#080808] scale-105'
+                ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] scale-105'
                 : combo.multiplier >= 1.5
                 ? 'bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400'
                 : 'ps-runner-chip'

@@ -431,7 +431,7 @@ export default function ProfilePage() {
               className="group absolute inset-[13%] cursor-pointer rounded-full transition-transform hover:scale-[1.02]"
             >
               <CosmeticAvatar
-                className="size-full ring-[6px] ring-[#FFFCF7]"
+                className="size-full ring-[6px] ring-[var(--ps-on-ink)]"
                 src={p.avatar_url}
                 name={p.first_name || p.username}
                 cosmetics={p.cosmetics}
@@ -442,7 +442,7 @@ export default function ProfilePage() {
               </span>
             </button>
             {p.is_premium && (
-              <span className="absolute right-[10%] top-[8%] flex size-12 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)] ring-4 ring-[#FFFCF7]">
+              <span className="absolute right-[10%] top-[8%] flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)] ring-4 ring-[var(--ps-on-ink)]">
                 <Crown className="size-6 fill-current" />
               </span>
             )}
@@ -512,7 +512,7 @@ export default function ProfilePage() {
             <p className="ps-num mt-4 text-[44px]">{p.streak || 0}</p>
             <p className="text-[12px] font-semibold text-white/75">Kunlik seriya</p>
           </div>
-          <Link href="/shop" className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] transition-transform hover:-translate-y-1 lg:col-span-2">
+          <Link href="/shop" className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] transition-transform hover:-translate-y-1 lg:col-span-2">
             <Coins className="size-5" />
             <p className="ps-num mt-4 text-[44px]" title={(p.coins || 0).toLocaleString('uz-UZ')}>{formatCompact(p.coins)}</p>
             <p className="text-[12px] font-semibold text-black/65">Tanga</p>
@@ -541,7 +541,7 @@ export default function ProfilePage() {
                   <p className="ps-num text-[30px] leading-none">{data.referral_stats.referral_count}</p>
                   <p className="mt-1 text-[11.5px] font-semibold text-white/75">taklif qilingan do&apos;st</p>
                 </div>
-                <div className="rounded-tile bg-[var(--ps-orange)] px-4 py-3 text-[#080808]">
+                <div className="rounded-tile bg-[var(--ps-orange)] px-4 py-3 text-[var(--ps-ink-solid)]">
                   <p className="ps-num text-[30px] leading-none">{data.referral_stats.coins_earned}</p>
                   <p className="mt-1 text-[11.5px] font-semibold opacity-75">ishlangan tanga</p>
                 </div>
@@ -563,7 +563,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={handleCopy}
                       aria-label="Havolani nusxalash"
-                      className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FFFCF7] text-[#080808] transition-transform hover:scale-105"
+                      className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] transition-transform hover:scale-105"
                     >
                       {copied ? <Check className="size-4 text-[var(--ps-green)]" /> : <Copy className="size-4" />}
                     </button>
@@ -603,7 +603,7 @@ export default function ProfilePage() {
                   <span className="hidden sm:inline">{tab.label}</span>
                 </span>
                 {tab.count !== null && tab.count > 0 && (
-                  <span className="hidden rounded-full bg-[var(--ps-orange)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#080808] sm:inline-flex">
+                  <span className="hidden rounded-full bg-[var(--ps-orange)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--ps-ink-solid)] sm:inline-flex">
                     {tab.count}
                   </span>
                 )}
@@ -633,9 +633,9 @@ export default function ProfilePage() {
               {/* 1. AKADEMIK ASOSIY KPI METRIKALARI — rangli plitkalar */}
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {[
-                  { icon: FileCheck2, label: 'Jami testlar', value: analyticsData?.total_tests || 0, unit: 'ta', hint: "Yechilgan to'liq testlar", tone: 'bg-[var(--ps-blue)] text-[#080808]' },
+                  { icon: FileCheck2, label: 'Jami testlar', value: analyticsData?.total_tests || 0, unit: 'ta', hint: "Yechilgan to'liq testlar", tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
                   { icon: Target, label: "O'rtacha aniqlik", value: analyticsData?.accuracy || 0, unit: '%', hint: "To'g'ri javoblar ulushi", tone: 'bg-[var(--ps-green)] text-white' },
-                  { icon: GraduationCap, label: 'DTM tayyorgarlik', value: analyticsData?.readiness_estimate || 0, unit: '%', hint: 'Imtihon bashorat darajasi', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                  { icon: GraduationCap, label: 'DTM tayyorgarlik', value: analyticsData?.readiness_estimate || 0, unit: '%', hint: 'Imtihon bashorat darajasi', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
                   { icon: Clock, label: 'Mashq vaqti', value: analyticsData?.time_minutes || 0, unit: 'daq', hint: 'Fokus dars vaqti', tone: 'bg-[var(--ps-purple)] text-white' },
                 ].map((k) => {
                   const Icon = k.icon;
@@ -774,7 +774,7 @@ export default function ProfilePage() {
                 <div className="relative mt-6">
                   {(!analyticsData?.mastery?.subjects || analyticsData.mastery.subjects.length === 0) ? (
                     <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-8 text-center">
-                      <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
+                      <span className="inline-flex size-14 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]">
                         <BookOpen className="size-6" />
                       </span>
                       <p className="text-[15px] font-bold">Hali fanlar bo&apos;yicha ma&apos;lumot yo&apos;q</p>
@@ -791,7 +791,7 @@ export default function ProfilePage() {
                       {analyticsData.mastery.subjects.map((sub, idx) => {
                         const color = sub.color || 'var(--ps-purple)';
                         const status = sub.mastery >= 75 ? 'Yuqori daraja' : sub.mastery >= 50 ? "O'rtacha" : "E'tibor zarur";
-                        const statusTone = sub.mastery >= 75 ? 'bg-[var(--ps-green)] text-white' : sub.mastery >= 50 ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-coral)] text-white';
+                        const statusTone = sub.mastery >= 75 ? 'bg-[var(--ps-green)] text-white' : sub.mastery >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
                         return (
                           <div
                             key={`sub-${idx}`}
@@ -925,7 +925,7 @@ export default function ProfilePage() {
                     <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                       {[
                         { icon: Sprout, label: 'Daraxt kuchi', value: p.level, unit: 'shox', hint: 'Erishilgan darajangiz', tone: 'bg-[var(--ps-green)] text-white' },
-                        { icon: Flame, label: 'Barglar zichligi', value: p.streak, unit: 'kun', hint: 'Uzluksiz dars seriyasi', tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                        { icon: Flame, label: 'Barglar zichligi', value: p.streak, unit: 'kun', hint: 'Uzluksiz dars seriyasi', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
                         { icon: Award, label: 'Tojdagi mevalar', value: data.badges.length, unit: 'meva', hint: 'Ochilgan yutuqlar', tone: 'bg-[var(--ps-coral)] text-white' },
                       ].map((m) => {
                         const Icon = m.icon;
@@ -947,7 +947,7 @@ export default function ProfilePage() {
                         );
                       })}
 
-                      <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                      <div className="relative overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-4 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                         <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-[var(--ps-purple)] opacity-60" />
                         <div className="relative flex items-center justify-between">
                           <span className="text-[12px] font-bold opacity-80">O&apos;sish sur&apos;ati</span>
@@ -1009,7 +1009,7 @@ export default function ProfilePage() {
                 <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {data.badges.map((b, idx) => {
                     const Icon = RARITY_ICON[b.rarity] || Medal;
-                    const tone = ['bg-[var(--ps-orange)] text-[#080808]', 'bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-coral)] text-white', 'bg-[var(--ps-blue)] text-[#080808]'][idx % 5];
+                    const tone = ['bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', 'bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-coral)] text-white', 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]'][idx % 5];
                     return (
                       <Tooltip key={idx}>
                         <TooltipTrigger asChild>
@@ -1106,7 +1106,7 @@ export default function ProfilePage() {
                   ) : (
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {userPosts.map((post, idx) => {
-                        const tone = ['bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-orange)] text-[#080808]', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-blue)] text-[#080808]'][idx % 4];
+                        const tone = ['bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]'][idx % 4];
                         return (
                           <article
                             key={post.id}
@@ -1128,7 +1128,7 @@ export default function ProfilePage() {
                                   type="button"
                                   disabled={deletingPostId === post.id}
                                   onClick={() => handleDeletePost(post.id)}
-                                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/15 transition-colors hover:bg-[#080808] hover:text-white disabled:opacity-60"
+                                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/15 transition-colors hover:bg-[var(--ps-ink-solid)] hover:text-white disabled:opacity-60"
                                   title="Postni o'chirish"
                                   aria-label="Postni o'chirish"
                                 >
@@ -1245,12 +1245,12 @@ export default function ProfilePage() {
 
                 /* Har bir toifa — o'z pastel "sahnasi" */
                 const CATEGORY_TONE: Record<string, { stage: string; text: string; tag: string }> = {
-                  frame: { stage: 'bg-[var(--ps-orange)]', text: 'text-[#080808]', tag: 'bg-[var(--ps-orange)] text-[#080808]' },
+                  frame: { stage: 'bg-[var(--ps-orange)]', text: 'text-[var(--ps-ink-solid)]', tag: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
                   theme: { stage: 'bg-[var(--ps-green)]', text: 'text-white', tag: 'bg-[var(--ps-green)] text-white' },
                   title: { stage: 'bg-[var(--ps-purple)]', text: 'text-white', tag: 'bg-[var(--ps-purple)] text-white' },
-                  consumable: { stage: 'bg-[var(--ps-blue)]', text: 'text-[#080808]', tag: 'bg-[var(--ps-blue)] text-[#080808]' },
+                  consumable: { stage: 'bg-[var(--ps-blue)]', text: 'text-[var(--ps-ink-solid)]', tag: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
                   avatar: { stage: 'bg-[var(--ps-coral)]', text: 'text-white', tag: 'bg-[var(--ps-coral)] text-white' },
-                  badge: { stage: 'bg-[var(--ps-lilac)]', text: 'text-[#080808]', tag: 'bg-[var(--ps-lilac)] text-[#080808]' },
+                  badge: { stage: 'bg-[var(--ps-lilac)]', text: 'text-[var(--ps-ink-solid)]', tag: 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]' },
                 };
                 const DEFAULT_TONE = CATEGORY_TONE.title;
                 const equippedCount = allItems.filter((i) => i.equipped).length;
@@ -1307,7 +1307,7 @@ export default function ProfilePage() {
                               className={cn(
                                 'inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-4 pr-1.5 text-[13px] font-bold transition-all',
                                 active
-                                  ? 'bg-[#080808] text-[#FFFCF7] shadow-[0_10px_22px_-12px_rgba(8,8,8,0.7)] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                                  ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_10px_22px_-12px_rgba(8,8,8,0.7)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                                   : 'bg-[var(--ps-neutral)] text-[var(--text-secondary)] hover:-translate-y-0.5 hover:text-[var(--text-primary)]'
                               )}
                             >
@@ -1315,7 +1315,7 @@ export default function ProfilePage() {
                               <span
                                 className={cn(
                                   'inline-flex min-w-7 items-center justify-center rounded-full px-2 py-0.5 text-[11.5px] tabular-nums',
-                                  active ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-paper)] text-[var(--text-muted)]'
+                                  active ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-paper)] text-[var(--text-muted)]'
                                 )}
                               >
                                 {f.count}
@@ -1329,7 +1329,7 @@ export default function ProfilePage() {
                     <div className="relative mt-6">
                       {allItems.length === 0 ? (
                         <div className="flex flex-col items-center gap-3 rounded-card bg-[var(--ps-neutral)] p-10 text-center">
-                          <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                          <span className="inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                             <ShoppingBag className="size-7" />
                           </span>
                           <p className="text-[15px] font-bold text-[var(--text-primary)]">Sizda hali xarid qilingan buyumlar yo&apos;q</p>
@@ -1372,7 +1372,7 @@ export default function ProfilePage() {
                                     {getCategoryTag(item)}
                                   </span>
                                   {isEquipped && (
-                                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                                       <Check className="size-3 stroke-[3]" />
                                       Taqilgan
                                     </span>
@@ -1387,7 +1387,7 @@ export default function ProfilePage() {
                                           boxShadow: `0 0 22px ${ring || '#f59e0b'}88`,
                                         }}
                                       >
-                                        <div className="flex size-full items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+                                        <div className="flex size-full items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
                                           <Award className="size-7" />
                                         </div>
                                       </div>
@@ -1402,7 +1402,7 @@ export default function ProfilePage() {
                                       <img
                                         src={item.payload.avatar_url}
                                         alt=""
-                                        className="size-[72px] rounded-full border-4 border-[#FFFCF7] bg-[#FFFCF7] object-cover shadow-lg"
+                                        className="size-[72px] rounded-full border-4 border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] object-cover shadow-lg"
                                       />
                                     ) : (
                                       <span className="flex size-[72px] items-center justify-center rounded-full border-4 border-white/60 bg-black/15 shadow-lg">
@@ -1491,7 +1491,7 @@ export default function ProfilePage() {
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-blue)] opacity-20" />
                   <div className="relative flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[#080808]">
+                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]">
                         <FileCheck2 className="size-5" />
                       </span>
                       <div>
@@ -1508,7 +1508,7 @@ export default function ProfilePage() {
                     )}
                     {data.recent_attempts.map((t) => {
                       const sc = t.score;
-                      const scoreTone = sc === null ? 'bg-[var(--ps-paper)] text-[var(--text-muted)]' : sc >= 80 ? 'bg-[var(--ps-green)] text-white' : sc >= 50 ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-coral)] text-white';
+                      const scoreTone = sc === null ? 'bg-[var(--ps-paper)] text-[var(--text-muted)]' : sc >= 80 ? 'bg-[var(--ps-green)] text-white' : sc >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
                       return (
                         <Link
                           key={t.id}
@@ -1601,7 +1601,7 @@ export default function ProfilePage() {
                           className={cn(
                             'cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all',
                             script === key
-                              ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                              ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                               : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                           )}
                         >
@@ -1693,7 +1693,7 @@ export default function ProfilePage() {
                   disabled={saving}
                   onClick={() => setEditOpen(false)}
                   aria-label="Yopish"
-                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white hover:text-[#080808]"
+                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white hover:text-[var(--ps-ink-solid)]"
                 >
                   <X className="size-4" />
                 </button>
@@ -1712,7 +1712,7 @@ export default function ProfilePage() {
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="Preview" className="size-full object-cover" />
                     ) : removeAvatar ? (
-                      <div className="flex size-full items-center justify-center bg-[var(--ps-lilac)] font-[family-name:var(--font-grotesk)] text-[40px] font-bold text-[#080808]">
+                      <div className="flex size-full items-center justify-center bg-[var(--ps-lilac)] font-[family-name:var(--font-grotesk)] text-[40px] font-bold text-[var(--ps-ink-solid)]">
                         {(firstName[0] || p.username[0] || '?').toUpperCase()}
                       </div>
                     ) : (
@@ -1724,7 +1724,7 @@ export default function ProfilePage() {
                         fallbackClassName="text-2xl"
                       />
                     )}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[#080808]/45 text-[11px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[var(--ps-ink-solid)]/45 text-[11px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
                       <Camera className="size-5" />
                       <span>O&apos;zgartirish</span>
                     </div>
@@ -1733,7 +1733,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     aria-label="Rasmni yangilash"
-                    className="absolute bottom-0 right-0 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808] ring-4 ring-[var(--ps-paper)] transition-transform hover:scale-110 active:scale-95"
+                    className="absolute bottom-0 right-0 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] ring-4 ring-[var(--ps-paper)] transition-transform hover:scale-110 active:scale-95"
                   >
                     <Camera className="size-4" />
                   </button>
@@ -1751,7 +1751,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-neutral)] px-4 py-2 text-[12.5px] font-bold transition-colors hover:bg-[#080808] hover:text-[#FFFCF7] dark:hover:bg-[#FFFCF7] dark:hover:text-[#080808]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-neutral)] px-4 py-2 text-[12.5px] font-bold transition-colors hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)] dark:hover:bg-[var(--ps-on-ink)] dark:hover:text-[var(--ps-ink-solid)]"
                   >
                     <Camera className="size-3.5" />
                     Rasm yuklash

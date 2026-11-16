@@ -16,11 +16,11 @@ export type PsTone = 'purple' | 'orange' | 'green' | 'coral' | 'blue' | 'ink';
 /** Fon + matn rangi; `dark` — ustidagi matn oq bo'lsinmi. */
 export const TONE: Record<PsTone, { bg: string; dark: boolean }> = {
   purple: { bg: 'bg-[var(--ps-purple)] text-white', dark: true },
-  orange: { bg: 'bg-[var(--ps-orange)] text-[#080808]', dark: false },
+  orange: { bg: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dark: false },
   green: { bg: 'bg-[var(--ps-green)] text-white', dark: true },
   coral: { bg: 'bg-[var(--ps-coral)] text-white', dark: true },
-  blue: { bg: 'bg-[var(--ps-blue)] text-[#080808]', dark: false },
-  ink: { bg: 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]', dark: true },
+  blue: { bg: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', dark: false },
+  ink: { bg: 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]', dark: true },
 };
 
 /** Fan kartalari uchun aylanma rang ritmi. */
@@ -59,7 +59,7 @@ export function FeatureStrip({
               <span
                 className={cn(
                   'relative inline-flex size-10 items-center justify-center rounded-full',
-                  tone.dark ? 'bg-white/15' : 'bg-[#080808] text-[var(--ps-orange)]',
+                  tone.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
                 )}
               >
                 <Icon className="size-5" />
@@ -236,7 +236,7 @@ export function PromoBand({
               <span
                 className={cn(
                   'inline-flex size-11 items-center justify-center rounded-full',
-                  t.dark ? 'bg-white/15' : 'bg-[#080808] text-[var(--ps-orange)]',
+                  t.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
                 )}
               >
                 <Icon className="size-5" />

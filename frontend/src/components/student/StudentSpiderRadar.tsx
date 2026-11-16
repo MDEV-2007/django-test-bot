@@ -103,8 +103,8 @@ export default function StudentSpiderRadar({ radar, className }: StudentSpiderRa
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-full bg-[#080808] py-1.5 pl-1.5 pr-3.5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
-          <span className="flex size-6 items-center justify-center rounded-full bg-[var(--ps-orange,#FFB82E)] text-[#080808]"><Zap className="size-3.5 fill-current" /></span>
+        <div className="flex items-center gap-1.5 rounded-full bg-[var(--ps-ink-solid)] py-1.5 pl-1.5 pr-3.5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
+          <span className="flex size-6 items-center justify-center rounded-full bg-[var(--ps-orange,#FFB82E)] text-[var(--ps-ink-solid)]"><Zap className="size-3.5 fill-current" /></span>
           <span className="text-[13px] font-bold tabular-nums">{overall !== null ? `${overall} OVR` : '— OVR'}</span>
         </div>
       </div>

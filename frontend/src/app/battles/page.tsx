@@ -473,7 +473,7 @@ export default function BattlesPage() {
                     <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-coral)]" />
                     <div aria-hidden className="absolute -left-2 bottom-[4%] size-[32%] rounded-tr-full bg-[var(--ps-orange)]" />
                     <div aria-hidden className="ps-dots absolute right-0 top-0 size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-                    <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[#FFFCF7] bg-[#080808] text-center text-[#FFFCF7]">
+                    <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-center text-[var(--ps-on-ink)]">
                       <Shield className="size-6 text-[var(--ps-orange)]" />
                       <span className="ps-num mt-1 text-[44px] sm:text-[56px]">{arena.elo_rating}</span>
                       <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">ELO</span>
@@ -521,7 +521,7 @@ export default function BattlesPage() {
                     <p className="ps-num mt-4 text-[44px]">{arena.wins}</p>
                     <p className="text-[12px] font-semibold text-white/75">G&apos;alaba</p>
                   </div>
-                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] lg:col-span-2">
+                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] lg:col-span-2">
                     <Target className="size-5" />
                     <p className="ps-num mt-4 text-[44px]">{winRate}%</p>
                     <p className="text-[12px] font-semibold text-black/65">G&apos;alaba ulushi</p>
@@ -556,7 +556,7 @@ export default function BattlesPage() {
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
               {[
                 { value: '1v1', label: '1v1 duel', icon: Swords, tone: 'bg-[var(--ps-coral)] text-white' },
-                { value: 'class', label: 'Sinf jangi', icon: Users, tone: 'bg-[var(--ps-orange)] text-[#080808]' },
+                { value: 'class', label: 'Sinf jangi', icon: Users, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
                 { value: 'leaderboard', label: 'Liga va reyting', icon: Trophy, tone: 'bg-[var(--ps-purple)] text-white' },
               ].map((tab) => {
                 const active = activeBattleTab === tab.value;
@@ -612,7 +612,7 @@ export default function BattlesPage() {
                         className={cn(
                           'cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-all',
                           selectedStake === s
-                            ? 'bg-[#080808] text-[#FFFCF7] shadow-md dark:bg-[#FFFCF7] dark:text-[#080808]'
+                            ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-md dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                             : 'bg-[var(--ps-neutral)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         )}
                       >
@@ -625,7 +625,7 @@ export default function BattlesPage() {
                 <section className="ps-ink relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-hero p-6 sm:flex-row sm:items-center sm:p-8">
                   <span aria-hidden className="absolute -right-12 -top-16 size-48 rounded-full bg-[var(--ps-coral)] opacity-60" />
                   <div className="relative flex items-center gap-4">
-                    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                       <Zap className="size-7" />
                     </span>
                     <div>
@@ -667,7 +667,7 @@ export default function BattlesPage() {
                     >
                       <span aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-25', c.tone)} />
                       <div className="relative flex items-start justify-between">
-                        <span className={cn('ps-zoom inline-flex size-12 items-center justify-center rounded-2xl', c.tone, c.tone.includes('orange') ? 'text-[#080808]' : 'text-white')}>
+                        <span className={cn('ps-zoom inline-flex size-12 items-center justify-center rounded-2xl', c.tone, c.tone.includes('orange') ? 'text-[var(--ps-ink-solid)]' : 'text-white')}>
                           <c.icon className="size-6" />
                         </span>
                         <span className="ps-num text-[34px] text-[var(--text-faint)] opacity-50">{String(i + 1).padStart(2, '0')}</span>
@@ -704,7 +704,7 @@ export default function BattlesPage() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {[
-                      { href: '/games/map', icon: MapPin, badge: 'Xarita', title: "Xarita topshirig'i", desc: 'Tarixiy xaritalardan qadimiy hudud, shahar va davlatlarni aniqlang.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-blue)] text-[#080808]', dark: false },
+                      { href: '/games/map', icon: MapPin, badge: 'Xarita', title: "Xarita topshirig'i", desc: 'Tarixiy xaritalardan qadimiy hudud, shahar va davlatlarni aniqlang.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', dark: false },
                       { href: '/games/character', icon: UserCheck, badge: 'Tarixiy shaxs', title: 'Tarixiy shaxslar', desc: 'Tarixiy shaxslar hayoti va faoliyatini savollarda oching.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-purple)] text-white', dark: true },
                       { href: '/games/timeline', icon: History, badge: 'Xronologiya', title: "Vaqt o'qi (Timeline)", desc: "Voqealar ketma-ketligini xronologik tartibda to'g'ri joylashtiring.", reward: '+30 XP • +15 tanga', tone: 'bg-[var(--ps-green)] text-white', dark: true },
                     ].map((g) => (
@@ -722,7 +722,7 @@ export default function BattlesPage() {
                         </span>
                         <span className="relative flex items-center justify-between gap-2">
                           <span className="rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold">{g.reward}</span>
-                          <span className="flex size-10 items-center justify-center rounded-full bg-[#080808] text-[#FFFCF7] transition-transform group-hover:-rotate-45">
+                          <span className="flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45">
                             <ArrowRight className="size-4" />
                           </span>
                         </span>
@@ -744,16 +744,16 @@ export default function BattlesPage() {
                   setShowClassBattle(true);
                 }}
                 onKeyDown={(e) => { if (e.key === 'Enter') setShowClassBattle(true); }}
-                className="tactile-btn relative flex cursor-pointer flex-col items-start justify-between gap-6 overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[#080808] transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:p-9"
+                className="tactile-btn relative flex cursor-pointer flex-col items-start justify-between gap-6 overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[var(--ps-ink-solid)] transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:p-9"
               >
                 <span aria-hidden className="absolute -right-14 -top-14 size-52 rounded-full bg-white/25" />
                 <div className="relative flex items-center gap-5">
-                  <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+                  <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
                     <Swords className="size-8" />
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-white">Teacher live quiz</span>
+                      <span className="rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-white">Teacher live quiz</span>
                       <span className="text-[12px] font-bold">6 xonali PIN-kod</span>
                     </div>
                     <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">Sinf jangiga kirish</h3>
@@ -775,7 +775,7 @@ export default function BattlesPage() {
                 <span aria-hidden className="absolute -right-14 -top-14 size-52 rounded-full bg-white/15" />
                 <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-5">
-                    <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                    <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                       <Trophy className="size-8" />
                     </span>
                     <div>
@@ -896,14 +896,14 @@ export default function BattlesPage() {
             <ArenaStage>
               <div className="relative flex flex-1 flex-col gap-5">
                 {/* HUD */}
-                <div className="relative overflow-hidden rounded-card bg-[#080808] p-4 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+                <div className="relative overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-4 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                   <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-40" />
                   <div className="relative">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <Avatar className="size-8 border-2 border-[var(--ps-purple)]">
                           <AvatarImage src={user?.avatar_url || undefined} alt="" />
-                          <AvatarFallback className="text-[11px] text-[#080808]">{meName.slice(0, 2).toUpperCase()}</AvatarFallback>
+                          <AvatarFallback className="text-[11px] text-[var(--ps-ink-solid)]">{meName.slice(0, 2).toUpperCase()}</AvatarFallback>
                         </Avatar>
                         <span className="truncate text-[13.5px] font-bold">{meName}</span>
                       </div>
@@ -976,7 +976,7 @@ export default function BattlesPage() {
                       const own = /^\s*([A-Fa-f])\s*[).]\s*([\s\S]*)$/.exec(c.text);
                       const label = own ? own[1].toUpperCase() : LETTERS[i] || String(i + 1);
                       const body = own ? own[2] : c.text;
-                      let row = 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] hover:text-[#080808]';
+                      let row = 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] hover:text-[var(--ps-ink-solid)]';
                       let letter = 'bg-[var(--ps-paper)] text-[var(--text-primary)]';
                       if (selectedChoice !== null) {
                         if (isCorrect) { row = 'bg-[var(--ps-green)] text-white'; letter = 'bg-white/25 text-white'; }
@@ -1044,7 +1044,7 @@ export default function BattlesPage() {
                   <p className="ps-num text-[44px] leading-none text-[var(--ps-purple)]">{myScore}</p>
                   <p className="mt-1 text-[11.5px] font-semibold text-[var(--text-muted)]">Siz</p>
                 </div>
-                <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#080808] text-[12px] font-black italic text-[var(--ps-orange)] dark:bg-[#FFFCF7]">VS</span>
+                <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[12px] font-black italic text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
                 <div className="text-center">
                   <p className="ps-num text-[44px] leading-none text-[var(--ps-coral)]">{oppScore}</p>
                   <p className="mt-1 max-w-[120px] truncate text-[11.5px] font-semibold text-[var(--text-muted)]">{opponentName || 'Raqib'}</p>

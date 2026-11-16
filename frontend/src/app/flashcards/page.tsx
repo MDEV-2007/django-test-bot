@@ -209,7 +209,7 @@ export default function FlashcardsPage() {
                 <div className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
                 <div className="absolute left-[14%] top-[16%] h-[58%] w-[48%] -rotate-12 rounded-tile bg-[var(--ps-green)] shadow-xl" />
                 <div className="absolute left-[28%] top-[12%] h-[62%] w-[50%] rotate-6 rounded-tile bg-[var(--ps-purple)] shadow-xl" />
-                <div className="absolute left-[24%] top-[20%] flex h-[60%] w-[50%] flex-col items-center justify-center rounded-tile bg-[#FFFCF7] text-[#080808] shadow-2xl">
+                <div className="absolute left-[24%] top-[20%] flex h-[60%] w-[50%] flex-col items-center justify-center rounded-tile bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-2xl">
                   <Layers className="size-7 text-[var(--ps-purple)]" />
                   <span className="ps-num mt-2 text-[40px]">{decks.length}</span>
                   <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/50">koloda</span>
@@ -262,7 +262,7 @@ export default function FlashcardsPage() {
               </div>
             ) : filteredDecks.length === 0 ? (
               <div className="ps-card flex flex-col items-center px-6 py-14 text-center">
-                <span className="flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                <span className="flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                   <Layers className="size-7" />
                 </span>
                 <p className="ps-display mt-4 text-[24px]">{t("Ushbu fan bo'yicha hozircha kolodalar yo'q")}</p>
@@ -312,7 +312,7 @@ export default function FlashcardsPage() {
                     <X className="size-4" />
                   </button>
                   <span className="ps-runner-count flex h-10 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-bold">
-                    <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                       <Layers className="size-3.5" />
                     </span>
                     <span className="tabular-nums">
@@ -374,7 +374,7 @@ export default function FlashcardsPage() {
                         {isFlipped ? card?.back : card?.front}
                       </span>
                       {showHint && card?.hint && (
-                        <span className="inline-block rounded-full bg-[var(--ps-orange)] px-4 py-1.5 text-xs font-bold text-[#080808]">
+                        <span className="inline-block rounded-full bg-[var(--ps-orange)] px-4 py-1.5 text-xs font-bold text-[var(--ps-ink-solid)]">
                           💡 {card.hint}
                         </span>
                       )}
@@ -387,7 +387,7 @@ export default function FlashcardsPage() {
                           tabIndex={0}
                           onClick={(e) => { e.stopPropagation(); setShowHint(true); tgHaptic('light'); }}
                           onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setShowHint(true); } }}
-                          className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[#080808]"
+                          className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-ink-solid)]"
                         >
                           <HelpCircle className="size-3.5" /> {t("Maslahat olish")}
                         </span>
@@ -421,7 +421,7 @@ export default function FlashcardsPage() {
                 <span aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-20" />
                 <div className="relative size-40">
                   <div className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
-                  <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full border-[5px] border-[#FFFCF7] bg-[#080808] text-[#FFFCF7]">
+                  <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
                     <Trophy className="size-5 text-[var(--ps-orange)]" />
                     <span className="ps-num mt-1 text-[38px]">
                       {masteredIds.length}<span className="text-[0.5em] text-[var(--ps-orange)]">/{total}</span>
@@ -437,7 +437,7 @@ export default function FlashcardsPage() {
                 {earnedReward && (
                   <div className="relative flex gap-2">
                     <span className="rounded-full bg-[var(--ps-green)] px-4 py-2 text-sm font-bold text-white">+{earnedReward.xp} XP</span>
-                    <span className="rounded-full bg-[var(--ps-orange)] px-4 py-2 text-sm font-bold text-[#080808]">+{earnedReward.coins} {t("tanga")}</span>
+                    <span className="rounded-full bg-[var(--ps-orange)] px-4 py-2 text-sm font-bold text-[var(--ps-ink-solid)]">+{earnedReward.coins} {t("tanga")}</span>
                   </div>
                 )}
                 <div className="relative flex flex-wrap justify-center gap-3 pt-2">

@@ -19,7 +19,7 @@ export default function ArenaStage({
       </div>
       <span aria-hidden className="ps-float pointer-events-none absolute -left-1 top-24 z-20 size-14 rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-green)] sm:-left-3 sm:size-16" />
       <span aria-hidden className="ps-float pointer-events-none absolute -right-1 bottom-20 z-20 size-10 rounded-full border-4 border-[var(--ps-paper)] bg-[var(--ps-coral)] [animation-delay:-2s] sm:-right-2" />
-      <svg aria-hidden viewBox="0 0 24 24" className="ps-spin pointer-events-none absolute right-6 top-4 z-20 size-10 text-[#080808] dark:text-[#FFFCF7] sm:right-12">
+      <svg aria-hidden viewBox="0 0 24 24" className="ps-spin pointer-events-none absolute right-6 top-4 z-20 size-10 text-[var(--ps-ink-solid)] dark:text-[var(--ps-on-ink)] sm:right-12">
         <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="currentColor" />
       </svg>
 

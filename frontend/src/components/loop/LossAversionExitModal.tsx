@@ -22,12 +22,12 @@ export default function LossAversionExitModal({
   const losses = [
     {
       icon: Flame,
-      tone: 'bg-[var(--ps-orange)] text-[#080808]',
+      tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
       text: <>Yig&apos;ilgan <b>{comboMultiplier.toFixed(1)}x combo</b> bonusingiz bekor bo&apos;ladi.</>,
     },
     {
       icon: Droplets,
-      tone: 'bg-[var(--ps-blue)] text-[#080808]',
+      tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]',
       text: <><b>Ilm Ildizi daraxtingiz</b> bugun suv olmaydi.</>,
     },
     {
@@ -50,7 +50,7 @@ export default function LossAversionExitModal({
         >
           <div className="relative overflow-hidden bg-[var(--ps-coral)] px-6 pb-6 pt-6 text-white">
             <span aria-hidden className="absolute -right-10 -top-12 size-40 rounded-full bg-white/15" />
-            <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[#FFFCF7] text-[var(--ps-coral)]">
+            <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-coral)]">
               <AlertTriangle className="size-6" />
             </span>
             <h3 className="ps-display relative mt-3 text-[26px] text-white sm:text-[30px]">To&apos;xtang! Zanjir uzilmasin</h3>

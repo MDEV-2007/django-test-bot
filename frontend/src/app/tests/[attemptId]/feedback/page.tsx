@@ -538,8 +538,8 @@ export default function FeedbackPage() {
 
           const verdict =
             scoreVal >= 80 ? { text: "A'lo natija!", tone: 'bg-[var(--ps-green)] text-white' } :
-            scoreVal >= 60 ? { text: 'Yaxshi natija!', tone: 'bg-[var(--ps-blue)] text-[#080808]' } :
-            scoreVal >= 40 ? { text: "O'rtacha natija", tone: 'bg-[var(--ps-orange)] text-[#080808]' } :
+            scoreVal >= 60 ? { text: 'Yaxshi natija!', tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' } :
+            scoreVal >= 40 ? { text: "O'rtacha natija", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' } :
             { text: "Ko'proq mashq zarur", tone: 'bg-[var(--ps-coral)] text-white' };
 
           return (
@@ -552,7 +552,7 @@ export default function FeedbackPage() {
                 <div className="relative mx-auto size-56 sm:size-64">
                   <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
                   <div aria-hidden className="absolute -bottom-2 -left-4 size-20 rounded-tr-full bg-[var(--ps-purple)]" />
-                  <div className="absolute inset-[9%] flex items-center justify-center rounded-full border-[6px] border-[#FFFCF7] bg-[#080808] text-[#FFFCF7]">
+                  <div className="absolute inset-[9%] flex items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
                     <svg className="absolute inset-2 -rotate-90" viewBox="0 0 130 130">
                       <circle cx="65" cy="65" r={radius} stroke="rgba(255,255,255,0.12)" strokeWidth="7" fill="transparent" />
                       <circle
@@ -637,7 +637,7 @@ export default function FeedbackPage() {
                       return <span className="ps-chip">{text}</span>;
                     })()}
                     {data.predicted_score && (
-                      <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">
+                      <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
                         <Crown className="size-3.5 text-[var(--ps-orange)]" />
                         Prognoz: <b>{((a.correct_answers || 0) === 0 || (a.score || 0) === 0) ? '— (0.0 ball)' : data.predicted_score}</b>
                       </span>
@@ -647,7 +647,7 @@ export default function FeedbackPage() {
               </div>
 
               {/* Keyingi qadam */}
-              <div className="relative mt-8 flex flex-col items-start justify-between gap-4 rounded-card bg-[#080808] p-5 text-[#FFFCF7] sm:flex-row sm:items-center sm:p-6">
+              <div className="relative mt-8 flex flex-col items-start justify-between gap-4 rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] sm:flex-row sm:items-center sm:p-6">
                 <div className="min-w-0">
                   <p className="ps-eyebrow text-[var(--ps-orange)]">Keyingi qadam</p>
                   <p className="ps-display mt-2 text-[22px] sm:text-[26px]">
@@ -865,7 +865,7 @@ export default function FeedbackPage() {
                 date={data?.attempt?.completed_at}
                 qrImgUrl={qrImgUrl}
                 footerHint={
-                  <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#080808] group-hover:underline">
+                  <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[var(--ps-ink-solid)] group-hover:underline">
                     Bosing: to&apos;liq ochish va yuklab olish <ArrowRight className="size-3.5" />
                   </p>
                 }
@@ -1251,7 +1251,7 @@ export default function FeedbackPage() {
                   {/* Tushuntirish va ovozli tahlil */}
                   <div className="mt-4 flex flex-col gap-3 rounded-tile bg-[var(--ps-neutral)] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
                     <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                         <Lightbulb className="size-3.5" />
                       </span>
                       <span

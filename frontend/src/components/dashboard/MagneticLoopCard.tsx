@@ -146,7 +146,7 @@ export default function MagneticLoopCard({
   const STEP_TONES = [
     'bg-[var(--ps-purple)] text-white',
     'bg-[var(--ps-coral)] text-white',
-    'bg-[var(--ps-orange)] text-[#080808]',
+    'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
     'bg-[var(--ps-green)] text-white',
   ];
   const drops = [
@@ -168,12 +168,12 @@ export default function MagneticLoopCard({
         )}
 
         {!loading && error && (
-          <div className="relative mb-4 flex items-center justify-between gap-2 rounded-full bg-[var(--ps-orange)] py-1.5 pl-4 pr-1.5 text-[12.5px] font-semibold text-[#080808]">
+          <div className="relative mb-4 flex items-center justify-between gap-2 rounded-full bg-[var(--ps-orange)] py-1.5 pl-4 pr-1.5 text-[12.5px] font-semibold text-[var(--ps-ink-solid)]">
             <span>{t("Server bilan aloqa uzildi — demo/oflayn rejim faol.")}</span>
             <button
               type="button"
               onClick={() => fetchLoop()}
-              className="shrink-0 cursor-pointer rounded-full bg-[#080808] px-3 py-1.5 text-[12px] font-bold text-[#FFFCF7]"
+              className="shrink-0 cursor-pointer rounded-full bg-[var(--ps-ink-solid)] px-3 py-1.5 text-[12px] font-bold text-[var(--ps-on-ink)]"
             >
               {t("Qayta urinish")}
             </button>
@@ -188,7 +188,7 @@ export default function MagneticLoopCard({
                 <Flame className="size-3.5 fill-current" />
                 {userStreak} {t("kunlik olovli zanjir")}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[11.5px] font-bold text-[#080808]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[11.5px] font-bold text-[var(--ps-ink-solid)]">
                 {t('Raund')} {cycleNumber}/3 <span className="opacity-70">· {t('60 daqiqalik marafon')}</span>
               </span>
 
@@ -197,7 +197,7 @@ export default function MagneticLoopCard({
                 <button
                   type="button"
                   onClick={() => setSubjectDropdownOpen(!subjectDropdownOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[11.5px] font-bold text-[#080808] shadow-sm backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-black/60 dark:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[11.5px] font-bold text-[var(--ps-ink-solid)] shadow-sm backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-black/60 dark:text-white"
                   title={t("Marafon fanini o'zgartirish")}
                 >
                   <span className="size-2 rounded-full bg-[var(--ps-purple)] animate-pulse" />
@@ -264,7 +264,7 @@ export default function MagneticLoopCard({
             <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
             <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-14 w-28 opacity-20" />
             <div className="relative flex items-center gap-3">
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/brand/gamification/${TREE_ART[Math.min(completedRounds, 3)]}`} alt="" className="size-11 object-contain" />
               </span>
@@ -287,9 +287,9 @@ export default function MagneticLoopCard({
                     key={d.label}
                     className={`inline-flex items-center justify-center gap-1 rounded-full py-1.5 text-[12px] font-bold ${
                       d.done
-                        ? 'bg-[#FFFCF7] text-[var(--ps-green)]'
+                        ? 'bg-[var(--ps-on-ink)] text-[var(--ps-green)]'
                         : d.current
-                          ? 'bg-[var(--ps-orange)] text-[#080808]'
+                          ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                           : 'bg-white/15 text-white/80'
                     }`}
                   >
@@ -312,7 +312,7 @@ export default function MagneticLoopCard({
                 key={step.id}
                 className={`relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-card p-4 transition-transform hover:-translate-y-0.5 ${
                   step.isCurrent
-                    ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]'
+                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : step.isDone
                       ? 'bg-[var(--ps-green)] text-white'
                       : 'bg-[var(--ps-neutral)] text-[var(--text-primary)]'
@@ -335,7 +335,7 @@ export default function MagneticLoopCard({
                   <p className={`mt-1 line-clamp-2 text-[12px] leading-snug ${step.isCurrent || step.isDone ? 'opacity-75' : 'text-[var(--text-muted)]'}`}>{t(step.desc)}</p>
                 </div>
                 {step.isCurrent && (
-                  <span className="absolute right-3 top-14 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10px] font-black uppercase text-[#080808]">
+                  <span className="absolute right-3 top-14 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10px] font-black uppercase text-[var(--ps-ink-solid)]">
                     Hozir
                   </span>
                 )}
@@ -352,7 +352,7 @@ export default function MagneticLoopCard({
         >
           <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/10" />
           <span className="relative flex min-w-0 items-center gap-3">
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7] text-[var(--ps-purple)] transition-transform group-hover:scale-110">
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-purple)] transition-transform group-hover:scale-110">
               <Play className="size-5 fill-current" />
             </span>
             <span className="min-w-0">
@@ -362,7 +362,7 @@ export default function MagneticLoopCard({
           </span>
           <span className="relative inline-flex shrink-0 items-center gap-2 text-[13px] font-bold">
             <span className="hidden sm:inline">{t('Boshlash')}</span>
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808] transition-transform group-hover:translate-x-1">
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] transition-transform group-hover:translate-x-1">
               <ArrowRight className="size-4" />
             </span>
           </span>

@@ -202,7 +202,7 @@ export default function SprintPage() {
         
         <div className="relative size-24 mb-6 flex items-center justify-center">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-600 animate-spin blur-md opacity-60" />
-          <div className="relative size-20 rounded-full bg-[#080808] flex items-center justify-center shadow-2xl">
+          <div className="relative size-20 rounded-full bg-[var(--ps-ink-solid)] flex items-center justify-center shadow-2xl">
             <Zap className="size-9 text-amber-400 animate-pulse" />
           </div>
         </div>

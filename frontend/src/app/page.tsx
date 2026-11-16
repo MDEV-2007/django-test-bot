@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   FileCheck2, Bot, Swords, BarChart3, ArrowUpRight,
@@ -149,6 +150,18 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      {/* Hero foni: Registon manzarasi. Chap tomoni ochiq osmon — matn o'sha yerda turadi. */}
+      <div aria-hidden className="ps-hero-backdrop">
+        <Image
+          src="/images/landing/registon-hero.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+
       <LandingNav />
       <MobileStickyCta />
       <LandingAiChatWidget />
@@ -230,11 +243,7 @@ export default async function LandingPage() {
 
             {/* O'ng: Ildizbek kompozitsiyasi (dashboard hero bilan bir xil) */}
             <div className="relative mx-auto aspect-square w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
-              {/* Orqada girih gulchambar, ustida naqshli oltin halqa — ichida maskot */}
-              <div
-                aria-hidden
-                className="ps-girih absolute inset-0 rounded-full opacity-40 [mask-image:radial-gradient(closest-side,#000_62%,transparent_100%)]"
-              />
+              {/* Naqshli oltin halqa — ichida maskot */}
               <div aria-hidden className="ps-heritage-ring absolute inset-[7%]" />
               <div className="absolute inset-[13%] overflow-hidden rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-sky)]">
                 <IldizbekHeroVideo className="absolute inset-0 size-full object-cover" />

@@ -122,7 +122,7 @@ export default function SocialLogin({ refCode, onSuccess }: { refCode?: string; 
         <button
           type="button"
           onClick={handleTelegram}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--ps-blue,#70B5D5)] px-4 text-[14px] font-bold text-[#080808] transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--ps-blue,#70B5D5)] px-4 text-[14px] font-bold text-[var(--ps-ink-solid)] transition-all hover:-translate-y-0.5 active:scale-[0.98]"
         >
           <Send className="h-4 w-4" />
           <span>Telegram orqali davom etish</span>

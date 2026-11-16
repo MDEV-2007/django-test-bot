@@ -187,7 +187,7 @@ export default function BuddyStreakModal({
     <span
       className={cn(
         'mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold',
-        active ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-orange)] text-[#080808]',
+        active ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
       )}
     >
       {active ? <><Check className="size-3 stroke-[3]" /> Bajarildi</> : <><Clock className="size-3" /> Kutilmoqda</>}
@@ -206,9 +206,9 @@ export default function BuddyStreakModal({
   );
 
   const benefits = [
-    { tone: 'bg-[var(--ps-orange)] text-[#080808]', icon: Coins, text: <>Bog&apos;langanda darhol <b>+30 Ildiz tangasi</b></> },
+    { tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', icon: Coins, text: <>Bog&apos;langanda darhol <b>+30 Ildiz tangasi</b></> },
     { tone: 'bg-[var(--ps-purple)] text-white', icon: Zap, text: <>Har kuni birga test yechsangiz <b>1.5× tanga</b></> },
-    { tone: 'bg-[var(--ps-blue)] text-[#080808]', icon: Bell, text: <>Kechki 22:00 da bir-biringizni darsga undaysiz</> },
+    { tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', icon: Bell, text: <>Kechki 22:00 da bir-biringizni darsga undaysiz</> },
   ];
 
   return (
@@ -218,14 +218,14 @@ export default function BuddyStreakModal({
         className="ps-shell max-h-[94svh] w-[calc(100%-1rem)] max-w-[460px] gap-0 overflow-y-auto rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:p-0"
       >
         {/* Sarlavha lentasi */}
-        <DialogHeader className="relative overflow-hidden bg-[var(--ps-orange)] px-6 pb-6 pt-6 text-left text-[#080808]">
+        <DialogHeader className="relative overflow-hidden bg-[var(--ps-orange)] px-6 pb-6 pt-6 text-left text-[var(--ps-ink-solid)]">
           <span aria-hidden className="absolute -right-10 -top-12 size-40 rounded-full bg-white/25" />
           <span aria-hidden className="ps-dots absolute bottom-3 right-6 h-12 w-24 opacity-25" />
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Yopish"
-            className="absolute right-4 top-4 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#080808]/10 transition-colors hover:bg-[#080808] hover:text-[#FFFCF7]"
+            className="absolute right-4 top-4 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-ink-solid)]/10 transition-colors hover:bg-[var(--ps-ink-solid)] hover:text-[var(--ps-on-ink)]"
           >
             <X className="size-4" />
           </button>
@@ -234,10 +234,10 @@ export default function BuddyStreakModal({
             <Ildizbek mood="happy" size={64} />
             <Ildizbek mood="reading" size={64} className="-ml-3" />
           </span>
-          <DialogTitle className="ps-display relative mt-3 text-[28px] text-[#080808] sm:text-[32px]">
+          <DialogTitle className="ps-display relative mt-3 text-[28px] text-[var(--ps-ink-solid)] sm:text-[32px]">
             Do&apos;stlik zanjiri
           </DialogTitle>
-          <p className="relative mt-1.5 max-w-sm text-[13.5px] font-medium leading-relaxed text-[#080808]/75">
+          <p className="relative mt-1.5 max-w-sm text-[13.5px] font-medium leading-relaxed text-[var(--ps-ink-solid)]/75">
             Bir-biringizni qo&apos;llab-quvvatlang! Ikkalangiz ham bugun test ishlamasangiz, umumiy olov o&apos;chadi.
           </p>
         </DialogHeader>
@@ -250,7 +250,7 @@ export default function BuddyStreakModal({
           ) : buddyData?.status === 'active' && buddyData.partner ? (
             <>
               {/* Umumiy zanjir */}
-              <div className="relative overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <div className="relative overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                 <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-orange)] opacity-70" />
                 <div className="relative flex items-end justify-between gap-3">
                   <div>
@@ -262,7 +262,7 @@ export default function BuddyStreakModal({
                     </p>
                   </div>
                   <div className="relative text-right">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11.5px] font-bold text-[#080808]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--ps-ink-solid)]">
                       <Zap className="size-3 fill-current" /> 1.5× tanga
                     </span>
                     <p className="mt-1.5 text-[11.5px] font-semibold opacity-60">Rekord: {buddyData.best_streak || 0} kun</p>
@@ -293,7 +293,7 @@ export default function BuddyStreakModal({
                 </div>
               ) : (
                 <div className="flex items-center gap-3 rounded-card bg-[var(--ps-green)] p-4 text-[13px] font-semibold text-white">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FFFCF7]">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
                     <ShieldCheck className="size-5 text-[var(--ps-green)]" />
                   </span>
                   Ikkalangiz ham bugungi vazifani bajardingiz. Zanjir saqlandi!
@@ -326,12 +326,12 @@ export default function BuddyStreakModal({
                     type="button"
                     onClick={copyCode}
                     title="Nusxalash"
-                    className="relative mt-2 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-[#080808]/25 py-2 pl-5 pr-2 transition-colors hover:bg-[#080808]/35"
+                    className="relative mt-2 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-[var(--ps-ink-solid)]/25 py-2 pl-5 pr-2 transition-colors hover:bg-[var(--ps-ink-solid)]/35"
                   >
                     <span className="truncate font-mono text-[22px] font-bold tracking-[0.12em] text-white sm:text-[24px]">
                       {buddyData.invite_code}
                     </span>
-                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                       {copied ? <Check className="size-4 stroke-[3]" /> : <Copy className="size-4" />}
                     </span>
                   </button>

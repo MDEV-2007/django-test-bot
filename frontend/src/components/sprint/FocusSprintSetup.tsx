@@ -275,7 +275,7 @@ export default function FocusSprintSetup({
           >
             <HelpCircle className="size-3.5 text-[var(--ps-purple)]" /> Qo&apos;llanma
           </button>
-          <span className="ps-chip !bg-[#080808] !text-[#FFFCF7]">
+          <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
             <Zap className="size-3.5 text-[var(--ps-orange)]" /> 15 daqiqalik flow state
           </span>
         </div>
@@ -301,13 +301,13 @@ export default function FocusSprintSetup({
 
       {/* ── 3 ta mashq quroli ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="ps-mode-active relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808] sm:p-6">
+        <div className="ps-mode-active relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] sm:p-6">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/25" />
           <div className="relative flex items-center justify-between">
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#080808] text-[var(--ps-orange)]">
+            <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
               <Zap className="size-5" />
             </span>
-            <span className="rounded-full bg-[#080808] px-2.5 py-1 text-[11px] font-bold text-white">Faol mashq</span>
+            <span className="rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-white">Faol mashq</span>
           </div>
           <h4 className="ps-display relative mt-5 text-[22px]">Fokus &amp; qasos sprinti</h4>
           <p className="relative mt-1.5 text-[12px] leading-snug text-black/65">Neyron zanjiri, 3 qadamli qasos savollari va 2.0x combo.</p>
@@ -323,7 +323,7 @@ export default function FocusSprintSetup({
             <span className="inline-flex size-11 items-center justify-center rounded-full bg-black/15">
               <FileSpreadsheet className="size-5" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-full bg-[#080808] transition-transform group-hover:-rotate-45">
+            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
               <ArrowRight className="size-4" />
             </span>
           </div>
@@ -349,7 +349,7 @@ export default function FocusSprintSetup({
             <span className="inline-flex size-11 items-center justify-center rounded-full bg-black/15">
               <Swords className="size-5" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-full bg-[#080808] transition-transform group-hover:-rotate-45">
+            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
               <ArrowRight className="size-4" />
             </span>
           </div>
@@ -375,7 +375,7 @@ export default function FocusSprintSetup({
           onClick={() => handleSubjectClick(heroSubject.id, true, heroSubject.name)}
           className={cn(
             'relative flex w-full cursor-pointer select-none items-center justify-between gap-4 overflow-hidden rounded-card p-5 text-left transition-all sm:p-6',
-            isHeroSelected ? 'bg-[#080808] text-[#FFFCF7]' : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
+            isHeroSelected ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]' : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
           )}
         >
           <span aria-hidden className={cn('absolute -right-10 -top-10 size-36 rounded-full', isHeroSelected ? 'bg-[var(--ps-purple)] opacity-60' : 'bg-[var(--ps-purple)] opacity-15')} />
@@ -386,14 +386,14 @@ export default function FocusSprintSetup({
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="ps-display text-[22px] sm:text-[26px]">Barcha fanlar (aralash)</span>
-                <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[#080808]">AI smart mix</span>
+                <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">AI smart mix</span>
               </span>
               <span className={cn('mt-1 block truncate text-[12px]', isHeroSelected ? 'text-white/65' : 'text-[var(--text-muted)]')}>
                 AI zaif mavzularingizni avtomatik tanlaydi • {heroSubject.questions_count || 1671} ta test
               </span>
             </span>
           </span>
-          <span className={cn('relative flex size-7 shrink-0 items-center justify-center rounded-full', isHeroSelected ? 'bg-[var(--ps-orange)] text-[#080808]' : 'ring-2 ring-[var(--border-strong)]')}>
+          <span className={cn('relative flex size-7 shrink-0 items-center justify-center rounded-full', isHeroSelected ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'ring-2 ring-[var(--border-strong)]')}>
             {isHeroSelected && <Check className="size-4 stroke-[3]" />}
           </span>
         </motion.button>
@@ -403,7 +403,7 @@ export default function FocusSprintSetup({
           {gridCards.map((subj, i) => {
             const isSelected = selectedSubjectId === subj.id && subj.id !== -1;
             const IconComponent = subj.icon;
-            const tone = ['bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-orange)] text-[#080808]', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-coral)] text-white', 'bg-[var(--ps-blue)] text-[#080808]', 'bg-[#080808] text-[#FFFCF7]'][i % 6];
+            const tone = ['bg-[var(--ps-purple)] text-white', 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', 'bg-[var(--ps-green)] text-white', 'bg-[var(--ps-coral)] text-white', 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]'][i % 6];
             return (
               <motion.button
                 type="button"
@@ -414,7 +414,7 @@ export default function FocusSprintSetup({
                   'relative flex select-none items-center justify-between gap-3 rounded-card p-3.5 text-left transition-all sm:p-4',
                   !subj.is_available && 'cursor-not-allowed bg-[var(--ps-paper)] opacity-45',
                   subj.is_available && !isSelected && 'cursor-pointer bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
-                  isSelected && 'cursor-pointer bg-[var(--ps-paper)] ring-[3px] ring-[#080808] dark:ring-[#FFFCF7]',
+                  isSelected && 'cursor-pointer bg-[var(--ps-paper)] ring-[3px] ring-[var(--ps-ink-solid)] dark:ring-[var(--ps-on-ink)]',
                 )}
               >
                 <span className="flex min-w-0 items-center gap-3">
@@ -428,7 +428,7 @@ export default function FocusSprintSetup({
                     </span>
                   </span>
                 </span>
-                <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', isSelected ? 'bg-[#080808] text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]' : 'ring-2 ring-[var(--border-strong)]')}>
+                <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', isSelected ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]' : 'ring-2 ring-[var(--border-strong)]')}>
                   {isSelected && <Check className="size-3.5 stroke-[3]" />}
                 </span>
               </motion.button>
@@ -457,7 +457,7 @@ export default function FocusSprintSetup({
                 )}
               >
                 {item.isPopular && (
-                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#080808]">
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ps-ink-solid)]">
                     Ommabop
                   </span>
                 )}

@@ -19,7 +19,7 @@ type Payment = {
 
 const STATUS: Record<string, { label: string; tone: string; icon: typeof Clock }> = {
   awaiting_screenshot: { label: 'Skrinshot kutilmoqda', tone: 'bg-[var(--ps-neutral)] text-[var(--text-secondary)]', icon: Upload },
-  pending: { label: "Ko'rib chiqilmoqda", tone: 'bg-[var(--ps-orange)] text-[#080808]', icon: Clock },
+  pending: { label: "Ko'rib chiqilmoqda", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', icon: Clock },
   approved: { label: 'Tasdiqlandi', tone: 'bg-[var(--ps-green)] text-white', icon: CheckCircle2 },
   rejected: { label: 'Rad etildi', tone: 'bg-[var(--ps-coral)] text-white', icon: XCircle },
 };
@@ -68,7 +68,7 @@ export default function MyPaymentsPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="relative col-span-2 overflow-hidden rounded-card bg-[#080808] p-5 text-[#FFFCF7] dark:bg-[#FFFCF7] dark:text-[#080808]">
+              <div className="relative col-span-2 overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                 <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
                 <p className="ps-eyebrow relative opacity-60">Jami tasdiqlangan</p>
                 <p className="ps-num relative mt-2 text-[40px] leading-none">
@@ -82,7 +82,7 @@ export default function MyPaymentsPage() {
                 <p className="ps-num relative mt-3 text-[34px] leading-none">{payments ? approved.length : '—'}</p>
                 <p className="relative mt-1 text-[12px] font-semibold opacity-80">tasdiqlangan</p>
               </div>
-              <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[#080808]">
+              <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)]">
                 <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/25" />
                 <Clock className="relative size-5 opacity-80" />
                 <p className="ps-num relative mt-3 text-[34px] leading-none">{payments ? waiting : '—'}</p>

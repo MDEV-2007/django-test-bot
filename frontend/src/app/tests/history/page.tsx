@@ -53,7 +53,7 @@ export default function HistoryPage() {
             </p>
           </div>
           {data && (
-            <div className="flex items-center gap-3 rounded-card bg-[#080808] px-6 py-5 text-[#FFFCF7]">
+            <div className="flex items-center gap-3 rounded-card bg-[var(--ps-ink-solid)] px-6 py-5 text-[var(--ps-on-ink)]">
               <History className="size-6 text-[var(--ps-orange)]" />
               <div>
                 <p className="ps-num text-[40px]">{data.results.length}</p>
@@ -71,7 +71,7 @@ export default function HistoryPage() {
 
         {data?.results.length === 0 && (
           <div className="ps-card flex flex-col items-center px-6 py-16 text-center">
-            <span className="flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[#080808]">
+            <span className="flex size-16 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
               <History className="size-7" />
             </span>
             <p className="ps-display mt-4 text-[26px]">Hali test yechilmagan</p>
@@ -88,7 +88,7 @@ export default function HistoryPage() {
             const tone =
               score === null ? 'bg-[var(--ps-neutral)] text-[var(--text-primary)]' :
               score >= 80 ? 'bg-[var(--ps-green)] text-white' :
-              score >= 50 ? 'bg-[var(--ps-orange)] text-[#080808]' : 'bg-[var(--ps-coral)] text-white';
+              score >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
             return (
               <div key={e.id} className="ps-card ps-lift group flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
                 <Link href={`/tests/${e.id}/feedback`} className="flex min-w-0 flex-1 items-center gap-4">
@@ -118,7 +118,7 @@ export default function HistoryPage() {
                   <Link
                     href={`/tests/${e.id}/feedback`}
                     aria-label="Natijani ko'rish"
-                    className="flex size-11 items-center justify-center rounded-full bg-[#080808] text-[#FFFCF7] transition-transform group-hover:-rotate-45 dark:bg-[#FFFCF7] dark:text-[#080808]"
+                    className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
                   >
                     <ArrowRight className="size-4" />
                   </Link>

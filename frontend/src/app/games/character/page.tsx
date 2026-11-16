@@ -17,7 +17,7 @@ type Subject = { id: number; name: string; slug: string };
 type Result = { correct: boolean; xp?: number; coins?: number; name: string; avatar_url?: string | null };
 
 const CLUE_TONES = [
-  'bg-[var(--ps-orange)] text-[#080808]',
+  'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
   'bg-[var(--ps-purple)] text-white',
   'bg-[var(--ps-coral)] text-white',
 ];
@@ -90,7 +90,7 @@ export default function CharacterGamePage() {
         {character && (
           <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
             <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-orange)] opacity-15" />
-            <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[#080808]">
+            <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-ink-solid)]">
               <Search className="size-3.5" /> 3 ta maslahat
             </span>
             <h2 className="ps-display relative mt-3 text-[26px] sm:text-[32px]">Kim bu tarixiy shaxs?</h2>

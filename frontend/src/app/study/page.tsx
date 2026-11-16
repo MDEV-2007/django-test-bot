@@ -732,7 +732,7 @@ export default function StudyRoomPage() {
                 <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-green)]" />
                 <div aria-hidden className="absolute -right-2 bottom-[4%] size-[34%] rounded-tl-full bg-[var(--ps-orange)]" />
                 <div aria-hidden className="ps-dots absolute left-0 top-0 size-[28%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-                <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[#FFFCF7] bg-[#080808] text-[#FFFCF7]">
+                <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
                   <span className="ps-eyebrow text-white/60">Fokus</span>
                   <span className="ps-num mt-1 text-[44px] sm:text-[56px]">{formatTime(timeLeft)}</span>
                   <span className="mt-1 text-[11px] font-semibold text-[var(--ps-orange)]">{isRunning ? 'Davom etmoqda' : 'Tayyor'}</span>
@@ -772,8 +772,8 @@ export default function StudyRoomPage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {[
                 { id: 'cheatsheets', label: '60s shpargalkalar', badge: '60s', icon: Zap, tone: 'bg-[var(--ps-purple)] text-white' },
-                { id: 'games', label: "Fan o'yinlari & Arena", badge: 'XP', icon: Gamepad2, tone: 'bg-[var(--ps-orange)] text-[#080808]' },
-                { id: 'library', label: 'Audio & kitoblar', badge: 'PDF', icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[#080808]' },
+                { id: 'games', label: "Fan o'yinlari & Arena", badge: 'XP', icon: Gamepad2, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
+                { id: 'library', label: 'Audio & kitoblar', badge: 'PDF', icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
                 { id: 'focus', label: 'Fokus xonasi (Zen)', badge: 'Zen', icon: Headphones, tone: 'bg-[var(--ps-green)] text-white' },
               ].map((tab) => {
                 const active = activeTab === tab.id;
@@ -838,7 +838,7 @@ export default function StudyRoomPage() {
                     <div key={topicItem.id} className="ps-card ps-lift relative flex flex-col overflow-hidden p-5 sm:p-6">
                       <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-20', ['bg-[var(--ps-purple)]', 'bg-[var(--ps-orange)]', 'bg-[var(--ps-green)]'][i % 3])} />
                       <div className="relative flex items-center justify-between">
-                        <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[#080808]">⚡ 60s shpargalka</span>
+                        <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-ink-solid)]">⚡ 60s shpargalka</span>
                         <span className="ps-num text-[30px] text-[var(--text-faint)] opacity-50">{String(i + 1).padStart(2, '0')}</span>
                       </div>
                       <h3 className="ps-display relative mt-4 line-clamp-2 text-[21px]">{topicItem.title}</h3>
@@ -895,7 +895,7 @@ export default function StudyRoomPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {[
-                    { title: 'Tarixiy xronologiya', desc: "Voqealarni to'g'ri vaqt tartibida terish", xp: '+50 XP', coins: '+20 🪙', href: '/games/timeline', icon: Clock, tone: 'bg-[var(--ps-orange)] text-[#080808]', dark: false },
+                    { title: 'Tarixiy xronologiya', desc: "Voqealarni to'g'ri vaqt tartibida terish", xp: '+50 XP', coins: '+20 🪙', href: '/games/timeline', icon: Clock, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dark: false },
                     { title: 'Tarixiy shaxslar', desc: 'Hukmdorlar va kashfiyotlar mosligi', xp: '+60 XP', coins: '+25 🪙', href: '/games/character', icon: Gamepad2, tone: 'bg-[var(--ps-purple)] text-white', dark: true },
                     { title: 'Xaritalar & hududlar', desc: 'Davlatlar chegaralari va geografiya', xp: '+45 XP', coins: '+15 🪙', href: '/games/map', icon: MapPin, tone: 'bg-[var(--ps-green)] text-white', dark: true },
                     { title: '1v1 Ghost Battle', desc: '60 soniyada tengdoshlaringiz bilan duel', xp: '+100 XP', coins: '+50 🪙', href: '/battles', icon: Swords, tone: 'bg-[var(--ps-coral)] text-white', dark: true },
@@ -918,7 +918,7 @@ export default function StudyRoomPage() {
                           <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-bold">{game.xp}</span>
                           <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-bold">{game.coins}</span>
                         </span>
-                        <span className="flex size-10 items-center justify-center rounded-full bg-[#080808] text-[#FFFCF7] transition-transform group-hover:-rotate-45">
+                        <span className="flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45">
                           <ArrowRight className="size-4" />
                         </span>
                       </span>
@@ -938,7 +938,7 @@ export default function StudyRoomPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   {[
-                    { title: 'DTM & BMB rasmiy darsliklar', desc: "Maktab darsliklari va test savollariga asos bo'lgan barcha kitoblar PDF shaklida", href: '/library', cta: "Kutubxonaga o'tish", icon: BookOpen, tone: 'ps-ink', accent: 'bg-[var(--ps-blue)] text-[#080808]' },
+                    { title: 'DTM & BMB rasmiy darsliklar', desc: "Maktab darsliklari va test savollariga asos bo'lgan barcha kitoblar PDF shaklida", href: '/library', cta: "Kutubxonaga o'tish", icon: BookOpen, tone: 'ps-ink', accent: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
                     { title: '5 daqiqalik audio konspektlar', desc: "Yo'lda yoki dam olayotganda mavzuni tezda takrorlash uchun audio darsliklar", href: '/study?tab=cheatsheets', cta: 'Audio darslarni tinglash', icon: Headphones, tone: '', accent: 'bg-[var(--ps-purple)] text-white' },
                     { title: 'Bilim Reels: 60s video darslar', desc: "Eng qiyin savollarning 60 soniyalik qisqa video tahlillari va sirlari", href: '/reels', cta: 'Reels tomosha qilish', icon: Flame, tone: '', accent: 'bg-[var(--ps-coral)] text-white' },
                   ].map((it) => (
