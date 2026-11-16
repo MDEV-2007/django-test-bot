@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils';
 import { useTransliterate } from '@/lib/transliterate';
 import { useApiQuery } from '@/lib/api-cache';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 // Ambient Sound Presets
 type AmbientSound = {
@@ -691,7 +692,8 @@ export default function StudyRoomPage() {
           /* ============================================================ */
           <>
             {/* ── Hero ── */}
-            <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.25fr_0.75fr]">
+            <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+              <HeritageBackdrop />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="ps-chip">

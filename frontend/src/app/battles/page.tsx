@@ -32,6 +32,7 @@ import ArenaStage from '@/components/arena/ArenaStage';
 import ViralDuelModal from '@/components/growth/ViralDuelModal';
 import ClassBattleStudentModal from '@/components/arena/ClassBattleStudentModal';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 type ArenaData = {
   total_battles: number; wins: number; losses: number; draws: number; elo_rating: number;
@@ -418,7 +419,8 @@ export default function BattlesPage() {
         {mode === 'idle' && (
           <div className="space-y-6">
             {/* ── Hero ── */}
-            <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.2fr_0.8fr]">
+            <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+              <HeritageBackdrop />
               <div className="min-w-0">
                 <span className="ps-chip">
                   <Swords className="size-3.5 text-[var(--ps-coral)]" /> Raqobatli o&apos;rganish

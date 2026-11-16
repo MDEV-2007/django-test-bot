@@ -37,6 +37,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 type ProfileData = {
   profile: {
@@ -415,7 +416,8 @@ export default function ProfilePage() {
         </div>
 
         {/* ── 1. Hero: avatar kompozitsiyasi + ism + asosiy ko'rsatkichlar ── */}
-        <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[0.8fr_1.2fr]">
+        <section className="ps-dash-hero ps-dash-hero--flip relative isolate grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+          <HeritageBackdrop flip />
           {/* Avatar kompozitsiyasi */}
           <div className="relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[300px]">
             <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-orange)]" />

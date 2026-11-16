@@ -25,6 +25,7 @@ import {
 import { cn, formatCompact } from '@/lib/utils';
 import { formatMinutes } from '@/components/design/kit';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 /* ── Umumiy yordamchilar ─────────────────────────────────────────────── */
 
@@ -115,17 +116,7 @@ export function PastelHero({
 }) {
   return (
     <section className="ps-dash-hero relative isolate grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-4">
-      {/* Fon: landing bilan bir xil Registon manzarasi, matn ustunida parda. */}
-      <div aria-hidden className="ps-dash-hero-bg">
-        <Image
-          src="/images/landing/registon-hero.webp"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 75vw, 100vw"
-          className="object-cover"
-        />
-      </div>
+      <HeritageBackdrop />
       {/* Matn */}
       <div className="relative z-10 min-w-0">
         <motion.div

@@ -6,6 +6,7 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -41,7 +42,8 @@ export function TestsHero({
 }) {
   const fmt = (n?: number) => (n == null ? '—' : n.toLocaleString('uz-UZ'));
   return (
-    <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.25fr_0.75fr] lg:pt-4">
+    <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+      <HeritageBackdrop />
       <div className="relative z-10 min-w-0">
         <motion.div
           className="flex flex-wrap items-center gap-2"
