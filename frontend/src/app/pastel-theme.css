@@ -1093,6 +1093,8 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
 }
 /* Profil: matn o'ngda, parda o'ngdan (rasm ko'zgulanmaydi — unda yozuvlar bor). */
 @media (min-width: 1024px) {
+  /* Karta rasmdan pastroq — tepasi (bosh, toj) kesilmasin, rasm pastga tushadi. */
+  .ps-dash-hero-bg--flip img { object-position: 50% 12%; }
   .ps-dash-hero-bg--flip::after {
     background: linear-gradient(270deg, rgba(255, 253, 248, 0.94) 0%, rgba(255, 253, 248, 0.84) 40%, rgba(255, 253, 248, 0.4) 62%, rgba(255, 253, 248, 0.12) 100%);
   }
