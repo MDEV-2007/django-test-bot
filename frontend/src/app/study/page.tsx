@@ -693,7 +693,7 @@ export default function StudyRoomPage() {
           <>
             {/* ── Hero ── */}
             <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
-              <HeritageBackdrop src="/images/study/study-room.webp" />
+              <HeritageBackdrop src="/images/study/study-room.webp" focus="38% 45%" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="ps-chip">

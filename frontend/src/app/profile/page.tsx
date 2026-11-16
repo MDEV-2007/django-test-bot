@@ -417,7 +417,7 @@ export default function ProfilePage() {
 
         {/* ── 1. Hero: avatar kompozitsiyasi + ism + asosiy ko'rsatkichlar ── */}
         <section className="ps-dash-hero ps-dash-hero--flip relative isolate grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <HeritageBackdrop flip src="/images/profile/profile-hero.webp" />
+          <HeritageBackdrop flip src="/images/profile/profile-hero.webp" focus="52% 30%" />
           {/* Avatar kompozitsiyasi */}
           <div className="relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[300px]">
             <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-orange)]" />

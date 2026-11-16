@@ -1092,13 +1092,13 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
   background: linear-gradient(90deg, rgba(14, 30, 46, 0.96) 0%, rgba(14, 30, 46, 0.86) 38%, rgba(14, 30, 46, 0.5) 60%, rgba(14, 30, 46, 0.3) 100%);
 }
 @media (max-width: 1023px) {
-  .ps-dash-hero-bg img { object-position: 72% 58%; }
+  .ps-dash-hero-bg img { object-position: var(--hero-focus, 72% 58%); }
   .ps-dash-hero-bg::after {
-    background: linear-gradient(180deg, rgba(255, 253, 248, 0.9) 0%, rgba(255, 253, 248, 0.72) 50%, rgba(255, 253, 248, 0.35) 100%);
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0.92) 0%, rgba(255, 253, 248, 0.78) 38%, rgba(255, 253, 248, 0.3) 62%, rgba(255, 253, 248, 0.15) 100%);
   }
   .dark .ps-dash-hero-bg::after,
   [data-theme='dark'] .ps-dash-hero-bg::after {
-    background: linear-gradient(180deg, rgba(14, 30, 46, 0.94) 0%, rgba(14, 30, 46, 0.78) 50%, rgba(14, 30, 46, 0.45) 100%);
+    background: linear-gradient(180deg, rgba(14, 30, 46, 0.94) 0%, rgba(14, 30, 46, 0.8) 38%, rgba(14, 30, 46, 0.35) 62%, rgba(14, 30, 46, 0.2) 100%);
   }
 }
 /* Profil: matn o'ngda, parda o'ngdan (rasm ko'zgulanmaydi — unda yozuvlar bor). */
@@ -1114,4 +1114,14 @@ html body:has(.ps-landing) { background: #E3E6F8 !important; }
 /* Arena: sarkarda rasmning chap tomonida — desktopda ko'zgulanadi, u ELO halqasi tomonga o'tadi. */
 @media (min-width: 1024px) {
   .ps-dash-hero-bg--mirror img { transform: scaleX(-1); }
+}
+/* Profil mobile: avatar tepada, matn pastda — parda pastdan kuchli. */
+@media (max-width: 1023px) {
+  .ps-dash-hero-bg--flip::after {
+    background: linear-gradient(0deg, rgba(255, 253, 248, 0.95) 0%, rgba(255, 253, 248, 0.86) 45%, rgba(255, 253, 248, 0.35) 70%, rgba(255, 253, 248, 0.2) 100%);
+  }
+  .dark .ps-dash-hero-bg--flip::after,
+  [data-theme='dark'] .ps-dash-hero-bg--flip::after {
+    background: linear-gradient(0deg, rgba(14, 30, 46, 0.97) 0%, rgba(14, 30, 46, 0.9) 45%, rgba(14, 30, 46, 0.4) 70%, rgba(14, 30, 46, 0.25) 100%);
+  }
 }

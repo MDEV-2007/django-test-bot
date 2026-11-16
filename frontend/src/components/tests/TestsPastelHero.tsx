@@ -43,7 +43,7 @@ export function TestsHero({
   const fmt = (n?: number) => (n == null ? '—' : n.toLocaleString('uz-UZ'));
   return (
     <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
-      <HeritageBackdrop src="/images/tests/tests-hero.webp" />
+      <HeritageBackdrop src="/images/tests/tests-hero.webp" focus="52% 45%" />
       <div className="relative z-10 min-w-0">
         <motion.div
           className="flex flex-wrap items-center gap-2"
