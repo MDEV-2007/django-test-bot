@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   FileCheck2, Bot, Swords, BarChart3, ArrowUpRight,
   Sprout, Send, Sparkles, CheckCircle2,
@@ -25,6 +24,7 @@ import TelegramBannerCta from '@/components/landing/TelegramBannerCta';
 import { AuthRedirect } from '@/components/landing/AuthRedirect';
 import LandingForceLight from '@/components/landing/LandingForceLight';
 import { BrandMark } from '@/components/BrandMark';
+import IldizbekHeroVideo from '@/components/ildizbek/IldizbekHeroVideo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ilmildizi.uz';
 const BOT_URL = 'https://t.me/ilmildiziuz_bot?start=landing';
@@ -235,14 +235,7 @@ export default async function LandingPage() {
               <div aria-hidden className="ps-dots absolute right-[2%] top-[2%] size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
               <div aria-hidden className="absolute -right-1 bottom-[16%] h-[13%] w-[38%] rotate-[-18deg] rounded-full bg-[var(--ps-green)]" />
               <div className="absolute inset-[12%] overflow-hidden rounded-full border-[6px] border-[#FFFCF7] bg-[var(--ps-sky)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-                <Image
-                  src="/images/ildizbek/hero.webp"
-                  alt="Ildizbek — IlmIldizi maskoti"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 360px, 480px"
-                  className="object-contain object-bottom px-[8%] pt-[10%]"
-                />
+                <IldizbekHeroVideo className="absolute inset-0 size-full object-cover" />
               </div>
               <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute left-[4%] top-[6%] size-[16%] text-[#080808]">
                 <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
