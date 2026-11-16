@@ -228,7 +228,7 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* O'ng: jamoa rasmi kompozitsiyasi (dashboard hero bilan bir xil) */}
+            {/* O'ng: Ildizbek kompozitsiyasi (dashboard hero bilan bir xil) */}
             <div className="relative mx-auto aspect-square w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
               <div aria-hidden className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
               <div aria-hidden className="absolute -left-2 bottom-[4%] size-[34%] rounded-tl-full bg-[var(--ps-coral)] sm:-left-4" />
@@ -236,12 +236,12 @@ export default async function LandingPage() {
               <div aria-hidden className="absolute -right-1 bottom-[16%] h-[13%] w-[38%] rotate-[-18deg] rounded-full bg-[var(--ps-green)]" />
               <div className="absolute inset-[12%] overflow-hidden rounded-full border-[6px] border-[#FFFCF7] bg-[var(--ps-sky)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
                 <Image
-                  src="/images/dashboard-hero-team.webp"
-                  alt="IlmIldizi jamoasi"
+                  src="/images/ildizbek/hero.webp"
+                  alt="Ildizbek — IlmIldizi maskoti"
                   fill
                   priority
                   sizes="(max-width: 1024px) 360px, 480px"
-                  className="object-cover object-[50%_32%]"
+                  className="object-contain object-bottom px-[8%] pt-[10%]"
                 />
               </div>
               <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute left-[4%] top-[6%] size-[16%] text-[#080808]">
