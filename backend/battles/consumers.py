@@ -131,20 +131,21 @@ def lobby_group(profile_id):
 
 class MatchmakingConsumer(AsyncWebsocketConsumer):
     async def connect(self):
+        # Set before any early close(): disconnect() still runs for rejected sockets.
+        self.battle_group = None
+        self.searching_battle_id = None
         user = self.scope['user']
         if not user or not user.is_authenticated:
             await self.close()
             return
         self.profile = await database_sync_to_async(lambda: user.profile)()
-        self.battle_group = None
-        self.searching_battle_id = None
         await self.accept()
         await self._find_or_wait()
 
     async def disconnect(self, code):
         if getattr(self, 'searching_battle_id', None):
             await database_sync_to_async(self._cancel_searching)(self.searching_battle_id)
-        if self.battle_group:
+        if getattr(self, 'battle_group', None):
             await self.channel_layer.group_discard(self.battle_group, self.channel_name)
 
     async def _find_or_wait(self):
