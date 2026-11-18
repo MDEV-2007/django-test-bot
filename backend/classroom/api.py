@@ -8,6 +8,7 @@ VAQT: javobda ikkalasi ham bo'ladi — mashina uchun ISO (UTC) va odam uchun Tos
 vaqtidagi satr. Sanoq (`starts_in_seconds`) SERVERDA hisoblanadi; klientning soati
 noto'g'ri bo'lsa ham kirish oynasi o'zgarmaydi.
 """
+from tests_app.versioning import stamp_question_versions
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -164,6 +165,7 @@ def start_mock_api(request, mock_id):
             attempt = Attempt.objects.create(profile=student, test=mock.test_set)
             AttemptAnswer.objects.bulk_create(
                 [AttemptAnswer(attempt=attempt, question=question) for question in questions])
+            stamp_question_versions(attempt)  # bulk_create skips pre_save (G4)
             mock_attempt = MockAttempt.objects.create(
                 student=student, mock=mock, attempt=attempt)
     except IntegrityError:

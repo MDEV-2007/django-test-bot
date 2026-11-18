@@ -1,0 +1,97 @@
+"""Question / test content versions (G4).
+
+A question's version changes only when its *content* changes: body, type, options and
+their correctness, matching pairs, accepted answers, sub-questions, grouped-item key or
+reference answer. Every answer records the version it was graded against
+(`AttemptAnswer.question_version`), and every attempt the version of its test
+(`Attempt.assessment_version`), so statistics never mix an edited question with its
+earlier wording or key.
+
+Call `refresh_question_version(question)` at the end of every flow that edits a question
+and its children (teacher editor, panel answer-key review, Django admin).
+"""
+import hashlib
+import json
+
+from django.db import transaction
+from django.db.models import F
+
+
+def fingerprint(question):
+    """Stable hash of everything that defines what a student sees and how it is graded."""
+    payload = {
+        'type': question.question_type,
+        'body': (question.body or '').strip(),
+        'reference_answer': (getattr(question, 'reference_answer', '') or '').strip(),
+        'options': [
+            [(c.text or '').strip(), bool(c.is_correct)]
+            for c in question.choices.order_by('id')
+        ],
+        'pairs': [
+            [p.left_key, (p.left_text or '').strip(), p.right_key, (p.right_text or '').strip()]
+            for p in question.matching_pairs.order_by('order', 'id')
+        ],
+        'accepted': [(a.text or '').strip() for a in question.accepted_answers.order_by('order', 'id')],
+        'sub_questions': [
+            [s.label, (s.text or '').strip(), (s.reference_answer or '').strip()]
+            for s in question.sub_questions.order_by('order', 'id')
+        ],
+        'group_key': question.correct_group_option_id,
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+
+def snapshot(question):
+    """Content kept inside IlmIldizi for each revision (never exported)."""
+    return {
+        'type': question.question_type,
+        'body': question.body,
+        'options': [
+            {'text': c.text, 'is_correct': c.is_correct} for c in question.choices.order_by('id')
+        ],
+        'correct_group_option_id': question.correct_group_option_id,
+    }
+
+
+@transaction.atomic
+def refresh_question_version(question):
+    """Re-hash a question after an edit; bump its version (and its tests') on change.
+
+    Returns True when a new version was created. A question that was never hashed yet
+    (created by an import) is bumped only if students already answered it, because
+    its earlier content is unknown.
+    """
+    from .models import AttemptAnswer, QuestionRevision, TestSet
+
+    question.refresh_from_db(fields=['content_version', 'content_hash'])
+    current = fingerprint(question)
+    if current == question.content_hash:
+        return False
+    answered = AttemptAnswer.objects.filter(question=question).exists()
+    bump = bool(question.content_hash) or answered
+    if bump:
+        question.content_version += 1
+    question.content_hash = current
+    question.save(update_fields=['content_version', 'content_hash'])
+    QuestionRevision.objects.update_or_create(
+        question=question,
+        version=question.content_version,
+        defaults={'content_hash': current, 'snapshot': snapshot(question)},
+    )
+    if bump:
+        TestSet.objects.filter(questions=question).update(content_version=F('content_version') + 1)
+    return bump
+
+
+def stamp_question_versions(attempt):
+    """Record the current question versions on answers created in bulk (attempt start)."""
+    from django.db.models import OuterRef, Subquery
+
+    from .models import AttemptAnswer, Question
+
+    AttemptAnswer.objects.filter(attempt=attempt, question_version__isnull=True).update(
+        question_version=Subquery(
+            Question.objects.filter(pk=OuterRef('question_id')).values('content_version')[:1]
+        )
+    )

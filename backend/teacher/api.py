@@ -7,6 +7,7 @@ sifatida keladi — ularning soni oldindan noma'lum. Ularni `_apply_type_data_js
 
 Bu faylda o'qituvchi-orqali-sinf endpointlari ham bor — pastdagi "SINF" bo'limi.
 """
+from tests_app.versioning import refresh_question_version
 import json
 
 from django.db import transaction
@@ -415,6 +416,7 @@ def question_add_api(request, pk):
     order.append(question.id)
     test.question_order = order
     test.save(update_fields=['question_order'])
+    refresh_question_version(question)
     return Response({'id': question.id})
 
 
@@ -520,6 +522,7 @@ def question_detail_api(request, pk, qid):
         question.image_url = question.image.url
     question.save()
     _apply_type_data_json(question, test, _type_data(request))
+    refresh_question_version(question)
     return Response({'ok': True})
 
 

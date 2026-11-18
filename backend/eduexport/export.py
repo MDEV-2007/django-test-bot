@@ -21,7 +21,8 @@ from .models import ExportChange, ExportTombstone
 
 # 1.1.0: response_time_ms may be null (G1).
 # 1.2.0: change feed (mode=changes), optional source_revision, invalidations, change_head (G2).
-CONTRACT_VERSION = '1.2.0'
+# 1.3.0: optional question_version / assessment_version (G4 content versions).
+CONTRACT_VERSION = '1.3.0'
 MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
 
@@ -96,6 +97,7 @@ def _attempt_record(a):
         'total_score': a.correct_answers,
         'normalized_score': round(min(max(float(score), 0.0), 100.0), 2),
         'completion_duration_s': min(max(duration, 0), MAX_DURATION_S),
+        'assessment_version': a.assessment_version,  # None = attempt predates versioning
     }
 
 
@@ -134,6 +136,7 @@ def _response_record(ans):
             None if ans.time_spent_sec is None else min(ans.time_spent_sec * 1000, 21_600_000)
         ),
         'response_date': _local_date(when),
+        'question_version': ans.question_version,  # None = answer predates versioning
     }
 
 

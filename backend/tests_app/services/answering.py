@@ -60,4 +60,5 @@ def apply_answer(answer, data):
         spent = 0
     answer.time_spent_sec = max(0, min(spent, 3600)) or None
     answer.answered_at = timezone.now()
+    answer.question_version = question.content_version  # graded against this version (G4)
     return answer

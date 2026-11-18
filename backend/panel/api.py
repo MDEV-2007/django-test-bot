@@ -7,6 +7,7 @@ Audit jurnalida amalni kim bajargani (panel/signals.py)
 accounts.jwt_auth.AuditAwareJWTAuthentication orqali global tarzda aniqlanadi, shuning
 uchun bu yerdagi hech bir endpoint uni alohida chaqirmaydi.
 """
+from tests_app.versioning import refresh_question_version
 import csv
 import logging
 import os
@@ -1281,6 +1282,7 @@ def _review_save_choice(request, question):
         if choice.is_correct != should_be:
             choice.is_correct = should_be
             choice.save(update_fields=['is_correct'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 
@@ -1296,6 +1298,7 @@ def _review_save_grouped(request, question):
 
     question.correct_group_option_id = option_id
     question.save(update_fields=['correct_group_option'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 
@@ -1314,13 +1317,15 @@ def _review_save_written(request, question):
         for sub, text in resolved:
             sub.reference_answer = text
             sub.save(update_fields=['reference_answer'])
-        return Response({'ok': True, 'question': _review_question(question)})
+        refresh_question_version(question)  # key change = new version (G4)
+    return Response({'ok': True, 'question': _review_question(question)})
 
     if question.sub_questions.exists():
         return Response({'error': "Bandlar uchun javob yuborilmadi."}, status=400)
 
     question.reference_answer = str(request.data.get('reference_answer', '')).strip()
     question.save(update_fields=['reference_answer'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 
