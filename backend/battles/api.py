@@ -85,7 +85,7 @@ def start_quiz_api(request):
     if rematch_id:
         rematch_battle = Battle.objects.filter(pk=rematch_id, player1=profile).first()
 
-    q_filter = Question.objects.filter(question_type__in=Question.SINGLE_ANSWER_TYPES)
+    q_filter = Question.objects.filter(question_type__in=Question.SINGLE_ANSWER_TYPES, is_archived=False)
     if subject:
         q_filter = q_filter.filter(subject=subject)
     questions = list(q_filter.prefetch_related('choices').order_by('?')[:ROUNDS_PER_BATTLE])

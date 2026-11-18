@@ -144,6 +144,10 @@ class Question(models.Model):
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='history')
     question_type = models.CharField(max_length=15, choices=QUESTION_TYPE_CHOICES, default='single_choice')
     points = models.PositiveIntegerField(default=1, help_text="Bu savol uchun ball og'irligi.")
+    is_archived = models.BooleanField(
+        default=False,
+        help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi).",
+    )
     explanation = models.TextField(
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
@@ -540,8 +544,13 @@ class Attempt(models.Model):
 
 class AttemptAnswer(models.Model):
     attempt = models.ForeignKey(Attempt, on_delete=models.CASCADE, related_name='answers')
-    question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.CASCADE, null=True, blank=True)
+    # RESTRICT: a question with answers cannot be deleted on its own (it is archived
+    # instead); deleting the whole attempt/test still cascades. CASCADE here used to wipe
+    # students' answer history when a teacher deleted a question.
+    question = models.ForeignKey(Question, on_delete=models.RESTRICT)
+    # SET_NULL: editing a question's options must never delete the answers that chose
+    # them; the stored is_correct keeps the grade.
+    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.SET_NULL, null=True, blank=True)
     text_answer = models.TextField(blank=True, help_text="Bo'linmagan ochiq savol uchun o'quvchi kiritgan matnli javob.")
     open_answers = models.JSONField(
         default=dict, blank=True,

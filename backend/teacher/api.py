@@ -232,13 +232,44 @@ def test_build_api(request, pk):
     })
 
 
+def _rebuild_choices(question, options, correct_index):
+    """Rebuild single-answer options without breaking answer history.
+
+    An option whose text is unchanged keeps its row (and therefore every student answer
+    that chose it); only options whose text disappeared are deleted, which sets those
+    answers' selected_choice to NULL while their stored grade stays.
+    """
+    existing = {}
+    for option in question.choices.order_by('id'):
+        existing.setdefault(option.text, []).append(option)
+    kept = set()
+    for i, row in enumerate(options):
+        text = (row.get('text') or '').strip()
+        if not text:
+            continue
+        is_correct = i == correct_index
+        reuse = existing.get(text) or []
+        if reuse:
+            option = reuse.pop(0)
+            if option.is_correct != is_correct:
+                option.is_correct = is_correct
+                option.save(update_fields=['is_correct'])
+        else:
+            option = AnswerOption.objects.create(question=question, text=text, is_correct=is_correct)
+        kept.add(option.id)
+    question.choices.exclude(id__in=kept).delete()
+
+
 def _apply_type_data_json(question, test, data):
     """Savol turiga xos bolalarni (variant, juftlik, qism-savol, bank) qayta quradi:
     skip a row with a blank primary text field, auto-letter missing
     keys/labels, wipe-and-rebuild children, and for grouped_item create-then-repoint-then-
     delete-old-group (Question.group is on_delete=CASCADE, so order matters)."""
     qtype = question.question_type
-    question.choices.all().delete()
+    if qtype not in Question.SINGLE_ANSWER_TYPES:
+        # Answers that chose a removed option keep their row and grade
+        # (AttemptAnswer.selected_choice is SET_NULL).
+        question.choices.all().delete()
     question.matching_pairs.all().delete()
     question.sub_questions.all().delete()
     question.accepted_answers.all().delete()
@@ -252,15 +283,7 @@ def _apply_type_data_json(question, test, data):
             old_group.delete()
 
     if qtype in Question.SINGLE_ANSWER_TYPES:
-        options = data.get('options') or []
-        correct_index = data.get('correct_index')
-        for i, row in enumerate(options):
-            text = (row.get('text') or '').strip()
-            if not text:
-                continue
-            AnswerOption.objects.create(
-                question=question, text=text, is_correct=(i == correct_index),
-            )
+        _rebuild_choices(question, data.get('options') or [], data.get('correct_index'))
 
     elif qtype == 'matching':
         for i, row in enumerate(data.get('pairs') or []):
@@ -509,7 +532,12 @@ def question_delete_api(request, pk, qid):
     test.question_order = [q for q in (test.question_order or []) if q != question.id]
     test.save(update_fields=['question_order'])
     if question.test_sets.count() == 0:
-        question.delete()
+        if AttemptAnswer.objects.filter(question=question).exists():
+            # Students answered it: keep their history, hide the question instead.
+            question.is_archived = True
+            question.save(update_fields=['is_archived'])
+        else:
+            question.delete()
     return Response({'ok': True})
 
 

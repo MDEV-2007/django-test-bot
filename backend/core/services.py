@@ -33,7 +33,7 @@ def get_or_generate_topic_cheat_sheet(topic: Topic) -> TopicCheatSheet:
 
     # Mavzuga oid savollarni yig'ish
     related_questions = list(
-        Question.objects.filter(topic=topic).prefetch_related('choices')[:12]
+        Question.objects.filter(topic=topic, is_archived=False).prefetch_related('choices')[:12]
     )
 
     questions_context = []

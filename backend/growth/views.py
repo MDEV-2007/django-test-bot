@@ -157,7 +157,7 @@ class AdaptiveOnboardingAPIView(APIView):
     def get(self, request, *args, **kwargs):
         subject_slug = request.GET.get('subject', '')
         q_base = Question.objects.filter(
-            question_type__in=Question.SINGLE_ANSWER_TYPES
+            question_type__in=Question.SINGLE_ANSWER_TYPES, is_archived=False,
         ).select_related('topic', 'subject').prefetch_related('choices')
 
         if subject_slug:
