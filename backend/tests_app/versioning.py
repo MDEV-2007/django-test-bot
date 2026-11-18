@@ -37,6 +37,14 @@ def fingerprint(question):
             for s in question.sub_questions.order_by('order', 'id')
         ],
         'group_key': question.correct_group_option_id,
+        'group_options': [
+            [o.label, (o.text or '').strip()]
+            for o in (question.group.options.order_by('order', 'id') if question.group_id else [])
+        ],
+        # What the student sees besides text, and how much the answer weighs.
+        'image': question.image_url or (question.image.name if question.image else ''),
+        'audio': getattr(question, 'audio_url', '') or '',
+        'points': question.points,
     }
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()
@@ -64,7 +72,8 @@ def refresh_question_version(question):
     """
     from .models import AttemptAnswer, QuestionRevision, TestSet
 
-    question.refresh_from_db(fields=['content_version', 'content_hash'])
+    # Hash what is stored, not a possibly stale in-memory instance.
+    question.refresh_from_db()
     current = fingerprint(question)
     if current == question.content_hash:
         return False

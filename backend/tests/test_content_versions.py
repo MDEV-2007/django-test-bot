@@ -135,3 +135,59 @@ class ExportedVersionTests(TestCase):
         self.assertEqual(responses[0]['question_version'], 1)
         self.assertEqual(attempts[0]['assessment_version'], attempt.assessment_version)
         self.assertIsNotNone(attempts[0]['assessment_version'])
+
+
+class PanelAnswerKeyReviewTests(TestCase):
+    """Panel answer-key review: every save path stores the key and creates a version."""
+
+    def setUp(self):
+        admin, _ = make_user('bosh_admin', role='superadmin')
+        token = RefreshToken.for_user(admin).access_token
+        self.client.defaults['HTTP_AUTHORIZATION'] = f'Bearer {token}'
+        self.subject = make_subject()
+
+    def _review(self, test, question, payload):
+        return self.client.post(
+            f'/api/panel/testsets/{test.id}/review/{question.id}/', payload,
+            content_type='application/json',
+        )
+
+    def test_written_question_without_parts_saves_reference_answer(self):
+        question = Question.objects.create(
+            body='Insho yozing', subject=self.subject, question_type='open_written',
+        )
+        test = make_test_set(self.subject, [question])
+        response = self._review(test, question, {'reference_answer': 'Namuna javob'})
+        self.assertEqual(response.status_code, 200, response.content)
+        question.refresh_from_db()
+        self.assertEqual(question.reference_answer, 'Namuna javob')
+        self.assertEqual(len(question.content_hash), 64)
+
+    def test_choice_key_change_creates_new_version(self):
+        question = make_question(self.subject)
+        test = make_test_set(self.subject, [question])
+        refresh_question_version(question)
+        _, student = make_user('t3')
+        attempt = Attempt.objects.create(profile=student, test=test)
+        AttemptAnswer.objects.create(attempt=attempt, question=question)
+        wrong = question.choices.get(is_correct=False)
+        response = self._review(test, question, {'choice_id': wrong.id})
+        self.assertEqual(response.status_code, 200, response.content)
+        question.refresh_from_db()
+        self.assertEqual(question.content_version, 2)
+
+
+class FingerprintCoverageTests(TestCase):
+    def test_image_and_points_changes_create_a_new_version(self):
+        subject = make_subject()
+        question = make_question(subject)
+        test = make_test_set(subject, [question])
+        refresh_question_version(question)
+        _, student = make_user('t4')
+        attempt = Attempt.objects.create(profile=student, test=test)
+        AttemptAnswer.objects.create(attempt=attempt, question=question)
+        Question.objects.filter(pk=question.pk).update(image_url='https://cdn.example/map.png')
+        self.assertTrue(refresh_question_version(question))
+        Question.objects.filter(pk=question.pk).update(points=3)
+        self.assertTrue(refresh_question_version(question))
+        self.assertEqual(question.content_version, 3)

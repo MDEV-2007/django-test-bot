@@ -1318,7 +1318,7 @@ def _review_save_written(request, question):
             sub.reference_answer = text
             sub.save(update_fields=['reference_answer'])
         refresh_question_version(question)  # key change = new version (G4)
-    return Response({'ok': True, 'question': _review_question(question)})
+        return Response({'ok': True, 'question': _review_question(question)})
 
     if question.sub_questions.exists():
         return Response({'error': "Bandlar uchun javob yuborilmadi."}, status=400)
