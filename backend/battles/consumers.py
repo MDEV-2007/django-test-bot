@@ -63,7 +63,7 @@ def _resolve_ws_subject(scope, slug=None):
 
 
 def _question_pool(subject):
-    q_filter = Question.objects.filter(question_type__in=Question.SINGLE_ANSWER_TYPES)
+    q_filter = Question.objects.filter(question_type__in=Question.SINGLE_ANSWER_TYPES, is_archived=False)
     if subject:
         q_filter = q_filter.filter(subject=subject)
     return q_filter
