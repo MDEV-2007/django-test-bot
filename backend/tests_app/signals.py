@@ -40,3 +40,21 @@ def on_test_set_questions_changed(sender, instance, action, **kwargs):
     ):
         test_id = instance.id
         transaction.on_commit(lambda: background.submit(send_new_test_notifications, test_id))
+
+
+# --- answer history: a TestSet with attempts is never deleted -------------------------
+from django.db.models import ProtectedError as _ProtectedError  # noqa: E402
+from django.db.models.signals import pre_delete as _pre_delete  # noqa: E402
+
+
+@receiver(_pre_delete, sender=TestSet, dispatch_uid='protect_testset_attempts')
+def protect_testset_with_attempts(sender, instance, **kwargs):
+    """Deleting a TestSet would cascade to its attempts and answers. Every UI path archives
+    such a test instead; this guard stops any remaining path (shell, scripts, queryset
+    deletes) from silently wiping students' history."""
+    attempts = instance.attempts.all()
+    if attempts.exists():
+        raise _ProtectedError(
+            f"TestSet {instance.pk} has attempts; archive it instead of deleting it.",
+            set(attempts[:10]),
+        )
