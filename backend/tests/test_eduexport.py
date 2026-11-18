@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from eduexport.auth import canonical_query, signature
-from eduexport.export import pseudonym
+from eduexport.export import encode_cursor, pseudonym
 from eduexport.models import ExportTombstone
 from tests_app.models import Attempt, AttemptAnswer
 
@@ -109,6 +109,14 @@ class EduExportTests(TestCase):
         self.assertEqual(signed_get(self.client, 'assessment_attempts', secret='x' * 40).status_code, 401)
         self.assertEqual(signed_get(self.client, 'unknown_dataset').status_code, 404)
         self.assertEqual(signed_get(self.client, 'labels', cursor='!!bad').status_code, 400)
+        tampered = encode_cursor('not-a-date', 'x')
+        self.assertEqual(
+            signed_get(self.client, 'assessment_attempts', cursor=tampered).status_code, 400
+        )
+        tampered_ids = encode_cursor(timezone.now().isoformat(), 'x', 'y')
+        self.assertEqual(
+            signed_get(self.client, 'question_responses', cursor=tampered_ids).status_code, 400
+        )
 
     @override_settings(EDUEXPORT_KEYS={})
     def test_disabled_without_configuration(self):

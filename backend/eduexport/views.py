@@ -30,7 +30,8 @@ def export_view(request, dataset):
         return JsonResponse({'detail': 'invalid limit'}, status=400)
     try:
         records, next_cursor, has_more = PAGES[dataset](request.GET.get('cursor'), limit)
-    except CursorError:
+    except (CursorError, ValueError, TypeError):
+        # A tampered cursor (bad date, non-numeric id) is a client error, never a 500.
         return JsonResponse({'detail': 'invalid cursor'}, status=400)
     logger.debug('eduexport: page served', extra={'dataset': dataset, 'records': len(records)})
     return JsonResponse(
