@@ -2,7 +2,7 @@
 
 Faqat o'qiladigan, HMAC bilan imzolangan API: EduIntelligence o'z jadvali bo'yicha
 ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
-`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.0.0, draft).
+`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.1.0, draft).
 
 ## Holat
 
@@ -32,8 +32,8 @@ Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
   erkin matnli javoblar, AI izohlari, savol matni, javob kalitlari, tanlangan variant.
 - Eksport qilinmaydi: yakunlanmagan, anti-cheat chetlatgan urinishlar; o'qituvchi, admin,
   staff va o'chirilgan (nofaol) akkauntlar; fansiz testlar.
-- `grade_level = 0` (sinf saqlanmaydi), `response_time_ms = 0` vaqt noma'lum bo'lsa
-  (shartnoma G1, ochiq).
+- `grade_level = 0` (sinf saqlanmaydi); `response_time_ms = null` vaqt o'lchanmagan
+  bo'lsa (shartnoma G1, v1.1.0).
 
 ## O'chirish
 

@@ -150,6 +150,14 @@ class EduExportTests(TestCase):
         self.assertTrue(all(r['response_time_ms'] == 7000 for r in records))
         self.assertTrue(all(r['topic_key'] == f"topic:{self.topic.id}" for r in records))
 
+    def test_unknown_response_time_is_null(self):
+        AttemptAnswer.objects.filter(attempt=self.attempts[0]).update(time_spent_sec=None)
+        records = all_records(self.client, 'question_responses', limit=50)
+        unknown = [r for r in records if r['attempt_key'] == f"att:{self.attempts[0].id}"]
+        self.assertTrue(unknown and all(r['response_time_ms'] is None for r in unknown))
+        body = signed_get(self.client, 'question_responses').json()
+        self.assertEqual(body['contract_version'], '1.1.0')
+
     def test_no_personal_data_in_any_dataset(self):
         for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):
             payload = json.dumps(all_records(self.client, dataset))

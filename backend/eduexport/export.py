@@ -1,4 +1,4 @@
-"""Faqat o'qiydigan eksport so'rovlari (EduIntelligence eduexport shartnomasi v1.0.0).
+"""Faqat o'qiydigan eksport so'rovlari (EduIntelligence eduexport shartnomasi v1.1.0).
 
 Hech qanday jadvalga yozmaydi. Faqat shartnomadagi maydonlar chiqadi: ism, Telegram,
 Google ID, telefon, erkin matnli javoblar, savol matni va javob kalitlari HECH QACHON
@@ -19,7 +19,7 @@ from tests_app.models import Attempt, AttemptAnswer, Question, Subject, TestSet
 
 from .models import ExportTombstone
 
-CONTRACT_VERSION = '1.0.0'
+CONTRACT_VERSION = '1.1.0'  # 1.1.0: response_time_ms may be null (gap G1)
 MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
 
@@ -127,8 +127,10 @@ def _response_record(ans):
         'topic_key': f"topic:{question.topic_id}" if question.topic_id else None,
         'learner_pseudonym': pseudonym(attempt.profile_id),
         'is_correct': None if ai_graded else bool(ans.is_correct),
-        # Vaqt noma'lum bo'lsa 0 (shartnoma G1, ochiq qaror).
-        'response_time_ms': min((ans.time_spent_sec or 0) * 1000, 21_600_000),
+        # Vaqt o'lchanmagan bo'lsa null (shartnoma G1, v1.1.0): 0 medianalarni buzadi.
+        'response_time_ms': (
+            None if ans.time_spent_sec is None else min(ans.time_spent_sec * 1000, 21_600_000)
+        ),
         'response_date': _local_date(when),
     }
 
