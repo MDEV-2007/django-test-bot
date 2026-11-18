@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from . import auth
-from .export import CONTRACT_VERSION, PAGES, CursorError
+from .export import CHANGE_PAGES, CONTRACT_VERSION, PAGES, CursorError
 
 logger = logging.getLogger(__name__)
 MAX_LIMIT = 5000
@@ -28,8 +28,12 @@ def export_view(request, dataset):
         limit = min(max(int(request.GET.get('limit', MAX_LIMIT)), 1), MAX_LIMIT)
     except ValueError:
         return JsonResponse({'detail': 'invalid limit'}, status=400)
+    mode = request.GET.get('mode', 'snapshot')
+    if mode not in ('snapshot', 'changes') or (mode == 'changes' and dataset not in CHANGE_PAGES):
+        return JsonResponse({'detail': 'invalid mode'}, status=400)
+    page = CHANGE_PAGES[dataset] if mode == 'changes' else PAGES[dataset]
     try:
-        records, next_cursor, has_more = PAGES[dataset](request.GET.get('cursor'), limit)
+        records, next_cursor, has_more = page(request.GET.get('cursor'), limit)
     except (CursorError, ValueError, TypeError):
         # A tampered cursor (bad date, non-numeric id) is a client error, never a 500.
         return JsonResponse({'detail': 'invalid cursor'}, status=400)

@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from eduexport.auth import canonical_query, signature
 from eduexport.export import encode_cursor, pseudonym
-from eduexport.models import ExportTombstone
+from eduexport.models import ExportChange, ExportTombstone
 from tests_app.models import Attempt, AttemptAnswer
 
 from .factories import make_question, make_subject, make_test_set, make_topic, make_user
@@ -156,7 +156,7 @@ class EduExportTests(TestCase):
         unknown = [r for r in records if r['attempt_key'] == f"att:{self.attempts[0].id}"]
         self.assertTrue(unknown and all(r['response_time_ms'] is None for r in unknown))
         body = signed_get(self.client, 'question_responses').json()
-        self.assertEqual(body['contract_version'], '1.1.0')
+        self.assertEqual(body['contract_version'], '1.2.0')
 
     def test_no_personal_data_in_any_dataset(self):
         for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):
@@ -214,3 +214,85 @@ class SignatureVectorTests(TestCase):
         self.assertEqual(query, 'cursor=WzAsIDBd&limit=5')
         got = signature('k' * 32, 'GET', '/api/eduexport/v1/labels', query, '1700000000')
         self.assertEqual(got, '0fbed5d11dcfd0ce31ef9efd10c932f254aa20f83247e13543be367a26d68837')
+
+
+@ENABLED
+class ChangeFeedTests(TestCase):
+    """G2: corrections, invalidations and back-dated completions after export."""
+
+    def setUp(self):
+        self.subject = make_subject('Fizika', 'fizika')
+        self.questions = [make_question(self.subject) for _ in range(2)]
+        self.test_set = make_test_set(self.subject, self.questions, title='Fizika testi')
+        _, self.student = make_user('vali')
+        self.attempt = Attempt.objects.create(profile=self.student, test=self.test_set)
+        for q in self.questions:
+            AttemptAnswer.objects.create(attempt=self.attempt, question=q, time_spent_sec=5)
+        complete(self.attempt, 1, 1, 0, score=50.0)
+        self.head = signed_get(self.client, 'change_head').json()['next_cursor']
+
+    def changes(self, dataset, cursor=None, mode='changes'):
+        params = {'cursor': cursor or self.head}
+        if mode:
+            params['mode'] = mode
+        body = signed_get(self.client, dataset, **params).json()
+        return body['records'], body['next_cursor']
+
+    def test_incomplete_attempt_writes_nothing(self):
+        before = ExportChange.objects.count()
+        draft = Attempt.objects.create(profile=self.student, test=self.test_set)
+        AttemptAnswer.objects.create(attempt=draft, question=self.questions[0])
+        self.assertEqual(ExportChange.objects.count(), before)
+
+    def test_regrade_after_export_is_resent(self):
+        # teacher override path: save(update_fields=...) without any timestamp field
+        self.attempt.correct_answers, self.attempt.wrong_answers, self.attempt.score = 2, 0, 100.0
+        self.attempt.save(update_fields=['correct_answers', 'wrong_answers', 'score'])
+        records, _ = self.changes('assessment_attempts')
+        self.assertEqual(len(records), 1)
+        self.assertEqual((records[0]['correct_count'], records[0]['normalized_score']), (2, 100.0))
+        self.assertGreater(records[0]['source_revision'], 0)
+        answers, _ = self.changes('question_responses')
+        self.assertEqual(len(answers), 2)  # the whole attempt is re-sent
+        self.assertEqual({a['source_revision'] for a in answers}, {records[0]['source_revision']})
+
+    def test_cheating_flag_via_queryset_update_becomes_invalidation(self):
+        Attempt.objects.filter(pk=self.attempt.pk).update(is_cheating_flagged=True)
+        records, _ = self.changes('assessment_attempts')
+        self.assertEqual(records, [])
+        invalid, _ = self.changes('invalidations', mode=None)
+        self.assertEqual(invalid[0]['attempt_key'], f"att:{self.attempt.id}")
+        self.assertEqual(invalid[0]['reason'], 'cheating_flagged')
+
+    def test_back_dated_completion_is_not_lost(self):
+        late = Attempt.objects.create(profile=self.student, test=self.test_set)
+        AttemptAnswer.objects.create(attempt=late, question=self.questions[0])
+        complete(late, 1, 0, 0, minutes_ago=600)  # completed_at = a deadline in the past
+        snapshot_cursor = signed_get(self.client, 'assessment_attempts').json()['next_cursor']
+        self.assertIsNotNone(snapshot_cursor)
+        records, _ = self.changes('assessment_attempts')
+        self.assertIn(f"att:{late.id}", {r['attempt_key'] for r in records})
+
+    def test_deleted_answer_and_attempt_become_invalidations(self):
+        AttemptAnswer.objects.filter(attempt=self.attempt, question=self.questions[1]).delete()
+        invalid, cursor = self.changes('invalidations', mode=None)
+        self.assertEqual(
+            [(r['reason'], r['question_key']) for r in invalid],
+            [('answer_deleted', f"q:{self.questions[1].id}")],
+        )
+        attempt_id = self.attempt.id
+        self.attempt.delete()
+        invalid, _ = self.changes('invalidations', cursor=cursor, mode=None)
+        self.assertIn(
+            (f"att:{attempt_id}", 'attempt_deleted'),
+            {(r['attempt_key'], r['reason']) for r in invalid},
+        )
+
+    def test_head_skips_older_changes_and_invalid_mode_is_rejected(self):
+        records, cursor = self.changes('assessment_attempts')
+        self.assertEqual(records, [])
+        self.assertEqual(cursor, self.head)
+        head = signed_get(self.client, 'change_head').json()['records']
+        self.assertEqual(head, [{'source_revision': ExportChange.objects.order_by('-id').first().id}])
+        bad = signed_get(self.client, 'labels', mode='changes')
+        self.assertEqual(bad.status_code, 400)

@@ -17,9 +17,11 @@ from django.utils import timezone
 from learning.models import Topic
 from tests_app.models import Attempt, AttemptAnswer, Question, Subject, TestSet
 
-from .models import ExportTombstone
+from .models import ExportChange, ExportTombstone
 
-CONTRACT_VERSION = '1.1.0'  # 1.1.0: response_time_ms may be null (gap G1)
+# 1.1.0: response_time_ms may be null (G1).
+# 1.2.0: change feed (mode=changes), optional source_revision, invalidations, change_head (G2).
+CONTRACT_VERSION = '1.2.0'
 MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
 
@@ -212,9 +214,114 @@ def deletions_page(cursor, limit):
     return records, encode_cursor(rows[-1].id if rows else after), has_more
 
 
+# --------------------------------------------------------------------------- change feed (G2)
+#
+# Consumers take `change_head` first, run the snapshot (legacy cursors above) and then
+# follow the change log from that head. Every page re-sends the *current* state of the
+# attempts touched in its window, with source_revision = the newest change seq of that
+# attempt; attempts that are no longer exportable appear in `invalidations` instead.
+
+CHANGE_WINDOW_MAX = 1000  # change rows per page; bounds the answers sent per page
+
+
+def _change_window(cursor, limit):
+    after = decode_cursor(cursor, 1)[0] if cursor else 0
+    after = int(after)
+    size = min(limit, CHANGE_WINDOW_MAX)
+    rows = list(
+        ExportChange.objects.filter(id__gt=after)
+        .order_by('id')
+        .values('id', 'entity', 'op', 'attempt_id', 'question_id')[: size + 1]
+    )
+    has_more = len(rows) > size
+    rows = rows[:size]
+    latest = {}
+    for row in rows:
+        latest[row['attempt_id']] = row['id']
+    next_cursor = encode_cursor(rows[-1]['id'] if rows else after)
+    return rows, latest, next_cursor, has_more
+
+
+def attempt_changes_page(cursor, limit):
+    _, latest, next_cursor, has_more = _change_window(cursor, limit)
+    attempts = exportable_attempts().filter(id__in=latest).select_related('test').order_by('id')
+    records = []
+    for attempt in attempts:
+        record = _attempt_record(attempt)
+        if record:
+            record['source_revision'] = latest[attempt.id]
+            records.append(record)
+    return records, next_cursor, has_more
+
+
+def response_changes_page(cursor, limit):
+    _, latest, next_cursor, has_more = _change_window(cursor, limit)
+    answers = (
+        AttemptAnswer.objects.filter(attempt__in=exportable_attempts(), attempt_id__in=latest)
+        .select_related('attempt__test', 'question')
+        .order_by('attempt_id', 'id')
+    )
+    records = []
+    for answer in answers:
+        record = _response_record(answer)
+        if record:
+            record['source_revision'] = latest[answer.attempt_id]
+            records.append(record)
+    return records, next_cursor, has_more
+
+
+def _ineligible_reason(attempt):
+    if attempt is None:
+        return 'attempt_deleted'
+    if attempt.is_cheating_flagged:
+        return 'cheating_flagged'
+    if not attempt.is_completed or attempt.completed_at is None:
+        return 'not_completed'
+    return 'not_eligible'  # account/role/test no longer exportable
+
+
+def invalidations_page(cursor, limit):
+    rows, latest, next_cursor, has_more = _change_window(cursor, limit)
+    eligible = set(exportable_attempts().filter(id__in=latest).values_list('id', flat=True))
+    existing = {
+        a.id: a for a in Attempt.objects.filter(id__in=set(latest) - eligible)
+    }
+    records = []
+    for attempt_id in sorted(set(latest) - eligible):
+        records.append({
+            'attempt_key': f"att:{attempt_id}",
+            'question_key': None,
+            'reason': _ineligible_reason(existing.get(attempt_id)),
+            'source_revision': latest[attempt_id],
+        })
+    for row in rows:
+        if row['entity'] == 'answer' and row['op'] == 'D' and row['attempt_id'] in eligible:
+            records.append({
+                'attempt_key': f"att:{row['attempt_id']}",
+                'question_key': f"q:{row['question_id']}",
+                'reason': 'answer_deleted',
+                'source_revision': row['id'],
+            })
+    return records, next_cursor, has_more
+
+
+def change_head_page(cursor, limit):
+    """The newest change seq. Snapshot records taken after this call are at least as new,
+    so a consumer stores them with source_revision = head and follows changes from here."""
+    last = ExportChange.objects.order_by('-id').values_list('id', flat=True).first() or 0
+    return [{'source_revision': last}], encode_cursor(last), False
+
+
 PAGES = {
     'assessment_attempts': attempts_page,
     'question_responses': responses_page,
     'labels': labels_page,
     'deletions': deletions_page,
+    'invalidations': invalidations_page,
+    'change_head': change_head_page,
+}
+
+CHANGE_PAGES = {
+    'assessment_attempts': attempt_changes_page,
+    'question_responses': response_changes_page,
 }

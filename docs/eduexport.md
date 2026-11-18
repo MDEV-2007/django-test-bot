@@ -2,7 +2,7 @@
 
 Faqat o'qiladigan, HMAC bilan imzolangan API: EduIntelligence o'z jadvali bo'yicha
 ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
-`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.1.0, draft).
+`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.2.0, draft).
 
 ## Holat
 
@@ -21,6 +21,12 @@ ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
 | `question_responses` | eksport qilingan urinishning javobi | `(attempt.completed_at, attempt_id, id)` |
 | `labels` | fan / mavzu / test nomi, savol uchun neytral yorliq | `(tur, id)` |
 | `deletions` | o'chirilgan o'quvchi psevdonimi | `id` |
+| `invalidations` | eksportdan chiqqan urinish / o'chirilgan javob | o'zgarish `seq` |
+| `change_head` | hozirgi oxirgi o'zgarish `seq` (yozuvsiz) | — |
+
+`assessment_attempts` va `question_responses` uchun `mode=changes` — o'zgarishlar oqimi
+(v1.2.0, G2): kursor `seq`, har bir sahifa o'zgargan urinishlarning **joriy** holatini
+`source_revision` bilan qayta yuboradi.
 
 Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
 `X-EduExport-Signature = hex(HMAC-SHA256(secret, "GET\n<path>\n<sorted query>\n<ts>"))`.
@@ -34,6 +40,18 @@ Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
   staff va o'chirilgan (nofaol) akkauntlar; fansiz testlar.
 - `grade_level = 0` (sinf saqlanmaydi); `response_time_ms = null` vaqt o'lchanmagan
   bo'lsa (shartnoma G1, v1.1.0).
+
+## O'zgarishlarni kuzatish (G2, v1.2.0)
+
+`tests_app_attempt` va `tests_app_attemptanswer` dagi har bir INSERT/UPDATE/DELETE
+(yakunlangan urinishlar uchun) **ma'lumotlar bazasi trigger'lari** orqali
+`eduexport_exportchange` ga yoziladi — `QuerySet.update()` va `save(update_fields=…)`
+ham ushlanadi (AI qayta baholash, o'qituvchi tuzatishi, anti-cheat belgisi, muddat
+bo'yicha yopilgan urinish). PostgreSQL: migratsiya `eduexport/0002`; SQLite (testlar):
+har `migrate` dan keyin. Tozalash: `manage.py eduexport_prune_changes --keep-days 90`.
+
+Iste'molchi tartibi: `change_head` → snapshot (eski kursorlar) → `mode=changes` va
+`invalidations` shu head'dan.
 
 ## O'chirish
 
