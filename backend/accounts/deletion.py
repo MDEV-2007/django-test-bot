@@ -55,6 +55,10 @@ def delete_account(user, password='', confirm=''):
                 predicted_dtm_score='', note='')
             MockRegistration.objects.filter(profile=profile).update(full_name=ANON, phone='', region='')
         AdTeamMember.objects.filter(user=user).delete()
+        if profile:
+            # EduIntelligence ham bu o'quvchining analitik qatorlarini o'chirishi uchun.
+            from eduexport.models import record_deletion
+            record_deletion(profile.pk, 'self_service')
     revoke_user_tokens(user)
     from b2b_ads.advertiser import audit
     audit(None, 'delete', 'User', user.pk, f"deleted_{user.pk}", {'self_service': True,

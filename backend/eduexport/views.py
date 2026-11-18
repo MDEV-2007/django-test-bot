@@ -1,0 +1,46 @@
+"""GET /api/eduexport/v1/<dataset> — EduIntelligence uchun faqat o'qiladigan eksport.
+
+Sozlanmagan bo'lsa (EDUEXPORT_KEYS / EDUEXPORT_PSEUDONYM_SECRET yo'q) endpoint mavjud
+emasdek 404 qaytaradi. Imzo noto'g'ri bo'lsa 401. Hech qachon yozmaydi.
+"""
+import logging
+
+from django.conf import settings
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.http import require_GET
+
+from . import auth
+from .export import CONTRACT_VERSION, PAGES, CursorError
+
+logger = logging.getLogger(__name__)
+MAX_LIMIT = 5000
+
+
+@require_GET
+def export_view(request, dataset):
+    if not auth.enabled() or dataset not in PAGES:
+        return JsonResponse({'detail': 'not found'}, status=404)
+    if not auth.verify(request):
+        logger.warning('eduexport: rejected request', extra={'dataset': dataset})
+        return JsonResponse({'detail': 'unauthorized'}, status=401)
+    try:
+        limit = min(max(int(request.GET.get('limit', MAX_LIMIT)), 1), MAX_LIMIT)
+    except ValueError:
+        return JsonResponse({'detail': 'invalid limit'}, status=400)
+    try:
+        records, next_cursor, has_more = PAGES[dataset](request.GET.get('cursor'), limit)
+    except CursorError:
+        return JsonResponse({'detail': 'invalid cursor'}, status=400)
+    logger.debug('eduexport: page served', extra={'dataset': dataset, 'records': len(records)})
+    return JsonResponse(
+        {
+            'contract': dataset,
+            'contract_version': CONTRACT_VERSION,
+            'generated_at': timezone.now().strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'is_synthetic': settings.EDUEXPORT_IS_SYNTHETIC,
+            'records': records,
+            'next_cursor': next_cursor,
+            'has_more': has_more,
+        }
+    )

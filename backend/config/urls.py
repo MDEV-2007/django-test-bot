@@ -59,6 +59,8 @@ urlpatterns = [
     path('api/panel/', include('panel.api_urls')),
     path('api/games/', include('games.api_urls')),
     path('api/analytics/', include('analytics.api_urls')),
+    # EduIntelligence uchun faqat o'qiladigan, HMAC-imzoli eksport (sozlanmasa 404).
+    path('api/eduexport/v1/', include('eduexport.urls')),
 
     # Telegram webhook — bot serverdan to'g'ridan-to'g'ri chaqiradi.
     path('telegram/', include('telegrambot.urls')),

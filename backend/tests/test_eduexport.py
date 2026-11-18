@@ -1,0 +1,200 @@
+"""EduIntelligence eduexport: imzo, sahifalash, istisnolar, shaxsiy ma'lumot yo'qligi, tombstone.
+
+Faqat sintetik test ma'lumotlari ishlatiladi.
+"""
+import json
+import time
+from datetime import timedelta
+
+from django.test import TestCase, override_settings
+from django.utils import timezone
+
+from eduexport.auth import canonical_query, signature
+from eduexport.export import pseudonym
+from eduexport.models import ExportTombstone
+from tests_app.models import Attempt, AttemptAnswer
+
+from .factories import make_question, make_subject, make_test_set, make_topic, make_user
+
+KEY_ID = 'edu-test'
+SECRET = 's' * 40
+PSEUDO = 'p' * 40
+BASE = '/api/eduexport/v1/'
+FORBIDDEN_TEXT = ('Ali', 'tg_ali', 'ali@example.com', 'Toshkent', '2+2 nechchi?', 'yozma javob')
+
+ENABLED = override_settings(
+    EDUEXPORT_KEYS={KEY_ID: SECRET},
+    EDUEXPORT_PSEUDONYM_SECRET=PSEUDO,
+    EDUEXPORT_ALLOWED_IPS=[],
+    EDUEXPORT_IS_SYNTHETIC=True,
+)
+
+
+def signed_get(client, dataset, secret=SECRET, timestamp=None, **params):
+    params = {k: str(v) for k, v in params.items()}
+    path = f"{BASE}{dataset}"
+    query = canonical_query(params)
+    ts = str(timestamp if timestamp is not None else int(time.time()))
+    headers = {
+        'HTTP_X_EDUEXPORT_KEY_ID': KEY_ID,
+        'HTTP_X_EDUEXPORT_TIMESTAMP': ts,
+        'HTTP_X_EDUEXPORT_SIGNATURE': signature(secret, 'GET', path, query, ts),
+    }
+    return client.get(f"{path}?{query}" if query else path, **headers)
+
+
+def all_records(client, dataset, limit=2):
+    records, cursor = [], None
+    for _ in range(100):
+        params = {'limit': limit, **({'cursor': cursor} if cursor else {})}
+        body = signed_get(client, dataset, **params).json()
+        records.extend(body['records'])
+        cursor = body['next_cursor']
+        if not body['has_more']:
+            return records
+    raise AssertionError('pagination did not terminate')
+
+
+def complete(attempt, correct, wrong, skipped, minutes_ago=0, score=None):
+    now = timezone.now() - timedelta(minutes=minutes_ago)
+    Attempt.objects.filter(pk=attempt.pk).update(
+        is_completed=True,
+        completed_at=now,
+        started_at=now - timedelta(minutes=12),
+        correct_answers=correct,
+        wrong_answers=wrong,
+        skipped_answers=skipped,
+        score=score,
+    )
+
+
+@ENABLED
+class EduExportTests(TestCase):
+    def setUp(self):
+        self.subject = make_subject('Matematika', 'matematika')
+        self.topic = make_topic(self.subject, 'Algebra asoslari')
+        self.questions = [make_question(self.subject, self.topic) for _ in range(3)]
+        self.test_set = make_test_set(self.subject, self.questions, title='Algebra testi')
+
+        self.user, self.student = make_user('ali', telegram_username='tg_ali', region='Toshkent')
+        self.user.first_name, self.user.email = 'Ali', 'ali@example.com'
+        self.user.save()
+        self.attempts = []
+        for i in range(3):
+            attempt = Attempt.objects.create(profile=self.student, test=self.test_set)
+            for j, q in enumerate(self.questions):
+                AttemptAnswer.objects.create(
+                    attempt=attempt, question=q, is_correct=j == 0, time_spent_sec=7,
+                    text_answer='yozma javob', answered_at=timezone.now(),
+                )
+            complete(attempt, 1, 1, 1, minutes_ago=30 - i, score=33.3)
+            self.attempts.append(attempt)
+
+        # Not exported: unfinished, cheating-flagged, teacher, deactivated account.
+        Attempt.objects.create(profile=self.student, test=self.test_set)
+        flagged = Attempt.objects.create(profile=self.student, test=self.test_set)
+        complete(flagged, 3, 0, 0)
+        Attempt.objects.filter(pk=flagged.pk).update(is_cheating_flagged=True)
+        _, teacher = make_user('ustoz', role='teacher')
+        complete(Attempt.objects.create(profile=teacher, test=self.test_set), 3, 0, 0)
+        gone_user, gone = make_user('ketgan')
+        complete(Attempt.objects.create(profile=gone, test=self.test_set), 2, 1, 0)
+        gone_user.is_active = False
+        gone_user.save()
+
+    def test_rejects_unsigned_stale_and_wrong_key(self):
+        self.assertEqual(self.client.get(f"{BASE}assessment_attempts").status_code, 401)
+        stale = signed_get(self.client, 'assessment_attempts', timestamp=int(time.time()) - 1000)
+        self.assertEqual(stale.status_code, 401)
+        self.assertEqual(signed_get(self.client, 'assessment_attempts', secret='x' * 40).status_code, 401)
+        self.assertEqual(signed_get(self.client, 'unknown_dataset').status_code, 404)
+        self.assertEqual(signed_get(self.client, 'labels', cursor='!!bad').status_code, 400)
+
+    @override_settings(EDUEXPORT_KEYS={})
+    def test_disabled_without_configuration(self):
+        self.assertEqual(signed_get(self.client, 'assessment_attempts').status_code, 404)
+
+    def test_attempts_contract_fields_and_exclusions(self):
+        records = all_records(self.client, 'assessment_attempts')
+        self.assertEqual({r['attempt_key'] for r in records}, {f"att:{a.id}" for a in self.attempts})
+        first = records[0]
+        self.assertEqual(
+            set(first),
+            {
+                'attempt_key', 'learner_pseudonym', 'assessment_key', 'subject_key', 'grade_level',
+                'assessment_type', 'assessment_date', 'question_count', 'correct_count',
+                'incorrect_count', 'unanswered_count', 'total_score', 'normalized_score',
+                'completion_duration_s',
+            },
+        )
+        self.assertEqual(first['learner_pseudonym'], pseudonym(self.student.pk))
+        self.assertEqual(len(first['learner_pseudonym']), 64)
+        self.assertEqual((first['question_count'], first['correct_count']), (3, 1))
+        self.assertEqual(first['completion_duration_s'], 720)
+        self.assertEqual(first['assessment_type'], 'practice')
+        self.assertEqual(first['grade_level'], 0)
+
+    def test_responses_pagination_is_complete_and_has_no_free_text(self):
+        records = all_records(self.client, 'question_responses', limit=4)
+        self.assertEqual(len(records), 9)  # 3 exported attempts x 3 answers, no duplicates
+        self.assertEqual(len({(r['attempt_key'], r['question_key']) for r in records}), 9)
+        self.assertEqual(sum(r['is_correct'] for r in records), 3)
+        self.assertTrue(all(r['response_time_ms'] == 7000 for r in records))
+        self.assertTrue(all(r['topic_key'] == f"topic:{self.topic.id}" for r in records))
+
+    def test_no_personal_data_in_any_dataset(self):
+        for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):
+            payload = json.dumps(all_records(self.client, dataset))
+            for text in FORBIDDEN_TEXT:
+                self.assertNotIn(text, payload, f"{text!r} leaked in {dataset}")
+
+    def test_labels_cover_all_kinds_without_question_text(self):
+        records = all_records(self.client, 'labels', limit=2)
+        kinds = {r['kind'] for r in records}
+        self.assertEqual(kinds, {'subject', 'topic', 'assessment', 'question'})
+        question_labels = [r['label'] for r in records if r['kind'] == 'question']
+        self.assertTrue(all(label.startswith('Matematika Q') for label in question_labels))
+
+    def test_cursor_resumes_after_new_attempts(self):
+        body = signed_get(self.client, 'assessment_attempts', limit=5000).json()
+        self.assertEqual(len(body['records']), 3)
+        newer = Attempt.objects.create(profile=self.student, test=self.test_set)
+        complete(newer, 2, 1, 0)
+        later = signed_get(self.client, 'assessment_attempts', cursor=body['next_cursor']).json()
+        self.assertEqual([r['attempt_key'] for r in later['records']], [f"att:{newer.id}"])
+
+    def test_deletion_creates_tombstone_and_stops_export(self):
+        from accounts.deletion import delete_account
+
+        delete_account(self.user, 'pw-for-tests-1234', "O'CHIRISH")
+        self.assertTrue(ExportTombstone.objects.filter(profile_id=self.student.pk).exists())
+        deletions = all_records(self.client, 'deletions')
+        self.assertEqual(deletions[0]['learner_pseudonym'], pseudonym(self.student.pk))
+        self.assertEqual(all_records(self.client, 'assessment_attempts'), [])
+
+    def test_profile_hard_delete_creates_tombstone(self):
+        pk = self.student.pk
+        self.student.delete()
+        self.assertTrue(ExportTombstone.objects.filter(profile_id=pk, reason='profile_deleted').exists())
+
+    def test_endpoint_never_writes(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as queries:
+            for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):
+                all_records(self.client, dataset)
+        writes = [
+            q['sql'] for q in queries.captured_queries
+            if q['sql'].lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE'))
+        ]
+        self.assertEqual(writes, [])
+
+
+class SignatureVectorTests(TestCase):
+    def test_matches_eduintelligence_client(self):
+        """Same vector is asserted in EduIntelligence apps/api/tests/test_sync.py."""
+        query = canonical_query({'limit': '5', 'cursor': 'WzAsIDBd'})
+        self.assertEqual(query, 'cursor=WzAsIDBd&limit=5')
+        got = signature('k' * 32, 'GET', '/api/eduexport/v1/labels', query, '1700000000')
+        self.assertEqual(got, '0fbed5d11dcfd0ce31ef9efd10c932f254aa20f83247e13543be367a26d68837')
