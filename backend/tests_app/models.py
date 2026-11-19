@@ -551,6 +551,11 @@ class AttemptAnswer(models.Model):
     # SET_NULL: editing a question's options must never delete the answers that chose
     # them; the stored is_correct keeps the grade.
     selected_choice = models.ForeignKey(AnswerOption, on_delete=models.SET_NULL, null=True, blank=True)
+    # Immutable copy of the option the student chose (AnswerOption or GroupOption), taken
+    # when the answer is saved and, at the latest, just before that option is edited or
+    # deleted (tests_app.selection). Keeps the historical choice when the option's text,
+    # correctness or position later changes or the option is removed. Never rewritten.
+    selection_snapshot = models.JSONField(null=True, blank=True, editable=False)
     text_answer = models.TextField(blank=True, help_text="Bo'linmagan ochiq savol uchun o'quvchi kiritgan matnli javob.")
     open_answers = models.JSONField(
         default=dict, blank=True,
@@ -612,6 +617,19 @@ class AttemptAnswer(models.Model):
         if qtype == 'grouped_item':
             return self.grouped_option_id is None
         return self.selected_choice_id is None
+
+    @property
+    def chosen_option_text(self):
+        """Text of the chosen option as the student saw it (snapshot first, live row else)."""
+        snap = self.selection_snapshot or {}
+        if snap.get('text') is not None:
+            label = snap.get('label')
+            return f"{label}) {snap['text']}" if label else snap['text']
+        if self.grouped_option_id and self.grouped_option:
+            return f"{self.grouped_option.label}) {self.grouped_option.text}"
+        if self.selected_choice_id and self.selected_choice:
+            return self.selected_choice.text
+        return ''
 
     def grade(self):
         """Sets is_correct for every type except 'open_written' (which is graded separately,

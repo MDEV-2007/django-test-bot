@@ -51,7 +51,8 @@ class BattleRound(models.Model):
 class BattlePlayerAnswer(models.Model):
     battle_round = models.ForeignKey(BattleRound, on_delete=models.CASCADE, related_name='answers')
     player = models.ForeignKey(Profile, on_delete=models.CASCADE)
-    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.CASCADE, null=True, blank=True)
+    # SET_NULL: editing a question's options must not delete battle answers (M4).
+    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.SET_NULL, null=True, blank=True)
     response_time_ms = models.IntegerField(default=0)
     is_correct = models.BooleanField(default=False)
 
