@@ -7,6 +7,7 @@ Audit jurnalida amalni kim bajargani (panel/signals.py)
 accounts.jwt_auth.AuditAwareJWTAuthentication orqali global tarzda aniqlanadi, shuning
 uchun bu yerdagi hech bir endpoint uni alohida chaqirmaydi.
 """
+from tests_app.versioning import lock_question, refresh_question_version
 import csv
 import logging
 import os
@@ -1259,11 +1260,13 @@ def testset_review_answer_api(request, pk, question_pk):
     ts = get_object_or_404(TestSet, pk=pk)
     question = get_object_or_404(ts.questions, pk=question_pk)
 
-    if question.question_type == 'grouped_item':
-        return _review_save_grouped(request, question)
-    if question.question_type == 'open_written':
-        return _review_save_written(request, question)
-    return _review_save_choice(request, question)
+    with transaction.atomic():
+        lock_question(question)  # concurrent key edits get one version each (G4)
+        if question.question_type == 'grouped_item':
+            return _review_save_grouped(request, question)
+        if question.question_type == 'open_written':
+            return _review_save_written(request, question)
+        return _review_save_choice(request, question)
 
 
 def _review_save_choice(request, question):
@@ -1281,6 +1284,7 @@ def _review_save_choice(request, question):
         if choice.is_correct != should_be:
             choice.is_correct = should_be
             choice.save(update_fields=['is_correct'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 
@@ -1296,6 +1300,7 @@ def _review_save_grouped(request, question):
 
     question.correct_group_option_id = option_id
     question.save(update_fields=['correct_group_option'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 
@@ -1314,6 +1319,7 @@ def _review_save_written(request, question):
         for sub, text in resolved:
             sub.reference_answer = text
             sub.save(update_fields=['reference_answer'])
+        refresh_question_version(question)  # key change = new version (G4)
         return Response({'ok': True, 'question': _review_question(question)})
 
     if question.sub_questions.exists():
@@ -1321,6 +1327,7 @@ def _review_save_written(request, question):
 
     question.reference_answer = str(request.data.get('reference_answer', '')).strip()
     question.save(update_fields=['reference_answer'])
+    refresh_question_version(question)  # key change = new version (G4)
     return Response({'ok': True, 'question': _review_question(question)})
 
 

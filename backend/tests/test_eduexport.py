@@ -133,7 +133,7 @@ class EduExportTests(TestCase):
                 'attempt_key', 'learner_pseudonym', 'assessment_key', 'subject_key', 'grade_level',
                 'assessment_type', 'assessment_date', 'question_count', 'correct_count',
                 'incorrect_count', 'unanswered_count', 'total_score', 'normalized_score',
-                'completion_duration_s',
+                'completion_duration_s', 'assessment_version',
             },
         )
         self.assertEqual(first['learner_pseudonym'], pseudonym(self.student.pk))
@@ -157,7 +157,7 @@ class EduExportTests(TestCase):
         unknown = [r for r in records if r['attempt_key'] == f"att:{self.attempts[0].id}"]
         self.assertTrue(unknown and all(r['response_time_ms'] is None for r in unknown))
         body = signed_get(self.client, 'question_responses').json()
-        self.assertEqual(body['contract_version'], '1.4.0')
+        self.assertEqual(body['contract_version'], '1.5.0')
 
     def test_no_personal_data_in_any_dataset(self):
         for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):

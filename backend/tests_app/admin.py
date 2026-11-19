@@ -1,3 +1,4 @@
+from tests_app.versioning import refresh_question_version
 import csv
 
 from django.contrib import admin, messages
@@ -54,6 +55,15 @@ class AcceptedAnswerInline(SortableTabularInline):
 
 @admin.register(Question)
 class QuestionAdmin(SortableAdminBase, admin.ModelAdmin):
+    def save_model(self, request, obj, form, change):
+        if change:  # the admin change view runs in a transaction; serialize edits (G4)
+            Question.objects.select_for_update().filter(pk=obj.pk).values_list('pk', flat=True).first()
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        refresh_question_version(form.instance)  # options are saved as inlines (G4)
+
     list_display = ('short_body', 'question_type', 'topic', 'difficulty', 'category', 'points')
     search_fields = ('body', 'topic__title')
     list_filter = ('question_type', 'difficulty', 'category', 'topic')

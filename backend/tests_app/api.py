@@ -3,6 +3,7 @@
 Baholash SERVER TOMONDA qoladi: `is_correct` finish()/feedback() dan oldin hech qachon
 javobga qo'shilmaydi, aks holda to'g'ri javobni tarmoq so'rovidan o'qib olish mumkin
 bo'lardi."""
+from tests_app.versioning import stamp_question_versions
 import logging
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -318,6 +319,7 @@ def _new_attempt(profile, test, is_stress=False):
         AttemptAnswer(attempt=attempt, question_id=qid)
         for qid in q_ids
     ])
+    stamp_question_versions(attempt)  # bulk_create skips pre_save (G4)
     return attempt
 
 
@@ -829,6 +831,7 @@ def start_random_test_api(request):
     test.questions.set(questions_to_use)
     attempt = Attempt.objects.create(profile=profile, test=test)
     AttemptAnswer.objects.bulk_create([AttemptAnswer(attempt=attempt, question=q) for q in questions_to_use])
+    stamp_question_versions(attempt)
     return Response({'attempt_id': attempt.id})
 
 
@@ -865,6 +868,7 @@ def start_mistakes_test_api(request):
     attempt = Attempt.objects.create(profile=profile, test=test)
     # bulk create attempt answers
     AttemptAnswer.objects.bulk_create([AttemptAnswer(attempt=attempt, question=q) for q in questions_to_use])
+    stamp_question_versions(attempt)
     return Response({'attempt_id': attempt.id})
 
 

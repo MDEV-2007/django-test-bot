@@ -149,6 +149,11 @@ class Question(models.Model):
         default=False, db_default=False,
         help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi).",
     )
+    # G4: content version (body/options/key). Bumped by tests_app.versioning only when the
+    # content hash changes; answers keep the version they were graded against.
+    # db_default: code from before versioning (a rollback) can still insert rows.
+    content_version = models.PositiveIntegerField(default=1, db_default=1)
+    content_hash = models.CharField(max_length=64, blank=True, default='', db_default='')
     explanation = models.TextField(
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
@@ -375,6 +380,8 @@ class TestSet(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # G4: bumped when the question set changes or a member question gets a new version.
+    content_version = models.PositiveIntegerField(default=1, db_default=1)
 
     def __str__(self):
         return f"{self.title} ({self.questions.count()} savol)"
@@ -435,6 +442,8 @@ class Attempt(models.Model):
     wrong_answers = models.IntegerField(default=0)
     skipped_answers = models.IntegerField(default=0)
     is_completed = models.BooleanField(default=False, db_index=True)
+    # G4: TestSet.content_version when the attempt started (NULL = before versioning).
+    assessment_version = models.PositiveIntegerField(null=True, blank=True)
     annotations = models.JSONField(
         default=dict, blank=True,
         help_text="O'quvchining matn ustidagi belgilari: sariq bo'yoq (highlight) va qaydlar. "
@@ -577,6 +586,8 @@ class AttemptAnswer(models.Model):
     # `answered_at` bo'sh qoladi va bashorat ularni faqat to'g'ri/xato bo'yicha hisobga oladi.
     answered_at = models.DateTimeField(null=True, blank=True, db_index=True)
     time_spent_sec = models.PositiveIntegerField(null=True, blank=True)
+    # G4: Question.content_version this answer was graded against (NULL = before versioning).
+    question_version = models.PositiveIntegerField(null=True, blank=True)
     ai_grading_note = models.CharField(
         max_length=300, blank=True,
         help_text="Ochiq savol uchun AI bahosining qisqa izohi (nega to'g'ri/xato deb topilgani).",
@@ -942,3 +953,21 @@ class MockRegistration(models.Model):
 
     def __str__(self):
         return f"{self.registration_id} — {self.full_name} ({self.status})"
+
+
+class QuestionRevision(models.Model):
+    """One row per question content version (G4). Content stays inside IlmIldizi."""
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='revisions')
+    version = models.PositiveIntegerField()
+    content_hash = models.CharField(max_length=64)
+    snapshot = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('question', 'version')]
+        ordering = ['question_id', 'version']
+        verbose_name = 'Savol versiyasi'
+        verbose_name_plural = 'Savol versiyalari'
+
+    def __str__(self):
+        return f"Q{self.question_id} v{self.version}"

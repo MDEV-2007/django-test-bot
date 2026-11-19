@@ -56,7 +56,7 @@ jobs:
         env:
           DATABASE_URL: postgres://ilmildizi:ilmildizi@127.0.0.1:5432/ilmildizi
           CONN_MAX_AGE: '0'
-        run: python manage.py test tests.test_concurrency_postgres tests.test_change_feed_postgres --noinput
+        run: python manage.py test tests.test_concurrency_postgres tests.test_change_feed_postgres tests.test_question_version_postgres --noinput
       - name: Known-vulnerable Python dependencies
         run: |
           pip install pip-audit
