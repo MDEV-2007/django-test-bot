@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='question',
             name='is_archived',
-            field=models.BooleanField(default=False, help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi)."),
+            field=models.BooleanField(db_default=False, default=False, help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi)."),
         ),
         migrations.AlterField(
             model_name='attemptanswer',

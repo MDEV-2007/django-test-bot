@@ -145,7 +145,8 @@ class Question(models.Model):
     question_type = models.CharField(max_length=15, choices=QUESTION_TYPE_CHOICES, default='single_choice')
     points = models.PositiveIntegerField(default=1, help_text="Bu savol uchun ball og'irligi.")
     is_archived = models.BooleanField(
-        default=False,
+        # db_default: code from before this column (a rollback) can still insert questions.
+        default=False, db_default=False,
         help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi).",
     )
     # G4: content version (body/options/key). Bumped by tests_app.versioning only when the
