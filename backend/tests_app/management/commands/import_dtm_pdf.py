@@ -160,6 +160,8 @@ class Command(BaseCommand):
         parser.add_argument('--duration', type=int, default=35, help="Har bir qism testi uchun daqiqa (default: 35 — 30 savol uchun yetarli).")
         parser.add_argument('--premium', action='store_true', help="Berilsa, testlar faqat xarid qilganlarga ochiq bo'ladi (standart: bepul).")
         parser.add_argument('--dry-run', action='store_true', help="Hech narsa saqlamaydi, faqat tahlil natijasini ko'rsatadi.")
+        parser.add_argument('--allow-active-mock', action='store_true',
+                            help="Faol mock ishlatayotgan testni ham almashtiradi (avval mockni boshqa testga ulang).")
 
     def handle(self, *args, **options):
         path = Path(options['pdf'])
@@ -199,7 +201,7 @@ class Command(BaseCommand):
             created = []
             for part in parts:
                 title = f"{options['title_prefix']} — {part['idx']}-qism: {part['title']}"
-                self._replace_testset(title)
+                self._replace_testset(title, options.get('allow_active_mock', False))
 
                 test_set = TestSet.objects.create(
                     subject=subject, title=title, description='',
@@ -229,9 +231,9 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"Tayyor: '{title}' — {count} ta savol, katalogda ko'rinadi."))
 
     @staticmethod
-    def _replace_testset(title):
+    def _replace_testset(title, allow_active_mock=False):
         """Archives an old test that has attempts, otherwise replaces it (shared rule)."""
-        retire_testset(title)
+        retire_testset(title, allow_active_mock=allow_active_mock)
 
 
 def _escape(text):

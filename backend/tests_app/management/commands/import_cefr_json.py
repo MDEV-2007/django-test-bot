@@ -74,6 +74,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('json_path', help="Import qilinadigan JSON fayl.")
+        parser.add_argument('--allow-active-mock', action='store_true',
+                            help="Faol mock ishlatayotgan testni ham almashtiradi (avval mockni boshqa testga ulang).")
         parser.add_argument('--audio-dir', default=None,
                             help="Audio va rasm fayllari joylashgan papka (JSON'dagi nomlar shunga nisbatan).")
         parser.add_argument('--subject', default=None, help="Fan nomi (JSON'dagi qiymatni bekor qiladi).")
@@ -107,7 +109,8 @@ class Command(BaseCommand):
         try:
             with transaction.atomic():
                 self.dry_run = dry_run
-                test = self._upsert_test(data, title, subject, options['publish'])
+                test = self._upsert_test(data, title, subject, options['publish'],
+                                         options.get('allow_active_mock', False))
                 counts = self._build_sections(data, test, subject, media_dir)
                 if dry_run:
                     raise _DryRun(counts)
@@ -129,8 +132,10 @@ class Command(BaseCommand):
 
     # -- test to'plami ------------------------------------------------------
 
-    def _upsert_test(self, data, title, subject, publish):
-        from tests_app.importing import archive_testset
+    def _upsert_test(self, data, title, subject, publish, allow_active_mock=False):
+        from tests_app.importing import (
+            ActiveMockError, _active_message, active_mock_links, archive_testset, deletable_questions,
+        )
         from tests_app.models import TestSet
 
         test = TestSet.objects.filter(title=title, is_archived=False).first()
@@ -138,7 +143,7 @@ class Command(BaseCommand):
             # Students already took this test: rebuilding it in place would delete the
             # questions they answered (RESTRICT) and change what their attempts point
             # to. Keep it as an archived copy and import into a fresh test instead.
-            archive_testset(test)
+            archive_testset(test, allow_active_mock=allow_active_mock)
             test = None
         created = test is None
         if created:
@@ -153,6 +158,8 @@ class Command(BaseCommand):
         test.save()
 
         if not created:
+            if active_mock_links(test) and not allow_active_mock:
+                raise ActiveMockError(_active_message(test))
             # Qayta import (urinishlari yo'q test) — eski partlar va ularning savollari
             # tozalanadi; urinishi bor test yuqorida arxivlangan.
             old_question_ids = list(
@@ -160,7 +167,7 @@ class Command(BaseCommand):
             ExamSection.objects.filter(test_set=test).delete()
             QuestionGroup.objects.filter(test_set=test).delete()
             test.questions.remove(*old_question_ids)
-            Question.objects.filter(id__in=old_question_ids, attemptanswer__isnull=True).delete()
+            deletable_questions(Question.objects.filter(id__in=old_question_ids)).delete()
         return test
 
     # -- partlar ------------------------------------------------------------

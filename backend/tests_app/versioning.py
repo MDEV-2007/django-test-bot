@@ -153,3 +153,18 @@ def stamp_question_versions(attempt):
             Question.objects.filter(pk=OuterRef('question_id')).values('content_version')[:1]
         )
     )
+
+
+def graded_revision(answer):
+    """Content snapshot of the version this answer was graded against, when the question
+    changed since; None when the answer predates versioning or nothing changed."""
+    from .models import QuestionRevision
+
+    version = answer.question_version
+    if not version or version == answer.question.content_version:
+        return None
+    revision = (
+        QuestionRevision.objects.filter(question_id=answer.question_id, version=version)
+        .values_list('snapshot', flat=True).first()
+    )
+    return revision or None

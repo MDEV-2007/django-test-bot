@@ -10,6 +10,8 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
+from accounts.utils import client_ip
+
 from . import auth
 from .export import CHANGE_PAGES, CONTRACT_VERSION, PAGES, CursorAheadError, CursorError
 
@@ -43,7 +45,13 @@ def export_view(request, dataset):
     except (CursorError, ValueError, TypeError):
         # A tampered cursor (bad date, non-numeric id) is a client error, never a 500.
         return JsonResponse({'detail': 'invalid cursor'}, status=400)
-    logger.debug('eduexport: page served', extra={'dataset': dataset, 'records': len(records)})
+    # Access trail for every page served (student data, possibly minors): who (key id,
+    # never the secret), from where, what and how much. No record content is logged.
+    logger.info('eduexport: page served', extra={
+        'dataset': dataset, 'mode': mode, 'records': len(records),
+        'key_id': request.headers.get('X-EduExport-Key-Id', '')[:64],
+        'client_ip': client_ip(request),
+    })
     return JsonResponse(
         {
             'contract': dataset,

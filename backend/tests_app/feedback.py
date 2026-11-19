@@ -8,6 +8,7 @@ from core.models import Notification
 from core.ai_client import ask_groq
 from .services.prompts import SYSTEM_PROMPT, build_user_prompt
 from .models import Question, AnswerOption, TestSet, Attempt, AIFeedback
+from tests_app.versioning import graded_revision
 
 logger = logging.getLogger(__name__)
 
@@ -128,9 +129,13 @@ def _answer_display_texts(ans):
         correct_text = question.correct_group_option.text if question.correct_group_option_id else "Noma'lum"
         return student_text, correct_text
 
-    # single_choice / image_based / table_based
-    correct_choice = next((c for c in question.choices.all() if c.is_correct), None)
-    correct_text = correct_choice.text if correct_choice else "Noma'lum"
+    # single_choice / image_based / table_based - the key the answer was graded against
+    graded = graded_revision(ans)
+    if graded and graded.get('options') is not None:
+        correct_text = next((o['text'] for o in graded['options'] if o['is_correct']), "Noma'lum")
+    else:
+        correct_choice = next((c for c in question.choices.all() if c.is_correct), None)
+        correct_text = correct_choice.text if correct_choice else "Noma'lum"
     student_text = ans.chosen_option_text
     return student_text, correct_text
 

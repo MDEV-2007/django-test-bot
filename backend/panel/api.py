@@ -3824,15 +3824,13 @@ def backup_list_api(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsSuperAdmin])
 def backup_download_api(request, filename):
-    """Zaxira faylini serverdan yuklab olish (superadmin). Faqat Authorization header —
-    `?token=` URL parametri endi qabul qilinmaydi (log va brauzer tarixiga tushardi)."""
-    user = request.user
+    """Zaxira faylini serverdan yuklab olish (superadmin + panel MFA). Faqat Authorization
+    header — `?token=` URL parametri endi qabul qilinmaydi (log va brauzer tarixiga tushardi).
 
-    if not (user and user.is_authenticated and (user.is_superuser or getattr(getattr(user, 'profile', None), 'role', None) == 'superadmin')):
-        return HttpResponse("Ruxsat berilmagan (Superadmin talab qilinadi)", status=403)
-
+    IsSuperAdmin (MFA bilan): ilgari AllowAny + qo'lda rol tekshiruvi edi va panel MFA'sini
+    chetlab o'tardi — o'g'irlangan superadmin JWT bilan to'liq dump yuklab olinardi."""
     if not re.match(r'^[a-zA-Z0-9_\-\.]+$', filename):
         return HttpResponse("Yaroqsiz fayl nomi", status=400)
 

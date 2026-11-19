@@ -540,8 +540,10 @@ def question_delete_api(request, pk, qid):
     test.question_order = [q for q in (test.question_order or []) if q != question.id]
     test.save(update_fields=['question_order'])
     if question.test_sets.count() == 0:
-        if AttemptAnswer.objects.filter(question=question).exists():
-            # Students answered it: keep their history, hide the question instead.
+        if (AttemptAnswer.objects.filter(question=question).exists()
+                or question.battleround_set.exists()):
+            # Students answered it (in a test or a battle): keep their history, hide the
+            # question instead.
             question.is_archived = True
             question.save(update_fields=['is_archived'])
         else:

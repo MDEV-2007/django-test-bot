@@ -37,7 +37,9 @@ class Battle(models.Model):
 
 class BattleRound(models.Model):
     battle = models.ForeignKey(Battle, on_delete=models.CASCADE, related_name='rounds')
-    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    # RESTRICT: a question played in a battle is never deleted on its own (it is archived
+    # instead); deleting the battle itself still removes its rounds.
+    question = models.ForeignKey(Question, on_delete=models.RESTRICT)
     round_number = models.IntegerField(default=1)
     bot_choice = models.ForeignKey(AnswerOption, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     bot_is_correct = models.BooleanField(default=False)
