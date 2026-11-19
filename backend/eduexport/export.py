@@ -1,0 +1,220 @@
+"""Faqat o'qiydigan eksport so'rovlari (EduIntelligence eduexport shartnomasi v1.1.0).
+
+Hech qanday jadvalga yozmaydi. Faqat shartnomadagi maydonlar chiqadi: ism, Telegram,
+Google ID, telefon, erkin matnli javoblar, savol matni va javob kalitlari HECH QACHON
+eksport qilinmaydi. O'quvchi = HMAC-SHA256 psevdonim (sir faqat IlmIldizi'da).
+"""
+import base64
+import hashlib
+import hmac
+import json
+from datetime import datetime
+
+from django.conf import settings
+from django.db.models import Q
+from django.utils import timezone
+
+from learning.models import Topic
+from tests_app.models import Attempt, AttemptAnswer, Question, Subject, TestSet
+
+from .models import ExportTombstone
+
+CONTRACT_VERSION = '1.1.0'  # 1.1.0: response_time_ms may be null (gap G1)
+MAX_DURATION_S = 21600
+MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
+
+
+class CursorError(ValueError):
+    pass
+
+
+def pseudonym(profile_id):
+    secret = settings.EDUEXPORT_PSEUDONYM_SECRET.encode()
+    return hmac.new(secret, f"profile:{profile_id}".encode(), hashlib.sha256).hexdigest()
+
+
+def encode_cursor(*parts):
+    return base64.urlsafe_b64encode(json.dumps(parts).encode()).decode()
+
+
+def decode_cursor(cursor, size):
+    try:
+        parts = json.loads(base64.urlsafe_b64decode(cursor.encode()))
+    except (ValueError, TypeError) as exc:
+        raise CursorError('invalid cursor') from exc
+    if not isinstance(parts, list) or len(parts) != size:
+        raise CursorError('invalid cursor')
+    return parts
+
+
+def _local_date(value):
+    return timezone.localtime(value).date().isoformat()
+
+
+def assessment_type(test):
+    if test.is_live_mock or test.category in MOCK_CATEGORIES:
+        return 'mock'
+    return 'practice'
+
+
+def exportable_attempts():
+    """Yakunlangan, chetlatilmagan, haqiqiy o'quvchi urinishlari (o'qituvchi, admin,
+    o'chirilgan akkauntlar va fansiz testlar kirmaydi)."""
+    return Attempt.objects.filter(
+        is_completed=True,
+        completed_at__isnull=False,
+        is_cheating_flagged=False,
+        test__isnull=False,
+        test__subject__isnull=False,
+        profile__role='student',
+        profile__user__is_active=True,
+        profile__user__is_staff=False,
+        profile__user__is_superuser=False,
+    )
+
+
+def _attempt_record(a):
+    q = a.correct_answers + a.wrong_answers + a.skipped_answers
+    if q < 1:
+        return None
+    score = a.score if a.score is not None else 100.0 * a.correct_answers / q
+    duration = int((a.completed_at - a.started_at).total_seconds()) if a.started_at else 0
+    return {
+        'attempt_key': f"att:{a.id}",
+        'learner_pseudonym': pseudonym(a.profile_id),
+        'assessment_key': f"test:{a.test_id}",
+        'subject_key': f"subj:{a.test.subject_id}",
+        'grade_level': 0,  # IlmIldizi sinfni saqlamaydi (shartnoma G3)
+        'assessment_type': assessment_type(a.test),
+        'assessment_date': _local_date(a.completed_at),
+        'question_count': q,
+        'correct_count': a.correct_answers,
+        'incorrect_count': a.wrong_answers,
+        'unanswered_count': a.skipped_answers,
+        'total_score': a.correct_answers,
+        'normalized_score': round(min(max(float(score), 0.0), 100.0), 2),
+        'completion_duration_s': min(max(duration, 0), MAX_DURATION_S),
+    }
+
+
+def attempts_page(cursor, limit):
+    qs = exportable_attempts().select_related('test').order_by('completed_at', 'id')
+    if cursor:
+        ts, pk = decode_cursor(cursor, 2)
+        when = datetime.fromisoformat(ts)
+        qs = qs.filter(Q(completed_at__gt=when) | Q(completed_at=when, id__gt=pk))
+    rows = list(qs[: limit + 1])
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    records = [r for r in (_attempt_record(a) for a in rows) if r]
+    last = rows[-1] if rows else None
+    next_cursor = encode_cursor(last.completed_at.isoformat(), last.id) if last else cursor
+    return records, next_cursor, has_more
+
+
+def _response_record(ans):
+    attempt = ans.attempt
+    question = ans.question
+    subject_id = question.subject_id or attempt.test.subject_id
+    if subject_id is None:
+        return None
+    when = ans.answered_at or attempt.completed_at
+    ai_graded = question.question_type in Question.AI_GRADED_TYPES
+    return {
+        'attempt_key': f"att:{attempt.id}",
+        'question_key': f"q:{question.id}",
+        'subject_key': f"subj:{subject_id}",
+        'topic_key': f"topic:{question.topic_id}" if question.topic_id else None,
+        'learner_pseudonym': pseudonym(attempt.profile_id),
+        'is_correct': None if ai_graded else bool(ans.is_correct),
+        # Vaqt o'lchanmagan bo'lsa null (shartnoma G1, v1.1.0): 0 medianalarni buzadi.
+        'response_time_ms': (
+            None if ans.time_spent_sec is None else min(ans.time_spent_sec * 1000, 21_600_000)
+        ),
+        'response_date': _local_date(when),
+    }
+
+
+def responses_page(cursor, limit):
+    qs = (
+        AttemptAnswer.objects.filter(attempt__in=exportable_attempts())
+        .select_related('attempt__test', 'question')
+        .order_by('attempt__completed_at', 'attempt_id', 'id')
+    )
+    if cursor:
+        ts, attempt_id, pk = decode_cursor(cursor, 3)
+        when = datetime.fromisoformat(ts)
+        qs = qs.filter(
+            Q(attempt__completed_at__gt=when)
+            | Q(attempt__completed_at=when, attempt_id__gt=attempt_id)
+            | Q(attempt__completed_at=when, attempt_id=attempt_id, id__gt=pk)
+        )
+    rows = list(qs[: limit + 1])
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    records = [r for r in (_response_record(a) for a in rows) if r]
+    last = rows[-1] if rows else None
+    next_cursor = (
+        encode_cursor(last.attempt.completed_at.isoformat(), last.attempt_id, last.id)
+        if last
+        else cursor
+    )
+    return records, next_cursor, has_more
+
+
+_LABEL_KINDS = ('subject', 'topic', 'assessment', 'question')
+
+
+def _label_rows(kind, after_id, limit):
+    if kind == 'subject':
+        qs = Subject.objects.filter(id__gt=after_id).order_by('id')
+        return [(s.id, f"subj:{s.id}", s.name) for s in qs[:limit]]
+    if kind == 'topic':
+        qs = Topic.objects.filter(id__gt=after_id).order_by('id')
+        return [(t.id, f"topic:{t.id}", t.title) for t in qs[:limit]]
+    if kind == 'assessment':
+        qs = TestSet.objects.filter(id__gt=after_id, subject__isnull=False).order_by('id')
+        return [(t.id, f"test:{t.id}", t.title) for t in qs[:limit]]
+    qs = (
+        Question.objects.filter(id__gt=after_id, subject__isnull=False)
+        .select_related('subject')
+        .order_by('id')
+    )
+    # Savol matni emas — neytral yorliq (shartnoma §4.3).
+    return [(q.id, f"q:{q.id}", f"{q.subject.name} Q{q.id}") for q in qs[:limit]]
+
+
+def labels_page(cursor, limit):
+    kind_index, after_id = decode_cursor(cursor, 2) if cursor else (0, 0)
+    records = []
+    while kind_index < len(_LABEL_KINDS) and len(records) < limit:
+        kind = _LABEL_KINDS[kind_index]
+        wanted = limit - len(records)
+        rows = _label_rows(kind, after_id, wanted)
+        records.extend({'kind': kind, 'key': key, 'label': label[:200]} for _, key, label in rows)
+        if len(rows) < wanted:  # this kind is exhausted
+            kind_index, after_id = kind_index + 1, 0
+        else:
+            after_id = rows[-1][0]
+    has_more = kind_index < len(_LABEL_KINDS)
+    return records, encode_cursor(kind_index, after_id), has_more
+
+
+def deletions_page(cursor, limit):
+    after = decode_cursor(cursor, 1)[0] if cursor else 0
+    rows = list(ExportTombstone.objects.filter(id__gt=after).order_by('id')[: limit + 1])
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    records = [
+        {'learner_pseudonym': pseudonym(t.profile_id), 'deleted_at': _local_date(t.deleted_at)}
+        for t in rows
+    ]
+    return records, encode_cursor(rows[-1].id if rows else after), has_more
+
+
+PAGES = {
+    'assessment_attempts': attempts_page,
+    'question_responses': responses_page,
+    'labels': labels_page,
+    'deletions': deletions_page,
+}

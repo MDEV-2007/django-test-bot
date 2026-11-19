@@ -210,6 +210,7 @@ INSTALLED_APPS = [
     'growth',
     'b2b_ads',
     'learning_loop.apps.LearningLoopConfig',
+    'eduexport.apps.EduExportConfig',
 ]
 
 MIDDLEWARE = [
@@ -621,3 +622,23 @@ if SENTRY_DSN:
     except Exception as exc:  # pragma: no cover
         import logging as _logging
         _logging.getLogger(__name__).warning('Sentry init skipped: %s', exc)
+
+
+# --- EduIntelligence eduexport (faqat o'qish; docs: edu-intelligence ILMILDIZI_EDUEXPORT_CONTRACT.md)
+# EDUEXPORT_KEYS="key_id:secret,key2:secret2" (har bir sir >= 32 belgi). Bo'sh = o'chiq (404).
+def _eduexport_keys(raw):
+    keys = {}
+    for item in (raw or '').split(','):
+        key_id, _, secret = item.strip().partition(':')
+        if key_id and len(secret) >= 32:
+            keys[key_id] = secret
+    return keys
+
+
+EDUEXPORT_KEYS = _eduexport_keys(os.environ.get('EDUEXPORT_KEYS', ''))
+# O'quvchi psevdonimi uchun alohida sir (SECRET_KEY emas). Yo'qolsa psevdonimlar o'zgaradi.
+EDUEXPORT_PSEUDONYM_SECRET = os.environ.get('EDUEXPORT_PSEUDONYM_SECRET', '')
+EDUEXPORT_ALLOWED_IPS = [
+    i.strip() for i in os.environ.get('EDUEXPORT_ALLOWED_IPS', '').split(',') if i.strip()
+]
+EDUEXPORT_IS_SYNTHETIC = os.environ.get('EDUEXPORT_IS_SYNTHETIC', 'False') == 'True'
