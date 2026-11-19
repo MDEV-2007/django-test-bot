@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from . import auth
-from .export import CHANGE_PAGES, CONTRACT_VERSION, PAGES, CursorError
+from .export import CHANGE_PAGES, CONTRACT_VERSION, PAGES, CursorAheadError, CursorError
 
 logger = logging.getLogger(__name__)
 MAX_LIMIT = 5000
@@ -34,6 +34,12 @@ def export_view(request, dataset):
     page = CHANGE_PAGES[dataset] if mode == 'changes' else PAGES[dataset]
     try:
         records, next_cursor, has_more = page(request.GET.get('cursor'), limit)
+    except CursorAheadError:
+        # The source database was restored or replaced: transaction ids restarted.
+        return JsonResponse(
+            {'detail': 'cursor ahead of source; restart from change_head', 'code': 'cursor_ahead'},
+            status=409,
+        )
     except (CursorError, ValueError, TypeError):
         # A tampered cursor (bad date, non-numeric id) is a client error, never a 500.
         return JsonResponse({'detail': 'invalid cursor'}, status=400)
