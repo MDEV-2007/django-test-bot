@@ -52,11 +52,11 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Run tests
         run: python manage.py test --noinput --parallel 2
-      - name: Run PostgreSQL concurrency tests
+      - name: Run PostgreSQL concurrency and change-feed tests
         env:
           DATABASE_URL: postgres://ilmildizi:ilmildizi@127.0.0.1:5432/ilmildizi
           CONN_MAX_AGE: '0'
-        run: python manage.py test tests.test_concurrency_postgres --noinput
+        run: python manage.py test tests.test_concurrency_postgres tests.test_change_feed_postgres --noinput
       - name: Known-vulnerable Python dependencies
         run: |
           pip install pip-audit

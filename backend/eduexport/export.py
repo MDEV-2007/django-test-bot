@@ -11,6 +11,7 @@ import json
 from datetime import datetime
 
 from django.conf import settings
+from django.db import connection
 from django.db.models import Q
 from django.utils import timezone
 
@@ -22,7 +23,11 @@ from .models import ExportChange, ExportTombstone
 # 1.1.0: response_time_ms may be null (G1).
 # 1.2.0: change feed (mode=changes), optional source_revision, invalidations, change_head (G2).
 # 1.3.0: optional question_version / assessment_version (G4 content versions).
-CONTRACT_VERSION = '1.3.0'
+# 1.4.0: change-feed cursors and source_revision follow finished transactions
+#        (txid, id), so a transaction that commits late is never skipped. Change-feed
+#        cursors from 1.2.0 are rejected (400): consumers restart from change_head.
+# 1.5.0: 1.4.0 feed ordering together with the 1.3.0 content-version fields.
+CONTRACT_VERSION = '1.5.0'
 MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
 
@@ -221,27 +226,73 @@ def deletions_page(cursor, limit):
 #
 # Consumers take `change_head` first, run the snapshot (legacy cursors above) and then
 # follow the change log from that head. Every page re-sends the *current* state of the
-# attempts touched in its window, with source_revision = the newest change seq of that
+# attempts touched in its window, with source_revision = the newest revision of that
 # attempt; attempts that are no longer exportable appear in `invalidations` instead.
+#
+# Ordering (contract v1.4.0). A change row's `id` is taken when the trigger runs, but the
+# row only becomes visible when its transaction commits, so ids do not become visible in
+# order: a transaction holding id 100 may commit after one holding id 101. A reader that
+# advanced past 101 would never see 100. The feed therefore:
+#   - reads rows in (txid, id) order, txid = the writing transaction's id (xid8);
+#   - hands out only rows with txid < horizon, horizon = pg_snapshot_xmin of a snapshot
+#     taken now = the oldest transaction still running. Every transaction below it has
+#     finished: its rows are all visible (committed) or gone (rolled back), and a
+#     transaction that writes later gets a larger id than any running one. The set of
+#     rows below the horizon is final and can be consumed in order without gaps.
+#   - uses txid as source_revision: it only grows in reading order, and a page always
+#     re-reads current state, so the newest read also carries the highest revision.
+# SQLite (tests only) has one writer at a time: there id order is commit order, txid is 0
+# and the id doubles as the revision.
 
 CHANGE_WINDOW_MAX = 1000  # change rows per page; bounds the answers sent per page
+POSITION_MAX = 2 ** 63 - 1
+
+
+def _uses_txid():
+    return connection.vendor == 'postgresql'
+
+
+def _horizon():
+    """Exclusive txid bound below which every transaction has finished (PostgreSQL)."""
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_snapshot_xmin(pg_current_snapshot())::text::bigint')
+        return cursor.fetchone()[0]
+
+
+def _revision(row):
+    return row['txid'] if _uses_txid() else row['id']
+
+
+def _decode_position(cursor):
+    if not cursor:
+        return 0, 0
+    parts = decode_cursor(cursor, 2)
+    try:
+        txid, after = (int(p) for p in parts)
+    except (TypeError, ValueError) as exc:
+        raise CursorError('invalid cursor') from exc
+    if txid < 0 or after < 0:
+        raise CursorError('invalid cursor')
+    return txid, after
 
 
 def _change_window(cursor, limit):
-    after = decode_cursor(cursor, 1)[0] if cursor else 0
-    after = int(after)
+    txid, after = _decode_position(cursor)
     size = min(limit, CHANGE_WINDOW_MAX)
+    rows = ExportChange.objects.filter(Q(txid__gt=txid) | Q(txid=txid, id__gt=after))
+    if _uses_txid():
+        rows = rows.filter(txid__lt=_horizon())
     rows = list(
-        ExportChange.objects.filter(id__gt=after)
-        .order_by('id')
-        .values('id', 'entity', 'op', 'attempt_id', 'question_id')[: size + 1]
+        rows.order_by('txid', 'id')
+        .values('id', 'txid', 'entity', 'op', 'attempt_id', 'question_id')[: size + 1]
     )
     has_more = len(rows) > size
     rows = rows[:size]
     latest = {}
     for row in rows:
-        latest[row['attempt_id']] = row['id']
-    next_cursor = encode_cursor(rows[-1]['id'] if rows else after)
+        row['revision'] = _revision(row)
+        latest[row['attempt_id']] = row['revision']
+    next_cursor = encode_cursor(rows[-1]['txid'], rows[-1]['id']) if rows else encode_cursor(txid, after)
     return rows, latest, next_cursor, has_more
 
 
@@ -303,16 +354,24 @@ def invalidations_page(cursor, limit):
                 'attempt_key': f"att:{row['attempt_id']}",
                 'question_key': f"q:{row['question_id']}",
                 'reason': 'answer_deleted',
-                'source_revision': row['id'],
+                'source_revision': row['revision'],
             })
     return records, next_cursor, has_more
 
 
 def change_head_page(cursor, limit):
-    """The newest change seq. Snapshot records taken after this call are at least as new,
-    so a consumer stores them with source_revision = head and follows changes from here."""
+    """Where a consumer starts following changes before it runs the snapshot.
+
+    PostgreSQL: head = horizon - 1. Every transaction below the horizon has finished, so a
+    snapshot read after this call already contains its effects; the change feed resumes at
+    the horizon. Snapshot records get source_revision = head, every later change a larger
+    one. SQLite: head = the newest change id.
+    """
+    if _uses_txid():
+        head = _horizon() - 1
+        return [{'source_revision': head}], encode_cursor(head, POSITION_MAX), False
     last = ExportChange.objects.order_by('-id').values_list('id', flat=True).first() or 0
-    return [{'source_revision': last}], encode_cursor(last), False
+    return [{'source_revision': last}], encode_cursor(0, last), False
 
 
 PAGES = {
