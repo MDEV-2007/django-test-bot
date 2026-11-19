@@ -7,7 +7,7 @@ sifatida keladi — ularning soni oldindan noma'lum. Ularni `_apply_type_data_js
 
 Bu faylda o'qituvchi-orqali-sinf endpointlari ham bor — pastdagi "SINF" bo'limi.
 """
-from tests_app.versioning import refresh_question_version
+from tests_app.versioning import lock_question, refresh_question_version
 import json
 
 from django.db import transaction
@@ -511,18 +511,23 @@ def question_detail_api(request, pk, qid):
     if request.method == 'GET':
         return Response(_question_payload(question))
 
-    form = QuestionBaseForm(request.data, request.FILES, instance=question)
-    if not form.is_valid():
-        return Response({'errors': _form_errors(form)}, status=400)
-    question = form.save(commit=False)
-    rejected = _reject_foreign_section(question, test)
-    if rejected:
-        return rejected
-    if 'image' in request.FILES and question.image:
-        question.image_url = question.image.url
-    question.save()
-    _apply_type_data_json(question, test, _type_data(request))
-    refresh_question_version(question)
+    with transaction.atomic():
+        # Concurrent edits of one question run one after the other, so each gets its own
+        # content version and revision (G4).
+        lock_question(question)
+        form = QuestionBaseForm(request.data, request.FILES, instance=question)
+        if not form.is_valid():
+            return Response({'errors': _form_errors(form)}, status=400)
+        question = form.save(commit=False)
+        rejected = _reject_foreign_section(question, test)
+        if rejected:
+            transaction.set_rollback(True)
+            return rejected
+        if 'image' in request.FILES and question.image:
+            question.image_url = question.image.url
+        question.save()
+        _apply_type_data_json(question, test, _type_data(request))
+        refresh_question_version(question)
     return Response({'ok': True})
 
 

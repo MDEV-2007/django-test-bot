@@ -7,7 +7,7 @@ Audit jurnalida amalni kim bajargani (panel/signals.py)
 accounts.jwt_auth.AuditAwareJWTAuthentication orqali global tarzda aniqlanadi, shuning
 uchun bu yerdagi hech bir endpoint uni alohida chaqirmaydi.
 """
-from tests_app.versioning import refresh_question_version
+from tests_app.versioning import lock_question, refresh_question_version
 import csv
 import logging
 import os
@@ -1260,11 +1260,13 @@ def testset_review_answer_api(request, pk, question_pk):
     ts = get_object_or_404(TestSet, pk=pk)
     question = get_object_or_404(ts.questions, pk=question_pk)
 
-    if question.question_type == 'grouped_item':
-        return _review_save_grouped(request, question)
-    if question.question_type == 'open_written':
-        return _review_save_written(request, question)
-    return _review_save_choice(request, question)
+    with transaction.atomic():
+        lock_question(question)  # concurrent key edits get one version each (G4)
+        if question.question_type == 'grouped_item':
+            return _review_save_grouped(request, question)
+        if question.question_type == 'open_written':
+            return _review_save_written(request, question)
+        return _review_save_choice(request, question)
 
 
 def _review_save_choice(request, question):

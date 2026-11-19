@@ -9,6 +9,12 @@ earlier wording or key.
 
 Call `refresh_question_version(question)` at the end of every flow that edits a question
 and its children (teacher editor, panel answer-key review, Django admin).
+
+Concurrency: an edit flow takes `lock_question(question)` inside its transaction *before*
+it changes anything. Two people editing the same question then run one after the other,
+each edit is hashed on its own and gets its own version and QuestionRevision row
+(1 -> 2 -> 3). Without the lock both could read version 1, both write version 2, and one
+content state would never get a revision.
 """
 import hashlib
 import json
@@ -62,6 +68,17 @@ def snapshot(question):
     }
 
 
+def lock_question(question):
+    """Row-lock `question` until the surrounding transaction ends and reload it.
+
+    Must be called inside transaction.atomic(); a no-op lock on SQLite (one writer)."""
+    from .models import Question
+
+    Question.objects.select_for_update().filter(pk=question.pk).values_list('pk', flat=True).first()
+    question.refresh_from_db()
+    return question
+
+
 @transaction.atomic
 def refresh_question_version(question):
     """Re-hash a question after an edit; bump its version (and its tests') on change.
@@ -72,8 +89,9 @@ def refresh_question_version(question):
     """
     from .models import AttemptAnswer, QuestionRevision, TestSet
 
-    # Hash what is stored, not a possibly stale in-memory instance.
-    question.refresh_from_db()
+    # Hash what is stored, not a possibly stale in-memory instance, and hold the row so
+    # two refreshes of the same question can't both take the same next version.
+    lock_question(question)
     current = fingerprint(question)
     if current == question.content_hash:
         return False
@@ -83,11 +101,18 @@ def refresh_question_version(question):
         question.content_version += 1
     question.content_hash = current
     question.save(update_fields=['content_version', 'content_hash'])
-    QuestionRevision.objects.update_or_create(
-        question=question,
-        version=question.content_version,
-        defaults={'content_hash': current, 'snapshot': snapshot(question)},
-    )
+    if bump:
+        # A new version number is only ever taken under the row lock: create, never overwrite.
+        QuestionRevision.objects.create(
+            question=question, version=question.content_version,
+            content_hash=current, snapshot=snapshot(question),
+        )
+    else:  # first hash of an unanswered question: record its current version
+        QuestionRevision.objects.update_or_create(
+            question=question,
+            version=question.content_version,
+            defaults={'content_hash': current, 'snapshot': snapshot(question)},
+        )
     if bump:
         TestSet.objects.filter(questions=question).update(content_version=F('content_version') + 1)
     return bump
