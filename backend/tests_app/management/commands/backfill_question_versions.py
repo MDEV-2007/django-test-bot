@@ -1,6 +1,6 @@
 """Hash every not-yet-hashed question and record it as its current version (G4).
 
-Run once after deploying migration 0041 (and safely any time later; it only touches
+Run once after deploying migration 0042 (and safely any time later; it only touches
 questions without a hash). Without it nothing breaks: an unhashed question that already
 has answers gets a new version on its first edit, because its earlier content is unknown.
 """

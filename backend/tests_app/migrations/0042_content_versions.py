@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('tests_app', '0040_answer_history_protection'),
+        ('tests_app', '0041_answer_selection_snapshot'),
     ]
 
     operations = [
