@@ -1466,7 +1466,7 @@ def attempt_detail_api(request, pk):
         'completed_at': a.completed_at.isoformat() if a.completed_at else None,
         'answers': [{
             'question_body': ans.question.body, 'is_correct': ans.is_correct,
-            'selected_choice': ans.selected_choice.text if ans.selected_choice else None,
+            'selected_choice': ans.chosen_option_text or None,
         } for ans in answers],
     })
 
