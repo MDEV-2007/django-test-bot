@@ -93,7 +93,7 @@ EMERGENCY_ARENA_QUESTIONS = [
 def generate_seed_ghost_replay(subject: Subject = None, target_elo: int = 1050) -> ArenaGhostReplay:
     """Bazada yetarlicha o'yinchi replayi bo'lmaganda real savollardan yangi Ghost Replay yaratadi."""
     q_qs = Question.objects.filter(
-        question_type__in=Question.SINGLE_ANSWER_TYPES
+        question_type__in=Question.SINGLE_ANSWER_TYPES, is_archived=False,
     ).annotate(
         choice_cnt=Count('choices')
     ).filter(

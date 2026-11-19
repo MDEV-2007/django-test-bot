@@ -217,7 +217,7 @@ def ensure_lesson_for_topic(topic: Topic) -> Lesson:
     # Agar cheat sheet hali generatsiya qilinmagan bo'lsa, mavzudagi savollar va variantlardan
     # darhol tezkor va ishonchli konspekt tuzamiz (Groq rate limitga tushmaslik uchun)
     if not core_pills:
-        questions = list(Question.objects.filter(topic=topic).prefetch_related('choices')[:8])
+        questions = list(Question.objects.filter(topic=topic, is_archived=False).prefetch_related('choices')[:8])
         for q in questions:
             correct_choice = next((c for c in q.choices.all() if c.is_correct), None)
             answer_text = correct_choice.text if correct_choice else getattr(q, 'reference_answer', '')

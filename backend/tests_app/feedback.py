@@ -124,14 +124,14 @@ def _answer_display_texts(ans):
         return student_text, correct_text
 
     if question.question_type == 'grouped_item':
-        student_text = ans.grouped_option.text if ans.grouped_option_id else ""
+        student_text = ans.chosen_option_text
         correct_text = question.correct_group_option.text if question.correct_group_option_id else "Noma'lum"
         return student_text, correct_text
 
     # single_choice / image_based / table_based
     correct_choice = next((c for c in question.choices.all() if c.is_correct), None)
     correct_text = correct_choice.text if correct_choice else "Noma'lum"
-    student_text = ans.selected_choice.text if ans.selected_choice_id else ""
+    student_text = ans.chosen_option_text
     return student_text, correct_text
 
 

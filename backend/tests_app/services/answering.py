@@ -44,12 +44,16 @@ def apply_answer(answer, data):
         answer.grouped_option = (
             get_object_or_404(GroupOption, id=option_id, group=question.group) if option_id else None
         )
+        if answer.grouped_option is None:
+            answer.selection_snapshot = None  # the student cleared the choice (M4)
         answer.grade()
     else:
         choice_id = data.get('choice_id')
         answer.selected_choice = (
             get_object_or_404(AnswerOption, id=choice_id, question_id=question.id) if choice_id else None
         )
+        if answer.selected_choice is None:
+            answer.selection_snapshot = None  # the student cleared the choice (M4)
         answer.grade()
 
     # Javob vaqti: klient shu savolda qancha turganini yuboradi. Ishonchsiz manba

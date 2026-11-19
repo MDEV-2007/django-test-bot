@@ -23,15 +23,14 @@ def describe_answer(answer):
 
     if qtype in Question.SINGLE_ANSWER_TYPES:
         return {
-            'your_answer': answer.selected_choice.text if answer.selected_choice else '',
+            'your_answer': answer.chosen_option_text,  # snapshot survives option edits (M4)
             'correct_answer': _joined(c.text for c in question.choices.all() if c.is_correct),
         }
 
     if qtype == 'grouped_item':
-        chosen = answer.grouped_option
         correct = question.correct_group_option
         return {
-            'your_answer': f"{chosen.label}) {chosen.text}" if chosen else '',
+            'your_answer': answer.chosen_option_text,
             'correct_answer': f"{correct.label}) {correct.text}" if correct else '',
         }
 

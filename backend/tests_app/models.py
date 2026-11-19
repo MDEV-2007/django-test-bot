@@ -144,6 +144,11 @@ class Question(models.Model):
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='history')
     question_type = models.CharField(max_length=15, choices=QUESTION_TYPE_CHOICES, default='single_choice')
     points = models.PositiveIntegerField(default=1, help_text="Bu savol uchun ball og'irligi.")
+    is_archived = models.BooleanField(
+        # db_default: code from before this column (a rollback) can still insert questions.
+        default=False, db_default=False,
+        help_text="Javoblari bor savol o'chirilmaydi, arxivlanadi (o'quvchilar tarixi saqlanadi).",
+    )
     explanation = models.TextField(
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
@@ -540,8 +545,18 @@ class Attempt(models.Model):
 
 class AttemptAnswer(models.Model):
     attempt = models.ForeignKey(Attempt, on_delete=models.CASCADE, related_name='answers')
-    question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.CASCADE, null=True, blank=True)
+    # RESTRICT: a question with answers cannot be deleted on its own (it is archived
+    # instead); deleting the whole attempt/test still cascades. CASCADE here used to wipe
+    # students' answer history when a teacher deleted a question.
+    question = models.ForeignKey(Question, on_delete=models.RESTRICT)
+    # SET_NULL: editing a question's options must never delete the answers that chose
+    # them; the stored is_correct keeps the grade.
+    selected_choice = models.ForeignKey(AnswerOption, on_delete=models.SET_NULL, null=True, blank=True)
+    # Immutable copy of the option the student chose (AnswerOption or GroupOption), taken
+    # when the answer is saved and, at the latest, just before that option is edited or
+    # deleted (tests_app.selection). Keeps the historical choice when the option's text,
+    # correctness or position later changes or the option is removed. Never rewritten.
+    selection_snapshot = models.JSONField(null=True, blank=True, editable=False)
     text_answer = models.TextField(blank=True, help_text="Bo'linmagan ochiq savol uchun o'quvchi kiritgan matnli javob.")
     open_answers = models.JSONField(
         default=dict, blank=True,
@@ -603,6 +618,19 @@ class AttemptAnswer(models.Model):
         if qtype == 'grouped_item':
             return self.grouped_option_id is None
         return self.selected_choice_id is None
+
+    @property
+    def chosen_option_text(self):
+        """Text of the chosen option as the student saw it (snapshot first, live row else)."""
+        snap = self.selection_snapshot or {}
+        if snap.get('text') is not None:
+            label = snap.get('label')
+            return f"{label}) {snap['text']}" if label else snap['text']
+        if self.grouped_option_id and self.grouped_option:
+            return f"{self.grouped_option.label}) {self.grouped_option.text}"
+        if self.selected_choice_id and self.selected_choice:
+            return self.selected_choice.text
+        return ''
 
     def grade(self):
         """Sets is_correct for every type except 'open_written' (which is graded separately,
