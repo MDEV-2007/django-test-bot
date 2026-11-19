@@ -40,6 +40,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.html import escape
 
+from tests_app.importing import retire_testset
 from tests_app.models import AnswerOption, Question, SubQuestion, Subject, TestSet
 
 # Sahifa kolontitullari — savol matniga tushmasligi kerak.
@@ -425,7 +426,9 @@ class Command(BaseCommand):
                 name=options['subject'],
                 defaults={'slug': options['subject'].lower().replace(' ', '-')},
             )
-            TestSet.objects.filter(title=title).delete()
+            # A test students already took is archived, never deleted (deleting it
+            # would cascade to their attempts and answers).
+            retire_testset(title)
             test = TestSet.objects.create(
                 subject=subject, title=title, description='',
                 category=options['category'], duration_minutes=options['duration'],

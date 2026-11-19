@@ -130,12 +130,19 @@ class Command(BaseCommand):
     # -- test to'plami ------------------------------------------------------
 
     def _upsert_test(self, data, title, subject, publish):
+        from tests_app.importing import archive_testset
         from tests_app.models import TestSet
 
-        test, created = TestSet.objects.get_or_create(
-            title=title,
-            defaults={'subject': subject, 'category': 'cefr'},
-        )
+        test = TestSet.objects.filter(title=title, is_archived=False).first()
+        if test is not None and test.has_attempts:
+            # Students already took this test: rebuilding it in place would delete the
+            # questions they answered (RESTRICT) and change what their attempts point
+            # to. Keep it as an archived copy and import into a fresh test instead.
+            archive_testset(test)
+            test = None
+        created = test is None
+        if created:
+            test = TestSet.objects.create(title=title, subject=subject, category='cefr')
         test.subject = subject
         test.category = 'cefr'
         test.description = data.get('description', test.description)
@@ -146,9 +153,8 @@ class Command(BaseCommand):
         test.save()
 
         if not created:
-            # Qayta import — eski partlar va ularning savollari tozalanadi. Urinishlar
-            # (Attempt) tegilmaydi: ular o'z savollariga bog'langan holda qoladi, faqat
-            # bu to'plamdan chiqariladi.
+            # Qayta import (urinishlari yo'q test) — eski partlar va ularning savollari
+            # tozalanadi; urinishi bor test yuqorida arxivlangan.
             old_question_ids = list(
                 Question.objects.filter(section__test_set=test).values_list('id', flat=True))
             ExamSection.objects.filter(test_set=test).delete()

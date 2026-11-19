@@ -62,6 +62,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from learning.models import Topic
+from tests_app.importing import retire_testset
 from tests_app.models import AnswerOption, Question, Subject, TestSet
 
 LETTERS = 'ABCDEFGH'
@@ -260,22 +261,8 @@ class Command(BaseCommand):
 
     @staticmethod
     def _replace_testset(title):
-        """Xuddi shu nomdagi eski test bo'lsa, faqat aynan shu testgagina tegishli
-        savollari bilan birga o'chiradi — boshqa test bilan baham ko'rilgan savol
-        qolaveradi (import_qa_test bilan bir xil naqsh)."""
-        old = TestSet.objects.filter(title=title, is_archived=False).prefetch_related('questions__test_sets').first()
-        if not old:
-            return
-        if old.has_attempts:
-            # Students took this test: keep it (and their answers) as an archived copy
-            # instead of deleting their history; the new import gets a fresh TestSet.
-            old.is_archived = True
-            old.is_published = False
-            old.save(update_fields=['is_archived', 'is_published'])
-            return
-        orphan_ids = [q.id for q in old.questions.all() if q.test_sets.count() == 1]
-        Question.objects.filter(id__in=orphan_ids, attemptanswer__isnull=True).delete()
-        old.delete()
+        """Archives an old test that has attempts, otherwise replaces it (shared rule)."""
+        retire_testset(title)
 
 
 def _escape(text):

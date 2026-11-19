@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from tests_app.importing import retire_testset
 from tests_app.models import (
     Subject, TestSet, Question, AnswerOption, MatchingPair,
     QuestionGroup, GroupOption, SubQuestion,
@@ -19,7 +20,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        TestSet.objects.filter(title=DEMO_TITLE).delete()
+        retire_testset(DEMO_TITLE)  # archived, not deleted, if students took it
 
         subject, _ = Subject.objects.get_or_create(name="Tarix", defaults={"slug": "tarix"})
         test_set = TestSet.objects.create(

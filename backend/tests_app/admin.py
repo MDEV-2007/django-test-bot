@@ -1,10 +1,11 @@
 from tests_app.versioning import refresh_question_version
 import csv
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db import models
 from django.http import HttpResponse
 from adminsortable2.admin import SortableTabularInline, SortableAdminBase
+from .importing import archive_testset
 from .models import (
     Subject, Question, AnswerOption, MatchingPair, SubQuestion,
     QuestionGroup, GroupOption, TestSet, Attempt, AttemptAnswer, AIFeedback,
@@ -243,6 +244,31 @@ class TestSetAdmin(admin.ModelAdmin):
             'fields': ('questions', 'question_order')
         }),
     )
+
+    # Deleting a TestSet cascades to its attempts and answers. A test students already
+    # took is archived instead (like the teacher API and the importers do).
+    def delete_model(self, request, obj):
+        if obj.has_attempts:
+            archive_testset(obj)
+            self.message_user(
+                request,
+                f"'{obj.title}' testida urinishlar bor — o'chirilmadi, arxivlandi.",
+                level=messages.WARNING,
+            )
+            return
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        taken = list(queryset.filter(attempts__isnull=False).distinct())
+        for test in taken:
+            archive_testset(test)
+        if taken:
+            self.message_user(
+                request,
+                f"{len(taken)} ta testda urinishlar bor — o'chirilmadi, arxivlandi.",
+                level=messages.WARNING,
+            )
+        super().delete_queryset(request, queryset.exclude(pk__in=[t.pk for t in taken]))
 
 
 @admin.register(AttemptAnswer)
