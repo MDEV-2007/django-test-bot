@@ -7,4 +7,11 @@ class EduExportConfig(AppConfig):
     verbose_name = "EduIntelligence eksporti (faqat o'qish)"
 
     def ready(self):
+        from django.db.models.signals import post_migrate
+
         from . import signals  # noqa: F401
+        from .triggers import ensure_sqlite_triggers
+
+        post_migrate.connect(
+            ensure_sqlite_triggers, sender=self, dispatch_uid='eduexport_sqlite_triggers'
+        )

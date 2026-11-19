@@ -2,7 +2,7 @@
 
 Faqat o'qiladigan, HMAC bilan imzolangan API: EduIntelligence o'z jadvali bo'yicha
 ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
-`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.1.0, draft).
+`docs/ILMILDIZI_EDUEXPORT_CONTRACT.md` (v1.2.0, draft).
 
 ## Holat
 
@@ -21,6 +21,12 @@ ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
 | `question_responses` | eksport qilingan urinishning javobi | `(attempt.completed_at, attempt_id, id)` |
 | `labels` | fan / mavzu / test nomi, savol uchun neytral yorliq | `(tur, id)` |
 | `deletions` | o'chirilgan o'quvchi psevdonimi | `id` |
+| `invalidations` | eksportdan chiqqan urinish / o'chirilgan javob | `(txid, seq)` |
+| `change_head` | o'zgarishlar oqimi boshlanadigan nuqta (yozuvsiz) | — |
+
+`assessment_attempts` va `question_responses` uchun `mode=changes` — o'zgarishlar oqimi
+(v1.2.0, G2; v1.4.0): kursor `(txid, seq)`, har bir sahifa o'zgargan urinishlarning **joriy**
+holatini `source_revision` bilan qayta yuboradi.
 
 Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
 `X-EduExport-Signature = hex(HMAC-SHA256(secret, "GET\n<path>\n<sorted query>\n<ts>"))`.
@@ -34,6 +40,60 @@ Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
   staff va o'chirilgan (nofaol) akkauntlar; fansiz testlar.
 - `grade_level = 0` (sinf saqlanmaydi); `response_time_ms = null` vaqt o'lchanmagan
   bo'lsa (shartnoma G1, v1.1.0).
+
+## O'zgarishlarni kuzatish (G2, v1.2.0)
+
+`tests_app_attempt` va `tests_app_attemptanswer` dagi har bir INSERT/UPDATE/DELETE
+(yakunlangan urinishlar uchun) **ma'lumotlar bazasi trigger'lari** orqali
+`eduexport_exportchange` ga yoziladi — `QuerySet.update()` va `save(update_fields=…)`
+ham ushlanadi (AI qayta baholash, o'qituvchi tuzatishi, anti-cheat belgisi, muddat
+bo'yicha yopilgan urinish). PostgreSQL: migratsiya `eduexport/0002`; SQLite (testlar):
+har `migrate` dan keyin. Tozalash: `manage.py eduexport_prune_changes --keep-days 90`.
+
+Iste'molchi tartibi: `change_head` → snapshot (eski kursorlar) → `mode=changes` va
+`invalidations` shu head'dan.
+
+### Tranzaksiya tartibi (v1.4.0)
+
+O'zgarish `seq` (id) trigger ishlaganda beriladi, qator esa tranzaksiya commit bo'lganda
+ko'rinadi — shuning uchun id'lar tartibsiz ko'rinadi: `seq=100` ni olgan tranzaksiya
+`seq=101` dan keyin commit bo'lishi mumkin. Faqat `seq` bo'yicha yurgan iste'molchi 100 ni
+hech qachon ko'rmasdi (v1.2.0 dagi xato).
+
+v1.4.0 da har bir qator yozgan tranzaksiyaning id'sini (`txid`, `pg_current_xact_id()`)
+saqlaydi. Oqim qatorlarni `(txid, seq)` tartibida va faqat
+`txid < pg_snapshot_xmin(pg_current_snapshot())` bo'lganlarini beradi — ya'ni tugagan
+tranzaksiyalarnikini. Ulardan pastda yangi qator paydo bo'lmaydi, shuning uchun kursor
+bo'shliqsiz oldinga yuradi. Ochiq qolgan tranzaksiya undan keyingi o'zgarishlarni ham
+vaqtincha ushlab turadi (yo'qotmaydi). `source_revision` = `txid` (o'qish tartibida
+o'sadi); `change_head` = gorizont − 1. SQLite (testlar) da `txid = 0`, tartib = `seq`.
+
+v1.2.0 dagi bir qismli `mode=changes`/`invalidations` kursorlari 400 qaytaradi:
+iste'molchi `change_head` dan qayta boshlaydi. Oqim faqat asosiy (primary) bazadan
+o'qilishi kerak.
+
+### PostgreSQL semantikasi va chegaraviy holatlar
+
+| Holat | Xulq | Asos |
+|---|---|---|
+| Kech commit (kichik id keyin commit) | o'tkazib yuborilmaydi; keyingi o'qishda keladi | horizon ostidagi tranzaksiyalar tugagan, yangi tranzaksiya kattaroq xid oladi |
+| Rollback | qator yo'qoladi, oqim to'xtamaydi | trigger yozuvi tranzaksiya bilan birga bekor bo'ladi |
+| Savepoint / ichki `atomic` | yuqori darajadagi xid yoziladi | `pg_current_xact_id()` top-level xid'ni qaytaradi |
+| Uzoq **yozuvchi** tranzaksiya | undan keyingi barcha o'zgarishlar u tugaguncha **ushlanadi** (yo'qolmaydi) | xmin = eng eski ishlayotgan xid |
+| Uzoq **faqat o'qiydigan** tranzaksiya (pg_dump, hisobot) | oqimni ushlamaydi | xid faqat birinchi yozuvda beriladi; xid'siz tranzaksiya snapshot xip/xmin ga kirmaydi |
+| Klasterdagi boshqa bazadagi yozuvchi tranzaksiya | oqimni ushlaydi | snapshot xmin butun klaster bo'yicha |
+| 2PC (`PREPARE TRANSACTION`) | COMMIT/ROLLBACK PREPARED gacha ushlaydi | prepared tranzaksiya ishlayotgan hisoblanadi |
+| XID wraparound | muammo emas | `xid8` 64-bit (epoch bilan), qaytmaydi; `bigint` ga 2^63 gacha sig'adi |
+| Hot standby / replica | ishlatilmaydi | o'qish primary'dan; standby'da `pg_current_xact_id()` chaqirib bo'lmaydi |
+| `pg_upgrade` | xavfsiz | xid va epoch saqlanadi |
+| `pg_dump` → yangi klasterga restore | xid hisoblagichi qaytadan boshlanadi | kursor horizon'dan oldinda bo'lsa 409 `cursor_ahead`; iste'molchi `change_head` dan qayta boshlaydi |
+
+Operatsion tavsiyalar: `idle_in_transaction_session_timeout` (masalan 5 min) va uzoq
+yozuvchi tranzaksiyalarni kuzatish — ular oqimni kechiktiradi. Lag'ni kuzatish:
+`SELECT txid_current_snapshot()` dagi xmin bilan iste'molchi kursoridagi txid farqi.
+Restore'dan keyin kursor hali horizon'dan pastda bo'lishi mumkin (agar yangi klaster
+allaqachon o'sha xid'gacha yetgan bo'lsa) — shuning uchun har qanday dump/restore yoki
+bazani almashtirishdan keyin iste'molchi holatini qo'lda reset qilish majburiy.
 
 ## O'chirish
 

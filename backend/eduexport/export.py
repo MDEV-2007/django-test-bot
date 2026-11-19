@@ -11,17 +11,30 @@ import json
 from datetime import datetime
 
 from django.conf import settings
+from django.db import connection
 from django.db.models import Q
 from django.utils import timezone
 
 from learning.models import Topic
 from tests_app.models import Attempt, AttemptAnswer, Question, Subject, TestSet
 
-from .models import ExportTombstone
+from .models import ExportChange, ExportTombstone
 
-CONTRACT_VERSION = '1.1.0'  # 1.1.0: response_time_ms may be null (gap G1)
+# 1.1.0: response_time_ms may be null (G1).
+# 1.2.0: change feed (mode=changes), optional source_revision, invalidations, change_head (G2).
+# 1.4.0: change-feed cursors and source_revision follow finished transactions
+#        (txid, id), so a transaction that commits late is never skipped. Change-feed
+#        cursors from 1.2.0 are rejected (400): consumers restart from change_head.
+CONTRACT_VERSION = '1.4.0'
 MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
+
+
+class CursorAheadError(ValueError):
+    """The cursor's transaction id is at or above the current horizon. That never happens
+    while the database keeps its transaction-id counter (the horizon only moves forward);
+    it means the database was restored from a dump or replaced. The consumer must restart
+    from change_head (and re-snapshot)."""
 
 
 class CursorError(ValueError):
@@ -212,9 +225,175 @@ def deletions_page(cursor, limit):
     return records, encode_cursor(rows[-1].id if rows else after), has_more
 
 
+# --------------------------------------------------------------------------- change feed (G2)
+#
+# Consumers take `change_head` first, run the snapshot (legacy cursors above) and then
+# follow the change log from that head. Every page re-sends the *current* state of the
+# attempts touched in its window, with source_revision = the newest revision of that
+# attempt; attempts that are no longer exportable appear in `invalidations` instead.
+#
+# Ordering (contract v1.4.0). A change row's `id` is taken when the trigger runs, but the
+# row only becomes visible when its transaction commits, so ids do not become visible in
+# order: a transaction holding id 100 may commit after one holding id 101. A reader that
+# advanced past 101 would never see 100. The feed therefore:
+#   - reads rows in (txid, id) order, txid = the writing transaction's id (xid8);
+#   - hands out only rows with txid < horizon, horizon = pg_snapshot_xmin of a snapshot
+#     taken now = the oldest transaction still running. Every transaction below it has
+#     finished: its rows are all visible (committed) or gone (rolled back), and a
+#     transaction that writes later gets a larger id than any running one. The set of
+#     rows below the horizon is final and can be consumed in order without gaps.
+#   - uses txid as source_revision: it only grows in reading order, and a page always
+#     re-reads current state, so the newest read also carries the highest revision.
+# SQLite (tests only) has one writer at a time: there id order is commit order, txid is 0
+# and the id doubles as the revision.
+
+CHANGE_WINDOW_MAX = 1000  # change rows per page; bounds the answers sent per page
+POSITION_MAX = 2 ** 63 - 1
+
+
+def _uses_txid():
+    return connection.vendor == 'postgresql'
+
+
+def _horizon():
+    """Exclusive txid bound below which every transaction has finished (PostgreSQL)."""
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT pg_snapshot_xmin(pg_current_snapshot())::text::bigint')
+        return cursor.fetchone()[0]
+
+
+def _revision(row):
+    return row['txid'] if _uses_txid() else row['id']
+
+
+def _decode_position(cursor):
+    if not cursor:
+        return 0, 0
+    parts = decode_cursor(cursor, 2)
+    try:
+        txid, after = (int(p) for p in parts)
+    except (TypeError, ValueError) as exc:
+        raise CursorError('invalid cursor') from exc
+    if txid < 0 or after < 0:
+        raise CursorError('invalid cursor')
+    return txid, after
+
+
+def _change_window(cursor, limit):
+    txid, after = _decode_position(cursor)
+    size = min(limit, CHANGE_WINDOW_MAX)
+    rows = ExportChange.objects.filter(Q(txid__gt=txid) | Q(txid=txid, id__gt=after))
+    if _uses_txid():
+        horizon = _horizon()
+        if txid >= horizon:
+            # Cursors only ever hold txids below an earlier horizon, and the horizon never
+            # moves back on the same database. A cursor at or above it means the txid
+            # counter restarted (pg_dump/restore into a new cluster): rows written now
+            # would get smaller txids than the cursor and be skipped. Refuse instead.
+            raise CursorAheadError('cursor is ahead of the source database')
+        rows = rows.filter(txid__lt=horizon)
+    rows = list(
+        rows.order_by('txid', 'id')
+        .values('id', 'txid', 'entity', 'op', 'attempt_id', 'question_id')[: size + 1]
+    )
+    has_more = len(rows) > size
+    rows = rows[:size]
+    latest = {}
+    for row in rows:
+        row['revision'] = _revision(row)
+        latest[row['attempt_id']] = row['revision']
+    next_cursor = encode_cursor(rows[-1]['txid'], rows[-1]['id']) if rows else encode_cursor(txid, after)
+    return rows, latest, next_cursor, has_more
+
+
+def attempt_changes_page(cursor, limit):
+    _, latest, next_cursor, has_more = _change_window(cursor, limit)
+    attempts = exportable_attempts().filter(id__in=latest).select_related('test').order_by('id')
+    records = []
+    for attempt in attempts:
+        record = _attempt_record(attempt)
+        if record:
+            record['source_revision'] = latest[attempt.id]
+            records.append(record)
+    return records, next_cursor, has_more
+
+
+def response_changes_page(cursor, limit):
+    _, latest, next_cursor, has_more = _change_window(cursor, limit)
+    answers = (
+        AttemptAnswer.objects.filter(attempt__in=exportable_attempts(), attempt_id__in=latest)
+        .select_related('attempt__test', 'question')
+        .order_by('attempt_id', 'id')
+    )
+    records = []
+    for answer in answers:
+        record = _response_record(answer)
+        if record:
+            record['source_revision'] = latest[answer.attempt_id]
+            records.append(record)
+    return records, next_cursor, has_more
+
+
+def _ineligible_reason(attempt):
+    if attempt is None:
+        return 'attempt_deleted'
+    if attempt.is_cheating_flagged:
+        return 'cheating_flagged'
+    if not attempt.is_completed or attempt.completed_at is None:
+        return 'not_completed'
+    return 'not_eligible'  # account/role/test no longer exportable
+
+
+def invalidations_page(cursor, limit):
+    rows, latest, next_cursor, has_more = _change_window(cursor, limit)
+    eligible = set(exportable_attempts().filter(id__in=latest).values_list('id', flat=True))
+    existing = {
+        a.id: a for a in Attempt.objects.filter(id__in=set(latest) - eligible)
+    }
+    records = []
+    for attempt_id in sorted(set(latest) - eligible):
+        records.append({
+            'attempt_key': f"att:{attempt_id}",
+            'question_key': None,
+            'reason': _ineligible_reason(existing.get(attempt_id)),
+            'source_revision': latest[attempt_id],
+        })
+    for row in rows:
+        if row['entity'] == 'answer' and row['op'] == 'D' and row['attempt_id'] in eligible:
+            records.append({
+                'attempt_key': f"att:{row['attempt_id']}",
+                'question_key': f"q:{row['question_id']}",
+                'reason': 'answer_deleted',
+                'source_revision': row['revision'],
+            })
+    return records, next_cursor, has_more
+
+
+def change_head_page(cursor, limit):
+    """Where a consumer starts following changes before it runs the snapshot.
+
+    PostgreSQL: head = horizon - 1. Every transaction below the horizon has finished, so a
+    snapshot read after this call already contains its effects; the change feed resumes at
+    the horizon. Snapshot records get source_revision = head, every later change a larger
+    one. SQLite: head = the newest change id.
+    """
+    if _uses_txid():
+        head = _horizon() - 1
+        return [{'source_revision': head}], encode_cursor(head, POSITION_MAX), False
+    last = ExportChange.objects.order_by('-id').values_list('id', flat=True).first() or 0
+    return [{'source_revision': last}], encode_cursor(0, last), False
+
+
 PAGES = {
     'assessment_attempts': attempts_page,
     'question_responses': responses_page,
     'labels': labels_page,
     'deletions': deletions_page,
+    'invalidations': invalidations_page,
+    'change_head': change_head_page,
+}
+
+CHANGE_PAGES = {
+    'assessment_attempts': attempt_changes_page,
+    'question_responses': response_changes_page,
 }
