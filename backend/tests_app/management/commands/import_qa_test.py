@@ -55,6 +55,8 @@ class Command(BaseCommand):
         parser.add_argument('--premium', action='store_true', help="Berilsa, test faqat xarid qilganlarga ochiq bo'ladi (standart: bepul).")
         parser.add_argument('--chunk-size', type=int, default=0, help="Har shuncha savoldan bitta TestSet (masalan 30). Berilmasa — bitta test.")
         parser.add_argument('--dry-run', action='store_true', help="Hech narsa saqlamaydi, faqat nima yaratilishini ko'rsatadi.")
+        parser.add_argument('--allow-active-mock', action='store_true',
+                            help="Faol mock ishlatayotgan testni ham almashtiradi (avval mockni boshqa testga ulang).")
 
     def handle(self, *args, **options):
         path = Path(options['json_path'])
@@ -103,12 +105,12 @@ class Command(BaseCommand):
             # Bo'lib yuklashga o'tilganda, avvalgi bir butun (bo'linmagan) TestSet bo'lsa,
             # u alohida nom ostida qolib ketmasligi uchun tozalanadi.
             if len(chunks) > 1:
-                self._replace_testset(base_title)
+                self._replace_testset(base_title, options.get('allow_active_mock', False))
 
             created = []
             for idx, chunk in enumerate(chunks, start=1):
                 chunk_title = self._chunk_title(base_title, idx, len(chunks))
-                self._replace_testset(chunk_title)
+                self._replace_testset(chunk_title, options.get('allow_active_mock', False))
 
                 duration = max(5, round(options['duration'] * len(chunk) / len(items)))
                 test_set = TestSet.objects.create(
@@ -141,9 +143,9 @@ class Command(BaseCommand):
         return f"{base_title} — {suffix}"
 
     @staticmethod
-    def _replace_testset(title):
+    def _replace_testset(title, allow_active_mock=False):
         """Archives an old test that has attempts, otherwise replaces it (shared rule)."""
-        retire_testset(title)
+        retire_testset(title, allow_active_mock=allow_active_mock)
 
 
 def _escape(text):

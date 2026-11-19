@@ -10,6 +10,7 @@ MUHIM: bu yerdagi hech narsa test TUGAMASDAN oldin chaqirilmasligi kerak — to'
 javoblar shu funksiyalar orqali ochiladi.
 """
 from ..models import Question
+from ..versioning import graded_revision
 
 
 def _joined(values):
@@ -21,17 +22,25 @@ def describe_answer(answer):
     question = answer.question
     qtype = question.question_type
 
+    graded = graded_revision(answer)  # the key the answer was graded against, if it changed
     if qtype in Question.SINGLE_ANSWER_TYPES:
+        options = graded['options'] if graded and graded.get('options') is not None else [
+            {'text': c.text, 'is_correct': c.is_correct} for c in question.choices.all()]
         return {
             'your_answer': answer.chosen_option_text,  # snapshot survives option edits (M4)
-            'correct_answer': _joined(c.text for c in question.choices.all() if c.is_correct),
+            'correct_answer': _joined(o['text'] for o in options if o['is_correct']),
         }
 
     if qtype == 'grouped_item':
         correct = question.correct_group_option
+        correct_text = f"{correct.label}) {correct.text}" if correct else ''
+        if graded and graded.get('group_options'):
+            old = next((o for o in graded['group_options']
+                        if o['id'] == graded.get('correct_group_option_id')), None)
+            correct_text = f"{old['label']}) {old['text']}" if old else correct_text
         return {
             'your_answer': answer.chosen_option_text,
-            'correct_answer': f"{correct.label}) {correct.text}" if correct else '',
+            'correct_answer': correct_text,
         }
 
     if qtype in Question.TEXT_INPUT_TYPES:
@@ -39,7 +48,9 @@ def describe_answer(answer):
         # hammasi ko'rsatiladi ("forest / the forest").
         return {
             'your_answer': answer.text_answer,
-            'correct_answer': ' / '.join(a.text for a in question.accepted_answers.all()),
+            'correct_answer': ' / '.join(
+                graded['accepted'] if graded and graded.get('accepted') is not None
+                else [a.text for a in question.accepted_answers.all()]),
         }
 
     if qtype == 'matching':

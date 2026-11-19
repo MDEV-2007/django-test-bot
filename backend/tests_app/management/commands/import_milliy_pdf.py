@@ -99,6 +99,8 @@ class Command(BaseCommand):
                             help="Darhol nashr etadi. Berilmasa qoralama bo'lib qoladi "
                                  "(tavsiya: avval panelda ko'rib chiqing).")
         parser.add_argument('--dry-run', action='store_true')
+        parser.add_argument('--allow-active-mock', action='store_true',
+                            help="Faol mock ishlatayotgan testni ham almashtiradi (avval mockni boshqa testga ulang).")
 
     # ── Ajratish ──────────────────────────────────────────────────────────────
 
@@ -428,7 +430,7 @@ class Command(BaseCommand):
             )
             # A test students already took is archived, never deleted (deleting it
             # would cascade to their attempts and answers).
-            retire_testset(title)
+            retire_testset(title, allow_active_mock=options.get('allow_active_mock', False))
             test = TestSet.objects.create(
                 subject=subject, title=title, description='',
                 category=options['category'], duration_minutes=options['duration'],

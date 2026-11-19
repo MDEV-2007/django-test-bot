@@ -5,7 +5,7 @@ from django.contrib import admin, messages
 from django.db import models
 from django.http import HttpResponse
 from adminsortable2.admin import SortableTabularInline, SortableAdminBase
-from .importing import archive_testset
+from .importing import ActiveMockError, archive_testset
 from .models import (
     Subject, Question, AnswerOption, MatchingPair, SubQuestion,
     QuestionGroup, GroupOption, TestSet, Attempt, AttemptAnswer, AIFeedback,
@@ -254,7 +254,11 @@ class TestSetAdmin(admin.ModelAdmin):
     # took is archived instead (like the teacher API and the importers do).
     def delete_model(self, request, obj):
         if obj.has_attempts:
-            archive_testset(obj)
+            try:
+                archive_testset(obj)
+            except ActiveMockError as exc:
+                self.message_user(request, str(exc), level=messages.ERROR)
+                return
             self.message_user(
                 request,
                 f"'{obj.title}' testida urinishlar bor — o'chirilmadi, arxivlandi.",
@@ -265,8 +269,11 @@ class TestSetAdmin(admin.ModelAdmin):
 
     def delete_queryset(self, request, queryset):
         taken = list(queryset.filter(attempts__isnull=False).distinct())
-        for test in taken:
-            archive_testset(test)
+        for test in list(taken):
+            try:
+                archive_testset(test)
+            except ActiveMockError as exc:
+                self.message_user(request, str(exc), level=messages.ERROR)
         if taken:
             self.message_user(
                 request,

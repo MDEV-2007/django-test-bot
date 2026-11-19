@@ -16,14 +16,22 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('--batch', type=int, default=500)
+        parser.add_argument('--limit', type=int, default=0,
+                            help='Stop after this many questions (0 = all). For a first test run.')
+        parser.add_argument('--dry-run', action='store_true', help='Only count; write nothing.')
 
-    def handle(self, *args, batch, **options):
+    def handle(self, *args, batch, limit, dry_run, **options):
+        total = Question.objects.filter(content_hash='').count()
+        self.stdout.write(f"Xeshsiz savollar: {total}.")
+        if dry_run:
+            self.stdout.write("--dry-run: hech narsa yozilmadi.")
+            return
         done = 0
-        while True:
+        while not (limit and done >= limit):
             questions = list(
                 Question.objects.filter(content_hash='')
                 .prefetch_related('choices', 'matching_pairs', 'accepted_answers', 'sub_questions')
-                .order_by('id')[:batch]
+                .order_by('id')[:min(batch, limit - done) if limit else batch]
             )
             if not questions:
                 break
