@@ -273,3 +273,52 @@ class ExportAccessLogTests(TestCase):
         from django.conf import settings
         for secret in settings.EDUEXPORT_KEYS.values():
             self.assertNotIn(secret, json.dumps(record.__dict__, default=str))
+
+
+class BackupDownloadMfaTests(TestCase):
+    """Final pre-desktop audit P1: the backup download skipped the panel MFA check
+    (AllowAny + manual role check), so a stolen superadmin JWT could download a full dump."""
+
+    def setUp(self):
+        import os
+        from django.conf import settings
+
+        self.dir = os.path.join(settings.BASE_DIR, 'media', 'backups')
+        os.makedirs(self.dir, exist_ok=True)
+        self.name = 'predeploy_test_dump.json'
+        self.path = os.path.join(self.dir, self.name)
+        with open(self.path, 'w', encoding='utf-8') as fh:
+            fh.write('{}')
+        self.admin_user, _ = make_user('bosh_admin_mfa', role='superadmin')
+        self.url = f'/api/panel/system/backups/download/{self.name}/'
+
+    def tearDown(self):
+        import os
+        os.remove(self.path)
+
+    def _get(self, user):
+        token = RefreshToken.for_user(user).access_token
+        return self.client.get(self.url, HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    def test_superadmin_without_mfa_is_refused(self):
+        from django.test import override_settings
+        with override_settings(ADMIN_MFA_REQUIRED=True):
+            response = self._get(self.admin_user)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json().get('code'), 'MFA_REQUIRED')
+
+    def test_superadmin_with_mfa_downloads(self):
+        from django.test import override_settings
+        from django.utils import timezone
+        from accounts.models import AdminMFADevice
+        AdminMFADevice.objects.create(user=self.admin_user, secret='test-only', is_confirmed=True,
+                                      last_verified_at=timezone.now())
+        with override_settings(ADMIN_MFA_REQUIRED=True):
+            response = self._get(self.admin_user)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b''.join(response.streaming_content), b'{}')
+
+    def test_students_and_anonymous_are_refused(self):
+        student, _ = make_user('oddiy_talaba')
+        self.assertEqual(self._get(student).status_code, 403)
+        self.assertIn(self.client.get(self.url).status_code, (401, 403))

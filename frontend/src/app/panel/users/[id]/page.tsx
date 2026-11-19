@@ -65,13 +65,13 @@ export default function UserDetailPage() {
   const [newPassword, setNewPassword] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Cryptographically random, ~77 bits (13 chars from 63 symbols, no look-alikes).
+  // It used to be word + 3 digits + symbol from Math.random(): only 32,400 possibilities.
   function generateSecurePassword() {
-    const words = ['Ustoz', 'Talim', 'Zukko', 'Bilim', 'Alifbo', 'Qalam'];
-    const symbols = ['!', '@', '#', '$', '%', '*'];
-    const word = words[Math.floor(Math.random() * words.length)];
-    const num = Math.floor(100 + Math.random() * 900);
-    const sym = symbols[Math.floor(Math.random() * symbols.length)];
-    return `${word}${num}${sym}`;
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*';
+    const bytes = new Uint32Array(13);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
   }
 
   const load = () => apiFetch<UserDetail>(`/api/panel/users/${id}/`).then((d) => {

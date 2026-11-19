@@ -137,5 +137,6 @@ class Command(BaseCommand):
                 member_path = (dest_root / member.name).resolve()
                 if not str(member_path).startswith(str(dest_root)):
                     raise CommandError(f"Xavfli tar yo'li aniqlandi (path traversal): {member.name}")
-            tar.extractall(path=dest_root)
+            # filter='data' also refuses links, devices and absolute or escaping paths.
+            tar.extractall(path=dest_root, filter='data')
         self.stdout.write(self.style.SUCCESS(f"Media fayllar tiklandi: {dest_root}"))
