@@ -21,12 +21,12 @@ ma'lumot tortadi (pull). To'liq shartnoma: EduIntelligence repo,
 | `question_responses` | eksport qilingan urinishning javobi | `(attempt.completed_at, attempt_id, id)` |
 | `labels` | fan / mavzu / test nomi, savol uchun neytral yorliq | `(tur, id)` |
 | `deletions` | o'chirilgan o'quvchi psevdonimi | `id` |
-| `invalidations` | eksportdan chiqqan urinish / o'chirilgan javob | o'zgarish `seq` |
-| `change_head` | hozirgi oxirgi o'zgarish `seq` (yozuvsiz) | — |
+| `invalidations` | eksportdan chiqqan urinish / o'chirilgan javob | `(txid, seq)` |
+| `change_head` | o'zgarishlar oqimi boshlanadigan nuqta (yozuvsiz) | — |
 
 `assessment_attempts` va `question_responses` uchun `mode=changes` — o'zgarishlar oqimi
-(v1.2.0, G2): kursor `seq`, har bir sahifa o'zgargan urinishlarning **joriy** holatini
-`source_revision` bilan qayta yuboradi.
+(v1.2.0, G2; v1.4.0): kursor `(txid, seq)`, har bir sahifa o'zgargan urinishlarning **joriy**
+holatini `source_revision` bilan qayta yuboradi.
 
 Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
 `X-EduExport-Signature = hex(HMAC-SHA256(secret, "GET\n<path>\n<sorted query>\n<ts>"))`.
@@ -52,6 +52,25 @@ har `migrate` dan keyin. Tozalash: `manage.py eduexport_prune_changes --keep-day
 
 Iste'molchi tartibi: `change_head` → snapshot (eski kursorlar) → `mode=changes` va
 `invalidations` shu head'dan.
+
+### Tranzaksiya tartibi (v1.4.0)
+
+O'zgarish `seq` (id) trigger ishlaganda beriladi, qator esa tranzaksiya commit bo'lganda
+ko'rinadi — shuning uchun id'lar tartibsiz ko'rinadi: `seq=100` ni olgan tranzaksiya
+`seq=101` dan keyin commit bo'lishi mumkin. Faqat `seq` bo'yicha yurgan iste'molchi 100 ni
+hech qachon ko'rmasdi (v1.2.0 dagi xato).
+
+v1.4.0 da har bir qator yozgan tranzaksiyaning id'sini (`txid`, `pg_current_xact_id()`)
+saqlaydi. Oqim qatorlarni `(txid, seq)` tartibida va faqat
+`txid < pg_snapshot_xmin(pg_current_snapshot())` bo'lganlarini beradi — ya'ni tugagan
+tranzaksiyalarnikini. Ulardan pastda yangi qator paydo bo'lmaydi, shuning uchun kursor
+bo'shliqsiz oldinga yuradi. Ochiq qolgan tranzaksiya undan keyingi o'zgarishlarni ham
+vaqtincha ushlab turadi (yo'qotmaydi). `source_revision` = `txid` (o'qish tartibida
+o'sadi); `change_head` = gorizont − 1. SQLite (testlar) da `txid = 0`, tartib = `seq`.
+
+v1.2.0 dagi bir qismli `mode=changes`/`invalidations` kursorlari 400 qaytaradi:
+iste'molchi `change_head` dan qayta boshlaydi. Oqim faqat asosiy (primary) bazadan
+o'qilishi kerak.
 
 ## O'chirish
 

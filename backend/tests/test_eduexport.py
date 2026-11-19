@@ -6,7 +6,8 @@ import json
 import time
 from datetime import timedelta
 
-from django.test import TestCase, override_settings
+from django.db import connection
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from eduexport.auth import canonical_query, signature
@@ -156,7 +157,7 @@ class EduExportTests(TestCase):
         unknown = [r for r in records if r['attempt_key'] == f"att:{self.attempts[0].id}"]
         self.assertTrue(unknown and all(r['response_time_ms'] is None for r in unknown))
         body = signed_get(self.client, 'question_responses').json()
-        self.assertEqual(body['contract_version'], '1.2.0')
+        self.assertEqual(body['contract_version'], '1.4.0')
 
     def test_no_personal_data_in_any_dataset(self):
         for dataset in ('assessment_attempts', 'question_responses', 'labels', 'deletions'):
@@ -216,8 +217,13 @@ class SignatureVectorTests(TestCase):
         self.assertEqual(got, '0fbed5d11dcfd0ce31ef9efd10c932f254aa20f83247e13543be367a26d68837')
 
 
+# On PostgreSQL the feed only hands out rows of finished transactions (contract v1.4.0),
+# so these tests cannot run inside TestCase's open transaction there.
+_FeedTestCase = TransactionTestCase if connection.vendor == 'postgresql' else TestCase
+
+
 @ENABLED
-class ChangeFeedTests(TestCase):
+class ChangeFeedTests(_FeedTestCase):
     """G2: corrections, invalidations and back-dated completions after export."""
 
     def setUp(self):
@@ -293,6 +299,12 @@ class ChangeFeedTests(TestCase):
         self.assertEqual(records, [])
         self.assertEqual(cursor, self.head)
         head = signed_get(self.client, 'change_head').json()['records']
-        self.assertEqual(head, [{'source_revision': ExportChange.objects.order_by('-id').first().id}])
+        if connection.vendor == 'postgresql':
+            newest = ExportChange.objects.order_by('-txid').first().txid
+            self.assertGreaterEqual(head[0]['source_revision'], newest)  # every writer finished
+        else:
+            self.assertEqual(head, [{'source_revision': ExportChange.objects.order_by('-id').first().id}])
         bad = signed_get(self.client, 'labels', mode='changes')
         self.assertEqual(bad.status_code, 400)
+        legacy = signed_get(self.client, 'assessment_attempts', mode='changes', cursor=encode_cursor(5))
+        self.assertEqual(legacy.status_code, 400)  # v1.2.0 cursor: restart from change_head

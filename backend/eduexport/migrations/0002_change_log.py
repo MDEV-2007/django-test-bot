@@ -2,7 +2,7 @@
 
 from django.db import migrations, models
 
-from eduexport.triggers import install_postgres, remove_postgres
+from eduexport.triggers import install_postgres_v1, remove_postgres
 
 
 class Migration(migrations.Migration):
@@ -31,5 +31,5 @@ class Migration(migrations.Migration):
             },
         ),
         # PostgreSQL triggers (SQLite: installed after migrate, see eduexport.triggers).
-        migrations.RunPython(install_postgres, remove_postgres),
+        migrations.RunPython(install_postgres_v1, remove_postgres),
     ]
