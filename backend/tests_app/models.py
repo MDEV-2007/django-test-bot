@@ -150,8 +150,9 @@ class Question(models.Model):
     )
     # G4: content version (body/options/key). Bumped by tests_app.versioning only when the
     # content hash changes; answers keep the version they were graded against.
-    content_version = models.PositiveIntegerField(default=1)
-    content_hash = models.CharField(max_length=64, blank=True, default='')
+    # db_default: code from before versioning (a rollback) can still insert rows.
+    content_version = models.PositiveIntegerField(default=1, db_default=1)
+    content_hash = models.CharField(max_length=64, blank=True, default='', db_default='')
     explanation = models.TextField(
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
@@ -379,7 +380,7 @@ class TestSet(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     # G4: bumped when the question set changes or a member question gets a new version.
-    content_version = models.PositiveIntegerField(default=1)
+    content_version = models.PositiveIntegerField(default=1, db_default=1)
 
     def __str__(self):
         return f"{self.title} ({self.questions.count()} savol)"

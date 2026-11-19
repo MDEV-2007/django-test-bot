@@ -213,3 +213,23 @@ class RevisionSnapshotTests(TestCase):
         self.assertEqual([o['text'] for o in v2.snapshot['options']], ['Toshkent', 'Buxoro'])
         self.assertEqual((v1.snapshot['points'], v2.snapshot['points']), (1, 2))
         self.assertEqual([o['index'] for o in v2.snapshot['options']], [0, 1])
+
+
+class BackfillRaceTests(TestCase):
+    def test_backfill_never_overwrites_a_hash_an_editor_wrote_meanwhile(self):
+        from unittest import mock
+
+        from tests_app.management.commands import backfill_question_versions as command
+        from tests_app.versioning import lock_question as real_lock
+
+        question = make_question(make_subject())
+
+        def editor_wins(q):
+            Question.objects.filter(pk=q.pk).update(content_hash='e' * 64)  # editor saved first
+            return real_lock(q)
+
+        with mock.patch.object(command, 'lock_question', side_effect=editor_wins):
+            call_command('backfill_question_versions', verbosity=0)
+        question.refresh_from_db()
+        self.assertEqual(question.content_hash, 'e' * 64)
+        self.assertFalse(QuestionRevision.objects.filter(question=question).exists())

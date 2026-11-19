@@ -5,9 +5,10 @@ questions without a hash). Without it nothing breaks: an unhashed question that 
 has answers gets a new version on its first edit, because its earlier content is unknown.
 """
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
 from tests_app.models import Question, QuestionRevision
-from tests_app.versioning import fingerprint, snapshot
+from tests_app.versioning import fingerprint, lock_question, snapshot
 
 
 class Command(BaseCommand):
@@ -27,12 +28,18 @@ class Command(BaseCommand):
             if not questions:
                 break
             for question in questions:
-                digest = fingerprint(question)
-                Question.objects.filter(pk=question.pk).update(content_hash=digest)
-                QuestionRevision.objects.get_or_create(
-                    question=question,
-                    version=question.content_version,
-                    defaults={'content_hash': digest, 'snapshot': snapshot(question)},
-                )
-            done += len(questions)
+                # Safe while teachers edit: lock the row (like every edit flow) and skip a
+                # question an editor hashed meanwhile, instead of overwriting its hash.
+                with transaction.atomic():
+                    lock_question(question)
+                    if question.content_hash:
+                        continue
+                    digest = fingerprint(question)
+                    Question.objects.filter(pk=question.pk).update(content_hash=digest)
+                    QuestionRevision.objects.get_or_create(
+                        question=question,
+                        version=question.content_version,
+                        defaults={'content_hash': digest, 'snapshot': snapshot(question)},
+                    )
+                    done += 1
         self.stdout.write(f"{done} ta savol xeshlandi.")
