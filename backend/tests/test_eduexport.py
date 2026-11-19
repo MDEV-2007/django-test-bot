@@ -308,3 +308,7 @@ class ChangeFeedTests(_FeedTestCase):
         self.assertEqual(bad.status_code, 400)
         legacy = signed_get(self.client, 'assessment_attempts', mode='changes', cursor=encode_cursor(5))
         self.assertEqual(legacy.status_code, 400)  # v1.2.0 cursor: restart from change_head
+        if connection.vendor == 'postgresql':
+            ahead = signed_get(self.client, 'assessment_attempts', mode='changes',
+                               cursor=encode_cursor(2 ** 62, 0))
+            self.assertEqual((ahead.status_code, ahead.json()['code']), (409, 'cursor_ahead'))

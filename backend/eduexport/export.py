@@ -30,6 +30,13 @@ MAX_DURATION_S = 21600
 MOCK_CATEGORIES = ('certificate', 'bba', 'cefr')
 
 
+class CursorAheadError(ValueError):
+    """The cursor's transaction id is at or above the current horizon. That never happens
+    while the database keeps its transaction-id counter (the horizon only moves forward);
+    it means the database was restored from a dump or replaced. The consumer must restart
+    from change_head (and re-snapshot)."""
+
+
 class CursorError(ValueError):
     pass
 
@@ -277,7 +284,14 @@ def _change_window(cursor, limit):
     size = min(limit, CHANGE_WINDOW_MAX)
     rows = ExportChange.objects.filter(Q(txid__gt=txid) | Q(txid=txid, id__gt=after))
     if _uses_txid():
-        rows = rows.filter(txid__lt=_horizon())
+        horizon = _horizon()
+        if txid >= horizon:
+            # Cursors only ever hold txids below an earlier horizon, and the horizon never
+            # moves back on the same database. A cursor at or above it means the txid
+            # counter restarted (pg_dump/restore into a new cluster): rows written now
+            # would get smaller txids than the cursor and be skipped. Refuse instead.
+            raise CursorAheadError('cursor is ahead of the source database')
+        rows = rows.filter(txid__lt=horizon)
     rows = list(
         rows.order_by('txid', 'id')
         .values('id', 'txid', 'entity', 'op', 'attempt_id', 'question_id')[: size + 1]

@@ -16,7 +16,8 @@ from django.db import connection, transaction
 from django.test import TransactionTestCase
 
 from eduexport.export import (
-    attempt_changes_page, change_head_page, invalidations_page, response_changes_page,
+    CursorAheadError, attempt_changes_page, change_head_page, encode_cursor, invalidations_page,
+    response_changes_page,
 )
 from eduexport.models import ExportChange
 from tests_app.models import Attempt, AttemptAnswer
@@ -102,7 +103,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         early, late = self.new_attempt(self.students[0]), self.new_attempt(self.students[1])
         # B takes its transaction id first (an unrelated write), A takes the lower change id,
         # B then takes the higher change id and commits while A is still open.
-        b_started, a_logged, b_go = threading.Event(), threading.Event(), threading.Event()
+        b_started, a_logged = threading.Event(), threading.Event()
 
         def writer_b():
             Attempt.objects.filter(pk=late.pk).update(score=1.0)  # assigns B's xid
@@ -245,3 +246,30 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         # The H1 hazard really happened: some lower change id committed after a higher one,
         # which an id-only cursor could have skipped.
         self.assertNotEqual(commit_order, sorted(commit_order), 'writers never interleaved')
+
+    def test_read_only_long_transaction_does_not_hold_the_feed(self):
+        """A long read-only transaction (a pg_dump backup, a report) has no transaction id,
+        so it is not part of the horizon: only writing transactions hold the feed back."""
+        attempt = self.new_attempt(self.students[0])
+        reader = HeldTransaction(lambda: list(Attempt.objects.values_list('id', flat=True)))
+        reader.start()
+        complete(attempt, 1, 0, 0, score=100.0)
+        seen, _, _ = drain(attempt_changes_page, self.head)
+        reader.commit()
+        self.assertEqual(seen, {f'att:{attempt.id}'})
+
+    def test_horizon_only_moves_forward(self):
+        horizons = []
+        for student in self.students[:3]:
+            complete(self.new_attempt(student), 1, 0, 0, score=100.0)
+            horizons.append(change_head_page(None, 1)[0][0]['source_revision'])
+        self.assertEqual(horizons, sorted(horizons))
+
+    def test_cursor_ahead_of_the_database_is_refused(self):
+        """After pg_dump/restore into a new cluster transaction ids restart lower; a stored
+        cursor would then skip every new change. The feed refuses it (409)."""
+        far = encode_cursor(2 ** 62, 0)
+        with self.assertRaises(CursorAheadError):
+            attempt_changes_page(far, 10)
+        with self.assertRaises(CursorAheadError):
+            invalidations_page(far, 10)
