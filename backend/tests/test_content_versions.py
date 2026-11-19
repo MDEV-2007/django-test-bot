@@ -191,3 +191,25 @@ class FingerprintCoverageTests(TestCase):
         Question.objects.filter(pk=question.pk).update(points=3)
         self.assertTrue(refresh_question_version(question))
         self.assertEqual(question.content_version, 3)
+
+
+class RevisionSnapshotTests(TestCase):
+    def test_revision_keeps_the_full_content_of_each_version(self):
+        subject = make_subject()
+        question = make_question(subject, correct='Toshkent', wrong='Samarqand')
+        test = make_test_set(subject, [question])
+        refresh_question_version(question)
+        _, student = make_user('t5')
+        attempt = Attempt.objects.create(profile=student, test=test)
+        AttemptAnswer.objects.create(attempt=attempt, question=question)
+        old = list(question.choices.order_by('id').values_list('id', 'text', 'is_correct'))
+        question.choices.filter(text='Samarqand').update(text='Buxoro')
+        Question.objects.filter(pk=question.pk).update(points=2)
+        self.assertTrue(refresh_question_version(question))
+        v1, v2 = QuestionRevision.objects.filter(question=question).order_by('version')
+        self.assertEqual(
+            [(o['id'], o['text'], o['is_correct']) for o in v1.snapshot['options']], list(old)
+        )
+        self.assertEqual([o['text'] for o in v2.snapshot['options']], ['Toshkent', 'Buxoro'])
+        self.assertEqual((v1.snapshot['points'], v2.snapshot['points']), (1, 2))
+        self.assertEqual([o['index'] for o in v2.snapshot['options']], [0, 1])

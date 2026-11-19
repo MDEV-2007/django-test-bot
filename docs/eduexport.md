@@ -120,4 +120,12 @@ Savolni tahrirlovchi har bir oqim (o'qituvchi muharriri, panel kalit tekshiruvi,
 avval savol qatorini qulflaydi (`tests_app.versioning.lock_question`), shuning uchun
 parallel tahrirlar ketma-ket bajariladi va har biri o'z versiyasi va `QuestionRevision`
 yozuvini oladi. v1.5.0 = v1.4.0 oqim tartibi + shu maydonlar.
-Deploy'dan keyin bir marta: `manage.py backfill_question_versions` (idempotent).
+Deploy'dan keyin bir marta: `manage.py backfill_question_versions` va
+`manage.py backfill_answer_snapshots` (ikkalasi idempotent).
+
+Qoida (M5, egasi qarori; EduIntelligence ADR 0012): savol mazmuni yoki javob kaliti
+o'zgarsa EduIntelligence'da yangi item/versiya bo'ladi. Eski va yangi versiyalar alohida
+saqlanadi va hech qachon avtomatik birlashtirilmaydi — versiyalashdan oldingi javoblar
+(`question_version = NULL`) va 1-versiya ham. `QuestionRevision.snapshot` har versiyaning
+to'liq mazmunini (variant id va tartibi bilan) saqlaydi; har bir javobning
+`selection_snapshot` i o'quvchi aynan qaysi variantni tanlaganini saqlaydi (M4).

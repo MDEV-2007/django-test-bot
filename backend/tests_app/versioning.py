@@ -57,14 +57,38 @@ def fingerprint(question):
 
 
 def snapshot(question):
-    """Content kept inside IlmIldizi for each revision (never exported)."""
+    """Full content of one version, kept inside IlmIldizi (never exported).
+
+    Covers everything `fingerprint` hashes, with option ids and positions, so any
+    version's options can be shown exactly as students saw them (M4: per-answer
+    `AttemptAnswer.selection_snapshot` records which one each student chose)."""
+    group = question.group if question.group_id else None
     return {
         'type': question.question_type,
         'body': question.body,
+        'reference_answer': getattr(question, 'reference_answer', '') or '',
         'options': [
-            {'text': c.text, 'is_correct': c.is_correct} for c in question.choices.order_by('id')
+            {'id': c.id, 'index': i, 'text': c.text, 'is_correct': c.is_correct}
+            for i, c in enumerate(question.choices.order_by('id'))
+        ],
+        'pairs': [
+            {'left_key': p.left_key, 'left_text': p.left_text,
+             'right_key': p.right_key, 'right_text': p.right_text}
+            for p in question.matching_pairs.order_by('order', 'id')
+        ],
+        'accepted': [a.text for a in question.accepted_answers.order_by('order', 'id')],
+        'sub_questions': [
+            {'label': s.label, 'text': s.text, 'reference_answer': s.reference_answer}
+            for s in question.sub_questions.order_by('order', 'id')
+        ],
+        'group_options': [
+            {'id': o.id, 'label': o.label, 'text': o.text}
+            for o in (group.options.order_by('order', 'id') if group else [])
         ],
         'correct_group_option_id': question.correct_group_option_id,
+        'image': question.image_url or (question.image.name if question.image else ''),
+        'audio': getattr(question, 'audio_url', '') or '',
+        'points': question.points,
     }
 
 
