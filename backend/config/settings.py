@@ -642,3 +642,6 @@ EDUEXPORT_ALLOWED_IPS = [
     i.strip() for i in os.environ.get('EDUEXPORT_ALLOWED_IPS', '').split(',') if i.strip()
 ]
 EDUEXPORT_IS_SYNTHETIC = os.environ.get('EDUEXPORT_IS_SYNTHETIC', 'False') == 'True'
+# Requests per minute per key id (0 = unlimited). A full EduIntelligence sync needs
+# well under one request per second.
+EDUEXPORT_RATE_LIMIT_PER_MINUTE = int(os.environ.get('EDUEXPORT_RATE_LIMIT_PER_MINUTE', '300'))

@@ -5,13 +5,15 @@ Faqat sintetik test ma'lumotlari ishlatiladi.
 import json
 import time
 from datetime import timedelta
+from unittest import mock
 
+from django.core.cache import cache
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from eduexport.auth import canonical_query, signature
-from eduexport.export import encode_cursor, pseudonym
+from eduexport.export import CONTRACT_VERSION, FIELDS, encode_cursor, pseudonym
 from eduexport.models import ExportChange, ExportTombstone
 from tests_app.models import Attempt, AttemptAnswer
 
@@ -207,6 +209,65 @@ class EduExportTests(TestCase):
         ]
         self.assertEqual(writes, [])
 
+
+    # --- manifest, allowlists, rate limit, access separation (contract v1.5.0 hardening) ---
+
+    def test_manifest_is_signed_and_lists_the_field_allowlist(self):
+        self.assertEqual(self.client.get(f"{BASE}manifest").status_code, 401)
+        body = signed_get(self.client, 'manifest').json()
+        self.assertEqual(body['contract'], 'manifest')
+        self.assertEqual(body['contract_version'], CONTRACT_VERSION)
+        self.assertTrue(body['is_synthetic'])
+        self.assertEqual(set(body['datasets']), set(FIELDS))
+        self.assertEqual(body['datasets']['assessment_attempts']['modes'], ['snapshot', 'changes'])
+        self.assertEqual(body['datasets']['labels']['modes'], ['snapshot'])
+        for name, spec in body['datasets'].items():
+            self.assertEqual(tuple(spec['fields']), FIELDS[name])
+        self.assertNotIn('records', body)
+
+    def test_served_records_have_exactly_the_allowlisted_fields(self):
+        for dataset in ('assessment_attempts', 'question_responses', 'labels'):
+            records = all_records(self.client, dataset, limit=50)
+            self.assertTrue(records, dataset)
+            for record in records:
+                self.assertEqual(set(record), set(FIELDS[dataset]), dataset)
+
+    def test_unknown_query_parameters_are_rejected(self):
+        response = signed_get(self.client, 'assessment_attempts', fields='email')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()['code'], 'unknown_parameter')
+        self.assertEqual(signed_get(self.client, 'manifest', debug=1).status_code, 400)
+
+    def test_field_outside_the_allowlist_is_never_served(self):
+        leaky = {**FIELDS, 'labels': ('kind', 'key')}  # pretend 'label' was never approved
+        with mock.patch('eduexport.export.FIELDS', leaky):
+            response = signed_get(self.client, 'labels')
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json(), {'detail': 'export unavailable', 'code': 'field_allowlist'})
+
+    @override_settings(EDUEXPORT_RATE_LIMIT_PER_MINUTE=2)
+    def test_rate_limit_per_key(self):
+        cache.clear()
+        self.assertEqual(signed_get(self.client, 'labels').status_code, 200)
+        self.assertEqual(signed_get(self.client, 'manifest').status_code, 200)
+        limited = signed_get(self.client, 'labels')
+        self.assertEqual(limited.status_code, 429)
+        self.assertEqual(limited['Retry-After'], '60')
+        self.assertEqual(limited.json()['code'], 'rate_limited')
+
+    def test_ordinary_user_session_cannot_read_the_export(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(f"{BASE}assessment_attempts").status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}manifest").status_code, 401)
+        staff, _ = make_user('admin_user')
+        staff.is_staff = staff.is_superuser = True
+        staff.save()
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(f"{BASE}question_responses").status_code, 401)
+
+    def test_export_is_read_only(self):
+        for method in (self.client.post, self.client.put, self.client.delete):
+            self.assertEqual(method(f"{BASE}assessment_attempts").status_code, 405)
 
 class SignatureVectorTests(TestCase):
     def test_matches_eduintelligence_client(self):
