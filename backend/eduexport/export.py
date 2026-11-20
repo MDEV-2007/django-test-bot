@@ -401,3 +401,44 @@ CHANGE_PAGES = {
     'assessment_attempts': attempt_changes_page,
     'question_responses': response_changes_page,
 }
+
+# Field allowlist per dataset (contract v1.5.0). Every served record must have exactly these
+# keys (plus ``source_revision`` in change mode); the view refuses to serve anything else.
+FIELDS = {
+    'assessment_attempts': (
+        'attempt_key', 'learner_pseudonym', 'assessment_key', 'subject_key', 'grade_level',
+        'assessment_type', 'assessment_date', 'question_count', 'correct_count',
+        'incorrect_count', 'unanswered_count', 'total_score', 'normalized_score',
+        'completion_duration_s', 'assessment_version',
+    ),
+    'question_responses': (
+        'attempt_key', 'question_key', 'subject_key', 'topic_key', 'learner_pseudonym',
+        'is_correct', 'response_time_ms', 'response_date', 'question_version',
+    ),
+    'labels': ('kind', 'key', 'label'),
+    'deletions': ('learner_pseudonym', 'deleted_at'),
+    'invalidations': ('attempt_key', 'question_key', 'reason', 'source_revision'),
+    'change_head': ('source_revision',),
+}
+CHANGE_EXTRA_FIELDS = ('source_revision',)
+
+
+def allowed_fields(dataset, mode):
+    fields = set(FIELDS[dataset])
+    if mode == 'changes':
+        fields.update(CHANGE_EXTRA_FIELDS)
+    return fields
+
+
+def manifest():
+    """What this source serves: contract version, datasets, modes and field allowlists."""
+    return {
+        'datasets': {
+            name: {
+                'fields': list(FIELDS[name]),
+                'modes': ['snapshot', 'changes'] if name in CHANGE_PAGES else ['snapshot'],
+            }
+            for name in PAGES
+        },
+        'max_page_size': 5000,
+    }

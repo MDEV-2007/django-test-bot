@@ -31,6 +31,19 @@ holatini `source_revision` bilan qayta yuboradi.
 Sarlavhalar: `X-EduExport-Key-Id`, `X-EduExport-Timestamp` (±300 s),
 `X-EduExport-Signature = hex(HMAC-SHA256(secret, "GET\n<path>\n<sorted query>\n<ts>"))`.
 
+`GET /api/eduexport/v1/manifest` (imzolangan) — `contract_version`, `is_synthetic`,
+`max_page_size` va har bir dataset uchun `fields` (maydonlar ro'yxati) hamda `modes`.
+EduIntelligence har sinxronizatsiya boshida uni tekshiradi; mos kelmasa hech narsa yuklamaydi.
+
+Himoya (shartnoma v1.5.0 yozuvlari o'zgarmagan, faqat server tomoni):
+
+- Faqat `limit`, `cursor`, `mode` parametrlari; boshqasi `400 unknown_parameter`.
+- Maydonlar ro'yxati (`eduexport.export.FIELDS`): ro'yxatdan tashqari maydonli yozuv hech
+  qachon yuborilmaydi (`500 field_allowlist`, log'da faqat dataset nomi).
+- Kalit bo'yicha daqiqasiga `EDUEXPORT_RATE_LIMIT_PER_MINUTE` so'rov (standart 300, 0 = o'chiq);
+  oshsa `429 rate_limited` va `Retry-After: 60`.
+- Oddiy foydalanuvchi sessiyasi (hatto superuser) imzosiz kira olmaydi (`401`); POST/PUT/DELETE `405`.
+
 ## Nima chiqadi, nima chiqmaydi
 
 - O'quvchi: `HMAC-SHA256(EDUEXPORT_PSEUDONYM_SECRET, "profile:<id>")` — qaytarib bo'lmaydi.
