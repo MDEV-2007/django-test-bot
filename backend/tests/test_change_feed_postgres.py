@@ -17,7 +17,7 @@ from django.test import TransactionTestCase
 
 from eduexport.export import (
     CursorAheadError, attempt_changes_page, change_head_page, encode_cursor, invalidations_page,
-    response_changes_page,
+    response_changes_page, attempt_ref,
 )
 from eduexport.models import ExportChange
 from tests_app.models import Attempt, AttemptAnswer
@@ -120,13 +120,13 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         b.commit()
 
         seen, cursor, _ = drain(attempt_changes_page, self.head)
-        self.assertEqual(seen, {f'att:{late.id}'})  # B is final: its xid is below A's
+        self.assertEqual(seen, {attempt_ref(late.id)})  # B is final: its xid is below A's
         a.commit()
         a_change = ExportChange.objects.filter(attempt_id=early.id).order_by('id').first()
         b_change = ExportChange.objects.filter(attempt_id=late.id).order_by('-id').first()
         self.assertLess(a_change.id, b_change.id)  # an id cursor would have skipped A
         more, _, _ = drain(attempt_changes_page, cursor)
-        self.assertEqual(more, {f'att:{early.id}'})
+        self.assertEqual(more, {attempt_ref(early.id)})
 
     def test_open_transaction_holds_back_later_commits(self):
         first, second = self.new_attempt(self.students[0]), self.new_attempt(self.students[1])
@@ -137,7 +137,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         self.assertEqual(cursor, self.head)
         open_tx.commit()
         seen, _, records = drain(attempt_changes_page, cursor)
-        self.assertEqual(seen, {f'att:{first.id}', f'att:{second.id}'})
+        self.assertEqual(seen, {attempt_ref(first.id), attempt_ref(second.id)})
         revisions = [r['source_revision'] for r in records]
         self.assertEqual(revisions, sorted(revisions))
 
@@ -147,7 +147,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         complete(kept, 1, 0, 0, score=100.0)
         doomed.rollback()
         seen, _, _ = drain(attempt_changes_page, self.head)
-        self.assertEqual(seen, {f'att:{kept.id}'})
+        self.assertEqual(seen, {attempt_ref(kept.id)})
         self.assertFalse(ExportChange.objects.filter(attempt_id=rolled.id).exists())
 
     def test_rereading_a_cursor_is_idempotent(self):
@@ -172,7 +172,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         snapshot_revision = records[0]['source_revision']
         open_tx.commit()  # commits after the head, before or after the snapshot: either way
         seen, _, changed = drain(attempt_changes_page, head_cursor)
-        self.assertEqual(seen, {f'att:{attempt.id}'})
+        self.assertEqual(seen, {attempt_ref(attempt.id)})
         self.assertGreater(changed[0]['source_revision'], snapshot_revision)
 
     def test_invalidations_follow_the_same_ordering(self):
@@ -187,7 +187,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         open_tx.commit()
         page, _, _ = invalidations_page(cursor_after, 50)
         self.assertEqual([(r['attempt_key'], r['reason']) for r in page],
-                         [(f'att:{attempt.id}', 'cheating_flagged')])
+                         [(attempt_ref(attempt.id), 'cheating_flagged')])
 
     def test_no_change_is_missed_under_parallel_writers(self):
         """Proof by stress: writers commit in random order while a reader follows the feed;
@@ -209,7 +209,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
                         change_id = ExportChange.objects.filter(attempt_id=attempt.id).latest('id').id
                         time.sleep(delays[attempt.pk])  # hold the transaction open
                     with lock:
-                        committed.add(f'att:{attempt.id}')
+                        committed.add(attempt_ref(attempt.id))
                         commit_order.append(change_id)
             except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
@@ -256,7 +256,7 @@ class ChangeFeedOrderingTests(TransactionTestCase):
         complete(attempt, 1, 0, 0, score=100.0)
         seen, _, _ = drain(attempt_changes_page, self.head)
         reader.commit()
-        self.assertEqual(seen, {f'att:{attempt.id}'})
+        self.assertEqual(seen, {attempt_ref(attempt.id)})
 
     def test_horizon_only_moves_forward(self):
         horizons = []

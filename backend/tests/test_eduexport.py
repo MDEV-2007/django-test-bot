@@ -13,7 +13,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from eduexport.auth import canonical_query, signature
-from eduexport.export import CONTRACT_VERSION, FIELDS, encode_cursor, pseudonym
+from eduexport.export import CONTRACT_VERSION, FIELDS, encode_cursor, pseudonym, attempt_ref
 from eduexport.models import ExportChange, ExportTombstone
 from tests_app.models import Attempt, AttemptAnswer
 
@@ -127,7 +127,7 @@ class EduExportTests(TestCase):
 
     def test_attempts_contract_fields_and_exclusions(self):
         records = all_records(self.client, 'assessment_attempts')
-        self.assertEqual({r['attempt_key'] for r in records}, {f"att:{a.id}" for a in self.attempts})
+        self.assertEqual({r['attempt_key'] for r in records}, {attempt_ref(a.id) for a in self.attempts})
         first = records[0]
         self.assertEqual(
             set(first),
@@ -156,7 +156,7 @@ class EduExportTests(TestCase):
     def test_unknown_response_time_is_null(self):
         AttemptAnswer.objects.filter(attempt=self.attempts[0]).update(time_spent_sec=None)
         records = all_records(self.client, 'question_responses', limit=50)
-        unknown = [r for r in records if r['attempt_key'] == f"att:{self.attempts[0].id}"]
+        unknown = [r for r in records if r['attempt_key'] == attempt_ref(self.attempts[0].id)]
         self.assertTrue(unknown and all(r['response_time_ms'] is None for r in unknown))
         body = signed_get(self.client, 'question_responses').json()
         self.assertEqual(body['contract_version'], '1.5.0')
@@ -180,7 +180,7 @@ class EduExportTests(TestCase):
         newer = Attempt.objects.create(profile=self.student, test=self.test_set)
         complete(newer, 2, 1, 0)
         later = signed_get(self.client, 'assessment_attempts', cursor=body['next_cursor']).json()
-        self.assertEqual([r['attempt_key'] for r in later['records']], [f"att:{newer.id}"])
+        self.assertEqual([r['attempt_key'] for r in later['records']], [attempt_ref(newer.id)])
 
     def test_deletion_creates_tombstone_and_stops_export(self):
         from accounts.deletion import delete_account
@@ -328,7 +328,7 @@ class ChangeFeedTests(_FeedTestCase):
         records, _ = self.changes('assessment_attempts')
         self.assertEqual(records, [])
         invalid, _ = self.changes('invalidations', mode=None)
-        self.assertEqual(invalid[0]['attempt_key'], f"att:{self.attempt.id}")
+        self.assertEqual(invalid[0]['attempt_key'], attempt_ref(self.attempt.id))
         self.assertEqual(invalid[0]['reason'], 'cheating_flagged')
 
     def test_back_dated_completion_is_not_lost(self):
@@ -338,7 +338,7 @@ class ChangeFeedTests(_FeedTestCase):
         snapshot_cursor = signed_get(self.client, 'assessment_attempts').json()['next_cursor']
         self.assertIsNotNone(snapshot_cursor)
         records, _ = self.changes('assessment_attempts')
-        self.assertIn(f"att:{late.id}", {r['attempt_key'] for r in records})
+        self.assertIn(attempt_ref(late.id), {r['attempt_key'] for r in records})
 
     def test_deleted_answer_and_attempt_become_invalidations(self):
         AttemptAnswer.objects.filter(attempt=self.attempt, question=self.questions[1]).delete()
@@ -351,7 +351,7 @@ class ChangeFeedTests(_FeedTestCase):
         self.attempt.delete()
         invalid, _ = self.changes('invalidations', cursor=cursor, mode=None)
         self.assertIn(
-            (f"att:{attempt_id}", 'attempt_deleted'),
+            (attempt_ref(attempt_id), 'attempt_deleted'),
             {(r['attempt_key'], r['reason']) for r in invalid},
         )
 
@@ -373,3 +373,23 @@ class ChangeFeedTests(_FeedTestCase):
             ahead = signed_get(self.client, 'assessment_attempts', mode='changes',
                                cursor=encode_cursor(2 ** 62, 0))
             self.assertEqual((ahead.status_code, ahead.json()['code']), (409, 'cursor_ahead'))
+
+
+class AttemptRefTests(TestCase):
+    """attempt_key must not expose IlmIldizi's database id (re-identification by join)."""
+
+    @override_settings(EDUEXPORT_PSEUDONYM_SECRET='p' * 48)
+    def test_attempt_key_is_opaque_and_stable(self):
+        key = attempt_ref(12345)
+        self.assertTrue(key.startswith('att:'))
+        self.assertEqual(len(key), 4 + 32)
+        self.assertNotIn('12345', key)
+        self.assertEqual(key, attempt_ref(12345))
+        self.assertNotEqual(key, attempt_ref(12346))
+
+    def test_attempt_key_depends_on_the_server_secret(self):
+        with override_settings(EDUEXPORT_PSEUDONYM_SECRET='a' * 48):
+            first = attempt_ref(7)
+        with override_settings(EDUEXPORT_PSEUDONYM_SECRET='b' * 48):
+            second = attempt_ref(7)
+        self.assertNotEqual(first, second)
