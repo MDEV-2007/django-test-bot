@@ -48,6 +48,15 @@ def pseudonym(profile_id):
     return hmac.new(secret, f"profile:{profile_id}".encode(), hashlib.sha256).hexdigest()
 
 
+def attempt_ref(attempt_id):
+    """Opaque, stable attempt key. The raw database id would let anyone with access to
+    IlmIldizi's database join an exported attempt back to its learner; a keyed hash cannot be
+    reversed without EDUEXPORT_PSEUDONYM_SECRET, which never leaves this server."""
+    secret = settings.EDUEXPORT_PSEUDONYM_SECRET.encode()
+    digest = hmac.new(secret, f"attempt:{attempt_id}".encode(), hashlib.sha256).hexdigest()
+    return f"att:{digest[:32]}"
+
+
 def encode_cursor(*parts):
     return base64.urlsafe_b64encode(json.dumps(parts).encode()).decode()
 
@@ -95,7 +104,7 @@ def _attempt_record(a):
     score = a.score if a.score is not None else 100.0 * a.correct_answers / q
     duration = int((a.completed_at - a.started_at).total_seconds()) if a.started_at else 0
     return {
-        'attempt_key': f"att:{a.id}",
+        'attempt_key': attempt_ref(a.id),
         'learner_pseudonym': pseudonym(a.profile_id),
         'assessment_key': f"test:{a.test_id}",
         'subject_key': f"subj:{a.test.subject_id}",
@@ -137,7 +146,7 @@ def _response_record(ans):
     when = ans.answered_at or attempt.completed_at
     ai_graded = question.question_type in Question.AI_GRADED_TYPES
     return {
-        'attempt_key': f"att:{attempt.id}",
+        'attempt_key': attempt_ref(attempt.id),
         'question_key': f"q:{question.id}",
         'subject_key': f"subj:{subject_id}",
         'topic_key': f"topic:{question.topic_id}" if question.topic_id else None,
@@ -357,7 +366,7 @@ def invalidations_page(cursor, limit):
     records = []
     for attempt_id in sorted(set(latest) - eligible):
         records.append({
-            'attempt_key': f"att:{attempt_id}",
+            'attempt_key': attempt_ref(attempt_id),
             'question_key': None,
             'reason': _ineligible_reason(existing.get(attempt_id)),
             'source_revision': latest[attempt_id],
@@ -365,7 +374,7 @@ def invalidations_page(cursor, limit):
     for row in rows:
         if row['entity'] == 'answer' and row['op'] == 'D' and row['attempt_id'] in eligible:
             records.append({
-                'attempt_key': f"att:{row['attempt_id']}",
+                'attempt_key': attempt_ref(row['attempt_id']),
                 'question_key': f"q:{row['question_id']}",
                 'reason': 'answer_deleted',
                 'source_revision': row['revision'],
