@@ -276,3 +276,72 @@ class ConcurrencyTests(TransactionTestCase):
         self.assertEqual(DailyLearningLoop.objects.filter(user=user, cycle_number=1).count(), 1)
 
 
+
+    def test_parallel_answers_and_finish_keep_score_consistent(self):
+        """Audit R1: autosaves racing finish either land before grading (and count) or get
+        409 — never written onto an already graded attempt."""
+        from tests_app.models import Attempt, AttemptAnswer
+        from .factories import make_attempt, make_test_set
+        user, profile = make_user('par_ans_finish')
+        subject = make_subject()
+        questions = [make_question(subject=subject, body=f'af{i}') for i in range(N_THREADS - 1)]
+        attempt = make_attempt(profile, make_test_set(subject=subject, questions=questions), questions)
+        for q in questions:  # every answer wrong first; the racing autosaves flip them to correct
+            AttemptAnswer.objects.filter(attempt=attempt, question=q).update(
+                selected_choice=q.choices.get(is_correct=False), is_correct=False)
+        jobs = [('finish', None)] + [('answer', q) for q in questions]
+
+        def run(i):
+            kind, q = jobs[i]
+            c = self.client_for(user)
+            if kind == 'finish':
+                return c.post(f'/api/tests/attempts/{attempt.id}/finish/', {}, format='json').status_code
+            return c.post(f'/api/tests/attempts/{attempt.id}/answer/',
+                          {'question_id': q.id, 'choice_id': q.choices.get(is_correct=True).id},
+                          format='json').status_code
+
+        counter = iter(range(N_THREADS))
+        lock = threading.Lock()
+
+        def worker():
+            with lock:
+                i = next(counter)
+            return run(i)
+
+        with mock.patch('tests_app.api._dispatch_ai_feedback'):  # background thread outlives the test DB
+            results, errors = run_parallel(worker)
+        self.assertEqual(errors, [])
+        self.assertTrue(all(code in (200, 409) for code in results), results)
+        attempt = Attempt.objects.get(pk=attempt.pk)
+        self.assertTrue(attempt.is_completed)
+        stored_correct = AttemptAnswer.objects.filter(attempt=attempt, is_correct=True).count()
+        self.assertEqual(attempt.correct_answers, stored_correct)
+
+    def test_parallel_finish_grades_and_pays_once(self):
+        """Audit R1/T1: a double-clicked finish runs AI grading and rewards exactly once."""
+        from accounts.models import Profile
+        from tests_app.models import AttemptAnswer, Question
+        from .factories import make_attempt, make_test_set
+        user, profile = make_user('par_finish_once')
+        subject = make_subject()
+        mcq = [make_question(subject=subject, body=f'fo{i}') for i in range(3)]
+        open_q = Question.objects.create(body='Anqara jangi qachon?', question_type='open_written',
+                                         subject=subject, reference_answer='1402-yil')
+        attempt = make_attempt(profile, make_test_set(subject=subject, questions=[*mcq, open_q]), [*mcq, open_q])
+        for q in mcq:
+            AttemptAnswer.objects.filter(attempt=attempt, question=q).update(
+                selected_choice=q.choices.get(is_correct=True), is_correct=True)
+        AttemptAnswer.objects.filter(attempt=attempt, question=open_q).update(text_answer='1402')
+
+        with mock.patch('tests_app.api.grade_open_answers',
+                        return_value=[{'is_correct': True, 'note': 'ok'}]) as grader, \
+                mock.patch('core.rewards.random.random', return_value=1.0), \
+                mock.patch('tests_app.api._dispatch_ai_feedback'):  # no lucky bonus; no background thread
+            results, errors = run_parallel(lambda: self.client_for(user).post(
+                f'/api/tests/attempts/{attempt.id}/finish/', {}, format='json').json())
+
+        self.assertEqual(errors, [])
+        self.assertEqual(grader.call_count, 1)
+        paid = [r for r in results if not r.get('already_completed')]
+        self.assertEqual(len(paid), 1, results)
+        self.assertEqual(Profile.objects.get(pk=profile.pk).xp, paid[0]['xp_awarded'])

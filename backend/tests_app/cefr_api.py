@@ -11,6 +11,7 @@ javoblarni esa fon rejimida bittalab saqlaydi.
 Baholash bu yerda ham server tomonda qoladi: to'g'ri javoblar payload'ga hech qachon
 qo'shilmaydi (finish_api tugatgandan keyingina ko'rinadi).
 """
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view
@@ -184,10 +185,12 @@ def exam_api(request, attempt_id):
 
 
 @api_view(['POST'])
+@transaction.atomic
 def exam_answer_api(request, attempt_id):
     """Bitta savol javobini saqlaydi. Klient uni avtomatik (debounce bilan) yuboradi,
     shuning uchun javob qisqa: faqat shu savolning yangi holati."""
-    attempt = get_object_or_404(Attempt, id=attempt_id, profile=request.user.profile)
+    # Same row lock as finish_api (see tests_app.api.answer_api).
+    attempt = get_object_or_404(Attempt.objects.select_for_update(), id=attempt_id, profile=request.user.profile)
     if attempt.is_completed:
         return Response({'error': 'attempt already finished', 'completed': True}, status=409)
     if attempt.is_time_up:

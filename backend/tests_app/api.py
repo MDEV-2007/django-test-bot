@@ -1005,8 +1005,10 @@ def question_api(request, attempt_id):
 
 
 @api_view(['POST'])
+@transaction.atomic
 def answer_api(request, attempt_id):
-    attempt = get_object_or_404(Attempt, id=attempt_id, profile=request.user.profile)
+    # Row lock: finish_api takes the same lock, so an answer can't land on an already graded attempt.
+    attempt = get_object_or_404(Attempt.objects.select_for_update(), id=attempt_id, profile=request.user.profile)
     if attempt.is_completed:
         return Response({'error': 'attempt already finished', 'completed': True}, status=409)
 
@@ -1032,7 +1034,8 @@ def answer_api(request, attempt_id):
 @api_view(['POST'])
 @transaction.atomic
 def finish_api(request, attempt_id):
-    attempt = get_object_or_404(Attempt, id=attempt_id, profile=request.user.profile)
+    # Locked until commit: answer endpoints wait, then see is_completed; a double click waits, then returns early.
+    attempt = get_object_or_404(Attempt.objects.select_for_update(), id=attempt_id, profile=request.user.profile)
     if attempt.is_completed:
         return Response({'attempt_id': attempt.id, 'already_completed': True})
 
@@ -1098,11 +1101,27 @@ def finish_api(request, attempt_id):
     scored = [a for a in answers if a.question.question_type != 'writing_task']
     scored_total = len(scored)
 
+    # ─── Anti-Cheat: 3 soniyalik Vaqt filtri ("Tavakkal bosish") ───────────────────
+    # Agar savolga 3 soniyadan kam vaqtda (< 3s) javob berilgan bo'lsa, bu "Tavakkal bosish"
+    # deb hisoblanadi va ball berilmaydi — qoralamada ham, titul varaqasida ham. Hisoblashdan
+    # OLDIN qo'llanadi: ilgari keyin qo'llanib, stress rejimida titul balini qoralama bilan
+    # aralashtirib yuborardi (audit B1).
+    rushed_ids = set()
+    for a in scored:
+        if a.time_spent_sec is not None and 0 < a.time_spent_sec < 3 and a.is_correct:
+            a.is_correct = False
+            a.ai_grading_note = "3 soniyadan tez belgilandi (Tavakkal bosish)."
+            a.save(update_fields=['is_correct', 'ai_grading_note'])
+            rushed_ids.add(a.id)
+    rushed_answers_count = len(rushed_ids)
+
     # SubQuestion qismlarini proporsional hisoblash: masalan 2 ta qismdan 1 tasi to'g'ri bo'lsa,
     # 0.5 ball qo'shiladi — o'quvchining to'g'ri topgan qismi bekor ketmaydi.
     correct_points = 0.0
     fully_or_partially_correct = 0
     for a in scored:
+        if a.id in rushed_ids:
+            continue  # open_grading would still count its parts
         if a.question.question_type == 'open_written' and a.question.sub_questions.exists():
             total_parts = a.question.sub_questions.count()
             if a.open_grading and total_parts > 0:
@@ -1159,7 +1178,7 @@ def finish_api(request, attempt_id):
                 elif draft_letter and chosen_bubble != draft_letter:
                     misaligned_count += 1
 
-                if chosen_bubble and chosen_bubble == correct_letter:
+                if chosen_bubble and chosen_bubble == correct_letter and a.id not in rushed_ids:
                     titul_correct += 1
             else:
                 if a.is_correct:
@@ -1190,26 +1209,6 @@ def finish_api(request, attempt_id):
     attempt.score = score
     attempt.is_completed = True
     attempt.completed_at = timezone.now()
-
-    # ─── Anti-Cheat: 3 soniyalik Vaqt filtri ("Tavakkal bosish") ───────────────────
-    # Agar savolga 3 soniyadan kam vaqtda (< 3s) javob berilgan bo'lsa, bu "Tavakkal bosish"
-    # deb hisoblanadi va ball berilmaydi.
-    rushed_answers_count = 0
-    for a in scored:
-        if a.time_spent_sec is not None and 0 < a.time_spent_sec < 3 and a.is_correct:
-            a.is_correct = False
-            a.ai_grading_note = "3 soniyadan tez belgilandi (Tavakkal bosish)."
-            a.save(update_fields=['is_correct', 'ai_grading_note'])
-            rushed_answers_count += 1
-
-    if rushed_answers_count > 0:
-        correct_points = max(0.0, correct_points - rushed_answers_count)
-        correct = max(0, correct - rushed_answers_count)
-        wrong = max(0, scored_total - correct - skipped)
-        score = round((correct_points / scored_total) * 100, 1) if scored_total else 0.0
-        attempt.correct_answers = correct
-        attempt.wrong_answers = wrong
-        attempt.score = score
 
     # ─── Anti-Cheat: Speed Detection ─────────────────────────────────
     # Agar test juda tez topshirilsa — bayroq tiklanadi.
@@ -1275,7 +1274,8 @@ def finish_api(request, attempt_id):
 
     # O'zgaruvchan Mukofot (Variable Reward): 25% omadli test bonusi
     lucky_bonus = None
-    if not profile.is_privileged and not is_repeat:
+    # Same 60% gate as base XP/coins: below it the bonus's floors (20 XP / 10 coins) paid anyway (audit B2).
+    if meets_accuracy and not profile.is_privileged and not is_repeat:
         try:
             from core.rewards import roll_test_lucky_bonus
             lucky_bonus = roll_test_lucky_bonus(profile, correct, xp_awarded, coins_awarded)
@@ -1306,7 +1306,9 @@ def finish_api(request, attempt_id):
                     f"⏱ <b>Vaqt:</b> {timezone.localtime(attempt.completed_at).strftime('%d.%m.%Y %H:%M')}\n\n"
                     f"<i>Batafsil natijalarni o'qituvchi panelida ko'rishingiz mumkin.</i>"
                 )
-                send_message(int(teacher_profile.telegram_id), msg)
+                # After commit and off the request thread (see Profile.add_xp).
+                chat_id = int(teacher_profile.telegram_id)
+                transaction.on_commit(lambda: background.submit(send_message, chat_id, msg))
     except Exception as e:
         logger.warning(f"Failed to send teacher telegram notification: {e}")
 
@@ -1861,9 +1863,10 @@ def start_stress_test_api(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@transaction.atomic
 def bubble_answer_api(request, attempt_id):
     """BMB Titul Varaqasi (Bubble Sheet) katagini to'ldirish/yangilash."""
-    attempt = get_object_or_404(Attempt, id=attempt_id, profile=request.user.profile)
+    attempt = get_object_or_404(Attempt.objects.select_for_update(), id=attempt_id, profile=request.user.profile)
     if attempt.is_completed:
         return Response({'error': 'attempt already finished', 'completed': True}, status=409)
     # Vaqt tugagach titul varaqasiga yozish yo'q (javob endpointi bilan bir xil qoida):

@@ -197,8 +197,13 @@ class Profile(models.Model):
 
             if amount > 0 and locked.role == 'student':
                 try:
+                    from core import background
                     from telegrambot.retention import check_and_send_overtake_alerts
-                    check_and_send_overtake_alerts(locked, old_xp, locked.xp)
+                    new_xp = locked.xp
+                    # After commit and off the request thread: the Telegram calls must not run
+                    # under this row lock, nor fire for XP that is later rolled back.
+                    transaction.on_commit(lambda: background.submit(
+                        check_and_send_overtake_alerts, locked, old_xp, new_xp))
                 except Exception:
                     pass
 
