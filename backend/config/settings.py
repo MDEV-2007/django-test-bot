@@ -614,6 +614,13 @@ if SENTRY_DSN:
             # Request bodies can hold student answers, phone numbers or payment details;
             # the traceback and URL are enough to debug, so never ship the body.
             max_request_body_size='never',
+            # Client closed the tab mid-request: Django's ASGI handler cancels the view and
+            # asgiref raises this while cleaning up. Nothing failed on our side.
+            before_send=lambda event, hint: None if (
+                hint.get('exc_info')
+                and isinstance(hint['exc_info'][1], RuntimeError)
+                and 'CurrentThreadExecutor already quit' in str(hint['exc_info'][1])
+            ) else event,
         )
         # Requests for hosts we don't serve (old domains still pointing here, scanners
         # probing /.env by IP) are rejected with a 400 already; reporting each one would
