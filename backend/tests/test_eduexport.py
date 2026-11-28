@@ -30,6 +30,7 @@ ENABLED = override_settings(
     EDUEXPORT_PSEUDONYM_SECRET=PSEUDO,
     EDUEXPORT_ALLOWED_IPS=[],
     EDUEXPORT_IS_SYNTHETIC=True,
+    SECURE_SSL_REDIRECT=False,
 )
 
 
@@ -43,7 +44,7 @@ def signed_get(client, dataset, secret=SECRET, timestamp=None, **params):
         'HTTP_X_EDUEXPORT_TIMESTAMP': ts,
         'HTTP_X_EDUEXPORT_SIGNATURE': signature(secret, 'GET', path, query, ts),
     }
-    return client.get(f"{path}?{query}" if query else path, **headers)
+    return client.get(f"{path}?{query}" if query else path, secure=True, **headers)
 
 
 def all_records(client, dataset, limit=2):
@@ -77,7 +78,7 @@ class EduExportTests(TestCase):
         self.subject = make_subject('Matematika', 'matematika')
         self.topic = make_topic(self.subject, 'Algebra asoslari')
         self.questions = [make_question(self.subject, self.topic) for _ in range(3)]
-        self.test_set = make_test_set(self.subject, self.questions, title='Algebra testi')
+        self.test_set = make_test_set(self.subject, self.questions, title='Ali Valiyev Algebra testi')
 
         self.user, self.student = make_user('ali', telegram_username='tg_ali', region='Toshkent')
         self.user.first_name, self.user.email = 'Ali', 'ali@example.com'
@@ -106,7 +107,7 @@ class EduExportTests(TestCase):
         gone_user.save()
 
     def test_rejects_unsigned_stale_and_wrong_key(self):
-        self.assertEqual(self.client.get(f"{BASE}assessment_attempts").status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}assessment_attempts", secure=True).status_code, 401)
         stale = signed_get(self.client, 'assessment_attempts', timestamp=int(time.time()) - 1000)
         self.assertEqual(stale.status_code, 401)
         self.assertEqual(signed_get(self.client, 'assessment_attempts', secret='x' * 40).status_code, 401)
@@ -174,6 +175,13 @@ class EduExportTests(TestCase):
         question_labels = [r['label'] for r in records if r['kind'] == 'question']
         self.assertTrue(all(label.startswith('Matematika Q') for label in question_labels))
 
+        assessment_labels = [r for r in all_records(self.client, 'labels', limit=2)
+                             if r['kind'] == 'assessment']
+        self.assertTrue(assessment_labels)
+        for row in assessment_labels:
+            self.assertEqual(row['label'], f"Test {row['key'].split(':', 1)[1]}")
+        self.assertNotIn(self.test_set.title, [r['label'] for r in assessment_labels])
+
     def test_cursor_resumes_after_new_attempts(self):
         body = signed_get(self.client, 'assessment_attempts', limit=5000).json()
         self.assertEqual(len(body['records']), 3)
@@ -213,7 +221,7 @@ class EduExportTests(TestCase):
     # --- manifest, allowlists, rate limit, access separation (contract v1.5.0 hardening) ---
 
     def test_manifest_is_signed_and_lists_the_field_allowlist(self):
-        self.assertEqual(self.client.get(f"{BASE}manifest").status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}manifest", secure=True).status_code, 401)
         body = signed_get(self.client, 'manifest').json()
         self.assertEqual(body['contract'], 'manifest')
         self.assertEqual(body['contract_version'], CONTRACT_VERSION)
@@ -257,17 +265,17 @@ class EduExportTests(TestCase):
 
     def test_ordinary_user_session_cannot_read_the_export(self):
         self.client.force_login(self.user)
-        self.assertEqual(self.client.get(f"{BASE}assessment_attempts").status_code, 401)
-        self.assertEqual(self.client.get(f"{BASE}manifest").status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}assessment_attempts", secure=True).status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}manifest", secure=True).status_code, 401)
         staff, _ = make_user('admin_user')
         staff.is_staff = staff.is_superuser = True
         staff.save()
         self.client.force_login(staff)
-        self.assertEqual(self.client.get(f"{BASE}question_responses").status_code, 401)
+        self.assertEqual(self.client.get(f"{BASE}question_responses", secure=True).status_code, 401)
 
     def test_export_is_read_only(self):
         for method in (self.client.post, self.client.put, self.client.delete):
-            self.assertEqual(method(f"{BASE}assessment_attempts").status_code, 405)
+            self.assertEqual(method(f"{BASE}assessment_attempts", secure=True).status_code, 405)
 
 class SignatureVectorTests(TestCase):
     def test_matches_eduintelligence_client(self):

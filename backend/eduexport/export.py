@@ -200,7 +200,7 @@ def _label_rows(kind, after_id, limit):
         return [(t.id, f"topic:{t.id}", t.title) for t in qs[:limit]]
     if kind == 'assessment':
         qs = TestSet.objects.filter(id__gt=after_id, subject__isnull=False).order_by('id')
-        return [(t.id, f"test:{t.id}", t.title) for t in qs[:limit]]
+        return [(t.id, f"test:{t.id}", f"Test {t.id}") for t in qs[:limit]]
     qs = (
         Question.objects.filter(id__gt=after_id, subject__isnull=False)
         .select_related('subject')
