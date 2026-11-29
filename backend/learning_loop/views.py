@@ -463,6 +463,13 @@ def _create_first_loop(user, today, preferred_subject=None) -> DailyLearningLoop
     return loop
 
 
+def _answered_in_order(session, questions) -> list:
+    """Davom ettirish uchun: serverda yozilgan javoblar savollar tartibida — [{id, is_correct}].
+    Faqat o'quvchi tanlovi to'g'ri bo'lgan-bo'lmagani; to'g'ri variant qaytarilmaydi."""
+    results = _session_results(session)
+    return [{'id': q.id, 'is_correct': results[q.id]} for q in questions if q.id in results]
+
+
 def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     """Har bir bosqich uchun boy ma'lumotlar to'plami."""
     _ensure_loop_sessions(loop)
@@ -539,6 +546,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
         # Ghostning har savoldagi natijasi (server hal qiladi; klient faqat ko'rsatadi).
         'ghost_moves': _ghost_moves(loop, len(arena_questions)),
         'points_per_correct': 20,
+        'answered': _answered_in_order(loop.arena_session, arena_qs),
     }
 
     # 5. STAGE 5: COMPLETED (Sirli Sandiq & Eco-Daraxt)
@@ -568,6 +576,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
         'sprint': {
             'questions': sprint_questions,
             'target_count': min(15, len(sprint_questions)),
+            'answered': _answered_in_order(loop.sprint_session, sprint_qs),
         },
         'cleanup': {
             'cards': cleanup_cards,

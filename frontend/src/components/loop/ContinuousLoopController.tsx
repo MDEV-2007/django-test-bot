@@ -28,6 +28,9 @@ interface ContinuousLoopControllerProps {
   onClose: () => void;
 }
 
+// Sprint ro'yxatdagi shu pozitsiyada tugaydi (qasos nusxalari ham hisoblanadi).
+const SPRINT_LIMIT = 12;
+
 export default function ContinuousLoopController({ onClose }: ContinuousLoopControllerProps) {
   const router = useRouter();
   const {
@@ -272,7 +275,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     setIsAnswerChecked(false);
     setShowAiMentorSheet(false);
 
-    if (sprintIndex + 1 < sprintQuestions.length && sprintIndex + 1 < 12) {
+    if (sprintIndex + 1 < sprintQuestions.length && sprintIndex + 1 < SPRINT_LIMIT) {
       setSprintIndex((prev) => prev + 1);
     } else {
       // Sprint tugadi!
@@ -357,6 +360,50 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
       });
     }
   };
+
+  // ── DAVOM ETTIRISH ──
+  // Oyna qayta ochilganda (yoki sahifa yangilanganda) sprint/arena serverdagi javoblardan
+  // tiklanadi: birinchi javobsiz savoldan davom etadi, javob berilganlari qayta so'ralmaydi.
+  // Hammasiga javob berilgan, lekin bosqich yopilmagan bo'lsa (yakun so'rovi yetib bormagan) —
+  // bosqich serverda yopiladi. Bir sikl+bosqich uchun bir marta ishlaydi.
+  const resumedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isOffline || !loop?.id || !stageData) return;
+    const stage = loop.current_stage;
+    const key = `${loop.id}:${stage}`;
+    if (resumedKeyRef.current === key) return;
+    resumedKeyRef.current = key;
+
+    if (stage === 'STAGE_2_SPRINT') {
+      const answered = stageData.sprint?.answered ?? [];
+      if (!answered.length) return;
+      const done = new Set(answered.map((a) => a.id));
+      const qs = stageData.sprint.questions;
+      setCorrectCount(answered.filter((a) => a.is_correct).length);
+      setMistakeIds(answered.filter((a) => !a.is_correct).map((a) => a.id));
+      const next = qs.findIndex((q) => !done.has(q.id));
+      if (next === -1 || next >= SPRINT_LIMIT) {
+        void advanceStage('STAGE_2_SPRINT');
+      } else {
+        setSprintIndex(next);
+      }
+    } else if (stage === 'STAGE_4_ARENA') {
+      const answered = stageData.arena?.answered ?? [];
+      if (!answered.length) return;
+      const done = new Set(answered.map((a) => a.id));
+      const qs = stageData.arena.questions;
+      const points = stageData.arena.points_per_correct || 20;
+      setUserScore(answered.filter((a) => a.is_correct).length * points);
+      const ghostMoves = stageData.arena.ghost_moves;
+      if (ghostMoves) setGhostScore(ghostMoves.slice(0, answered.length).filter(Boolean).length * points);
+      const next = qs.findIndex((q) => !done.has(q.id));
+      if (next === -1) {
+        void advanceStage('STAGE_4_ARENA');
+      } else {
+        setArenaIndex(next);
+      }
+    }
+  }, [isOffline, loop?.id, loop?.current_stage, stageData, advanceStage]);
 
   // ── PENDING REVENGE SAVOLLARI SONI ──
   const pendingRevengeCount = useMemo(() => {
