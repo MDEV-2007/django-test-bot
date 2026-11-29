@@ -139,6 +139,83 @@ def source_funnel(now):
     return sorted(out, key=lambda r: (-r['signups'], r['source']))
 
 
+LOOP_STEPS = [
+    ('created', "Sikl yaratilgan (dashboard ochilganda avtomatik)"),
+    ('opened', "Loop oynasi ochilgan"),
+    ('warmup_continue', "Shpargalkadan sprintga o'tilgan"),
+    ('sprint_started', "Sprintda >=1 javob"),
+    ('sprint_done', "Sprint tugatilgan"),
+    ('cleanup_entered', "Xatolar bosqichiga kirgan"),
+    ('cleanup_done', "Xatolar bosqichi tugatilgan"),
+    ('arena_entered', "Arenaga kirgan"),
+    ('arena_started', "Arenada >=1 javob"),
+    ('completed', "Sikl yakunlangan"),
+    ('rewarded', "Mukofot berilgan"),
+]
+
+
+def loop_funnel(now):
+    """Learning loop voronkasi: har qadamda sikllar va noyob o'quvchilar soni.
+
+    Faqat `loop_open` hodisasi yozila boshlagan kundan keyin yaratilgan sikllar olinadi — undan oldin
+    "oyna ochildi" qadami yo'q va voronka buziladi. Bosqichlar `current_stage` dan (qator ichida
+    faqat oldinga siljiydi) va serverda yozilgan javoblardan olinadi."""
+    from learning_loop.models import DailyLearningLoop as L
+    from sprint.models import QuizSessionAnswer
+
+    first_open = (ProductEvent.objects.filter(name='loop_open').order_by('created_at')
+                  .values_list('created_at', flat=True).first())
+    if first_open is None:
+        return {'tracking_since': None, 'steps': [], 'exits': []}
+    # Sikl dashboardda oyna ochilishidan oldin yaratiladi — kun boshidan olinadi.
+    tracking_day = timezone.localtime(first_open).replace(hour=0, minute=0, second=0, microsecond=0)
+    since = max(tracking_day, now - timedelta(days=FUNNEL_WINDOW_DAYS))
+    order = [L.STAGE_1_WARMUP, L.STAGE_2_SPRINT, L.STAGE_3_CLEANUP, L.STAGE_4_ARENA, L.STAGE_5_COMPLETED]
+    rows = list(L.objects.filter(created_at__gte=since, user__profile__role='student').values(
+        'id', 'user_id', 'current_stage', 'session_mistakes_ids', 'is_chest_claimed',
+        'sprint_session_id', 'arena_session_id'))
+    loop_ids = [r['id'] for r in rows]
+    events = {}
+    for name, loop_id in (ProductEvent.objects.filter(name__in=['loop_open', 'loop_warmup_continue'],
+                                                      props__loop_id__in=loop_ids)
+                          .values_list('name', 'props__loop_id')):
+        events.setdefault(loop_id, set()).add(name)
+    sessions = {r['sprint_session_id'] for r in rows} | {r['arena_session_id'] for r in rows}
+    sessions.discard(None)
+    answered = set(QuizSessionAnswer.objects.filter(session_id__in=sessions)
+                   .values_list('session_id', flat=True).distinct())
+
+    def reached(r):
+        i = order.index(r['current_stage'])
+        mistakes = bool(r['session_mistakes_ids'])
+        return {
+            'created': True,
+            'opened': 'loop_open' in events.get(r['id'], ()),
+            'warmup_continue': i >= 1,
+            'sprint_started': r['sprint_session_id'] in answered,
+            'sprint_done': i >= 2,
+            'cleanup_entered': i >= 2 and mistakes,
+            'cleanup_done': i >= 3 and mistakes,
+            'arena_entered': i >= 3,
+            'arena_started': r['arena_session_id'] in answered,
+            'completed': i >= 4,
+            'rewarded': r['is_chest_claimed'],
+        }
+
+    flags = [(r['user_id'], reached(r)) for r in rows]
+    steps = []
+    for key, label in LOOP_STEPS:
+        hits = [uid for uid, f in flags if f[key]]
+        steps.append({'key': key, 'label': label, 'cycles': len(hits), 'users': len(set(hits))})
+    exits = list(ProductEvent.objects.filter(name='loop_exit', props__loop_id__in=loop_ids)
+                 .values('props__stage').annotate(n=Count('id')).order_by('-n'))
+    return {
+        'tracking_since': since.isoformat(),
+        'steps': steps,
+        'exits': [{'stage': e['props__stage'], 'count': e['n']} for e in exits],
+    }
+
+
 def growth_metrics():
     now = timezone.now()
     today = timezone.localdate()
@@ -150,6 +227,7 @@ def growth_metrics():
         'activity': activity_summary(today),
         'retention': retention_cohorts(today, tracking_since),
         'monetization': monetization_funnel(now),
+        'loop': loop_funnel(now),
         'sources': source_funnel(now),
         'source_window_days': SOURCE_WINDOW_DAYS,
     }

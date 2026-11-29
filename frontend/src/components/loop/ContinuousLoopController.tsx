@@ -52,7 +52,16 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     showExitModal,
     setShowExitModal,
     handleRequestExit,
+    trackLoopEvent,
   } = useContinuousLoop();
+
+  // Voronka: shu sikl uchun oyna ochildi (oflayn demo hisoblanmaydi).
+  const openedLoopIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (isOffline || !loop?.id || openedLoopIdRef.current === loop.id) return;
+    openedLoopIdRef.current = loop.id;
+    trackLoopEvent('open');
+  }, [isOffline, loop?.id, trackLoopEvent]);
 
   // ── STAGE 1 (WARMUP) STATE (90s Shpargalka) ──
   const [warmupSecondsLeft, setWarmupSecondsLeft] = useState(90);
@@ -802,6 +811,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
         onContinue={() => setShowExitModal(false)}
         onConfirmExit={() => {
           setShowExitModal(false);
+          if (!isOffline) trackLoopEvent('exit');
           onClose();
         }}
       />

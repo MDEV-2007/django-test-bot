@@ -836,6 +836,11 @@ export function useContinuousLoop() {
   }, []);
 
   // Chiqishni boshqarish
+  // Voronka hodisasi (fire-and-forget). Sikl va bosqichni server o'zi aniqlaydi va takrorini yozmaydi.
+  const trackLoopEvent = useCallback((event: 'open' | 'exit') => {
+    apiFetch('/api/v1/loop/event/', { method: 'POST', body: JSON.stringify({ event }) }).catch(() => {});
+  }, []);
+
   const handleRequestExit = useCallback((onExit: () => void) => {
     if (!loop || loop.current_stage === 'STAGE_5_COMPLETED') {
       onExit();
@@ -872,5 +877,6 @@ export function useContinuousLoop() {
     showExitModal,
     setShowExitModal,
     handleRequestExit,
+    trackLoopEvent,
   };
 }

@@ -14,6 +14,7 @@ from learning.models import Topic, Lesson, Flashcard, CommunityPost
 from growth.models import UserUsageQuota, ArenaGhostReplay
 from .models import DailyLearningLoop, UserEcoTree
 from tests_app.services.question_pool import practice_question_pool
+from analytics.tracking import track_loop_event
 
 
 GHOST_OPPONENT_NAMES = [
@@ -637,6 +638,8 @@ class AdvanceStageView(APIView):
                 # Combo tushirilmaydi: 2/3-sikl 2.0x/2.5x bilan boshlanadi (restart-cycle).
                 loop.dtm_score_delta = round(loop.dtm_score_delta + 0.4, 2)
                 loop.save()
+                track_loop_event(getattr(user, 'profile', None), loop, 'loop_warmup_continue',
+                                 stage=DailyLearningLoop.STAGE_1_WARMUP)
 
             elif from_stage == DailyLearningLoop.STAGE_2_SPRINT:
                 # Natija faqat serverda tekshirilgan javoblardan: javobsiz qolgan savol ham
@@ -832,6 +835,31 @@ class ShareLoopPostView(APIView):
             'xp_awarded': 15,
             'message': "Post muvaffaqiyatli lentaga chiqarildi! (+15 XP berildi 🔥)",
         })
+
+
+class LoopEventView(APIView):
+    """
+    POST /api/v1/loop/event/
+    Body: {event: 'open' | 'exit'}
+
+    Voronka uchun klient hodisasi. Sikl va bosqich klientdan olinmaydi — o'quvchining bugungi
+    oxirgi sikli va uning serverdagi bosqichi yoziladi. Sikl yaratilmaydi (GET /current/ qiladi).
+    Bir sikl uchun `open` bir marta, `exit` har bosqich uchun bir marta yoziladi.
+    """
+    permission_classes = [IsAuthenticated]
+    EVENTS = {'open': 'loop_open', 'exit': 'loop_exit'}
+
+    def post(self, request):
+        name = self.EVENTS.get(request.data.get('event') if isinstance(request.data, dict) else None)
+        if not name:
+            return Response({'ok': False, 'error': "event 'open' yoki 'exit' bo'lishi kerak."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        loop = (DailyLearningLoop.objects.filter(user=request.user, date=timezone.localdate())
+                .order_by('-cycle_number', '-id').first())
+        if loop is None:
+            return Response({'ok': True, 'recorded': False})
+        track_loop_event(ensure_profile_for_user(request.user), loop, name)
+        return Response({'ok': True, 'recorded': True})
 
 
 class RestartCycleView(APIView):
