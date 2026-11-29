@@ -104,7 +104,7 @@ def cancel_event(event, actor, reason):
             event.save(update_fields=['status', 'cancelled_at', 'cancel_reason'])
             event.test.is_published = False
             event.test.save(update_fields=['is_published'])
-        regs = list(MockRegistration.objects.select_for_update()
+        regs = list(MockRegistration.objects.select_for_update(of=("self",))
                     .filter(test=event.test, status__in=['CONFIRMED', 'PENDING_PAYMENT'])
                     .select_related('payment'))
         refunds = 0
