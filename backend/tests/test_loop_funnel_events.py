@@ -2,6 +2,7 @@
 
 Har hodisa sikl (DailyLearningLoop) va o'quvchiga bog'lanadi va takroran yozilmaydi;
 sikl va bosqich klientdan emas, serverdan olinadi."""
+from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
 
@@ -16,6 +17,10 @@ from tests.test_audit_loop_battle_stress import auth
 
 class _LoopBase(TestCase):
     def setUp(self):
+        # Javob throttle'i (quiz_answer) user pk bo'yicha keshda: pk testlar orasida qaytadan
+        # ishlatiladi, shuning uchun hisob boshqa testlarga o'tmasin.
+        cache.clear()
+        self.addCleanup(cache.clear)
         subject = make_subject()
         topic = make_topic(subject=subject, title='Temuriylar')
         for i in range(20):
