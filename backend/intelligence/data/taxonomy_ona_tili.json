@@ -1,0 +1,53 @@
+{
+  "version": "ona-tili-1",
+  "approved": "2026-12-01",
+  "subject": "Ona tili",
+  "source": "docs/intelligence/TAXONOMY_OTHER_SUBJECTS_DRAFT.md",
+  "topics": [
+    {
+      "key": "o1",
+      "title": "Fonetika va imlo",
+      "description": "Talaffuz, imloviy qoidalar"
+    },
+    {
+      "key": "o2",
+      "title": "Leksikologiya",
+      "description": "So'z ma'nosi, ma'nodosh va ko'p ma'noli so'zlar"
+    },
+    {
+      "key": "o3",
+      "title": "So'z yasalishi va morfologiya",
+      "description": "So'z turkumlari, qo'shimchalar, ko'makchilar"
+    },
+    {
+      "key": "o4",
+      "title": "Sintaksis",
+      "description": "Gap bo'laklari, uyushiq bo'laklar, sintaktik aloqa, gap turlari"
+    },
+    {
+      "key": "o5",
+      "title": "Punktuatsiya",
+      "description": "Tinish belgilari"
+    },
+    {
+      "key": "o6",
+      "title": "Matn bilan ishlash",
+      "description": "Matnli topshiriqlar, o'qib tushunish"
+    },
+    {
+      "key": "o7",
+      "title": "Badiiy asar tahlili",
+      "description": "Nasriy asarlar, obrazlar, mualliflar"
+    },
+    {
+      "key": "o8",
+      "title": "Mumtoz adabiyot va she'riyat",
+      "description": "G'azal, aruz, she'riy san'atlar"
+    },
+    {
+      "key": "o9",
+      "title": "Nutq madaniyati va uslubiyat",
+      "description": "Uslublar, nutq odobi"
+    }
+  ]
+}

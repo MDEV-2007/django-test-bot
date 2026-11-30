@@ -4,7 +4,7 @@ from unittest import mock
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from intelligence import topic_suggest
@@ -147,3 +147,82 @@ class PanelReviewTests(TestCase):
         empty = make_subject('Rus tili', 'rus-tili')
         r = self.client.post('/api/panel/topic-suggestions/generate/', {'subject_id': empty.id}, format='json')
         self.assertEqual(r.status_code, 400)
+
+
+class AutotagTests(TestCase):
+    """Owner-approved no-review path: apply only when two runs (different list orders) agree."""
+
+    def setUp(self):
+        self.subject = make_subject('Tarix', 'tarix')
+        self.topics = [make_topic(self.subject, f'Mavzu {i}') for i in range(5)]
+        self.q = make_question(subject=self.subject, body='Savol')
+
+    def ask_for(self, topic):
+        """Fake AI that always means `topic`, whatever order the list is in."""
+        def ask(messages, **kw):
+            listing = messages[1]['content']
+            for line in listing.splitlines():
+                if line.endswith(topic.title):
+                    return {'topic': int(line.split('.')[0])}
+            return {}
+        return ask
+
+    def test_trial_saves_nothing(self):
+        rows = topic_suggest.autotag(self.subject, 5, ask=self.ask_for(self.topics[2]), pace=0)
+        self.assertEqual([(r[1], r[2], r[3]) for r in rows], [(self.topics[2], self.topics[2], False)])
+        self.q.refresh_from_db()
+        self.assertIsNone(self.q.topic)
+        self.assertFalse(TopicSuggestion.objects.exists())
+
+    def test_agreement_applies_and_is_marked_auto(self):
+        topic_suggest.autotag(self.subject, 5, apply=True, ask=self.ask_for(self.topics[3]), pace=0)
+        self.q.refresh_from_db()
+        self.assertEqual(self.q.topic, self.topics[3])
+        s = TopicSuggestion.objects.get()
+        self.assertTrue(s.model_name.startswith(topic_suggest.AUTO_PREFIX))
+        self.assertEqual((s.status, s.reviewed_by), ('accepted', None))
+
+    def test_second_run_sees_shuffled_list_and_disagreement_is_not_applied(self):
+        prompts, wanted = [], iter([self.topics[0], self.topics[1]])
+
+        def ask(messages, **kw):
+            prompts.append(messages[1]['content'])
+            return self.ask_for(next(wanted))(messages)
+        rows = topic_suggest.autotag(self.subject, 5, apply=True, ask=ask, pace=0)
+        self.assertNotEqual(prompts[0].split('Test')[0], prompts[1].split('Test')[0])  # list order differs
+        self.assertEqual((rows[0][1], rows[0][2], rows[0][3]), (self.topics[0], self.topics[1], False))
+        self.q.refresh_from_db()
+        self.assertIsNone(self.q.topic)
+
+    def test_revert_undoes_only_unchanged_auto_tags(self):
+        other = make_question(subject=self.subject, body='Ikkinchi')
+        topic_suggest.autotag(self.subject, 5, apply=True, ask=self.ask_for(self.topics[1]), pace=0)
+        Question.objects.filter(pk=other.pk).update(topic=self.topics[4])  # changed by a teacher since
+        self.assertEqual(topic_suggest.revert_autotags(self.subject), 1)
+        self.q.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual((self.q.topic, other.topic), (None, self.topics[4]))
+        self.assertFalse(TopicSuggestion.objects.exists())
+
+    def test_command_trial_output(self):
+        out = StringIO()
+        with mock.patch('intelligence.topic_suggest.suggest_for', return_value=self.topics[0]), \
+                mock.patch('intelligence.topic_suggest.time.sleep'):
+            call_command('intel_autotag_topics', '--subject', 'Tarix', '--limit', '5', stdout=out)
+        self.assertIn('AGREE   | q', out.getvalue())
+        self.assertIn('1 questions, 1 agreed, would apply (trial, add --apply): 1', out.getvalue())
+
+
+class TaxonomyFilesTests(SimpleTestCase):
+    def test_every_list_is_valid(self):
+        import json
+        from pathlib import Path
+        files = sorted(Path(__file__).resolve().parents[1].joinpath('intelligence', 'data').glob('taxonomy_*.json'))
+        self.assertEqual(len(files), 5)
+        for f in files:
+            data = json.loads(f.read_text(encoding='utf-8'))
+            keys = [t['key'] for t in data['topics']]
+            titles = [t['title'] for t in data['topics']]
+            self.assertEqual(len(keys), len(set(keys)), f.name)
+            self.assertEqual(len(titles), len(set(titles)), f.name)
+            self.assertTrue(all(len(f"{data['version']}-{k}") <= 30 for k in keys), f.name)

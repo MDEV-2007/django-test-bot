@@ -1,0 +1,58 @@
+{
+  "version": "matematika-1",
+  "approved": "2026-12-01",
+  "subject": "Matematika",
+  "source": "docs/intelligence/TAXONOMY_OTHER_SUBJECTS_DRAFT.md",
+  "topics": [
+    {
+      "key": "m1",
+      "title": "Sonlar, hisoblash va matnli masalalar",
+      "description": "Natural sonlar, kasrlar, davriy kasr, proporsiya"
+    },
+    {
+      "key": "m2",
+      "title": "Algebraik ifodalar",
+      "description": "Ildiz, daraja, ifodalarni soddalashtirish"
+    },
+    {
+      "key": "m3",
+      "title": "Tenglamalar va tengsizliklar",
+      "description": "Ratsional, irratsional, ko'rsatkichli, logarifmik"
+    },
+    {
+      "key": "m4",
+      "title": "Progressiyalar",
+      "description": "Arifmetik va geometrik progressiya"
+    },
+    {
+      "key": "m5",
+      "title": "Trigonometriya",
+      "description": "Formulalar, tenglamalar"
+    },
+    {
+      "key": "m6",
+      "title": "Funksiya, hosila va integral",
+      "description": "Ekstremum, optimallashtirish, yuz"
+    },
+    {
+      "key": "m7",
+      "title": "Planimetriya",
+      "description": "Uchburchak, to'rtburchak, aylana"
+    },
+    {
+      "key": "m8",
+      "title": "Stereometriya",
+      "description": "Fazodagi figuralar va jismlar"
+    },
+    {
+      "key": "m9",
+      "title": "Vektorlar va koordinatalar",
+      "description": "Vektor uzunligi, aylana tenglamasi"
+    },
+    {
+      "key": "m10",
+      "title": "To'plamlar, kombinatorika va ehtimollik",
+      "description": ""
+    }
+  ]
+}
