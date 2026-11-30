@@ -165,6 +165,12 @@ class Question(models.Model):
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
     )
+    # AI yozgan izoh qoralamasi: o'quvchiga ko'rinmaydi, panelda tasdiqlangach `explanation` ga
+    # o'tadi (tests_app.explanation_drafts). status: '' — yo'q, pending — tekshiruvda,
+    # rejected — rad etilgan (qayta yaratilmaydi).
+    explanation_draft = models.TextField(blank=True, default='', db_default='')
+    explanation_draft_status = models.CharField(max_length=10, blank=True, default='', db_default='',
+                                                db_index=True)
     reference_answer = models.TextField(
         blank=True,
         help_text="Ochiq savollar uchun namunaviy to'g'ri javob — Groq shu bilan solishtirib, "

@@ -90,3 +90,55 @@ def panel_question_report_resolve_api(request, question_id):
         if fields:
             question.save(update_fields=fields)
     return Response({'ok': True, 'closed': closed})
+
+
+# ── AI qoralama izohlar (panel) ──────────────────────────────────────────────
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsSuperAdmin])
+def panel_explanation_drafts_api(request):
+    from . import explanation_drafts as drafts
+    qs = Question.objects.filter(explanation_draft_status=drafts.PENDING).prefetch_related('choices').order_by('id')
+    items = [{
+        'question_id': q.id,
+        'body': sanitize_rich_html(q.body or ''),
+        'options': [c.text for c in q.choices.all()],
+        'correct': next((c.text for c in q.choices.all() if c.is_correct), ''),
+        'draft': q.explanation_draft,
+    } for q in qs[:20]]
+    return Response({'pending': qs.count(), 'remaining': drafts.candidates().count(), 'items': items})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, IsSuperAdmin])
+def panel_explanation_draft_review_api(request, question_id):
+    """{action: 'approve' | 'reject', text?} — tasdiqlashda (tahrirlangan) matn o'quvchiga ko'rinadi."""
+    from . import explanation_drafts as drafts
+    question = get_object_or_404(Question, pk=question_id, explanation_draft_status=drafts.PENDING)
+    action = request.data.get('action')
+    if action == 'approve':
+        text = request.data.get('text')
+        try:
+            drafts.approve(question, str(text)[:2000] if text is not None else None)
+        except ValueError as exc:
+            return Response({'ok': False, 'error': str(exc)}, status=400)
+    elif action == 'reject':
+        drafts.reject(question)
+    else:
+        return Response({'ok': False, 'error': "action 'approve' yoki 'reject'."}, status=400)
+    return Response({'ok': True})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, IsSuperAdmin])
+def panel_explanation_drafts_generate_api(request):
+    """Fonda {limit} (<= 20) ta yangi qoralama yozishni boshlaydi; natija keyingi ro'yxatda ko'rinadi."""
+    from core.background import submit
+
+    from . import explanation_drafts as drafts
+    try:
+        limit = max(1, min(int(request.data.get('limit', 10)), 20))
+    except (TypeError, ValueError):
+        limit = 10
+    queued = submit(drafts.generate, limit)
+    return Response({'ok': bool(queued), 'limit': limit}, status=202 if queued else 503)
