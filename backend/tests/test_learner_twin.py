@@ -218,3 +218,77 @@ class KnowledgeMapTests(TwinTestBase):
         items = twin.knowledge_map(self.profile, self.subject)['items']
         self.assertEqual([i['title'] for i in items], ['Amir Temur'])
         self.assertEqual(len(twin.knowledge_map(self.profile)['items']), 2)
+
+
+class PracticeSourceTests(TwinTestBase):
+    """Step 5: Sprint first answers and revision reviews feed the Twin."""
+
+    def setUp(self):
+        super().setUp()
+        enable_twin()
+        self.inline = mock.patch('core.background.submit', side_effect=lambda fn, *a, **k: fn(*a, **k))
+        self.inline.start()
+        self.addCleanup(self.inline.stop)
+
+    def _sprint(self, mode, answers, revenge=()):
+        from sprint.services import create_quiz_session, submit_quiz_answer
+        session = create_quiz_session(self.user, mode, [q.id for q, _ in answers])
+        with self.captureOnCommitCallbacks(execute=True):
+            for q, ok in answers:
+                submit_quiz_answer(self.user, mode, session.id, q.id, q.choices.get(is_correct=ok).id)
+            for q in revenge:
+                submit_quiz_answer(self.user, mode, session.id, q.id,
+                                   q.choices.get(is_correct=True).id, revenge=True)
+
+    def test_sprint_first_answers_update_twin_but_revenge_does_not(self):
+        self._sprint('sprint', [(self.q[0], False), (self.q[1], True), (self.q_untagged, True)],
+                     revenge=[self.q[0]])
+        events = LearnerSkillEvent.objects.filter(source='sprint').order_by('id')
+        self.assertEqual([(e.question_id, e.is_correct) for e in events],
+                         [(self.q[0].id, False), (self.q[1].id, True)])
+        state = LearnerSkillState.objects.get(profile=self.profile, topic=self.topic)
+        self.assertAlmostEqual(state.p_mastery, bkt.trace([(False, 1.0), (True, 1.0)], bkt.BKTParams())[-1])
+
+    def test_blitz_and_loop_sprint_count_loop_arena_does_not(self):
+        self._sprint('blitz', [(self.q[0], True)])
+        self._sprint('loop_sprint', [(self.q[1], True)])
+        self._sprint('loop_arena', [(self.q[2], True)])
+        self.assertEqual(sorted(LearnerSkillEvent.objects.values_list('question_id', flat=True)),
+                         sorted([self.q[0].id, self.q[1].id]))
+
+    def test_sprint_nothing_written_when_flag_off(self):
+        enable_twin(False)
+        self._sprint('sprint', [(self.q[0], True)])
+        self.assertFalse(LearnerSkillEvent.objects.exists())
+
+    def _revision_check(self, item, ok):
+        client = APIClient()
+        client.force_authenticate(user=self.user)
+        with self.captureOnCommitCallbacks(execute=True):
+            return client.post(f'/api/tests/revision/{item.id}/check/',
+                               {'choice_id': item.question.choices.get(is_correct=ok).id}, format='json')
+
+    def test_revision_review_is_logged_and_feeds_twin(self):
+        from tests_app.models import RevisionAttempt, RevisionItem
+        item = RevisionItem.objects.create(profile=self.profile, question=self.q[0], subject=self.subject)
+        self.assertEqual(self._revision_check(item, True).status_code, 200)
+        self._revision_check(item, False)
+
+        reviews = list(RevisionAttempt.objects.filter(revision_item=item).order_by('id'))
+        self.assertEqual([(r.is_correct, r.box_before) for r in reviews], [(True, 0), (False, 1)])
+        events = LearnerSkillEvent.objects.filter(source='revision').order_by('id')
+        self.assertEqual([(e.source_id, e.is_correct) for e in events],
+                         [(reviews[0].id, True), (reviews[1].id, False)])
+
+    def test_rebuild_merges_sources_in_time_order(self):
+        from tests_app.models import RevisionItem
+        twin.record_attempt(self.attempt([(self.q[0], True)]).id)
+        self._sprint('sprint', [(self.q[1], False)])  # wrong sprint answer parks it in the deck
+        item = RevisionItem.objects.get(profile=self.profile, question=self.q[1])
+        self._revision_check(item, True)
+        live = LearnerSkillState.objects.get(profile=self.profile, topic=self.topic).p_mastery
+
+        self.assertEqual(twin.rebuild(self.profile.id), 3)
+        events = LearnerSkillEvent.objects.filter(topic=self.topic).order_by('id')
+        self.assertEqual([e.source for e in events], ['test', 'sprint', 'revision'])
+        self.assertAlmostEqual(LearnerSkillState.objects.get(topic=self.topic).p_mastery, live)

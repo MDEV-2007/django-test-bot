@@ -708,6 +708,29 @@ class RevisionItem(models.Model):
         return f"{self.profile.user.username} — revise Q{self.question_id} (wrong x{self.times_wrong})"
 
 
+class RevisionAttempt(models.Model):
+    """One graded answer in the revision deck (append-only).
+
+    RevisionItem only keeps the current Leitner box; this keeps each review so the
+    Learner Twin can use it as evidence and revision schedules can be evaluated
+    (7/30-day outcomes). Self-reported "master" actions are not recorded here.
+    """
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='revision_attempts')
+    revision_item = models.ForeignKey(RevisionItem, on_delete=models.SET_NULL, null=True, blank=True,
+                                      related_name='attempts')
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='revision_attempts')
+    is_correct = models.BooleanField()
+    box_before = models.PositiveSmallIntegerField()
+    due_at_before = models.DateTimeField(null=True, blank=True)
+    answered_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['profile', 'answered_at'])]
+
+    def __str__(self):
+        return f"{self.profile_id} q{self.question_id} {'+' if self.is_correct else '-'}"
+
+
 class AIFeedback(models.Model):
     attempt = models.OneToOneField(Attempt, on_delete=models.CASCADE, related_name='ai_feedback')
     overall_analysis = models.TextField()

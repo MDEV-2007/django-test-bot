@@ -48,14 +48,17 @@ class LearnerSkillState(models.Model):
 
 class LearnerSkillEvent(models.Model):
     """One applied observation: what the state was before and after (append-only)."""
-    SOURCE_TEST = 'test'
-    SOURCE_CHOICES = [(SOURCE_TEST, 'Test (AttemptAnswer)')]
+    SOURCE_CHOICES = [
+        ('test', 'Test (AttemptAnswer)'),
+        ('sprint', 'Sprint / Blitz / Loop Sprint (QuizSessionAnswer)'),
+        ('revision', 'Revision review (RevisionAttempt)'),
+    ]
 
     profile = models.ForeignKey('accounts.Profile', on_delete=models.CASCADE, related_name='skill_events')
     topic = models.ForeignKey('learning.Topic', on_delete=models.CASCADE, related_name='+')
     model_version = models.CharField(max_length=40)
     source = models.CharField(max_length=16, choices=SOURCE_CHOICES)
-    # Id in the source table (AttemptAnswer for 'test'); no FK so history survives
+    # Id in the source table (see SOURCE_CHOICES); no FK so history survives
     # content clean-up and one column serves every future source.
     source_id = models.PositiveBigIntegerField()
     question_id = models.PositiveBigIntegerField()

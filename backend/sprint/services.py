@@ -127,7 +127,7 @@ def submit_quiz_answer(user, mode, session_id, question_id, option_id, revenge=F
     if not revenge:
         try:
             with transaction.atomic():
-                QuizSessionAnswer.objects.create(
+                answer = QuizSessionAnswer.objects.create(
                     session=session, question=question, selected_option=option, is_correct=is_correct,
                 )
         except IntegrityError:
@@ -141,6 +141,10 @@ def submit_quiz_answer(user, mode, session_id, question_id, option_id, revenge=F
             return base
         if mode == QuizSession.MODE_SPRINT and not is_correct:
             record_sprint_mistake(user, question, opt_id)
+        from intelligence.observations import SPRINT_MODES
+        if mode in SPRINT_MODES:
+            from intelligence.twin import schedule_source
+            schedule_source('sprint', answer.pk)
         return base
 
     # ─── Qasos savoli: faqat birinchi javob xato bo'lgan savol uchun ───
