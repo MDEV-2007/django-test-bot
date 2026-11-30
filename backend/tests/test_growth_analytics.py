@@ -198,3 +198,33 @@ class BackfillTests(TestCase):
         DailyActivity.objects.all().delete()
         call_command('backfill_daily_activity', stdout=io.StringIO())
         self.assertTrue(DailyActivity.objects.filter(profile=profile, date=timezone.localtime(old).date()).exists())
+
+
+class ActivationFunnelTests(TestCase):
+    def test_counts_new_students_per_step_and_day2_return(self):
+        from analytics.growth import activation_funnel
+        from analytics.models import DailyActivity
+        from tests.factories import make_attempt, make_question, make_subject, make_test_set
+
+        now = timezone.now()
+        joined = timezone.localdate() - timedelta(days=3)
+        subject = make_subject()
+        questions = [make_question(subject=subject, body=f'q{i}') for i in range(2)]
+        test_set = make_test_set(subject=subject, questions=questions)
+
+        a, pa = make_user('act_a', has_seen_onboarding=True)
+        b, pb = make_user('act_b')
+        make_user('act_teacher', role='teacher')
+        for p in (pa, pb):
+            type(p).objects.filter(pk=p.pk).update(created_at=now - timedelta(days=3))
+        for _ in range(3):
+            attempt = make_attempt(pa, test_set, questions)
+            attempt.is_completed = True
+            attempt.save(update_fields=['is_completed'])
+        DailyActivity.objects.create(profile=pa, date=joined + timedelta(days=1))
+
+        data = activation_funnel(now)
+        steps = {s['key']: s['users'] for s in data['steps']}
+        self.assertEqual(steps, {'signup': 2, 'onboarding': 1, 'first_test': 1, 'loop_started': 0,
+                                 'three_tests': 1})
+        self.assertEqual(data['day2_return'], {'eligible': 2, 'returned': 1})

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import api, cefr_api
+from . import api, report_api, cefr_api
 
 app_name = 'tests_api'
 
@@ -15,6 +15,7 @@ urlpatterns = [
     path('start-random/', api.start_random_test_api, name='start_random'),
     path('start-mistakes/', api.start_mistakes_test_api, name='start_mistakes'),
     path('mistakes-summary/', api.mistakes_summary_api, name='mistakes_summary'),
+    path('questions/<int:question_id>/report/', report_api.report_question_api, name='report_question'),
     path('attempts/<int:attempt_id>/question/', api.question_api, name='question'),
     path('attempts/<int:attempt_id>/answer/', api.answer_api, name='answer'),
     path('attempts/<int:attempt_id>/finish/', api.finish_api, name='finish'),

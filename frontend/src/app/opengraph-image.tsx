@@ -185,10 +185,10 @@ export default async function Image() {
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
               <span style={{ fontSize: '13px', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase' }}>
-                Namunaviy Natija:
+                Har testdan keyin:
               </span>
-              <span style={{ fontSize: '32px', fontWeight: 900, color: '#60A5FA', fontFamily: 'monospace' }}>
-                178.4 / 189 Ball
+              <span style={{ fontSize: '32px', fontWeight: 900, color: '#60A5FA' }}>
+                Ball prognozi
               </span>
             </div>
 

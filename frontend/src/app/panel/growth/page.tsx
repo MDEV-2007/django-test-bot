@@ -14,7 +14,12 @@ type GrowthData = {
   tracking_since: string | null;
   students_total: number;
   activity: { dau: number; wau: number; mau: number; series: { date: string; dau: number }[] };
-  retention: { week_start: string; size: number; d1: number | null; d7: number | null }[];
+  retention: { week_start: string; size: number; d1: number | null; d7: number | null; d30?: number | null }[];
+  activation?: {
+    window_days: number;
+    steps: { key: string; label: string; users: number }[];
+    day2_return: { eligible: number; returned: number };
+  };
   monetization: {
     window_days: number;
     steps: { key: string; label: string; users: number }[];
@@ -125,12 +130,12 @@ export default function GrowthPage() {
           <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
             <h2 className="text-sm font-semibold text-white">Qaytish (haftalik kogortalar)</h2>
             <p className="mt-1 text-xs text-slate-400">
-              D1 — ertasi kuni, D7 — 7-kuni qaytganlar ulushi.
+              D1 — ertasi kuni, D7 — 7-kuni, D30 — 30-kuni qaytganlar ulushi.
               {data?.tracking_since && ` Yozuv ${data.tracking_since} dan boshlangan.`}
             </p>
             <table className="mt-4 w-full text-sm">
               <thead className="text-left text-xs text-slate-400">
-                <tr><th className="py-1.5">Hafta</th><th>Yangi</th><th>D1</th><th>D7</th></tr>
+                <tr><th className="py-1.5">Hafta</th><th>Yangi</th><th>D1</th><th>D7</th><th>D30</th></tr>
               </thead>
               <tbody className="tabular-nums text-slate-200">
                 {data?.retention.length ? data.retention.map((c) => (
@@ -139,9 +144,10 @@ export default function GrowthPage() {
                     <td>{c.size}</td>
                     <td>{fmtPct(c.d1)}</td>
                     <td>{fmtPct(c.d7)}</td>
+                    <td>{fmtPct(c.d30 ?? null)}</td>
                   </tr>
                 )) : (
-                  <tr><td colSpan={4} className="py-3 text-xs text-slate-400">Hali ma&apos;lumot yo&apos;q.</td></tr>
+                  <tr><td colSpan={5} className="py-3 text-xs text-slate-400">Hali ma&apos;lumot yo&apos;q.</td></tr>
                 )}
               </tbody>
             </table>
@@ -209,6 +215,30 @@ export default function GrowthPage() {
             </table>
           </div>
         </section>
+
+        {data?.activation && (
+          <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
+            <h2 className="text-sm font-semibold text-white">Aktivatsiya — oxirgi {data.activation.window_days} kunda ro&apos;yxatdan o&apos;tganlar</h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Ertasi kuni qaytdi: {data.activation.day2_return.returned} / {data.activation.day2_return.eligible}{' '}
+              ({pct(data.activation.day2_return.returned, data.activation.day2_return.eligible)})
+            </p>
+            <table className="mt-4 w-full text-sm">
+              <thead className="text-left text-xs text-slate-400">
+                <tr><th className="py-1.5">Qadam</th><th>O&apos;quvchi</th><th>Ro&apos;yxatdan</th></tr>
+              </thead>
+              <tbody className="tabular-nums text-slate-200">
+                {data.activation.steps.map((s) => (
+                  <tr key={s.key} className="border-t border-[#1e2330]">
+                    <td className="py-1.5 font-medium">{s.label}</td>
+                    <td>{s.users}</td>
+                    <td className="text-xs text-slate-400">{pct(s.users, data.activation!.steps[0].users)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
 
         <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
           <h2 className="text-sm font-semibold text-white">Learning loop voronkasi — 30 kun</h2>

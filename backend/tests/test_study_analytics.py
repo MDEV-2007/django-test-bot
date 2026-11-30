@@ -67,10 +67,15 @@ class RevisionTests(_Base):
         self.assertEqual(items.count(), 1)
         self.assertEqual(items.get().times_wrong, 2)
 
-    def test_correct_retry_masters_item(self):
+    def test_correct_retry_moves_item_to_the_next_box(self):
         self.finish()
         self.finish(correct_ids={q.id for q in self.questions})
-        self.assertFalse(RevisionItem.objects.filter(profile=self.profile, mastered=False).exists())
+        items = RevisionItem.objects.filter(profile=self.profile)
+        self.assertEqual({(i.box, i.mastered) for i in items}, {(1, False)})
+        self.assertTrue(all(i.due_at for i in items))
+        # Muddati kelmagan savolni qayta to'g'ri yechish qutini oshirmaydi.
+        self.finish(correct_ids={q.id for q in self.questions})
+        self.assertEqual(set(items.values_list('box', flat=True)), {1})
 
 
 class MasteryRadarTests(_Base):

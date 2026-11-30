@@ -1,6 +1,8 @@
 from django.urls import path
 
 from accounts import admin_mfa
+from tests_app import report_api as question_report_api
+
 from . import api, marketing_api
 
 app_name = 'panel_api'
@@ -33,6 +35,9 @@ urlpatterns = [
     path('shop/', api.shop_items_api, name='shop'),
     path('shop/<int:pk>/', api.shop_item_detail_api, name='shop_detail'),
 
+    path('question-reports/', question_report_api.panel_question_reports_api, name='question_reports'),
+    path('question-reports/<int:question_id>/resolve/', question_report_api.panel_question_report_resolve_api,
+         name='question_report_resolve'),
     path('testsets/', api.testsets_api, name='testsets'),
     path('testsets/bulk/', api.testsets_bulk_api, name='testsets_bulk'),
     path('testsets/<int:pk>/', api.testset_detail_api, name='testset_detail'),

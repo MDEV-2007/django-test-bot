@@ -17,13 +17,6 @@ from tests_app.services.question_pool import practice_question_pool
 from analytics.tracking import track_loop_event
 
 
-GHOST_OPPONENT_NAMES = [
-    "Sardor Temurov", "Madina Karimova", "Javohir Aliyev", "Shahlo Mirzayeva",
-    "Bekzod Rustamov", "Dilnoza Olimova", "Farrux Xolmatov", "Zilola Yusupova",
-    "Bobur Samadov", "Nilufar Rahimova", "Akmal Zokirov", "Gulbahor Toshmatova"
-]
-
-
 MAX_CYCLES_PER_DAY = 3
 SPRINT_QUESTION_COUNT = 12
 ARENA_QUESTION_COUNT = 5
@@ -470,6 +463,44 @@ def _answered_in_order(session, questions) -> list:
     return [{'id': q.id, 'is_correct': results[q.id]} for q in questions if q.id in results]
 
 
+def _warmup_data(topic, subject) -> dict:
+    """1-bosqich shpargalkasi. Mavzuning saqlangan TopicCheatSheet i bo'lsa — uning faktlari va
+    qopqonlari (GET da AI chaqirilmaydi). Bo'lmasa — umumiy test strategiyasi, mavzu haqida soxta
+    da'volarsiz (ilgari "har yili 2-3 savol tushadi" barcha mavzularga yozilardi)."""
+    title = topic.title if topic else (subject.name if subject else "Umumiy tayyorgarlik")
+    sheet = getattr(topic, 'cheat_sheet', None) if topic else None
+    pills = [p for p in (getattr(sheet, 'core_pills', None) or []) if isinstance(p, dict) and p.get('term')]
+    traps = [t for t in (getattr(sheet, 'exam_traps', None) or []) if isinstance(t, dict) and t.get('correct')]
+    if pills:
+        bullets = [f"{p['term']} — {p.get('definition', '')}".strip(' —') for p in pills[:6]]
+        trap_lines = [f"{t.get('wrong', '')} → {t['correct']}".strip(' →') for t in traps[:3]]
+        return {
+            'title': title,
+            'subject_name': subject.name if subject else "Fan",
+            'duration_seconds': 90,
+            'summary_bullets': bullets,
+            'bmb_traps': trap_lines,
+            'cheat_sheet_content': "\n".join(f"• {b}" for b in bullets),
+            'is_topic_specific': True,
+        }
+    return {
+        'title': title,
+        'subject_name': subject.name if subject else "Fan",
+        'duration_seconds': 90,
+        'summary_bullets': [],
+        'bmb_traps': [
+            "Savol oxiridagi 'emas', 'noto'g'ri' so'zlarini e'tibordan chetda qoldirish.",
+            "O'xshash nom va yillarni chalkashtirish — variantlarni oxirigacha o'qing.",
+            "Birinchi tanish tuyulgan variantga shoshilish.",
+        ],
+        'cheat_sheet_content': (
+            "Bu mavzu uchun hali shpargalka tayyorlanmagan. Sprintda har bir xato javobdan keyin "
+            "to'g'ri javob va izoh ko'rsatiladi — xatolar 3-bosqichda qayta ishlanadi."
+        ),
+        'is_topic_specific': False,
+    }
+
+
 def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     """Har bir bosqich uchun boy ma'lumotlar to'plami."""
     _ensure_loop_sessions(loop)
@@ -477,27 +508,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     subject = loop.subject or (topic.subject if topic else None)
 
     # 1. STAGE 1: WARMUP (90s Shpargalka)
-    warmup_data = {
-        'title': topic.title if topic else (subject.name if subject else "Umumiy Tayyorgarlik"),
-        'subject_name': subject.name if subject else "DTM Fanlari",
-        'duration_seconds': 90,
-        'summary_bullets': [
-            "BMB/DTM standartidagi eng ko'p tushadigan 3 ta savol mexanizmi.",
-            "Asosiy formulalar va kalit atamalar: chalkashuvchi nuqtalar tahlili.",
-            "Vaqtni tejash layfxaki: 1 daqiqada to'g'ri variantni topish strategiyasi.",
-        ],
-        'bmb_traps': [
-            "1-Qopqon: O'xshash nomdagi atamalarning chalkashishi.",
-            "2-Qopqon: Vaqt yetishmasligida birinchi ko'ringan variantga shoshilish.",
-            "3-Qopqon: Inkor qo'shimchalari ('...emas', '...xato')ga e'tiborsizlik.",
-        ],
-        'cheat_sheet_content': (
-            f"⚡ 90s ANTI-DARSLIK SHPARGALKA: {topic.title if topic else 'Mavzu'}\n\n"
-            f"Ushbu mavzu bo'yicha DTM imtihonida har yili o'rtacha 2-3 ta asosiy test savoli tushadi. "
-            f"Asosiy e'tiborni qoidalar ketma-ketligiga va variantlar orasidagi nozik farqlarga qarating. "
-            f"Sprint davomida tezlik va aniqlik yuqori Combo ko'paytirgichini faollashtiradi!"
-        )
-    }
+    warmup_data = _warmup_data(topic, subject)
 
     # 2. STAGE 2: SPRINT SAVOLLARI (mavzu -> fan -> umumiy, tasodifiy)
     sprint_qs, arena_qs = _loop_question_sets(loop)
@@ -530,8 +541,10 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     # 4. STAGE 4: 1v1 GHOST ARENA
     profile = ensure_profile_for_user(user)
     user_elo = getattr(profile, 'elo_rating', None) or 1000
-    ghost_name = random.choice(GHOST_OPPONENT_NAMES)
-    ghost_avatar = f"https://api.dicebear.com/7.x/adventurer/svg?seed={ghost_name.replace(' ', '')}"
+    # Raqib jonli o'quvchi emas: natijasi oldindan serverda belgilangan (ghost). Real odam ismi
+    # bilan ko'rsatilmaydi.
+    ghost_name = f"Ghost raqib #{loop.id % 97 + 1}"
+    ghost_avatar = f"https://api.dicebear.com/7.x/bottts/svg?seed=ghost{loop.id}"
     ghost_elo = max(900, user_elo + random.randint(-30, 30))
 
     arena_data = {
@@ -539,7 +552,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
             'name': ghost_name,
             'avatar_url': ghost_avatar,
             'elo_rating': ghost_elo,
-            'title': "Abituriyent 2026",
+            'title': "Yozib olingan raqib (jonli emas)",
         },
         'duration_seconds': 60,
         'questions': arena_questions,
