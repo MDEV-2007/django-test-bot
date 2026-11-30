@@ -70,6 +70,7 @@ export default function FaqPage() {
           <Link href="/milliy-sertifikat" className="underline">Milliy sertifikat</Link> ·{' '}
           <Link href="/cefr" className="underline">CEFR mock test</Link> ·{' '}
           <Link href="/fanlar" className="underline">Fanlar bo&apos;yicha testlar</Link> ·{' '}
+          <Link href="/testlar" className="underline">Namunaviy testlar</Link> ·{' '}
           <Link href="/mavzular" className="underline">Mavzular bo&apos;yicha testlar</Link>
         </p>
       </main>

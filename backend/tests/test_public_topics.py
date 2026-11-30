@@ -88,3 +88,33 @@ class PublicSubjectTests(TestCase):
         self.assertNotIn('MOCK MATH', str(data))
         self.assertNotIn('SIRLI', str(data))
         self.assertEqual(self.client.get('/api/public/subjects/biologiya/').status_code, 404)
+
+
+class PublicTestSetTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        from tests.factories import make_test_set
+        from tests_app.models import TestSet
+        subject = make_subject(name='Ona tili', slug='ona-tili')
+        qs = [make_question(subject=subject, body=f'ona {i}') for i in range(6)]
+        self.free = make_test_set(subject=subject, questions=qs, title="Ona tili — Milliy sertifikat namunaviy mock")
+        TestSet.objects.filter(pk=self.free.pk).update(is_published=True, is_premium=False)
+        premium = make_test_set(subject=subject, questions=qs, title='Premium mock')
+        TestSet.objects.filter(pk=premium.pk).update(is_published=True, is_premium=True)
+        draft = make_test_set(subject=subject, questions=[make_question(subject=subject, body=f'q{i}') for i in range(6)],
+                              title='Qoralama')
+        TestSet.objects.filter(pk=draft.pk).update(is_published=False, is_premium=False)
+        self.premium_id = premium.pk
+
+    def test_only_free_published_sets_are_listed(self):
+        data = self.client.get('/api/public/testsets/').json()['testsets']
+        self.assertEqual([t['title'] for t in data], ["Ona tili — Milliy sertifikat namunaviy mock"])
+        self.assertTrue(data[0]['slug'].startswith(f'{self.free.pk}-ona-tili'))
+
+    def test_detail_by_id_prefix_and_premium_is_404(self):
+        data = self.client.get(f'/api/public/testsets/{self.free.pk}-anything/').json()
+        self.assertEqual(data['question_count'], 6)
+        self.assertEqual(len(data['questions']), 6)
+        self.assertEqual(self.client.get(f'/api/public/testsets/{self.premium_id}-x/').status_code, 404)
+        self.assertEqual(self.client.get('/api/public/testsets/abc/').status_code, 404)
