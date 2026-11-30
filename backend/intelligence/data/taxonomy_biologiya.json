@@ -1,0 +1,61 @@
+{
+  "version": "biologiya-1",
+  "approved": "2026-12-01",
+  "subject": "Biologiya",
+  "source": "docs/intelligence/TAXONOMY_OTHER_SUBJECTS_DRAFT.md",
+  "topics": [
+    {
+      "key": "b1",
+      "title": "Hujayra biologiyasi va Sitologiya",
+      "description": "",
+      "reuse": true
+    },
+    {
+      "key": "b2",
+      "title": "Moddalar va energiya almashinuvi",
+      "description": "Glukoza parchalanishi, ATF, fotosintez"
+    },
+    {
+      "key": "b3",
+      "title": "Molekulyar biologiya",
+      "description": "DNK, RNK, oqsil, monomerlar"
+    },
+    {
+      "key": "b4",
+      "title": "Genetika va Irsiyat qonuniyatlari",
+      "description": "",
+      "reuse": true
+    },
+    {
+      "key": "b5",
+      "title": "Botanika",
+      "description": "O'simliklar tuzilishi va sistematikasi"
+    },
+    {
+      "key": "b6",
+      "title": "Viruslar, bakteriyalar va zamburug'lar",
+      "description": ""
+    },
+    {
+      "key": "b7",
+      "title": "Zoologiya: umurtqasizlar",
+      "description": "Hasharotlar, chuvalchanglar"
+    },
+    {
+      "key": "b8",
+      "title": "Zoologiya: umurtqalilar",
+      "description": "Baliqlar, sudralib yuruvchilar, sistematika"
+    },
+    {
+      "key": "b9",
+      "title": "Odam anatomiyasi va Fiziologiyasi",
+      "description": "",
+      "reuse": true
+    },
+    {
+      "key": "b10",
+      "title": "Ekologiya va evolyutsiya",
+      "description": "Biotik munosabatlar, evolyutsiya"
+    }
+  ]
+}

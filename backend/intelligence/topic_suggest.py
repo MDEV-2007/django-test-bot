@@ -3,8 +3,13 @@
 The LLM only proposes: it picks one number from the subject's approved topic list (or
 none). A suggestion becomes Question.topic only when an admin accepts it, so AI never
 writes skill mapping on its own (spec rule: AI does not change authoritative data).
+
+Exception, chosen by the owner while no subject experts exist: `autotag` applies a topic
+without review only when two independent runs (topic list in different orders) agree.
+Such rows are marked with AUTO_PREFIX in model_name and `revert_autotags` undoes them all.
 """
 import os
+import random
 import time
 
 from django.db import transaction
@@ -104,3 +109,49 @@ def review(suggestion, action, user, topic=None):
         suggestion.reviewed_at = timezone.now()
         suggestion.reviewed_by = user
         suggestion.save(update_fields=['final_topic', 'status', 'reviewed_at', 'reviewed_by'])
+
+
+AUTO_PREFIX = 'auto:'
+
+
+def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep):
+    """Ask twice per question (second time with the topic list shuffled, so position bias
+    can't make both runs agree by accident). With apply=True an agreed topic is set on the
+    question (only if still empty) and recorded as an accepted TopicSuggestion with
+    model_name 'auto:<model>'. Returns rows (question, first, second, applied)."""
+    topics = topics_for(subject)
+    if not topics:
+        return []
+    model_name = (AUTO_PREFIX + os.environ.get('GROQ_MODEL', 'groq'))[:80]
+    rows, calls = [], 0
+    for question in candidates(subject).prefetch_related('choices')[:limit]:
+        answers = []
+        for order in (topics, random.Random(question.id).sample(topics, len(topics))):
+            if calls and pace:
+                sleep(pace)
+            calls += 1
+            answers.append(suggest_for(question, order, ask=ask))
+        first, second = answers
+        applied = False
+        if apply and first is not None and first == second:
+            with transaction.atomic():
+                applied = bool(Question.objects.filter(pk=question.pk, topic__isnull=True).update(topic=first))
+                if applied:
+                    TopicSuggestion.objects.create(
+                        question=question, suggested_topic=first, final_topic=first,
+                        status=TopicSuggestion.ACCEPTED, model_name=model_name, reviewed_at=timezone.now())
+        rows.append((question, first, second, applied))
+    return rows
+
+
+def revert_autotags(subject=None):
+    """Undo every auto-applied topic (a topic changed since then is kept). Returns count."""
+    qs = TopicSuggestion.objects.filter(model_name__startswith=AUTO_PREFIX, status=TopicSuggestion.ACCEPTED)
+    if subject is not None:
+        qs = qs.filter(question__subject=subject)
+    reverted = 0
+    with transaction.atomic():
+        for s in qs.select_related('question'):
+            reverted += Question.objects.filter(pk=s.question_id, topic=s.final_topic).update(topic=None)
+            s.delete()
+    return reverted

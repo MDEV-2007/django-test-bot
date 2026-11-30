@@ -18,6 +18,8 @@ export type KnowledgeMap = {
   }[];
 };
 
+const MASTERED_AT = 95;
+
 /** Mavzular bo'yicha bilim xaritasi. Dalil kam bo'lsa foiz aniq ko'rsatilmaydi — "taxminiy". */
 export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeMap; subjectName?: string | null }) {
   const items = map.items || [];
@@ -40,6 +42,11 @@ export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeM
                 {t.is_estimate ? (
                   <span className="shrink-0 rounded-full bg-[var(--ps-orange)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--ps-orange)]">
                     taxminiy · {t.attempts} javob
+                  </span>
+                ) : t.mastery >= MASTERED_AT ? (
+                  // A rounded "100%" reads as "knows everything"; it is only a high probability.
+                  <span className="shrink-0 rounded-full bg-[var(--ps-purple)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--ps-purple)]">
+                    O&apos;zlashtirilgan
                   </span>
                 ) : (
                   <span className="ps-num shrink-0 text-base">{t.mastery}%</span>

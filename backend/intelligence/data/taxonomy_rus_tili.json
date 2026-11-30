@@ -1,0 +1,38 @@
+{
+  "version": "rus-tili-1",
+  "approved": "2026-12-01",
+  "subject": "Rus tili",
+  "source": "docs/intelligence/TAXONOMY_OTHER_SUBJECTS_DRAFT.md",
+  "topics": [
+    {
+      "key": "r1",
+      "title": "Leksika: so'z ma'nosi, sinonim va antonim",
+      "description": ""
+    },
+    {
+      "key": "r2",
+      "title": "So'z turkumlari",
+      "description": ""
+    },
+    {
+      "key": "r3",
+      "title": "Kelishiklar va predloglar",
+      "description": "Ot va sifat qo'shimchalari"
+    },
+    {
+      "key": "r4",
+      "title": "Fe'l: tur, zamon va boshqaruv",
+      "description": ""
+    },
+    {
+      "key": "r5",
+      "title": "Imlo (orfografiya)",
+      "description": ""
+    },
+    {
+      "key": "r6",
+      "title": "Kundalik mavzular va tushunish",
+      "description": "Umumiy bilim savollari"
+    }
+  ]
+}
