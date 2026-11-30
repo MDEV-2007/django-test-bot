@@ -1707,6 +1707,8 @@ def revision_check_api(request, item_id):
         'ok': True, 'correct': is_correct, 'mastered': item.mastered,
         'next_due_at': item.due_at.isoformat() if item.due_at else None,
         'correct_choice_id': correct_choice.id if correct_choice else None, 'explanation': explanation,
+        # Anything but a teacher-verified `explanation` is AI text (pending draft or live AI) — UI labels it.
+        'explanation_is_ai': bool(explanation) and not q.explanation,
         # Bo'shliqli/TRUE-FALSE savol uchun to'g'ri javob matni — o'quvchi xato qilsa
         # darhol ko'radi (variantli savolda buni `correct_choice_id` bajaradi).
         'correct_answer': (' / '.join(a.text for a in q.accepted_answers.all())
