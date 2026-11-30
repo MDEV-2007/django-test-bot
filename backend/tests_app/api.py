@@ -1668,7 +1668,8 @@ def revision_check_api(request, item_id):
     item.save(update_fields=fields + ['times_reviewed', 'updated_at'])
     item.refresh_from_db(fields=['mastered', 'due_at', 'box'])
 
-    explanation = q.explanation or ''
+    # Tasdiqlanmagan qoralama bo'lsa shu ko'rsatiladi: bir savolga har safar boshqa AI matni chiqmasin.
+    explanation = q.explanation or q.explanation_draft or ''
     if not is_correct and not explanation and correct_choice and q.question_type not in Question.TEXT_INPUT_TYPES:
         cache_key = f'ai_expl:{q.id}'
         explanation = cache.get(cache_key) or ''
@@ -1685,6 +1686,12 @@ def revision_check_api(request, item_id):
             if ai_text:
                 explanation = ai_text.strip()[:800]
                 cache.set(cache_key, explanation, 7 * 24 * 3600)
+                # Panel navbatiga: o'quvchilar xato qilayotgan savollar birinchi ko'rib chiqiladi.
+                from .explanation_drafts import PENDING, clean_draft
+                draft = clean_draft(ai_text)
+                if draft:
+                    Question.objects.filter(pk=q.pk, explanation='', explanation_draft_status='').update(
+                        explanation_draft=draft, explanation_draft_status=PENDING)
 
     return Response({
         'ok': True, 'correct': is_correct, 'mastered': item.mastered,
