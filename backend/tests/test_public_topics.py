@@ -60,3 +60,31 @@ class PublicTopicTests(TestCase):
             self.assertEqual(self.client.get('/api/public/topics/').status_code, 301)
             ok = self.client.get('/api/public/topics/', HTTP_X_FORWARDED_PROTO='https')
             self.assertEqual(ok.status_code, 200)
+
+
+class PublicSubjectTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.math = make_subject(name='Matematika', slug='matematika')
+        self.bio = make_subject(name='Biologiya', slug='biologiya')
+        for i in range(6):
+            make_question(subject=self.math, body=f'math {i}')
+        for i in range(2):
+            make_question(subject=self.bio, body=f'bio {i}')  # < 5 — chiqmaydi
+        secret = make_question(subject=self.math, body='MOCK MATH', correct='SIRLI')
+        make_live_mock(self.math, [secret])
+        explained = make_question(subject=self.math, body='izohli')
+        Question.objects.filter(pk=explained.pk).update(explanation='Chunki 2+2=4')
+
+    def test_subjects_list_only_subjects_with_enough_public_questions(self):
+        data = self.client.get('/api/public/subjects/').json()['subjects']
+        self.assertEqual([(s['slug'], s['question_count']) for s in data], [('matematika', 7)])
+
+    def test_subject_page_puts_explained_questions_first_and_hides_mocks(self):
+        data = self.client.get('/api/public/subjects/matematika/').json()
+        self.assertEqual(data['name'], 'Matematika')
+        self.assertEqual(data['questions'][0]['explanation'], 'Chunki 2+2=4')
+        self.assertNotIn('MOCK MATH', str(data))
+        self.assertNotIn('SIRLI', str(data))
+        self.assertEqual(self.client.get('/api/public/subjects/biologiya/').status_code, 404)

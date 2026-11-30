@@ -31,6 +31,7 @@
 - Milliy sertifikat onlayn testlari (Rasch modeli): https://ilmildizi.uz/milliy-sertifikat
 - DTM (UZBMB) abituriyent sinov testlari: https://ilmildizi.uz/dtm-test
 - CEFR ingliz tili mock testlari (Listening, Reading, Writing): https://ilmildizi.uz/cefr
+- Fanlar bo'yicha onlayn testlar (matematika, ona tili, tarix, biologiya, ingliz tili va boshqalar): https://ilmildizi.uz/fanlar
 - Mavzular bo'yicha test savollari va javoblar: https://ilmildizi.uz/mavzular
 - Savol-javoblar (FAQ): https://ilmildizi.uz/faq
 - AI Ustoz (Xatolarni AI bilan tahlil qilish): https://ilmildizi.uz/mentor
