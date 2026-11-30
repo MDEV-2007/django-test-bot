@@ -26,6 +26,7 @@ import LandingForceLight from '@/components/landing/LandingForceLight';
 import { BrandMark } from '@/components/BrandMark';
 import IldizbekHeroVideo from '@/components/ildizbek/IldizbekHeroVideo';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { INTERNAL_HEADERS } from '@/lib/publicTopics';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ilmildizi.uz';
 const BOT_URL = 'https://t.me/ilmildiziuz_bot?start=landing';
@@ -73,6 +74,7 @@ async function loadPlans(): Promise<PlanCard[]> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${base}/api/premium/public-plans/`, {
+      headers: INTERNAL_HEADERS,
       signal: controller.signal,
       next: { revalidate: 300 },
     });
