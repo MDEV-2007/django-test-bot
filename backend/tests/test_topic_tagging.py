@@ -55,7 +55,7 @@ class SuggestTests(TestCase):
 
     def test_valid_number_creates_pending_suggestion_without_touching_question(self):
         ask = mock.Mock(return_value={'topic': 1})
-        self.assertEqual(topic_suggest.generate(self.subject, 5, ask=ask), (1, 0))
+        self.assertEqual(topic_suggest.generate(self.subject, 5, ask=ask, pace=0), (1, 0))
         s = TopicSuggestion.objects.get()
         self.assertEqual((s.suggested_topic, s.status), (self.t1, 'pending'))
         self.q.refresh_from_db()
@@ -63,6 +63,13 @@ class SuggestTests(TestCase):
         prompt = ask.call_args[0][0][1]['content']
         self.assertIn('1. Amir Temur davlati', prompt)
         self.assertIn('7-sinf DMT — 8-qism', prompt)
+
+    def test_requests_are_paced_for_the_rate_limit(self):
+        for i in range(3):
+            make_question(subject=self.subject, body=f'P{i}')
+        sleep = mock.Mock()
+        topic_suggest.generate(self.subject, 4, ask=mock.Mock(return_value={'topic': 2}), sleep=sleep)
+        self.assertEqual(sleep.call_args_list, [mock.call(topic_suggest.PACE_SECONDS)] * 3)
 
     def test_invalid_or_unsure_answers_are_dropped(self):
         for reply in ({'topic': None}, {'topic': 9}, {'topic': True}, {}, 'x'):
@@ -76,7 +83,7 @@ class SuggestTests(TestCase):
         for i in range(5):
             make_question(subject=self.subject, body=f'Q{i}')
         ask = mock.Mock(return_value={})
-        self.assertEqual(topic_suggest.generate(self.subject, 10, ask=ask, max_failures=3), (0, 3))
+        self.assertEqual(topic_suggest.generate(self.subject, 10, ask=ask, max_failures=3, pace=0), (0, 3))
         self.assertNotIn(written, topic_suggest.candidates(self.subject))
         self.assertEqual(topic_suggest.candidates(self.subject).count(), 6)
 
