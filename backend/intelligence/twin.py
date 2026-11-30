@@ -102,6 +102,33 @@ def schedule_attempt(attempt_id):
         logger.exception('learner twin scheduling failed for attempt %s', attempt_id)
 
 
+# Below this the estimate is shown as "taxminiy", not as a measured percentage.
+# [ENG] 2 correct answers -> 0.30; about 4-5 consistent answers reach it.
+LOW_CONFIDENCE = 0.4
+KNOWLEDGE_MAP_LIMIT = 8
+
+
+def knowledge_map(profile, subject=None):
+    """Read path for the dashboard (None when the Twin is off). One indexed query."""
+    if not is_enabled():
+        return None
+    qs = (LearnerSkillState.objects
+          .filter(profile=profile, model_version=TWIN_VERSION)
+          .select_related('topic'))
+    if subject is not None:
+        qs = qs.filter(topic__subject=subject)
+    items = [{
+        'topic_id': s.topic_id,
+        'title': s.topic.title,
+        'mastery': round(s.p_mastery * 100),
+        'confidence': round(s.confidence, 2),
+        'is_estimate': s.confidence < LOW_CONFIDENCE,
+        'attempts': s.attempts,
+        'last_practiced_at': s.last_practiced_at,
+    } for s in qs.order_by('-attempts', 'topic_id')[:KNOWLEDGE_MAP_LIMIT]]
+    return {'model_version': TWIN_VERSION, 'low_confidence': LOW_CONFIDENCE, 'items': items}
+
+
 def rebuild(profile_id):
     """Recompute one learner's Twin (current version) from all their history."""
     with transaction.atomic():

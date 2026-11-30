@@ -173,3 +173,48 @@ class FinishHookTests(TwinTestBase):
     def test_finish_writes_nothing_when_disabled(self):
         self._finish()
         self.assertFalse(LearnerSkillState.objects.exists())
+
+
+class KnowledgeMapTests(TwinTestBase):
+    def _home(self):
+        client = APIClient()
+        client.force_authenticate(user=self.user)
+        response = client.get('/api/dashboard/home/')
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_absent_when_flag_off(self):
+        self.attempt([(self.q[0], True)])
+        twin.rebuild(self.profile.id)
+        self.assertNotIn('knowledge_map', self._home())
+
+    def test_estimate_label_and_measured_value(self):
+        enable_twin()
+        twin.record_attempt(self.attempt([(self.q[0], True), (self.q[1], True)]).id)  # 2 answers
+        for _ in range(8):  # Xronologiya: 8 consistent correct answers, one per attempt
+            twin.record_attempt(self.attempt([(self.q_other, True)]).id)
+
+        km = self._home()['knowledge_map']
+        self.assertEqual(km['model_version'], twin.TWIN_VERSION)
+        by_title = {i['title']: i for i in km['items']}
+        temur, chrono = by_title['Amir Temur'], by_title['Xronologiya']
+        self.assertTrue(temur['is_estimate'])
+        self.assertAlmostEqual(temur['confidence'], 0.30, places=2)
+        self.assertFalse(chrono['is_estimate'])
+        self.assertEqual(km['items'][0]['title'], 'Xronologiya')  # most evidence first
+        state = LearnerSkillState.objects.get(profile=self.profile, topic=self.other_topic)
+        self.assertEqual(chrono['mastery'], round(state.p_mastery * 100))
+
+    def test_scoped_to_subject_and_learner(self):
+        from .factories import make_subject as mk_subject
+        enable_twin()
+        other_subject = mk_subject('Matematika', 'matematika')
+        math_topic = make_topic(other_subject, 'Algebra')
+        math_q = make_question(subject=other_subject, topic=math_topic, body='M')
+        _, someone = make_user(username='someone')
+        twin.record_attempt(self.attempt([(self.q[0], True), (math_q, True)]).id)
+        twin.record_attempt(self.attempt([(self.q_other, True)], profile=someone).id)
+
+        items = twin.knowledge_map(self.profile, self.subject)['items']
+        self.assertEqual([i['title'] for i in items], ['Amir Temur'])
+        self.assertEqual(len(twin.knowledge_map(self.profile)['items']), 2)

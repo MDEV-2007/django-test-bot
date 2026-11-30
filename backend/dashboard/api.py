@@ -1,6 +1,8 @@
 """JSON version of dashboard.views.home for the Next.js frontend — same data, same
 side effects (streak update, daily-mission auto-provisioning), just serialized instead
 of rendered into dashboard/home.html. See accounts/api.py for the overall JWT-API pattern."""
+import logging
+
 from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -15,6 +17,8 @@ from learning.models import Topic
 from shop.services import available_freezes
 from tests_app.models import Attempt, AttemptAnswer, MockRegistration, RevisionItem, Subject, TestSet
 from tests_app.subject_utils import current_subject
+
+logger = logging.getLogger(__name__)
 
 
 def _select_personalized_topic(profile, subject):
@@ -305,6 +309,13 @@ def home_api(request):
 
     upcoming_mocks = _build_upcoming_mocks(profile, request.user, subject=subject)
 
+    from intelligence.twin import knowledge_map
+    try:
+        knowledge = knowledge_map(profile, subject)
+    except Exception:
+        logger.exception('knowledge_map failed for profile %s', profile.pk)
+        knowledge = None
+
     return Response({
         'profile': ProfileSerializer(profile).data,
         'xp_progress': profile.xp_progress,
@@ -317,6 +328,8 @@ def home_api(request):
         'weak_review': weak_review,
         'subject_mastery': subject_mastery,
         'upcoming_mocks': upcoming_mocks,
+        # Learning Intelligence (Twin); key absent while the feature flag is off.
+        **({'knowledge_map': knowledge} if knowledge is not None else {}),
         'missions': [{
             'title': pm.mission.title,
             'description': pm.mission.description,
