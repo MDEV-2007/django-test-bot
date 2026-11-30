@@ -14,6 +14,7 @@ from learning.models import Topic, Lesson, Flashcard, CommunityPost
 from growth.models import UserUsageQuota, ArenaGhostReplay
 from .models import DailyLearningLoop, UserEcoTree
 from tests_app.services.question_pool import practice_question_pool
+from analytics.tracking import track_loop_event
 
 
 GHOST_OPPONENT_NAMES = [
@@ -208,6 +209,118 @@ def _session_results(session):
     return dict(session.answers.values_list('question_id', 'is_correct'))
 
 
+def _arena_result(loop: DailyLearningLoop):
+    """(arena savol id lari, {id: to'g'ri?}, o'quvchi to'g'ri javoblari, ghost to'g'ri javoblari)."""
+    arena_ids = list(loop.arena_session.question_ids) if loop.arena_session_id else []
+    results = _session_results(loop.arena_session)
+    player_correct = sum(1 for qid in arena_ids if results.get(qid) is True)
+    ghost_correct = sum(_ghost_moves(loop, len(arena_ids)))
+    return arena_ids, results, player_correct, ghost_correct
+
+
+def _arena_fully_answered(loop: DailyLearningLoop) -> bool:
+    arena_ids = set(loop.arena_session.question_ids or []) if loop.arena_session_id else set()
+    return bool(arena_ids) and arena_ids <= set(_session_results(loop.arena_session))
+
+
+def _complete_cycle(loop: DailyLearningLoop, user, eco_tree) -> dict:
+    """STAGE_4 dagi siklni yopadi va mukofotni (bir marta) beradi. Chaqiruvchi `loop` ni
+    select_for_update bilan qulflagan va bosqich STAGE_4_ARENA ekanini tekshirgan bo'lishi shart.
+
+    Natijalar (arena g'alabasi, sprint harakati) klient payload'idan emas, serverda tekshirilgan
+    javoblardan hisoblanadi."""
+    from core.rewards import grant_rewards_atomic
+
+    arena_ids, results, player_correct, ghost_correct = _arena_result(loop)
+    # Kamida bitta savolga javob berib, ghostdan kam bo'lmagan natija — g'alaba.
+    arena_won = bool(results) and player_correct >= ghost_correct
+    loop.arena_won = arena_won
+    if arena_won:
+        loop.dtm_score_delta = round(loop.dtm_score_delta + 0.8, 2)
+        loop.combo_multiplier = min(2.5, round(loop.combo_multiplier + 0.5, 1))
+
+    loop.current_stage = DailyLearningLoop.STAGE_5_COMPLETED
+
+    # Mukofot faqat haqiqiy ish uchun (audit ECON-001): sprint va arenaning savollariga
+    # javob berilgan bo'lishi shart. Ilgari 4 ta bo'sh POST bilan kuniga 3 sikl x 200 tanga olinardi.
+    # Sprintda qasos savollari asl savollarni siqib chiqarishi mumkin, arenada vaqt tugashi mumkin,
+    # shuning uchun oqilona minimal harakat chegarasi tekshiriladi.
+    sprint_ids = list(loop.sprint_session.question_ids) if loop.sprint_session_id else []
+    unique_sprint_ids = set(sprint_ids)
+    unique_arena_ids = set(arena_ids)
+    sprint_answered = set(_session_results(loop.sprint_session))
+    effort_ok = (bool(sprint_ids) and bool(arena_ids)
+                 and len(results) >= max(1, min(len(unique_arena_ids), 2))
+                 and len(sprint_answered) >= max(1, min(len(unique_sprint_ids), 6)))
+
+    coins = xp = 0
+    if not loop.is_chest_claimed and effort_ok:
+        # 1. Eco-Daraxtga suv quyiladi (+35%)
+        water_result = eco_tree.water(35)
+
+        # 2. Atomik tanga va XP. Sikl yopilsa mukofot beriladi; combo
+        # ko'paytirgichi esa faqat arena g'alabasida (yutqazsa — 1.0x).
+        # Savol banki kichik bo'lsa arena sprint savollarini qayta ishlatadi — ularning
+        # javobi sprintda allaqachon ko'rsatilgan, shuning uchun combo berilmaydi (LOOP-001).
+        reused = bool(set(arena_ids) & set(sprint_ids))
+        reward_multiplier = loop.combo_multiplier if (arena_won and not reused) else 1.0
+        coins = int(200 * reward_multiplier)
+        xp = int(100 * reward_multiplier)
+        profile = ensure_profile_for_user(user)
+        # Barqarorlik koeffitsiyenti (streak bo'yicha 1.2x–2x)
+        coins += int(coins * (profile.stability_multiplier - 1.0))
+        # Yakunlangan sikl ham Do'stlik Zanjirida test sifatida hisoblanadi (1.5x tanga).
+        from core.services import buddy_coin_bonus
+        coins += buddy_coin_bonus(profile, coins)
+        grant_rewards_atomic(profile.id, coins_delta=coins, xp_delta=xp)
+
+        # 3. Bepul AI Esse krediti va Dinamik DTM balli
+        quota, _ = UserUsageQuota.objects.get_or_create(profile=profile)
+        quota.free_essay_credits = (quota.free_essay_credits or 0) + 1
+        quota.save(update_fields=['free_essay_credits'])
+
+        # Taxminiy DTM bali haqiqiy javoblardan qayta hisoblanadi
+        profile.refresh_dtm_estimate()
+
+        # is_chest_claimed = "mukofot haqiqatan berilgan" — daily_chain_completed va share-post
+        # shunga tayanadi (ECON-001).
+        loop.is_chest_claimed = True
+    else:
+        water_result = {'water_level': eco_tree.water_level, 'grew': False}
+
+    loop.completed_at = timezone.now()
+    loop.reward_coins = coins
+    loop.reward_xp = xp
+    loop.save()
+
+    return {
+        'coins': coins,
+        'xp': xp,
+        'free_essay_credits': 1 if coins else 0,
+        'dtm_score_delta': loop.dtm_score_delta,
+        'water_result': water_result,
+        'arena_won': arena_won,
+        'player_correct': player_correct,
+        'ghost_correct': ghost_correct,
+    }
+
+
+def _completed_rewards(loop: DailyLearningLoop, eco_tree) -> dict:
+    """Yopilgan siklning natijasi — takroriy so'rov uchun. Hech narsa to'lanmaydi."""
+    _, _, player_correct, ghost_correct = _arena_result(loop)
+    return {
+        'coins': loop.reward_coins,
+        'xp': loop.reward_xp,
+        'free_essay_credits': 1 if loop.reward_coins else 0,
+        'dtm_score_delta': loop.dtm_score_delta,
+        'water_result': {'water_level': eco_tree.water_level, 'grew': False},
+        'arena_won': loop.arena_won,
+        'player_correct': player_correct,
+        'ghost_correct': ghost_correct,
+        'replayed': True,
+    }
+
+
 def _resolve_user_preferred_subject(user, request=None):
     """Foydalanuvchi tanlagan maqsad fani: request query/body, sessiya yoki Profile.target_subject."""
     if request:
@@ -350,6 +463,13 @@ def _create_first_loop(user, today, preferred_subject=None) -> DailyLearningLoop
     return loop
 
 
+def _answered_in_order(session, questions) -> list:
+    """Davom ettirish uchun: serverda yozilgan javoblar savollar tartibida — [{id, is_correct}].
+    Faqat o'quvchi tanlovi to'g'ri bo'lgan-bo'lmagani; to'g'ri variant qaytarilmaydi."""
+    results = _session_results(session)
+    return [{'id': q.id, 'is_correct': results[q.id]} for q in questions if q.id in results]
+
+
 def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     """Har bir bosqich uchun boy ma'lumotlar to'plami."""
     _ensure_loop_sessions(loop)
@@ -426,6 +546,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
         # Ghostning har savoldagi natijasi (server hal qiladi; klient faqat ko'rsatadi).
         'ghost_moves': _ghost_moves(loop, len(arena_questions)),
         'points_per_correct': 20,
+        'answered': _answered_in_order(loop.arena_session, arena_qs),
     }
 
     # 5. STAGE 5: COMPLETED (Sirli Sandiq & Eco-Daraxt)
@@ -455,6 +576,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
         'sprint': {
             'questions': sprint_questions,
             'target_count': min(15, len(sprint_questions)),
+            'answered': _answered_in_order(loop.sprint_session, sprint_qs),
         },
         'cleanup': {
             'cards': cleanup_cards,
@@ -579,6 +701,19 @@ class LoopAnswerView(APIView):
         except QuizAnswerError as exc:
             return Response({'ok': False, 'error': exc.message, 'code': exc.code}, status=exc.status_code)
 
+        # Oxirgi arena javobi kelganda sikl shu yerda yopiladi: yakun klientning 3 soniyalik
+        # animatsiyadan keyingi advance-stage so'roviga bog'liq bo'lmasin (yopilgan oyna, uzilgan
+        # tarmoq). Keyingi advance-stage STAGE_4 shu natijani qaytaradi (takror to'lamaydi).
+        rewards_awarded = None
+        if stage_key == 'arena':
+            from django.db import transaction
+            with transaction.atomic():
+                locked = DailyLearningLoop.objects.select_for_update().get(pk=loop.pk)
+                if locked.current_stage == DailyLearningLoop.STAGE_4_ARENA and _arena_fully_answered(locked):
+                    eco_tree, _ = UserEcoTree.objects.get_or_create(user=request.user)
+                    rewards_awarded = _complete_cycle(locked, request.user, eco_tree)
+                loop = locked
+
         question = Question.objects.filter(pk=result['question_id']).first()
         return Response({
             'ok': True,
@@ -586,6 +721,9 @@ class LoopAnswerView(APIView):
             'correct_option_id': result['correct_option_id'],
             'duplicate': result['duplicate'],
             'explanation': _explanation_for(question) if question else '',
+            'current_stage': loop.current_stage,
+            'stage_completed': rewards_awarded is not None,
+            'rewards_awarded': rewards_awarded,
         })
 
 
@@ -615,7 +753,6 @@ class AdvanceStageView(APIView):
         _ensure_loop_sessions(loop)
         eco_tree, _ = UserEcoTree.objects.get_or_create(user=user)
 
-        water_result = None
         rewards_awarded = None
 
         # Butun o'tish qulf ostida: parallel so'rovlar bosqichni ikki marta siljitmaydi
@@ -627,7 +764,11 @@ class AdvanceStageView(APIView):
             # `from_stage=STAGE_4_ARENA` yuborib, sprint va duelsiz to'g'ridan-to'g'ri sandiq
             # mukofotini olardi (restart-cycle bilan birga — cheksiz tanga).
             from_stage = loop.current_stage
-            if requested != from_stage:
+            if requested == DailyLearningLoop.STAGE_4_ARENA and from_stage == DailyLearningLoop.STAGE_5_COMPLETED:
+                # Sikl oxirgi arena javobida serverda yopilgan (yoki takroriy so'rov): natija qayta
+                # beriladi, hech narsa ikkinchi marta to'lanmaydi.
+                rewards_awarded = _completed_rewards(loop, eco_tree)
+            elif requested != from_stage:
                 return Response({'ok': False, 'error': "Bosqich ketma-ketligi buzildi", 'current_stage': from_stage},
                                 status=status.HTTP_409_CONFLICT)
 
@@ -637,6 +778,8 @@ class AdvanceStageView(APIView):
                 # Combo tushirilmaydi: 2/3-sikl 2.0x/2.5x bilan boshlanadi (restart-cycle).
                 loop.dtm_score_delta = round(loop.dtm_score_delta + 0.4, 2)
                 loop.save()
+                track_loop_event(getattr(user, 'profile', None), loop, 'loop_warmup_continue',
+                                 stage=DailyLearningLoop.STAGE_1_WARMUP)
 
             elif from_stage == DailyLearningLoop.STAGE_2_SPRINT:
                 # Natija faqat serverda tekshirilgan javoblardan: javobsiz qolgan savol ham
@@ -675,86 +818,7 @@ class AdvanceStageView(APIView):
 
             elif from_stage == DailyLearningLoop.STAGE_4_ARENA:
                 # 4-bosqich (1v1 Ghost Duel) yakunlandi -> Sikl to'liq yopildi!
-                from core.rewards import grant_rewards_atomic
-
-                arena_ids = list(loop.arena_session.question_ids) if loop.arena_session_id else []
-                results = _session_results(loop.arena_session)
-                player_correct = sum(1 for qid in arena_ids if results.get(qid) is True)
-                ghost_correct = sum(_ghost_moves(loop, len(arena_ids)))
-                # Kamida bitta savolga javob berib, ghostdan kam bo'lmagan natija — g'alaba.
-                arena_won = bool(results) and player_correct >= ghost_correct
-                loop.arena_won = arena_won
-                if arena_won:
-                    loop.dtm_score_delta = round(loop.dtm_score_delta + 0.8, 2)
-                    loop.combo_multiplier = min(2.5, round(loop.combo_multiplier + 0.5, 1))
-
-                loop.current_stage = DailyLearningLoop.STAGE_5_COMPLETED
-
-                # Agar sandiq ochilmagan bo'lsa mukofot beriladi (Double-spend oldini olish)
-                # Mukofot faqat haqiqiy ish uchun (audit ECON-001): sprint va arenaning savollariga
-                # javob berilgan bo'lishi shart. Ilgari 4 ta bo'sh POST bilan kuniga 3 sikl x 200 tanga olinardi.
-                # Sprintda qasos savollari asl savollarni siqib chiqarishi mumkin, arenada vaqt tugashi mumkin,
-                # shuning uchun oqilona minimal harakat chegarasi tekshiriladi.
-                sprint_ids = list(loop.sprint_session.question_ids) if loop.sprint_session_id else []
-                unique_sprint_ids = set(sprint_ids)
-                unique_arena_ids = set(arena_ids)
-                sprint_answered = set(_session_results(loop.sprint_session))
-                effort_ok = (bool(sprint_ids) and bool(arena_ids)
-                             and len(results) >= max(1, min(len(unique_arena_ids), 2))
-                             and len(sprint_answered) >= max(1, min(len(unique_sprint_ids), 6)))
-
-                if not loop.is_chest_claimed and not effort_ok:
-                    # is_chest_claimed False qoladi: u "mukofot haqiqatan berilgan" degani —
-                    # daily_chain_completed va share-post shunga tayanadi (ECON-001).
-                    water_result = {'water_level': eco_tree.water_level, 'grew': False}
-                    coins = 0
-                    xp = 0
-                elif not loop.is_chest_claimed:
-                    # 1. Eco-Daraxtga suv quyiladi (+35%)
-                    water_result = eco_tree.water(35)
-
-                    # 2. Atomik tanga va XP. Sikl yopilsa mukofot beriladi; combo
-                    # ko'paytirgichi esa faqat arena g'alabasida (yutqazsa — 1.0x).
-                    # Savol banki kichik bo'lsa arena sprint savollarini qayta ishlatadi — ularning
-                    # javobi sprintda allaqachon ko'rsatilgan, shuning uchun combo berilmaydi (LOOP-001).
-                    reused = bool(set(arena_ids) & set(sprint_ids))
-                    reward_multiplier = loop.combo_multiplier if (arena_won and not reused) else 1.0
-                    coins = int(200 * reward_multiplier)
-                    xp = int(100 * reward_multiplier)
-                    profile = ensure_profile_for_user(user)
-                    # Barqarorlik koeffitsiyenti (streak bo'yicha 1.2x–2x)
-                    coins += int(coins * (profile.stability_multiplier - 1.0))
-                    # Yakunlangan sikl ham Do'stlik Zanjirida test sifatida hisoblanadi (1.5x tanga).
-                    from core.services import buddy_coin_bonus
-                    coins += buddy_coin_bonus(profile, coins)
-                    grant_rewards_atomic(profile.id, coins_delta=coins, xp_delta=xp)
-
-                    # 3. Bepul AI Esse krediti va Dinamik DTM balli
-                    quota, _ = UserUsageQuota.objects.get_or_create(profile=profile)
-                    quota.free_essay_credits = (quota.free_essay_credits or 0) + 1
-                    quota.save(update_fields=['free_essay_credits'])
-
-                    # Taxminiy DTM bali haqiqiy javoblardan qayta hisoblanadi
-                    profile.refresh_dtm_estimate()
-
-                    loop.is_chest_claimed = True
-                else:
-                    water_result = {'water_level': eco_tree.water_level, 'grew': False}
-                    coins = 0
-                    xp = 0
-
-                loop.save()
-
-                rewards_awarded = {
-                    'coins': coins,
-                    'xp': xp,
-                    'free_essay_credits': 1 if coins else 0,
-                    'dtm_score_delta': loop.dtm_score_delta,
-                    'water_result': water_result,
-                    'arena_won': arena_won,
-                    'player_correct': player_correct,
-                    'ghost_correct': ghost_correct,
-                }
+                rewards_awarded = _complete_cycle(loop, user, eco_tree)
 
         # Keyingi yangilangan ma'lumotlar
         stage_data = _build_stage_data(loop, user)
@@ -832,6 +896,31 @@ class ShareLoopPostView(APIView):
             'xp_awarded': 15,
             'message': "Post muvaffaqiyatli lentaga chiqarildi! (+15 XP berildi 🔥)",
         })
+
+
+class LoopEventView(APIView):
+    """
+    POST /api/v1/loop/event/
+    Body: {event: 'open' | 'exit'}
+
+    Voronka uchun klient hodisasi. Sikl va bosqich klientdan olinmaydi — o'quvchining bugungi
+    oxirgi sikli va uning serverdagi bosqichi yoziladi. Sikl yaratilmaydi (GET /current/ qiladi).
+    Bir sikl uchun `open` bir marta, `exit` har bosqich uchun bir marta yoziladi.
+    """
+    permission_classes = [IsAuthenticated]
+    EVENTS = {'open': 'loop_open', 'exit': 'loop_exit'}
+
+    def post(self, request):
+        name = self.EVENTS.get(request.data.get('event') if isinstance(request.data, dict) else None)
+        if not name:
+            return Response({'ok': False, 'error': "event 'open' yoki 'exit' bo'lishi kerak."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        loop = (DailyLearningLoop.objects.filter(user=request.user, date=timezone.localdate())
+                .order_by('-cycle_number', '-id').first())
+        if loop is None:
+            return Response({'ok': True, 'recorded': False})
+        track_loop_event(ensure_profile_for_user(request.user), loop, name)
+        return Response({'ok': True, 'recorded': True})
 
 
 class RestartCycleView(APIView):

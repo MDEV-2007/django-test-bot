@@ -13,7 +13,10 @@ logger = logging.getLogger(__name__)
 # Klient (brauzer) yuborishi mumkin bo'lgan hodisalar. Server o'zi yozadiganlari ham
 # shu nomlardan foydalanadi, shunda voronka bitta joydan o'qiladi.
 CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view'}
-SERVER_EVENTS = CLIENT_EVENTS | {'parent_invoice_sent'}
+# Learning loop voronkasi: sikl (DailyLearningLoop) bo'yicha bir martalik. Klient bularni
+# /api/analytics/event/ orqali emas, /api/v1/loop/event/ orqali yuboradi — sikl serverda aniqlanadi.
+LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit'}
+SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | {'parent_invoice_sent'}
 ALLOWED_PROP_KEYS = {'feature', 'plan_id', 'source'}
 
 
@@ -80,3 +83,23 @@ def record_signup_source(profile, raw_source, referred=False):
         SignupSource.objects.get_or_create(profile=profile, defaults={'source': source})
     except Exception:  # pragma: no cover
         logger.warning('record_signup_source failed', exc_info=True)
+
+
+def track_loop_event(profile, loop, name, stage=None):
+    """Sikl hodisasini bir marta yozadi: `loop_open` va `loop_warmup_continue` — sikl uchun bitta,
+    `loop_exit` — sikl va bosqich uchun bitta. Takroriy chaqiruv jim o'tadi (unique `dedup_key`)."""
+    if name not in LOOP_EVENTS:
+        raise ValueError(f'unknown loop event: {name}')
+    if profile is None or loop is None:
+        return
+    stage = stage or loop.current_stage
+    key = f'{name}:{loop.pk}' + (f':{stage}' if name == 'loop_exit' else '')
+    try:
+        from .models import ProductEvent
+        ProductEvent.objects.bulk_create(
+            [ProductEvent(profile=profile, name=name, dedup_key=key,
+                          props={'loop_id': loop.pk, 'cycle': loop.cycle_number, 'stage': stage})],
+            ignore_conflicts=True,
+        )
+    except Exception:  # pragma: no cover — analitika asosiy oqimni to'xtatmasin
+        logger.warning('track_loop_event failed', exc_info=True)

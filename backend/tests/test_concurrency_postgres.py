@@ -7,6 +7,7 @@ u yerda race condition'ni haqiqatan tekshirib bo'lmaydi; bu testlar faqat
 Har bir test bir xil so'rovni N ta thread'dan bir vaqtda yuboradi va natija (javob qatori,
 balans, mukofot) faqat bir marta yozilganini tekshiradi.
 """
+import itertools
 import threading
 import unittest
 from unittest import mock
@@ -137,16 +138,30 @@ class ConcurrencyTests(TransactionTestCase):
         c.post('/api/v1/loop/advance-stage/', {'from_stage': 'STAGE_1_WARMUP'}, format='json')
         answer_loop_questions(c, 'sprint', stage_question_ids(cur, 'sprint'))
         c.post('/api/v1/loop/advance-stage/', {'from_stage': 'STAGE_2_SPRINT'}, format='json')
-        answer_loop_questions(c, 'arena', stage_question_ids(cur, 'arena'))
+        arena_ids = stage_question_ids(cur, 'arena')
+        answer_loop_questions(c, 'arena', arena_ids[:-1])
         coins_before = Profile.objects.get(pk=profile.pk).coins
-        results, errors = run_parallel(lambda: self.client_for(user).post(
-            '/api/v1/loop/advance-stage/', {'from_stage': 'STAGE_4_ARENA'}, format='json').status_code)
+        # Sikl oxirgi arena javobida yopiladi. Oxirgi javob va kechikkan advance-stage so'rovlari
+        # bir vaqtda kelsa ham mukofot bir marta beriladi; yopilgan siklga advance-stage natijani
+        # qaytaradi (200), shuning uchun to'lov soni status kodlardan emas, balansdan tekshiriladi.
+        turn = itertools.count()
+
+        def finish():
+            client = self.client_for(user)
+            if next(turn) % 2:
+                return answer_loop_questions(client, 'arena', arena_ids[-1:])[0].status_code
+            return client.post('/api/v1/loop/advance-stage/', {'from_stage': 'STAGE_4_ARENA'},
+                               format='json').status_code
+
+        results, errors = run_parallel(finish)
         self.assertEqual(errors, [])
-        self.assertEqual(sorted(results).count(200), 1, results)
+        self.assertTrue(all(code in (200, 409) for code in results), results)
         loop = DailyLearningLoop.objects.get(user=user)
+        self.assertEqual(loop.current_stage, DailyLearningLoop.STAGE_5_COMPLETED)
         self.assertTrue(loop.is_chest_claimed)
         gained = Profile.objects.get(pk=profile.pk).coins - coins_before
         self.assertIn(gained, (200, 400, 500))  # bir marta: 1.0x / 2.0x / 2.5x
+        self.assertEqual(gained, loop.reward_coins)
 
     def test_parallel_loop_share_post_pays_once(self):
         from accounts.models import Profile

@@ -77,6 +77,11 @@ class DailyLearningLoop(models.Model):
     arena_won = models.BooleanField(default=False)
 
     is_chest_claimed = models.BooleanField(default=False)
+    # Sikl yopilgan payt va aynan berilgan mukofot: takroriy so'rovga bir xil javob qaytarish va
+    # voronkada yakunlash vaqtini o'lchash uchun. Eski sikllarda NULL / 0.
+    completed_at = models.DateTimeField(null=True, blank=True)
+    reward_coins = models.PositiveIntegerField(default=0)
+    reward_xp = models.PositiveIntegerField(default=0)
 
     # Server tomonidan tekshiriladigan javoblar (sprint va arena alohida — savol kam
     # bo'lsa arena sprint savollarini qayta ishlatadi, natijalar aralashmasin).

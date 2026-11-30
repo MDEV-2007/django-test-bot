@@ -51,6 +51,9 @@ class ProductEvent(models.Model):
                                 related_name='product_events')
     name = models.CharField(max_length=40, db_index=True)
     props = models.JSONField(default=dict, blank=True)
+    # Bir martalik hodisalar uchun (masalan, "shu siklda modal ochildi"): bir xil kalit ikkinchi
+    # marta yozilmaydi. Takrorlanadigan hodisalarda NULL — unique cheklovga tushmaydi.
+    dedup_key = models.CharField(max_length=80, null=True, blank=True, unique=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

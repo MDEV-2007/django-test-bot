@@ -23,6 +23,11 @@ type GrowthData = {
     parent_invoices_sent: number;
   };
   sources?: { source: string; signups: number; activated: number; active_7d: number; paid: number }[];
+  loop?: {
+    tracking_since: string | null;
+    steps: { key: string; label: string; cycles: number; users: number }[];
+    exits: { stage: string; count: number }[];
+  };
   source_window_days?: number;
 };
 
@@ -203,6 +208,45 @@ export default function GrowthPage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
+          <h2 className="text-sm font-semibold text-white">Learning loop voronkasi — 30 kun</h2>
+          <p className="mt-1 text-xs text-slate-400">
+            {data?.loop?.tracking_since
+              ? `Oyna ochilishi yozila boshlagandan beri yaratilgan sikllar (${data.loop.tracking_since.slice(0, 10)}).`
+              : "Hali loop oynasi ochilishi yozilmagan."}
+          </p>
+          {data?.loop?.steps.length ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-sm">
+                <thead className="text-left text-xs text-slate-400">
+                  <tr>
+                    <th className="py-1.5">Qadam</th>
+                    <th>Sikl</th>
+                    <th>O&apos;quvchi</th>
+                    <th>Oldingi qadamdan</th>
+                  </tr>
+                </thead>
+                <tbody className="tabular-nums text-slate-200">
+                  {data.loop.steps.map((s, i, all) => (
+                    <tr key={s.key} className="border-t border-[#1e2330]">
+                      <td className="py-1.5 font-medium">{s.label}</td>
+                      <td>{s.cycles}</td>
+                      <td>{s.users}</td>
+                      <td className="text-xs text-slate-400">{i ? pct(s.users, all[i - 1].users) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {data.loop.exits.length > 0 && (
+                <p className="mt-3 text-xs text-slate-400">
+                  Oynadan chiqish (bosqich bo&apos;yicha):{' '}
+                  {data.loop.exits.map((e) => `${e.stage} — ${e.count}`).join(', ')}
+                </p>
+              )}
+            </div>
+          ) : null}
         </section>
 
         <BusinessKpis />

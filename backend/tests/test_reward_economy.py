@@ -116,9 +116,10 @@ class LearningLoopRewardTests(_Base):
         cur = self.current()
         self._to_arena(cur)
         arena_ids = stage_question_ids(cur, 'arena')
-        answer_loop_questions(self.client, 'arena', arena_ids, wrong_ids=set(arena_ids))
         xp0, coins0 = _balance(self.profile)
+        # Sikl oxirgi arena javobida serverda yopiladi; advance-stage natijani qaytaradi.
         with mock.patch('learning_loop.views.GHOST_ACCURACY', 1.0):
+            answer_loop_questions(self.client, 'arena', arena_ids, wrong_ids=set(arena_ids))
             res = self.advance('STAGE_4_ARENA', {'arena_won': True}).json()
         self.assertFalse(res['rewards_awarded']['arena_won'])
         xp1, coins1 = _balance(self.profile)
@@ -129,9 +130,9 @@ class LearningLoopRewardTests(_Base):
     def test_won_arena_pays_combo_reward(self):
         cur = self.current()
         self._to_arena(cur)
-        answer_loop_questions(self.client, 'arena', stage_question_ids(cur, 'arena'))
         xp0, coins0 = _balance(self.profile)
         with mock.patch('learning_loop.views.GHOST_ACCURACY', 0.0):
+            answer_loop_questions(self.client, 'arena', stage_question_ids(cur, 'arena'))
             res = self.advance('STAGE_4_ARENA').json()
         self.assertTrue(res['rewards_awarded']['arena_won'])
         # Mukammal sprint 2.0x + g'alaba 0.5 = 2.5x
@@ -141,10 +142,17 @@ class LearningLoopRewardTests(_Base):
         cur = self.current()
         self._to_arena(cur)
         answer_loop_questions(self.client, 'arena', stage_question_ids(cur, 'arena'))
-        self.assertEqual(self.advance('STAGE_4_ARENA').status_code, 200)
+        first = self.advance('STAGE_4_ARENA')
+        self.assertEqual(first.status_code, 200)
         coins_after = _balance(self.profile)[1]
-        self.assertEqual(self.advance('STAGE_4_ARENA').status_code, 409)
+        # Takroriy so'rov: o'sha natija qaytadi (idempotent), hech narsa qayta to'lanmaydi.
+        again = self.advance('STAGE_4_ARENA')
+        self.assertEqual(again.status_code, 200)
+        self.assertTrue(again.json()['rewards_awarded']['replayed'])
+        self.assertEqual(again.json()['rewards_awarded']['coins'], first.json()['rewards_awarded']['coins'])
         self.assertEqual(_balance(self.profile)[1], coins_after)
+        # Boshqa bosqichdan kelgan eski so'rov hali ham rad etiladi.
+        self.assertEqual(self.advance('STAGE_2_SPRINT').status_code, 409)
 
     def test_arena_without_any_answer_is_a_loss(self):
         cur = self.current()
