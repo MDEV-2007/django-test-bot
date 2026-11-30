@@ -12,6 +12,7 @@ import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChe
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
 import RegionPrompt from '@/components/dashboard/RegionPrompt';
+import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
 import IldizbekCard from '@/components/ildizbek/IldizbekCard';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import { Button } from '@/components/ui/button';
@@ -90,6 +91,8 @@ type DashboardData = {
   }[];
   unread_notifications_count?: number;
   daily_chest?: DailyChestStatus;
+  /** Learning Intelligence; faqat funksiya yoqilganda keladi. */
+  knowledge_map?: KnowledgeMap;
 };
 
 type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number };
@@ -322,6 +325,12 @@ export default function DashboardPage() {
             <UpcomingCard mocks={data.upcoming_mocks || []} />
           </InView>
         </div>
+
+        {data.knowledge_map && (
+          <InView>
+            <KnowledgeMapCard map={data.knowledge_map} subjectName={data.selected_subject?.name} />
+          </InView>
+        )}
 
         {/* 6. Tavsiyalar */}
         <InView>
