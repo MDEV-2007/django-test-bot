@@ -292,3 +292,20 @@ class PracticeSourceTests(TwinTestBase):
         events = LearnerSkillEvent.objects.filter(topic=self.topic).order_by('id')
         self.assertEqual([e.source for e in events], ['test', 'sprint', 'revision'])
         self.assertAlmostEqual(LearnerSkillState.objects.get(topic=self.topic).p_mastery, live)
+
+
+class MentorTwinContextTests(TwinTestBase):
+    def test_mentor_context_uses_twin_without_personal_data(self):
+        from learning.services import _build_mentor_context
+        enable_twin()
+        twin.record_attempt(self.attempt([(self.q[0], False), (self.q[1], False), (self.q[2], False)]
+                                         + [(self.q_other, True)]).id)
+        _, snippet, weak = _build_mentor_context('salom yordam bering', self.profile, self.subject)
+        self.assertEqual(weak, 'Amir Temur')
+        self.assertIn("bilim holati", snippet)
+        self.assertNotIn(self.user.username, snippet)
+
+    def test_no_twin_falls_back(self):
+        from learning.services import _build_mentor_context
+        _, snippet, weak = _build_mentor_context('salom yordam bering', self.profile, self.subject)
+        self.assertEqual((snippet, weak), ('', ''))

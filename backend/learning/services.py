@@ -79,6 +79,29 @@ def _greeting_reply(subject_name):
             f"yoki tushuncha haqida yozing — o'qish materiallaridan tegishli ma'lumotni topib beraman.")
 
 
+def _twin_context(profile, subject):
+    """(weakest topic title, prompt line) from the Learner Twin, or None if it is off/empty."""
+    from intelligence.twin import knowledge_map
+    km = knowledge_map(profile, subject)
+    items = (km or {}).get('items') or []
+    if not items:
+        return None
+    measured = sorted((i for i in items if not i['is_estimate']), key=lambda i: i['mastery'])
+    weak = [i for i in measured if i['mastery'] < 60]
+    strong = [i for i in measured if i['mastery'] >= 80]
+    unsure = [i for i in items if i['is_estimate']]
+    parts = []
+    if weak:
+        parts.append('zaif: ' + ', '.join(f"'{i['title']}' (~{i['mastery']}%)" for i in weak[:3]))
+    if strong:
+        parts.append('kuchli: ' + ', '.join(f"'{i['title']}'" for i in strong[:3]))
+    if unsure:
+        parts.append("ma'lumot kam: " + ', '.join(f"'{i['title']}'" for i in unsure[:3]))
+    focus = (weak or unsure or measured)[0]['title']
+    return focus, ("O'quvchining bilim holati (test javoblaridan, taxminiy): " + '; '.join(parts)
+                   + ". Javobni shu holatga moslang, lekin bilim darajasini o'zingiz baholamang.")
+
+
 def _build_mentor_context(user_message, profile, subject):
     """Lesson-match + weak-topic lookup shared by build_mentor_reply (non-streaming
     fallback) and the streaming view — factored out so both build the exact same
@@ -104,6 +127,10 @@ def _build_mentor_context(user_message, profile, subject):
         if len(snippet) > 420:
             snippet = snippet[:420].rsplit(' ', 1)[0] + "..."
         context_snippet = f"'{matched_lesson.title}' ({matched_lesson.topic.title}) darsi: {snippet}"
+    elif (twin_note := _twin_context(profile, subject)):
+        # Learner Twin (validated answers, BKT) beats an AI-written weak-topic guess. Topic
+        # names and bands only — no personal data goes into the prompt.
+        weak_topic, context_snippet = twin_note
     else:
         # No direct lesson match — personalize using the profile's real weak-topic history
         # within this subject.
