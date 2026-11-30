@@ -32,11 +32,16 @@ class Command(BaseCommand):
         if revert:
             self.stdout.write(f'reverted: {topic_suggest.revert_autotags(subj)}')
             return
-        rows = topic_suggest.autotag(subj, limit, apply=apply)
-        for question, first, second, applied in rows:
+        self.stdout.write(f'{subj.name}: up to {limit} questions, ~{limit * 26 // 60 + 1} min '
+                          '(each line appears as soon as that question is done)')
+        self.stdout.flush()
+        rows = []
+        for i, (question, first, second, applied) in enumerate(topic_suggest.iter_autotag(subj, limit, apply=apply), 1):
+            rows.append((question, first, second, applied))
             mark = 'APPLIED' if applied else ('AGREE' if first is not None and first == second else 'NO')
-            self.stdout.write(f"{mark:7} | q{question.id} | {first.title if first else '-'} | "
+            self.stdout.write(f"{i:3}. {mark:7} | q{question.id} | {first.title if first else '-'} | "
                               f"{second.title if second else '-'} | {strip_tags(question.body)[:90]}")
+            self.stdout.flush()
         agreed = sum(1 for _, a, b, _ in rows if a is not None and a == b)
         verb = 'applied' if apply else 'would apply (trial, add --apply)'
         self.stdout.write(f'{len(rows)} questions, {agreed} agreed, {verb}: '

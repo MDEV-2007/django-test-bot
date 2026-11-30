@@ -36,17 +36,18 @@ def _difficulty(p_mastery):
     return 'easy' if p_mastery < 0.3 else 'medium' if p_mastery < 0.7 else 'hard'
 
 
-def decide(profile, subject=None, now=None):
-    """Pure decision (no writes). Returns the action dict."""
+def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True):
+    """Pure decision (no writes). Returns the action dict. revision=False skips rule 1 —
+    for callers that need a topic (the Learning Loop runs its own mistake cleanup)."""
     now = now or timezone.now()
     skipped = set(Recommendation.objects.filter(
         profile=profile, skipped_at__gte=now - SKIP_COOLDOWN, target_topic__isnull=False,
-    ).values_list('target_topic_id', flat=True))
+    ).values_list('target_topic_id', flat=True)) | set(exclude_topic_ids)
 
     due = RevisionItem.objects.filter(due_q(now), profile=profile, mastered=False)
     if subject is not None:
         due = due.filter(Q(subject=subject) | Q(question__subject=subject))
-    due_count = due.count()
+    due_count = due.count() if revision else 0
     if due_count:
         return {'action_type': 'revision', 'target_topic': None, 'confidence': None, 'difficulty': '',
                 'reason': f"{due_count} ta xatoni takrorlash vaqti keldi",

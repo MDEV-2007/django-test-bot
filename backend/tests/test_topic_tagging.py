@@ -209,7 +209,7 @@ class AutotagTests(TestCase):
         with mock.patch('intelligence.topic_suggest.suggest_for', return_value=self.topics[0]), \
                 mock.patch('intelligence.topic_suggest.time.sleep'):
             call_command('intel_autotag_topics', '--subject', 'Tarix', '--limit', '5', stdout=out)
-        self.assertIn('AGREE   | q', out.getvalue())
+        self.assertIn('  1. AGREE   | q', out.getvalue())
         self.assertIn('1 questions, 1 agreed, would apply (trial, add --apply): 1', out.getvalue())
 
 
