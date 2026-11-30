@@ -1,0 +1,76 @@
+"""Benchmark next-answer prediction: baseline vs BKT vs PFA (spec B §1.2, §5). Read-only
+unless --save. Time-ordered split: the first 80 % of all observations train, the rest
+test; every model only sees answers before the one it predicts (no leakage).
+
+    python manage.py intel_benchmark
+    python manage.py intel_benchmark --save   # stores PFA params + metrics (name 'pfa')
+"""
+import json
+
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from intelligence.models import LearnerSkillState, ModelParameterSet
+from intelligence.models_math import bkt, confidence, evaluation, pfa
+from intelligence.observations import all_observations
+from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, bkt_params
+
+
+class Command(BaseCommand):
+    help = "Baseline, BKT va PFA bashorat sifatini vaqt bo'yicha ajratilgan ma'lumotda solishtiradi."
+
+    def add_arguments(self, parser):
+        parser.add_argument('--train', type=float, default=0.8)
+        parser.add_argument('--save', action='store_true')
+
+    def handle(self, *args, train, save, **opts):
+        learners = (LearnerSkillState.objects.filter(model_version=TWIN_VERSION)
+                    .values_list('profile_id', flat=True).distinct())
+        obs = sorted((o for pid in learners for o in all_observations(pid)),
+                     key=lambda o: (o.observed_at, o.source, o.source_id))
+        if len(obs) < 50:
+            self.stdout.write(f'Too few observations ({len(obs)}) for a benchmark.')
+            return
+        cut = int(len(obs) * train)
+        test_idx = range(cut, len(obs))
+
+        params = bkt_params()
+        state, evidence, p_bkt, conf_at = {}, {}, [], []
+        for o in obs:
+            key = (o.profile_id, o.topic_id)
+            p = state.get(key, params.p_init)
+            a, b = evidence.get(key, (1.0, 1.0))
+            p_bkt.append(bkt.predict_correct(p, params))
+            conf_at.append(confidence.confidence(a, b))
+            state[key] = bkt.update(p, o.correct, params, o.weight)
+            evidence[key] = (a + o.correct, b + (not o.correct))
+
+        rows = pfa.features([(o.profile_id, o.topic_id, o.correct) for o in obs])
+        model = pfa.fit(rows[:cut])
+        p_pfa = [pfa.predict(model, k, s, f) for k, s, f, _ in rows]
+        base = sum(o.correct for o in obs[:cut]) / cut
+
+        y = [int(obs[i].correct) for i in test_idx]
+        result = {
+            'observations': len(obs), 'learners': len(learners), 'train': cut, 'test': len(y),
+            'split_at': obs[cut].observed_at.isoformat(),
+            'baseline': evaluation.report(y, [base] * len(y)),
+            'bkt': evaluation.report(y, [p_bkt[i] for i in test_idx]),
+            'pfa': evaluation.report(y, [p_pfa[i] for i in test_idx]),
+            'pfa_params': {'gamma': round(model['gamma'], 4), 'rho': round(model['rho'], 4),
+                           'skills': len(model['beta'])},
+        }
+        for name, sel in (('bkt_low_confidence', lambda c: c < LOW_CONFIDENCE),
+                          ('bkt_high_confidence', lambda c: c >= LOW_CONFIDENCE)):
+            idx = [i for i in test_idx if sel(conf_at[i])]
+            if idx:
+                result[name] = evaluation.report([int(obs[i].correct) for i in idx], [p_bkt[i] for i in idx])
+        self.stdout.write(json.dumps(result, indent=1, ensure_ascii=False))
+
+        if save:
+            ModelParameterSet.objects.update_or_create(
+                name=pfa.MODEL_NAME, version=pfa.MODEL_VERSION,
+                defaults={'params': model, 'metrics': result, 'trained_at': timezone.now(),
+                          'dataset_version': f"{obs[0].observed_at:%F}..{obs[cut - 1].observed_at:%F} n={cut}",
+                          'code_version': f'{pfa.MODEL_VERSION}+{evaluation.MODEL_VERSION}'})
+            self.stdout.write('saved ModelParameterSet pfa / ' + pfa.MODEL_VERSION)
