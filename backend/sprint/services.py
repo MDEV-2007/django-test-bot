@@ -74,7 +74,7 @@ def record_sprint_mistake(user, question, selected_option_id):
     )
     if not created:
         RevisionItem.objects.filter(pk=item.pk).update(
-            times_wrong=F('times_wrong') + 1, mastered=False, updated_at=timezone.now(),
+            times_wrong=F('times_wrong') + 1, box=0, due_at=None, mastered=False, updated_at=timezone.now(),
         )
 
 

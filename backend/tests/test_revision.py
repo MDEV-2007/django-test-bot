@@ -44,7 +44,7 @@ class RevisionDeckTests(TestCase):
 
         self.assertEqual(RevisionItem.objects.filter(profile=self.profile).count(), 0)
 
-    def test_correct_retry_masters_and_removes_the_item(self):
+    def test_correct_retry_schedules_the_item_and_removes_it_from_todays_deck(self):
         self._finish_attempt(answer_correctly=False)
         item = RevisionItem.objects.filter(profile=self.profile, mastered=False).first()
         correct = item.question.choices.get(is_correct=True)
@@ -54,7 +54,12 @@ class RevisionDeckTests(TestCase):
         item.refresh_from_db()
 
         self.assertTrue(response.json()['correct'])
-        self.assertTrue(item.mastered)
+        # Takrorlash jadvali: 1-quti, ertaga yana chiqadi; o'zlashtirish uchun 4 marta kerak.
+        self.assertFalse(item.mastered)
+        self.assertEqual(item.box, 1)
+        self.assertIsNotNone(response.json()['next_due_at'])
+        deck_ids = [c['item_id'] for c in self.client.get('/api/tests/revision/').json()['deck']]
+        self.assertNotIn(item.id, deck_ids)
 
     def test_wrong_retry_keeps_the_item_in_the_deck(self):
         self._finish_attempt(answer_correctly=False)
@@ -103,4 +108,27 @@ class RevisionDeckTests(TestCase):
         res_ok = self.client.post(f'/api/tests/revision/{item.id}/check/', {'action': 'master'}, format='json')
         self.assertEqual(res_ok.status_code, 200)
         item.refresh_from_db()
+        self.assertFalse(item.mastered)  # bir takrorlash — keyingi quti, hali o'zlashtirilmagan
+        self.assertEqual(item.box, 1)
+
+
+class RevisionScheduleTests(TestCase):
+    """Leitner jadvali: to'g'ri — keyingi quti (1/3/7 kun), xato — 0-quti va darhol."""
+
+    def test_schedule_progresses_to_mastery_and_resets_on_a_mistake(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from tests_app.revision import BOX_DAYS, MASTER_BOX, promote, reset_fields
+
+        class Item:
+            box, mastered, due_at, last_reviewed_at = 0, False, None, None
+
+        item, now = Item(), timezone.now()
+        for box in range(1, MASTER_BOX):
+            promote(item, now)
+            self.assertEqual((item.box, item.mastered), (box, False))
+            self.assertEqual(item.due_at, now + timedelta(days=BOX_DAYS[box]))
+        promote(item, now)
         self.assertTrue(item.mastered)
+        self.assertIsNone(item.due_at)
+        self.assertEqual(reset_fields(), {'box': 0, 'due_at': None, 'mastered': False})

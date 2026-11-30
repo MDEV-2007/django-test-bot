@@ -28,11 +28,12 @@ type Subject = { id: number; name: string; slug: string };
 type TopicRow = { id: number; title: string; count: number };
 type RevisionData = {
   deck: DeckItem[]; active_count: number; total: number; mastered_count: number;
+  scheduled_count?: number; next_due_at?: string | null;
   subjects: Subject[]; selected_subject: string;
   topics: TopicRow[]; selected_topic: string;
 };
 type CheckResult = {
-  ok: boolean; correct: boolean; mastered: boolean;
+  ok: boolean; correct: boolean; mastered: boolean; next_due_at?: string | null;
   correct_choice_id: number | null; explanation: string; correct_answer: string;
 };
 
@@ -237,8 +238,16 @@ export default function RevisionPage() {
             ) : (
               <>
                 <PartyPopper className="mx-auto mb-2 size-10 text-[var(--ps-orange)]" />
-                <p className="text-[16px] font-bold text-[var(--text-primary)]">Barcha xatolar muvaffaqiyatli tuzatildi!</p>
+                <p className="text-[16px] font-bold text-[var(--text-primary)]">
+                  {data.scheduled_count ? "Bugungi takrorlash tugadi!" : "Barcha xatolar muvaffaqiyatli tuzatildi!"}
+                </p>
               </>
+            )}
+            {!!data.scheduled_count && (
+              <p className="text-[13px] text-[var(--text-muted)]">
+                {data.scheduled_count} ta savol keyingi kunlarda qayta chiqadi
+                {data.next_due_at ? ` (eng yaqini ${new Date(data.next_due_at).toLocaleDateString('uz-UZ')})` : ''}.
+              </p>
             )}
             <p className="text-[13px] text-[var(--text-muted)]">Kunlik Marafon: 2/3-Qadam yopildi. Oxirgi qadam qoldi!</p>
             <div className="pt-3">
@@ -354,7 +363,9 @@ export default function RevisionPage() {
                     <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)]">
                       {result.mastered
                         ? <><CheckCircle2 className="size-4 text-[var(--ps-green)]" /> Bu savol to&apos;liq o&apos;zlashtirildi</>
-                        : 'Bu savol keyinroq yana takrorlanadi.'}
+                        : result.next_due_at
+                          ? `Keyingi takrorlash: ${new Date(result.next_due_at).toLocaleDateString('uz-UZ')}`
+                          : 'Bu savol keyinroq yana takrorlanadi.'}
                     </span>
                     <Button onClick={next} className="shrink-0 rounded-full bg-[var(--ps-ink-solid)] px-5 text-[var(--ps-on-ink)] hover:bg-black dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
                       Keyingi xatoga o&apos;tish <ArrowRight className="size-4" />

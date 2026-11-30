@@ -1320,9 +1320,16 @@ def finish_api(request, attempt_id):
     if wrong_q_map or correct_q_ids:
         now_dt = timezone.now()
         if correct_q_ids:
-            RevisionItem.objects.filter(profile=profile, question_id__in=correct_q_ids, mastered=False).update(
-                mastered=True, times_reviewed=F('times_reviewed') + 1, last_reviewed_at=now_dt
-            )
+            # Testda to'g'ri yechilgan xato — takrorlash: faqat vaqti kelganlari keyingi qutiga o'tadi.
+            from .revision import due_q, promote
+            due_items = list(RevisionItem.objects.filter(
+                due_q(now_dt), profile=profile, question_id__in=correct_q_ids, mastered=False))
+            for r in due_items:
+                promote(r, now_dt)
+                r.times_reviewed = F('times_reviewed') + 1
+            if due_items:
+                RevisionItem.objects.bulk_update(
+                    due_items, ['box', 'mastered', 'due_at', 'last_reviewed_at', 'times_reviewed'])
 
         if wrong_q_map:
             existing_items = {
@@ -1336,7 +1343,7 @@ def finish_api(request, attempt_id):
                 if q_id in existing_items:
                     r = existing_items[q_id]
                     r.times_wrong = F('times_wrong') + 1
-                    r.mastered = False
+                    r.mastered, r.box, r.due_at = False, 0, None
                     r.updated_at = now_dt
                     to_update.append(r)
                 else:
@@ -1351,7 +1358,7 @@ def finish_api(request, attempt_id):
             if to_create:
                 RevisionItem.objects.bulk_create(to_create, ignore_conflicts=True)
             if to_update:
-                RevisionItem.objects.bulk_update(to_update, ['times_wrong', 'mastered', 'updated_at'])
+                RevisionItem.objects.bulk_update(to_update, ['times_wrong', 'mastered', 'box', 'due_at', 'updated_at'])
 
     from analytics.services import bust_cache as _bust_analytics
     _bust_analytics(profile.pk)
@@ -1553,9 +1560,15 @@ def history_api(request):
 @api_view(['GET'])
 def revision_api(request):
     profile = ensure_profile_for_user(request.user)
+    from .revision import due_q
     base = RevisionItem.objects.filter(profile=profile)
-    active = (base.filter(mastered=False).select_related('question', 'question__topic', 'subject')
+    now_dt = timezone.now()
+    pending = base.filter(mastered=False)
+    # Dastada faqat takrorlash vaqti kelganlari; qolganlari o'z kunida chiqadi.
+    active = (pending.filter(due_q(now_dt)).order_by('due_at', '-times_wrong', 'updated_at')
+              .select_related('question', 'question__topic', 'subject')
               .prefetch_related('question__choices', 'question__accepted_answers'))
+    next_due = pending.filter(due_at__gt=now_dt).order_by('due_at').values_list('due_at', flat=True).first()
 
     subject_slug = request.GET.get('subject', '')
     topic_id = request.GET.get('topic', '')
@@ -1598,6 +1611,8 @@ def revision_api(request):
     return Response({
         'deck': deck, 'active_count': len(deck), 'total': base.count(),
         'mastered_count': base.filter(mastered=True).count(),
+        'scheduled_count': pending.filter(due_at__gt=now_dt).count(),
+        'next_due_at': next_due.isoformat() if next_due else None,
         'subjects': [{'id': s.id, 'name': s.name, 'slug': s.slug} for s in Subject.objects.all()],
         'selected_subject': subject_slug,
         'topics': topics,
@@ -1622,11 +1637,13 @@ def revision_check_api(request, item_id):
                 {'ok': False, 'error': "Bu savolni o'zlashtirish uchun to'g'ri javobni belgilang."},
                 status=400,
             )
-        item.mastered = True
+        from .revision import promote
+        fields = promote(item)
         item.times_reviewed = F('times_reviewed') + 1
-        item.last_reviewed_at = timezone.now()
-        item.save(update_fields=['mastered', 'times_reviewed', 'last_reviewed_at', 'updated_at'])
-        return Response({'ok': True, 'correct': True, 'mastered': True})
+        item.save(update_fields=fields + ['times_reviewed', 'updated_at'])
+        item.refresh_from_db(fields=['mastered', 'due_at', 'box'])
+        return Response({'ok': True, 'correct': True, 'mastered': item.mastered,
+                         'next_due_at': item.due_at.isoformat() if item.due_at else None})
 
     choice_id = request.data.get('choice_id')
     correct_choice = q.choices.filter(is_correct=True).first()
@@ -1639,11 +1656,17 @@ def revision_check_api(request, item_id):
     else:
         is_correct = bool(choice_id and correct_choice and str(correct_choice.id) == str(choice_id))
 
-    item.times_reviewed = F('times_reviewed') + 1
-    item.last_reviewed_at = timezone.now()
+    from .revision import promote, reset_fields
     if is_correct:
-        item.mastered = True
-    item.save(update_fields=['times_reviewed', 'last_reviewed_at', 'mastered', 'updated_at'])
+        fields = promote(item)
+    else:
+        for k, v in reset_fields().items():
+            setattr(item, k, v)
+        item.last_reviewed_at = timezone.now()
+        fields = ['box', 'due_at', 'mastered', 'last_reviewed_at']
+    item.times_reviewed = F('times_reviewed') + 1
+    item.save(update_fields=fields + ['times_reviewed', 'updated_at'])
+    item.refresh_from_db(fields=['mastered', 'due_at', 'box'])
 
     explanation = q.explanation or ''
     if not is_correct and not explanation and correct_choice and q.question_type not in Question.TEXT_INPUT_TYPES:
@@ -1664,7 +1687,8 @@ def revision_check_api(request, item_id):
                 cache.set(cache_key, explanation, 7 * 24 * 3600)
 
     return Response({
-        'ok': True, 'correct': is_correct, 'mastered': is_correct,
+        'ok': True, 'correct': is_correct, 'mastered': item.mastered,
+        'next_due_at': item.due_at.isoformat() if item.due_at else None,
         'correct_choice_id': correct_choice.id if correct_choice else None, 'explanation': explanation,
         # Bo'shliqli/TRUE-FALSE savol uchun to'g'ri javob matni — o'quvchi xato qilsa
         # darhol ko'radi (variantli savolda buni `correct_choice_id` bajaradi).
