@@ -15,7 +15,7 @@ from premium.models import Payment
 from .models import DailyActivity, ProductEvent, SignupSource
 
 FUNNEL_WINDOW_DAYS = 30
-COHORT_WEEKS = 6
+COHORT_WEEKS = 8  # D30 ko'rinishi uchun kamida 5 hafta kerak
 SOURCE_WINDOW_DAYS = 90
 
 
@@ -44,8 +44,8 @@ def activity_summary(today):
 
 
 def retention_cohorts(today, tracking_since):
-    """Haftalik kogortalar: shu haftada ro'yxatdan o'tganlarning qanchasi 1-kuni va
-    7-kuni qaytib keldi. Hali 7 kun o'tmagan kogortaning D7 qiymati `None`."""
+    """Haftalik kogortalar: shu haftada ro'yxatdan o'tganlarning qanchasi 1-, 7- va 30-kuni
+    qaytib keldi. Hali o'sha kun kelmagan kogortaning qiymati `None`."""
     if tracking_since is None:
         return []
     cohorts = []
@@ -60,7 +60,7 @@ def retention_cohorts(today, tracking_since):
                                         created_at__date__lt=end).only('id', 'created_at')
         }
         if not members:
-            cohorts.append({'week_start': start.isoformat(), 'size': 0, 'd1': None, 'd7': None})
+            cohorts.append({'week_start': start.isoformat(), 'size': 0, 'd1': None, 'd7': None, 'd30': None})
             continue
         active = set(DailyActivity.objects.filter(profile_id__in=members.keys())
                      .values_list('profile_id', 'date'))
@@ -72,8 +72,44 @@ def retention_cohorts(today, tracking_since):
             back = sum(1 for pid in eligible if (pid, members[pid] + timedelta(days=offset)) in active)
             return round(back / len(eligible) * 100, 1)
 
-        cohorts.append({'week_start': start.isoformat(), 'size': len(members), 'd1': rate(1), 'd7': rate(7)})
+        cohorts.append({'week_start': start.isoformat(), 'size': len(members), 'd1': rate(1), 'd7': rate(7),
+                        'd30': rate(30)})
     return cohorts
+
+
+def activation_funnel(now):
+    """Oxirgi 30 kunda ro'yxatdan o'tgan o'quvchilar: qanchasi qaysi qadamga yetdi (noyob o'quvchi).
+    "2-kuni qaytdi" — ro'yxatdan keyingi kunda faol bo'lgan (faqat 1 kun o'tganlar uchun)."""
+    from learning_loop.models import DailyLearningLoop
+    from tests_app.models import Attempt
+
+    since = now - timedelta(days=FUNNEL_WINDOW_DAYS)
+    new = _students().filter(created_at__gte=since)
+    ids = list(new.values_list('id', flat=True))
+    done = (Attempt.objects.filter(profile_id__in=ids, is_completed=True).values('profile')
+            .annotate(n=Count('id')))
+    tests_1 = sum(1 for r in done if r['n'] >= 1)
+    tests_3 = sum(1 for r in done if r['n'] >= 3)
+    loop_started = (DailyLearningLoop.objects.filter(user__profile__id__in=ids)
+                    .exclude(current_stage=DailyLearningLoop.STAGE_1_WARMUP)
+                    .values('user').distinct().count())
+    today = timezone.localdate()
+    joined = {p.id: timezone.localtime(p.created_at).date() for p in new.only('id', 'created_at')}
+    eligible = {pid for pid, d in joined.items() if d + timedelta(days=1) < today}
+    active = set(DailyActivity.objects.filter(profile_id__in=eligible).values_list('profile_id', 'date'))
+    returned = sum(1 for pid in eligible if (pid, joined[pid] + timedelta(days=1)) in active)
+    steps = [
+        ('signup', "Ro'yxatdan o'tdi", len(ids)),
+        ('onboarding', "Onboardingni ko'rdi", new.filter(has_seen_onboarding=True).count()),
+        ('first_test', '1 ta test yakunladi', tests_1),
+        ('loop_started', "Loopda sprintga o'tdi", loop_started),
+        ('three_tests', '3+ test yakunladi', tests_3),
+    ]
+    return {
+        'window_days': FUNNEL_WINDOW_DAYS,
+        'steps': [{'key': k, 'label': label, 'users': n} for k, label, n in steps],
+        'day2_return': {'eligible': len(eligible), 'returned': returned},
+    }
 
 
 def monetization_funnel(now):
@@ -228,6 +264,7 @@ def growth_metrics():
         'retention': retention_cohorts(today, tracking_since),
         'monetization': monetization_funnel(now),
         'loop': loop_funnel(now),
+        'activation': activation_funnel(now),
         'sources': source_funnel(now),
         'source_window_days': SOURCE_WINDOW_DAYS,
     }
