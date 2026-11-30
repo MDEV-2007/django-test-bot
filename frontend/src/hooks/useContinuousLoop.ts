@@ -91,6 +91,8 @@ export interface LoopStageData {
     summary_bullets: string[];
     bmb_traps: string[];
     cheat_sheet_content: string;
+    /** True when the facts come from the topic's AI-generated cheat sheet. */
+    is_topic_specific?: boolean;
   };
   sprint: {
     questions: SprintQuestion[];
