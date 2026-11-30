@@ -309,12 +309,15 @@ def home_api(request):
 
     upcoming_mocks = _build_upcoming_mocks(profile, request.user, subject=subject)
 
-    from intelligence.twin import knowledge_map
+    from intelligence.twin import is_enabled as twin_enabled, knowledge_map
+    knowledge = next_action = None
     try:
-        knowledge = knowledge_map(profile, subject)
+        if twin_enabled():
+            from intelligence.nba import next_best_action
+            knowledge = knowledge_map(profile, subject)
+            next_action = next_best_action(profile, subject)
     except Exception:
-        logger.exception('knowledge_map failed for profile %s', profile.pk)
-        knowledge = None
+        logger.exception('learning intelligence failed for profile %s', profile.pk)
 
     return Response({
         'profile': ProfileSerializer(profile).data,
@@ -330,6 +333,7 @@ def home_api(request):
         'upcoming_mocks': upcoming_mocks,
         # Learning Intelligence (Twin); key absent while the feature flag is off.
         **({'knowledge_map': knowledge} if knowledge is not None else {}),
+        **({'next_action': next_action} if next_action is not None else {}),
         'missions': [{
             'title': pm.mission.title,
             'description': pm.mission.description,
@@ -352,6 +356,18 @@ def home_api(request):
         'unread_notifications_count': profile.notifications.filter(is_read=False).count(),
         'daily_chest': get_daily_chest_status(profile),
     })
+
+
+@api_view(['POST'])
+def recommendation_feedback_api(request, rec_id):
+    """The learner opened (accepted) or passed over (skipped) a Next Best Action."""
+    from intelligence.nba import record_feedback
+    outcome = request.data.get('outcome')
+    if outcome not in ('accepted', 'skipped'):
+        return Response({'error': "outcome 'accepted' yoki 'skipped' bo'lishi kerak"}, status=400)
+    if not record_feedback(ensure_profile_for_user(request.user), rec_id, outcome):
+        return Response({'error': 'Topilmadi'}, status=404)
+    return Response({'ok': True})
 
 
 @api_view(['GET', 'POST'])

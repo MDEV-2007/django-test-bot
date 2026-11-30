@@ -73,3 +73,35 @@ class LearnerSkillEvent(models.Model):
         constraints = [models.UniqueConstraint(
             fields=['model_version', 'source', 'source_id'], name='intel_event_once_per_source')]
         indexes = [models.Index(fields=['profile', 'topic', 'model_version'])]
+
+
+class Recommendation(models.Model):
+    """One Next Best Action shown to a learner, with why, and what they did with it."""
+    ACTION_CHOICES = [
+        ('revision', 'Takrorlash vaqti kelgan xatolar'),
+        ('diagnostic', "Ma'lumot kam: qisqa diagnostik sprint"),
+        ('practice', 'Zaif mavzu: maqsadli sprint'),
+        ('new_topic', 'Yangi mavzu'),
+        ('mixed', 'Aralash mashq'),
+    ]
+    profile = models.ForeignKey('accounts.Profile', on_delete=models.CASCADE, related_name='recommendations')
+    action_type = models.CharField(max_length=16, choices=ACTION_CHOICES)
+    target_topic = models.ForeignKey('learning.Topic', on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name='+')
+    subject_id_snapshot = models.PositiveBigIntegerField(null=True, blank=True)
+    reason = models.CharField(max_length=255)
+    expected_duration_s = models.PositiveIntegerField()
+    difficulty = models.CharField(max_length=10, blank=True, default='')
+    confidence = models.FloatField(null=True, blank=True)
+    # Rule inputs at decision time (mastery, confidence, due count...) for diagnostics.
+    context = models.JSONField(default=dict, blank=True)
+    model_version = models.CharField(max_length=40)
+    shown_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    skipped_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['profile', 'shown_at'])]
+
+    def __str__(self):
+        return f'{self.profile_id} {self.action_type} {self.target_topic_id}'

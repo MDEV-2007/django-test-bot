@@ -810,6 +810,8 @@ export function SubjectsSection({
 export type Recommendation = {
   href?: string;
   onClick?: () => void;
+  /** Kartani tanlaganda (havola yoki tugma) qo'shimcha chaqiriladi — masalan tavsiyani kuzatish. */
+  onSelect?: () => void;
   icon: LucideIcon;
   title: string;
   meta: string;
@@ -917,9 +919,9 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
   );
   const cls = cn('ps-card ps-lift ps-arrow-host relative block min-w-0 max-w-full overflow-hidden !border-0 p-5 sm:p-6', className);
   return rec.href ? (
-    <Link href={rec.href} className={cls}>{inner}</Link>
+    <Link href={rec.href} onClick={rec.onSelect} className={cls}>{inner}</Link>
   ) : (
-    <button type="button" onClick={rec.onClick} disabled={busy} className={cn(cls, 'w-full cursor-pointer disabled:opacity-60')}>
+    <button type="button" onClick={() => { rec.onSelect?.(); rec.onClick?.(); }} disabled={busy} className={cn(cls, 'w-full cursor-pointer disabled:opacity-60')}>
       {inner}
     </button>
   );

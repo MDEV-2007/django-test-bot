@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Trophy, BookOpen, Brain } from 'lucide-react';
+import { Trophy, BookOpen, Brain, RotateCcw, Gauge, Target, Sparkles, Shuffle, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
 import { useApiQuery } from '@/lib/api-cache';
@@ -93,7 +93,44 @@ type DashboardData = {
   daily_chest?: DailyChestStatus;
   /** Learning Intelligence; faqat funksiya yoqilganda keladi. */
   knowledge_map?: KnowledgeMap;
+  next_action?: NextAction;
 };
+
+/** Next Best Action (backend: intelligence/nba.py). */
+type NextAction = {
+  id: number;
+  action_type: 'revision' | 'diagnostic' | 'practice' | 'new_topic' | 'mixed';
+  target_topic: { id: number; title: string; subject_id: number | null } | null;
+  reason: string;
+  expected_duration_s: number;
+  question_count: number | null;
+  model_version: string;
+};
+
+const NEXT_ACTION_UI: Record<NextAction['action_type'], { icon: LucideIcon; tag: string; title: string }> = {
+  revision: { icon: RotateCcw, tag: 'Takrorlash', title: 'Xatolarni takrorlash' },
+  diagnostic: { icon: Gauge, tag: 'Diagnostika', title: 'Qisqa diagnostika' },
+  practice: { icon: Target, tag: 'Mustahkamlash', title: 'Maqsadli mashq' },
+  new_topic: { icon: Sparkles, tag: 'Yangi mavzu', title: 'Yangi mavzu' },
+  mixed: { icon: Shuffle, tag: 'Aralash', title: 'Aralash mashq' },
+};
+
+function nextActionHref(a: NextAction, subjectId?: number | null): string {
+  const t = a.target_topic;
+  const count = a.question_count ?? 10;
+  switch (a.action_type) {
+    case 'revision':
+      return '/tests/revision';
+    case 'new_topic':
+      return '/study';
+    case 'mixed':
+      return `/sprint?autostart=true&subject=${subjectId ?? 'all'}&count=${count}`;
+    default:
+      return t
+        ? `/sprint?autostart=true&subject=${t.subject_id ?? subjectId ?? 'all'}&topic_id=${t.id}&count=${count}`
+        : '/sprint';
+  }
+}
 
 type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number };
 
@@ -143,6 +180,8 @@ export default function DashboardPage() {
   const [chestStatus, setChestStatus] = useState<DailyChestStatus | null>(null);
   const [buddyRequest, setBuddyRequest] = useState<{ code?: string } | null>(null);
   const [startingMistakesTest, setStartingMistakesTest] = useState(false);
+  // Tavsiya natijasi bir marta yuboriladi (backend ham faqat birinchisini saqlaydi).
+  const feedbackSent = useRef<number | null>(null);
 
   // Havola parametrlari bir marta o'qiladi:
   //   ?buddy=<KOD>      — do'stning taklif havolasi (t.me/<bot>?startapp=buddy_<KOD>)
@@ -230,8 +269,31 @@ export default function DashboardPage() {
       ? `Bugun yana ${remainingMissions} ta vazifa qoldi. Bajarib, seriyani saqlang.`
       : 'Bugungi barcha vazifalar bajarildi — ajoyib!';
 
+  const nextAction = data.next_action;
+  const sendFeedback = (outcome: 'accepted' | 'skipped') => {
+    if (!nextAction || feedbackSent.current === nextAction.id) return;
+    feedbackSent.current = nextAction.id;
+    apiFetch(`/api/dashboard/recommendations/${nextAction.id}/feedback/`, {
+      method: 'POST',
+      body: JSON.stringify({ outcome }),
+    }).catch(() => {});
+  };
+  const skipNextAction = nextAction ? () => sendFeedback('skipped') : undefined;
+
   const recommendations: Recommendation[] = [];
-  if (data.weak_review) {
+  if (nextAction) {
+    const ui = NEXT_ACTION_UI[nextAction.action_type];
+    recommendations.push({
+      href: nextActionHref(nextAction, data.selected_subject?.id),
+      onSelect: () => sendFeedback('accepted'),
+      icon: ui.icon,
+      title: nextAction.target_topic?.title ?? ui.title,
+      meta: `${nextAction.reason} · ~${Math.max(1, Math.round(nextAction.expected_duration_s / 60))} daq`,
+      tag: ui.tag,
+    });
+  }
+  // Next Best Action bo'lsa, eski "zaif mavzu" kartalari uning o'rnini egallamaydi.
+  if (!nextAction && data.weak_review) {
     recommendations.push({
       onClick: handleStartMistakesTest,
       icon: Brain,
@@ -240,7 +302,7 @@ export default function DashboardPage() {
       tag: 'Tavsiya',
     });
   }
-  if (data.suggested_topic) {
+  if (!nextAction && data.suggested_topic) {
     recommendations.push({
       href: '/study',
       icon: BookOpen,
@@ -251,6 +313,7 @@ export default function DashboardPage() {
   }
   recommendations.push({
     href: '/battles',
+    onSelect: skipNextAction,
     icon: Trophy,
     title: 'Arenada raqib bilan bellashish',
     meta: `1v1 · ELO ${p.elo_rating}`,
