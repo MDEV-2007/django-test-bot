@@ -46,7 +46,11 @@ def candidates(subject):
 def suggest_for(question, topics, ask=None):
     """The suggested Topic or None (AI unavailable, unsure, or answered outside the list)."""
     if ask is None:
-        from core.ai_client import ask_groq_json as ask
+        from django.conf import settings
+        from core.ai_client import ask_groq_json
+
+        def ask(messages, **kw):
+            return ask_groq_json(messages, model=settings.GROQ_TAGGING_MODEL or None, **kw)
     sets = '; '.join(question.test_sets.filter(is_random=False).values_list('title', flat=True)[:3])
     options = '; '.join(strip_tags(c.text) for c in question.choices.all())[:600]
     listing = '\n'.join(f"{i}. {t.title}" + (f" ({t.description})" if t.description else '')
@@ -70,7 +74,7 @@ def generate(subject, limit, ask=None, max_failures=3, pace=PACE_SECONDS, sleep=
     topics = topics_for(subject)
     if not topics:
         return 0, 0
-    model_name = os.environ.get('GROQ_MODEL', 'groq')
+    model_name = _model_label()
     suggested = skipped = failures = 0
     for i, question in enumerate(candidates(subject).prefetch_related('choices')[:limit]):
         if i and pace:
@@ -114,11 +118,17 @@ def review(suggestion, action, user, topic=None):
 AUTO_PREFIX = 'auto:'
 
 
-def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep):
-    return list(iter_autotag(subject, limit, apply=apply, ask=ask, pace=pace, sleep=sleep))
+def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep, max_failures=3):
+    return list(iter_autotag(subject, limit, apply=apply, ask=ask, pace=pace, sleep=sleep,
+                             max_failures=max_failures))
 
 
-def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep):
+def _model_label():
+    from django.conf import settings
+    return settings.GROQ_TAGGING_MODEL or os.environ.get('GROQ_MODEL', 'groq')
+
+
+def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep, max_failures=3):
     """Ask twice per question (second time with the topic list shuffled, so position bias
     can't make both runs agree by accident). With apply=True an agreed topic is set on the
     question (only if still empty) and recorded as an accepted TopicSuggestion with
@@ -126,8 +136,8 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
     topics = topics_for(subject)
     if not topics:
         return []
-    model_name = (AUTO_PREFIX + os.environ.get('GROQ_MODEL', 'groq'))[:80]
-    calls = 0
+    model_name = (AUTO_PREFIX + _model_label())[:80]
+    calls = misses = 0
     for question in candidates(subject).prefetch_related('choices')[:limit]:
         answers = []
         for order in (topics, random.Random(question.id).sample(topics, len(topics))):
@@ -145,6 +155,11 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
                         question=question, suggested_topic=first, final_topic=first,
                         status=TopicSuggestion.ACCEPTED, model_name=model_name, reviewed_at=timezone.now())
         yield question, first, second, applied
+        # Both runs empty = provider not answering (usually the daily token limit): stop
+        # instead of burning the rest of the batch on 429s.
+        misses = misses + 1 if first is None and second is None else 0
+        if misses >= max_failures:
+            return
 
 
 def revert_autotags(subject=None):

@@ -226,3 +226,26 @@ class TaxonomyFilesTests(SimpleTestCase):
             self.assertEqual(len(keys), len(set(keys)), f.name)
             self.assertEqual(len(titles), len(set(titles)), f.name)
             self.assertTrue(all(len(f"{data['version']}-{k}") <= 30 for k in keys), f.name)
+
+
+class AutotagQuotaTests(TestCase):
+    def setUp(self):
+        self.subject = make_subject('Tarix', 'tarix')
+        make_topic(self.subject, 'Mavzu A')
+        for i in range(6):
+            make_question(subject=self.subject, body=f'S{i}')
+
+    def test_stops_after_three_questions_with_no_answer(self):
+        ask = mock.Mock(return_value={})
+        rows = topic_suggest.autotag(self.subject, 6, ask=ask, pace=0)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(ask.call_count, 6)
+
+    def test_uses_dedicated_tagging_model_when_configured(self):
+        q = topic_suggest.candidates(self.subject).first()
+        with self.settings(GROQ_TAGGING_MODEL='tagging-model'), \
+                mock.patch('core.ai_client.ask_groq_json', return_value={'topic': 1}) as ask_json:
+            topic_suggest.suggest_for(q, topic_suggest.topics_for(self.subject))
+        self.assertEqual(ask_json.call_args.kwargs['model'], 'tagging-model')
+        with self.settings(GROQ_TAGGING_MODEL=''):
+            self.assertNotEqual(topic_suggest._model_label(), 'tagging-model')

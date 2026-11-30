@@ -32,7 +32,7 @@ class Command(BaseCommand):
         if revert:
             self.stdout.write(f'reverted: {topic_suggest.revert_autotags(subj)}')
             return
-        self.stdout.write(f'{subj.name}: up to {limit} questions, ~{limit * 26 // 60 + 1} min '
+        self.stdout.write(f'{subj.name}: model {topic_suggest._model_label()}, up to {limit} questions, ~{limit * 26 // 60 + 1} min '
                           '(each line appears as soon as that question is done)')
         self.stdout.flush()
         rows = []
@@ -42,6 +42,8 @@ class Command(BaseCommand):
             self.stdout.write(f"{i:3}. {mark:7} | q{question.id} | {first.title if first else '-'} | "
                               f"{second.title if second else '-'} | {strip_tags(question.body)[:90]}")
             self.stdout.flush()
+        if len(rows) < limit and len(rows) >= 3 and all(a is None and b is None for _, a, b, _ in rows[-3:]):
+            self.stdout.write("STOPPED: AI 3 savolda javob bermadi (ehtimol kunlik limit tugagan) — keyinroq qayta ishga tushiring.")
         agreed = sum(1 for _, a, b, _ in rows if a is not None and a == b)
         verb = 'applied' if apply else 'would apply (trial, add --apply)'
         self.stdout.write(f'{len(rows)} questions, {agreed} agreed, {verb}: '

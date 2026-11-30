@@ -234,13 +234,14 @@ def _http_error_details(exc):
     return status, body
 
 
-def _ask_groq(messages, temperature, response_format, timeout, on_error=None):
+def _ask_groq(messages, temperature, response_format, timeout, on_error=None, model=None):
     api_key = settings.GROQ_API_KEY
     if not api_key or _is_down('groq'):
         return None
 
     last_status, last_body = None, ''
-    for model_name in _groq_model_candidates():
+    # An explicit model is tried alone: falling back to the shared models would spend their quota.
+    for model_name in ([model] if model else _groq_model_candidates()):
         payload = {
             "model": model_name,
             "messages": messages,
@@ -355,7 +356,7 @@ def _ask_ollama(messages, temperature, response_format, timeout, on_error=None):
         return None
 
 
-def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_error=None):
+def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_error=None, model=None):
     """Public entry point (nomi tarixiy — endi provider zanjiri).
 
     Avval Groq, u ishlamasa lokal Ollama. Ikkalasi ham bo'lmasa None —
@@ -366,13 +367,13 @@ def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_e
     "misconfigured/unreachable" can, without changing the None-on-failure contract every
     existing caller already relies on.
     """
-    content = _ask_groq(messages, temperature, response_format, timeout, on_error=on_error)
+    content = _ask_groq(messages, temperature, response_format, timeout, on_error=on_error, model=model)
     if content is None:
         content = _ask_ollama(messages, temperature, response_format, timeout, on_error=on_error)
     return content
 
 
-def ask_groq_json(messages, temperature=0.3, timeout=10.0, fallback_json=None):
+def ask_groq_json(messages, temperature=0.3, timeout=10.0, fallback_json=None, model=None):
     """Circuit Breaker bilan himoyalangan xavfsiz JSON AI so'rovi.
     Provayder ishlamay qolsa yoki xato bo'lsa, hech qachon 500 bermaydi — zaxira fallback_json qaytaradi.
     """
@@ -381,7 +382,8 @@ def ask_groq_json(messages, temperature=0.3, timeout=10.0, fallback_json=None):
             messages,
             temperature=temperature,
             response_format={"type": "json_object"},
-            timeout=timeout
+            timeout=timeout,
+            model=model,
         )
         if raw:
             return json.loads(raw)
