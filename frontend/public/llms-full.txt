@@ -30,8 +30,10 @@
 - Rasmiy veb-sayt: https://ilmildizi.uz
 - Milliy sertifikat onlayn testlari (Rasch modeli): https://ilmildizi.uz/milliy-sertifikat
 - DTM (UZBMB) abituriyent sinov testlari: https://ilmildizi.uz/dtm-test
+- CEFR ingliz tili mock testlari (Listening, Reading, Writing): https://ilmildizi.uz/cefr
+- Mavzular bo'yicha test savollari va javoblar: https://ilmildizi.uz/mavzular
+- Savol-javoblar (FAQ): https://ilmildizi.uz/faq
 - AI Ustoz (Xatolarni AI bilan tahlil qilish): https://ilmildizi.uz/mentor
-- Darsliklar, konspektlar va kutubxona: https://ilmildizi.uz/library
 - Eslab qolish uchun fleshkartalar: https://ilmildizi.uz/flashcards
 - Abituriyentlar reytingi: https://ilmildizi.uz/leaderboard
 - 1v1 Bilimlar bellashuvi (Duellar): https://ilmildizi.uz/battles
