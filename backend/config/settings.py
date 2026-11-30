@@ -211,6 +211,7 @@ INSTALLED_APPS = [
     'b2b_ads',
     'learning_loop.apps.LearningLoopConfig',
     'eduexport.apps.EduExportConfig',
+    'intelligence.apps.IntelligenceConfig',
 ]
 
 MIDDLEWARE = [

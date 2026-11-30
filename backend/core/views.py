@@ -64,6 +64,8 @@ def admin_feature_flags_toggle_api(request):
         flags.enable_parent_radar = bool(data['enable_parent_radar'])
     if 'enable_teacher_class_battles' in data:
         flags.enable_teacher_class_battles = bool(data['enable_teacher_class_battles'])
+    if 'enable_learner_twin' in data:
+        flags.enable_learner_twin = bool(data['enable_learner_twin'])
 
     flags.save()
     return Response({
@@ -74,6 +76,7 @@ def admin_feature_flags_toggle_api(request):
             'enable_cheat_sheet_maps': flags.enable_cheat_sheet_maps,
             'enable_parent_radar': flags.enable_parent_radar,
             'enable_teacher_class_battles': flags.enable_teacher_class_battles,
+            'enable_learner_twin': flags.enable_learner_twin,
             'updated_at': flags.updated_at.isoformat() if flags.updated_at else None,
         }
     })

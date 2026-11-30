@@ -1,16 +1,16 @@
 # Implementation Status — Learning Intelligence
 
-Last update: 2026-11-30 · Branch at audit: `fix/testset-slug` · Phase: **steps 1–2 done (uncommitted); next = step 3, needs approval + open decisions**
+Last update: 2026-11-30 · Branch at audit: `fix/testset-slug` · Phase: **steps 1–3 done; next = step 4 (dashboard read path), needs approval**
 Read first: `UNIFIED_SPECIFICATION.md` (equations, decisions), `MODEL_INTEGRATION_MAP.md` (code evidence), `DEPENDENCY_PLAN.md`.
 
 ## Model status
 | Model | Status | Priority |
 |---|---|---|
 | Knowledge Graph (Subject→Topic) | PARTIAL | P0 (use as-is), prerequisites P1 |
-| Observation adapter | MISSING | P0 |
-| Learner Digital Twin | MISSING | P0 |
-| BKT | MATH DONE (`intelligence/models_math/bkt.py`), not wired | P0 |
-| Confidence (Beta evidence) | MATH DONE (`confidence.py`, exact Beta quantile), not wired | P0 |
+| Observation adapter | DONE for Tests (`intelligence/observations.py`) | P0 |
+| Learner Digital Twin | DONE, Tests only, behind `enable_learner_twin` (default off) | P0 |
+| BKT | DONE, wired via Twin (Tests) | P0 |
+| Confidence (Beta evidence) | DONE, stored on state (no recency decay yet) | P0 |
 | Forgetting | MATH DONE (`forgetting.py`, no default rates), not wired | P0 (priors) |
 | Revision scheduler | PARTIAL (Leitner) | P0 adaptive arm |
 | Next Best Action | PARTIAL (dashboard weak-topic rule) | P0 rules v1 |
@@ -37,11 +37,11 @@ Read first: `UNIFIED_SPECIFICATION.md` (equations, decisions), `MODEL_INTEGRATIO
 
 Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 
-## Open decisions (need user)
-- Merge `sprint.UserMistakeNotebook` into `RevisionItem` (duplicate mistake stores) or keep both?
-- App name `intelligence` OK? Expose via existing dashboard API (preferred) or new `/api/intelligence/*`?
-- Arena weight 0.5 vs exclude entirely in v1.
-- Feature flag mechanism: reuse `core.SystemFeatureFlags` (add a boolean) — needs a migration.
+## Decisions (user, 2026-11-30)
+- Mistake stores: keep both `UserMistakeNotebook` and `RevisionItem` for now; merge is a separate later PR.
+- App `intelligence`; expose via existing dashboard API (no new `/api/intelligence/*` endpoints).
+- Arena answers: excluded from mastery in v1 (overrides the 0.5 weight proposed in the map).
+- Feature flag: new boolean on `core.SystemFeatureFlags` (one migration).
 
 ## Data blockers / unknowns (ASSUMPTION until measured)
 - Question→Topic tagging coverage in prod: unknown; run `analytics.prediction.tagging_status()` on prod read-only (needs authorization).
@@ -51,3 +51,5 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 - 2026-11-30 — Phase 0–2: specs reconciled, repo audited, 4 docs written. No application code changed. `ospromt.md` not found in repo.
 - 2026-11-30 — Step 1: `backend/tests/test_rasch.py` (10 tests) pins current Rasch/certificate outputs. Step 2: `backend/intelligence/models_math/{bkt,forgetting,confidence}.py` (stdlib only, versioned `*-1.0.0`) + `backend/tests/test_intelligence_math.py` (17 tests). `intelligence` is a plain package, not in INSTALLED_APPS yet (no models). Full suite: 1044 tests OK, 28 skipped. Nothing committed.
 - Notes for step 3: forgetting has no default λ — must come from `ModelParameterSet`; BKT weight must be in (0, 1] (exclude, don't pass 0); `evidence()` takes `(correct, weight, age_days)`.
+- 2026-11-30 — Step 3 (branch `feat/intelligence-twin`, stacked on PR #20): `intelligence` app registered; models `ModelParameterSet`, `LearnerSkillState`, `LearnerSkillEvent` (migration `intelligence/0001`, additive); flag `SystemFeatureFlags.enable_learner_twin` (migration `core/0012`, default False, togglable via existing admin flag API). Twin version `bkt-1.0.0+confidence-1.0.0`. Hooks: `tests_app/api.py` finish_api and `classroom/grading.py` call `schedule_attempt` (on_commit + background pool; flag checked in worker). Excluded from evidence: untagged, AI-graded (`open_written`, `writing_task`), skipped, incomplete. Repair/backfill: `manage.py intel_rebuild_twin --profile N | --all`. Tests: `tests/test_learner_twin.py` (11). Full suite 1055 OK, 28 skipped.
+- Notes for step 4: live updates apply answers in arrival order, rebuild in canonical order (completed_at, attempt, answer) — run `--all` once after enabling the flag on prod to backfill history. Confidence evidence has no recency decay yet (needs λ). No admin/UI view of the Twin yet.

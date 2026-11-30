@@ -151,6 +151,8 @@ def finalize(mock_attempt, moment=None):
             attempt.skipped_answers = skipped
             attempt.save(update_fields=['is_completed', 'completed_at', 'score',
                                          'correct_answers', 'wrong_answers', 'skipped_answers'])
+            from intelligence.twin import schedule_attempt
+            schedule_attempt(attempt.pk)
 
     if pending:
         # Tranzaksiya YOPILGANDAN keyin: fon oqimi o'z ulanishidan foydalanadi va

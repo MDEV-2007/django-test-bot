@@ -1,0 +1,110 @@
+"""Learner Digital Twin: the only write path for learner mastery.
+
+Validated answers -> observations -> BKT + evidence confidence -> LearnerSkillState,
+with every applied step logged in LearnerSkillEvent. Idempotent per source answer.
+Live updates apply answers in arrival order; `rebuild` replays a learner's whole history
+in canonical order, so it is also the repair tool after a skipped/failed background run.
+"""
+import logging
+from collections import OrderedDict
+
+from django.db import transaction
+
+from core import background
+from core.models import SystemFeatureFlags
+
+from .models import LearnerSkillEvent, LearnerSkillState, ModelParameterSet
+from .models_math import bkt, confidence
+from .observations import test_observations
+
+logger = logging.getLogger(__name__)
+
+TWIN_VERSION = f'{bkt.MODEL_VERSION}+{confidence.MODEL_VERSION}'
+CONFIDENCE_MASS = 0.95
+
+
+def is_enabled():
+    return SystemFeatureFlags.load().enable_learner_twin
+
+
+def bkt_params():
+    """Versioned parameters if stored, else the code's literature priors."""
+    row = ModelParameterSet.objects.filter(name=bkt.MODEL_NAME, version=bkt.MODEL_VERSION).first()
+    return bkt.BKTParams(**row.params) if row else bkt.BKTParams()
+
+
+def apply_observations(observations, params=None):
+    """Apply observations to the Twin. Returns the number of newly applied events."""
+    params = params or bkt_params()
+    groups = OrderedDict()
+    for obs in observations:
+        groups.setdefault((obs.profile_id, obs.topic_id), []).append(obs)
+
+    applied = 0
+    for (profile_id, topic_id), group in groups.items():
+        with transaction.atomic():
+            state, _ = LearnerSkillState.objects.get_or_create(
+                profile_id=profile_id, topic_id=topic_id, model_version=TWIN_VERSION,
+                defaults={'p_mastery': params.p_init,
+                          'confidence': confidence.confidence(1.0, 1.0, CONFIDENCE_MASS)},
+            )
+            # Lock first, then check what is already applied: concurrent runs for the
+            # same answers serialise here and the second one finds them done.
+            state = LearnerSkillState.objects.select_for_update().get(pk=state.pk)
+            done = set(LearnerSkillEvent.objects.filter(
+                model_version=TWIN_VERSION, source__in={o.source for o in group},
+                source_id__in=[o.source_id for o in group],
+            ).values_list('source', 'source_id'))
+            events = []
+            for obs in group:
+                if (obs.source, obs.source_id) in done:
+                    continue
+                done.add((obs.source, obs.source_id))
+                p_before = state.p_mastery
+                state.p_mastery = bkt.update(p_before, obs.correct, params, obs.weight)
+                if obs.correct:
+                    state.evidence_alpha += obs.weight
+                    state.correct += 1
+                else:
+                    state.evidence_beta += obs.weight
+                state.attempts += 1
+                if obs.observed_at and (state.last_practiced_at is None
+                                        or obs.observed_at > state.last_practiced_at):
+                    state.last_practiced_at = obs.observed_at
+                events.append(LearnerSkillEvent(
+                    profile_id=profile_id, topic_id=topic_id, model_version=TWIN_VERSION,
+                    source=obs.source, source_id=obs.source_id, question_id=obs.question_id,
+                    is_correct=obs.correct, weight=obs.weight,
+                    p_before=p_before, p_after=state.p_mastery, observed_at=obs.observed_at,
+                ))
+            if not events:
+                continue
+            state.confidence = confidence.confidence(
+                state.evidence_alpha, state.evidence_beta, CONFIDENCE_MASS)
+            state.save()
+            LearnerSkillEvent.objects.bulk_create(events)
+            applied += len(events)
+    return applied
+
+
+def record_attempt(attempt_id):
+    """Background entry point after a test is completed."""
+    if not is_enabled():
+        return 0
+    return apply_observations(test_observations(attempt_id=attempt_id))
+
+
+def schedule_attempt(attempt_id):
+    """Call from the request path once the attempt is completed; never blocks or raises."""
+    try:
+        transaction.on_commit(lambda: background.submit(record_attempt, attempt_id))
+    except Exception:
+        logger.exception('learner twin scheduling failed for attempt %s', attempt_id)
+
+
+def rebuild(profile_id):
+    """Recompute one learner's Twin (current version) from all their history."""
+    with transaction.atomic():
+        LearnerSkillEvent.objects.filter(profile_id=profile_id, model_version=TWIN_VERSION).delete()
+        LearnerSkillState.objects.filter(profile_id=profile_id, model_version=TWIN_VERSION).delete()
+        return apply_observations(test_observations(profile_id=profile_id))

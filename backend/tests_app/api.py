@@ -1239,6 +1239,8 @@ def finish_api(request, attempt_id):
     if not Attempt.objects.filter(pk=attempt.pk, is_completed=False).update(is_completed=True):
         return Response({'attempt_id': attempt.id, 'already_completed': True})
     attempt.save()
+    from intelligence.twin import schedule_attempt
+    schedule_attempt(attempt.id)
 
     profile = request.user.profile
     # Mukofot faqat testni BIRINCHI marta yakunlaganda beriladi. Ilgari bir testni

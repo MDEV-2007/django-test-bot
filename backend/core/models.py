@@ -156,6 +156,10 @@ class SystemFeatureFlags(models.Model):
         default=True,
         help_text="Geo-Targeted O'quv Markaz B2B Reklama va Lidlar",
     )
+    enable_learner_twin = models.BooleanField(
+        default=False,
+        help_text="Learning Intelligence: test javoblaridan BKT mastery holatini yozish (intelligence app)",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
