@@ -118,3 +118,12 @@ class PublicTestSetTests(TestCase):
         self.assertEqual(len(data['questions']), 6)
         self.assertEqual(self.client.get(f'/api/public/testsets/{self.premium_id}-x/').status_code, 404)
         self.assertEqual(self.client.get('/api/public/testsets/abc/').status_code, 404)
+
+    def test_slug_keeps_number_ranges_and_cuts_at_word_boundary(self):
+        from types import SimpleNamespace
+        from learning.public_api import _testset_slug
+        self.assertEqual(_testset_slug(SimpleNamespace(id=7, title='Jahon tarixi (14–21-mavzular)')),
+                         '7-jahon-tarixi-14-21-mavzular')
+        long = _testset_slug(SimpleNamespace(id=1, title='Ozbekiston tarixi ' * 10))
+        self.assertLessEqual(len(long), 82)
+        self.assertTrue(long.endswith('-tarixi') or long.endswith('-ozbekiston'), long)
