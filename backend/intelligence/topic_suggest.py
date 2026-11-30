@@ -13,6 +13,7 @@ import random
 import time
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.html import strip_tags
 
@@ -32,13 +33,31 @@ SYSTEM_PROMPT = (
 )
 
 
+def umbrella_ids(subject):
+    """Old coarse topics listed as "umbrella" in the subject's taxonomy file: never offered
+    to the AI, and their questions are re-tag candidates."""
+    import json
+    from pathlib import Path
+    titles = []
+    for f in (Path(__file__).resolve().parent / 'data').glob('taxonomy_*.json'):
+        data = json.loads(f.read_text(encoding='utf-8'))
+        if data.get('subject') == subject.name:
+            titles += data.get('umbrella', [])
+    return list(Topic.objects.filter(subject=subject, title__in=titles).values_list('id', flat=True))
+
+
 def topics_for(subject):
-    return list(Topic.objects.filter(subject=subject).order_by('order', 'id'))
+    return list(Topic.objects.filter(subject=subject).exclude(id__in=umbrella_ids(subject))
+                .order_by('order', 'id'))
+
+
+def _retaggable(subject):
+    return Q(topic__isnull=True) | Q(topic_id__in=umbrella_ids(subject))
 
 
 def candidates(subject):
-    """Untagged, active, non-AI-graded questions of the subject without any suggestion yet."""
-    return (Question.objects.filter(subject=subject, topic__isnull=True, is_archived=False,
+    """Untagged (or umbrella-tagged), active, non-AI-graded questions without a suggestion yet."""
+    return (Question.objects.filter(_retaggable(subject), subject=subject, is_archived=False,
                                     topic_suggestion__isnull=True)
             .exclude(question_type__in=AI_GRADED_TYPES).order_by('id'))
 
@@ -103,7 +122,9 @@ def review(suggestion, action, user, topic=None):
             if final.subject_id != suggestion.question.subject_id:
                 raise ValueError("mavzu boshqa fanga tegishli")
             # Only fill an empty topic: never overwrite one set meanwhile by a teacher.
-            Question.objects.filter(pk=suggestion.question_id, topic__isnull=True).update(topic=final)
+            q = Question.objects.filter(_retaggable(final.subject), pk=suggestion.question_id)
+            suggestion.previous_topic_id = q.values_list('topic_id', flat=True).first()
+            q.update(topic=final)
             suggestion.final_topic = final
             suggestion.status = TopicSuggestion.ACCEPTED
         elif action == 'reject':
@@ -112,7 +133,7 @@ def review(suggestion, action, user, topic=None):
             raise ValueError("action 'accept' yoki 'reject'")
         suggestion.reviewed_at = timezone.now()
         suggestion.reviewed_by = user
-        suggestion.save(update_fields=['final_topic', 'status', 'reviewed_at', 'reviewed_by'])
+        suggestion.save(update_fields=['final_topic', 'previous_topic', 'status', 'reviewed_at', 'reviewed_by'])
 
 
 AUTO_PREFIX = 'auto:'
@@ -138,7 +159,13 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
         return []
     model_name = (AUTO_PREFIX + _model_label())[:80]
     calls = misses = 0
-    for question in candidates(subject).prefetch_related('choices')[:limit]:
+    done = 0
+    for question in candidates(subject).prefetch_related('choices').iterator(chunk_size=200):
+        if done >= limit:
+            return
+        if not strip_tags(question.body or '').strip():
+            continue  # image-only question: nothing for the AI to read, not a provider failure
+        done += 1
         answers = []
         for order in (topics, random.Random(question.id).sample(topics, len(topics))):
             if calls and pace:
@@ -149,10 +176,11 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
         applied = False
         if apply and first is not None and first == second:
             with transaction.atomic():
-                applied = bool(Question.objects.filter(pk=question.pk, topic__isnull=True).update(topic=first))
+                applied = bool(Question.objects.filter(_retaggable(subject), pk=question.pk).update(topic=first))
                 if applied:
                     TopicSuggestion.objects.create(
                         question=question, suggested_topic=first, final_topic=first,
+                        previous_topic_id=question.topic_id,
                         status=TopicSuggestion.ACCEPTED, model_name=model_name, reviewed_at=timezone.now())
         yield question, first, second, applied
         # Both runs empty = provider not answering (usually the daily token limit): stop
@@ -170,6 +198,7 @@ def revert_autotags(subject=None):
     reverted = 0
     with transaction.atomic():
         for s in qs.select_related('question'):
-            reverted += Question.objects.filter(pk=s.question_id, topic=s.final_topic).update(topic=None)
+            reverted += Question.objects.filter(pk=s.question_id, topic=s.final_topic).update(
+                topic_id=s.previous_topic_id)
             s.delete()
     return reverted
