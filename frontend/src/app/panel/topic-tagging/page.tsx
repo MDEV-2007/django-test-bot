@@ -119,7 +119,7 @@ export default function TopicTaggingPage() {
                   size="sm"
                   disabled={busy || data.topics.length === 0}
                   onClick={() => post('/api/panel/topic-suggestions/generate/', { subject_id: data.subject!.id, limit: 25 },
-                    "25 ta savolga taklif yozilmoqda — bir-ikki daqiqadan keyin «Yangilash»ni bosing.")}
+                    "25 ta savolga taklif yozilmoqda (AI limiti tufayli ~6 daqiqa) — keyin «Yangilash»ni bosing.")}
                 >
                   <Sparkles className="mr-1.5 size-4" /> 25 ta taklif yaratish
                 </Button>

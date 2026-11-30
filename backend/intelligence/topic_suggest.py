@@ -5,6 +5,7 @@ none). A suggestion becomes Question.topic only when an admin accepts it, so AI 
 writes skill mapping on its own (spec rule: AI does not change authoritative data).
 """
 import os
+import time
 
 from django.db import transaction
 from django.utils import timezone
@@ -16,6 +17,9 @@ from tests_app.models import Question
 from .models import TopicSuggestion
 
 AI_GRADED_TYPES = ('open_written', 'writing_task')
+# Groq on_demand tier allows 8000 tokens/min and one suggestion prompt is ~1.6k tokens,
+# so ~5 requests/min; without pacing the 6th request gets 429 and the run stops early.
+PACE_SECONDS = 13
 SYSTEM_PROMPT = (
     "Siz O'zbekiston maktab o'quv dasturini yaxshi biladigan metodistsiz. Test savoli va mavzular "
     "ro'yxati beriladi. Savol qaysi bitta mavzuga tegishli ekanini aniqlang. Faqat JSON qaytaring: "
@@ -55,15 +59,17 @@ def suggest_for(question, topics, ask=None):
     return topics[number - 1]
 
 
-def generate(subject, limit, ask=None, max_failures=3):
-    """Suggest topics for up to `limit` questions. Stops after `max_failures` consecutive
-    misses (provider down). Returns (suggested, skipped)."""
+def generate(subject, limit, ask=None, max_failures=3, pace=PACE_SECONDS, sleep=time.sleep):
+    """Suggest topics for up to `limit` questions, `pace` seconds apart (provider rate
+    limit). Stops after `max_failures` consecutive misses. Returns (suggested, skipped)."""
     topics = topics_for(subject)
     if not topics:
         return 0, 0
     model_name = os.environ.get('GROQ_MODEL', 'groq')
     suggested = skipped = failures = 0
-    for question in candidates(subject).prefetch_related('choices')[:limit]:
+    for i, question in enumerate(candidates(subject).prefetch_related('choices')[:limit]):
+        if i and pace:
+            sleep(pace)
         topic = suggest_for(question, topics, ask=ask)
         if topic is None:
             skipped += 1
