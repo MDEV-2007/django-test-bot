@@ -35,7 +35,9 @@ def purchase_item(profile, item):
     Raises ShopError on any business-rule failure (already handled by callers)."""
     locked = Profile.objects.select_for_update().get(pk=profile.pk)
 
-    if not item.is_active:
+    if not item.is_active or item.slug == PREMIUM_TEST_UNLOCK_SLUG:
+        # Premium mock — pullik mahsulot (Premium/PRO): tangaga sotilmaydi. Ilgari bu yerdan
+        # 450 tangaga barcha premium mocklar ochilardi. Avval sotib olganlarga tegilmaydi.
         raise ShopError("Bu mahsulot hozir mavjud emas.")
     if item.required_level and locked.level < item.required_level:
         raise ShopError(f"Bu mahsulot {item.required_level}-darajadan ochiladi.")

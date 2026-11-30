@@ -82,7 +82,8 @@ def _ensure_default_ildiz_market_items():
 def shop_home_api(request):
     _ensure_default_ildiz_market_items()
     profile = request.user.profile
-    items = list(ShopItem.objects.filter(is_active=True))
+    # Premium mock chiptasi tangaga sotilmaydi (shop.services.purchase_item).
+    items = list(ShopItem.objects.filter(is_active=True).exclude(slug='premium_test_unlock'))
     owned = {inv.item_id: inv for inv in InventoryItem.objects.filter(profile=profile)}
 
     categories = {}

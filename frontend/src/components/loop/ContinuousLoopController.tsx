@@ -56,6 +56,18 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     trackLoopEvent,
   } = useContinuousLoop();
 
+  // Voronka: oyna tasdiqsiz yopilsa ham (tab/ilova yopildi, boshqa sahifaga o'tildi) chiqish yoziladi.
+  // Server bir sikl+bosqich uchun bir marta yozadi, shuning uchun takroriy chaqiruv zararsiz.
+  const exitStateRef = useRef({ active: false });
+  exitStateRef.current.active = !isOffline && !!loop?.id && loop.current_stage !== 'STAGE_5_COMPLETED';
+  useEffect(() => {
+    const onHide = () => {
+      if (exitStateRef.current.active) trackLoopEvent('exit');
+    };
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, [trackLoopEvent]);
+
   // Voronka: shu sikl uchun oyna ochildi (oflayn demo hisoblanmaydi).
   const openedLoopIdRef = useRef<number | null>(null);
   useEffect(() => {
@@ -188,6 +200,19 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
       };
     }
   }, [loop?.current_stage, arenaTimeLeft]);
+
+  // Arena vaqti tugasa — javob berilganlar bilan yakunlanadi (ilgari taymer 0 da to'xtab, hech narsa
+  // bo'lmasdi). Natija va mukofot sharti serverda hisoblanadi.
+  const arenaTimeoutHandledRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (loop?.current_stage !== 'STAGE_4_ARENA' || arenaTimeLeft > 0 || autoplayActive || isOffline || !loop?.id) return;
+    if (arenaTimeoutHandledRef.current === loop.id) return;
+    arenaTimeoutHandledRef.current = loop.id;
+    toast.info("Vaqt tugadi! Arena natijasi hisoblanmoqda.");
+    startAutoplayTransition('STAGE_5_COMPLETED', async () => {
+      await advanceStage('STAGE_4_ARENA');
+    });
+  }, [loop?.current_stage, arenaTimeLeft, autoplayActive, isOffline, loop?.id, startAutoplayTransition, advanceStage]);
 
   // ── STAGE 1 HARAKATI: SPRINTGA START ──
   const handleStartSprint = async () => {
