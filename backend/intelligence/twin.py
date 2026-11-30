@@ -15,7 +15,7 @@ from core.models import SystemFeatureFlags
 
 from .models import LearnerSkillEvent, LearnerSkillState, ModelParameterSet
 from .models_math import bkt, confidence
-from .observations import test_observations
+from .observations import SOURCES, all_observations, test_observations
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +102,23 @@ def schedule_attempt(attempt_id):
         logger.exception('learner twin scheduling failed for attempt %s', attempt_id)
 
 
+def record_source(source, source_id):
+    """Background entry point for one practice answer (Sprint answer, revision review)."""
+    if not is_enabled():
+        return 0
+    return apply_observations(SOURCES[source](ids=[source_id]))
+
+
+def schedule_source(source, source_id):
+    """Like schedule_attempt, for one row of a practice source."""
+    if source not in SOURCES:
+        raise ValueError(f'unknown source {source}')
+    try:
+        transaction.on_commit(lambda: background.submit(record_source, source, source_id))
+    except Exception:
+        logger.exception('learner twin scheduling failed for %s %s', source, source_id)
+
+
 # Below this the estimate is shown as "taxminiy", not as a measured percentage.
 # [ENG] 2 correct answers -> 0.30; about 4-5 consistent answers reach it.
 LOW_CONFIDENCE = 0.4
@@ -134,4 +151,4 @@ def rebuild(profile_id):
     with transaction.atomic():
         LearnerSkillEvent.objects.filter(profile_id=profile_id, model_version=TWIN_VERSION).delete()
         LearnerSkillState.objects.filter(profile_id=profile_id, model_version=TWIN_VERSION).delete()
-        return apply_observations(test_observations(profile_id=profile_id))
+        return apply_observations(all_observations(profile_id))

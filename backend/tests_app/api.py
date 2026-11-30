@@ -1658,6 +1658,14 @@ def revision_check_api(request, item_id):
     else:
         is_correct = bool(choice_id and correct_choice and str(correct_choice.id) == str(choice_id))
 
+    from .models import RevisionAttempt
+    review = RevisionAttempt.objects.create(
+        profile_id=item.profile_id, revision_item=item, question=q, is_correct=is_correct,
+        box_before=item.box, due_at_before=item.due_at,
+    )
+    from intelligence.twin import schedule_source
+    schedule_source('revision', review.pk)
+
     from .revision import promote, reset_fields
     if is_correct:
         fields = promote(item)
