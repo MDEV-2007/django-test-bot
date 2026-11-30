@@ -117,6 +117,9 @@ class TopicSuggestion(models.Model):
     suggested_topic = models.ForeignKey('learning.Topic', on_delete=models.CASCADE, related_name='+')
     final_topic = models.ForeignKey('learning.Topic', on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name='+')
+    # Topic the question had before an accept/auto-tag (an old umbrella topic), for revert.
+    previous_topic = models.ForeignKey('learning.Topic', on_delete=models.SET_NULL, null=True, blank=True,
+                                       related_name='+')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING, db_index=True)
     model_name = models.CharField(max_length=80, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)

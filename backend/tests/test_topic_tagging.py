@@ -218,7 +218,7 @@ class TaxonomyFilesTests(SimpleTestCase):
         import json
         from pathlib import Path
         files = sorted(Path(__file__).resolve().parents[1].joinpath('intelligence', 'data').glob('taxonomy_*.json'))
-        self.assertEqual(len(files), 5)
+        self.assertEqual(len(files), 6)
         for f in files:
             data = json.loads(f.read_text(encoding='utf-8'))
             keys = [t['key'] for t in data['topics']]
@@ -249,3 +249,50 @@ class AutotagQuotaTests(TestCase):
         self.assertEqual(ask_json.call_args.kwargs['model'], 'tagging-model')
         with self.settings(GROQ_TAGGING_MODEL=''):
             self.assertNotEqual(topic_suggest._model_label(), 'tagging-model')
+
+
+class UmbrellaRetagTests(TestCase):
+    """Questions on the old coarse Tarix topic get re-tagged; revert restores that topic."""
+
+    def setUp(self):
+        self.subject = make_subject('Tarix', 'tarix')
+        self.umbrella = make_topic(self.subject, "O'zbekiston tarixi (IV-XV asrlar)")
+        self.temur = make_topic(self.subject, 'Amir Temur davlati')
+        self.q = make_question(subject=self.subject, topic=self.umbrella, body='Temur savoli')
+        self.blank = make_question(subject=self.subject, body='<p> </p>')
+
+    def test_umbrella_never_offered_and_its_questions_are_candidates(self):
+        self.assertEqual(topic_suggest.topics_for(self.subject), [self.temur])
+        self.assertIn(self.q, topic_suggest.candidates(self.subject))
+
+    def test_retag_then_revert_restores_umbrella_and_blank_is_skipped(self):
+        ask = mock.Mock(return_value={'topic': 1})
+        rows = topic_suggest.autotag(self.subject, 5, apply=True, ask=ask, pace=0)
+        self.assertEqual([r[0] for r in rows], [self.q])  # blank question not sent to AI
+        self.q.refresh_from_db()
+        self.assertEqual(self.q.topic, self.temur)
+        topic_suggest.revert_autotags(self.subject)
+        self.q.refresh_from_db()
+        self.assertEqual(self.q.topic, self.umbrella)
+
+
+class CefrSkillTaggingTests(TestCase):
+    def test_section_skill_maps_to_topic_and_reverts(self):
+        from tests_app.models import ExamSection, TestSet
+        subject = make_subject('Ingliz tili', 'ingliz-tili')
+        call_command('intel_seed_topics', 'intelligence/data/taxonomy_ingliz_tili.json', stdout=StringIO())
+        test_set = TestSet.objects.create(title='CEFR', subject=subject)
+        section = ExamSection.objects.create(test_set=test_set, skill='reading', title='Part 1')
+        q = make_question(subject=subject, body='Read and choose')
+        Question.objects.filter(pk=q.pk).update(section=section)
+
+        out = StringIO()
+        call_command('intel_tag_cefr_skills', stdout=out)
+        self.assertIn('would apply (trial, add --apply): 1', out.getvalue())
+        q.refresh_from_db()
+        self.assertIsNone(q.topic)
+
+        call_command('intel_tag_cefr_skills', '--apply', stdout=StringIO())
+        q.refresh_from_db()
+        self.assertEqual(q.topic.title, "Reading (o'qib tushunish)")
+        self.assertEqual(topic_suggest.revert_autotags(subject), 1)

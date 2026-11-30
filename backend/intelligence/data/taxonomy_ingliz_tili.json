@@ -1,0 +1,26 @@
+{
+  "version": "ingliz-1",
+  "approved": "2026-12-01",
+  "subject": "Ingliz tili",
+  "source": "Language adapter (spec A §7): CEFR exam sections are skills; mapped by ExamSection.skill, no AI.",
+  "topics": [
+    {
+      "key": "listening",
+      "title": "Listening (tinglab tushunish)",
+      "description": "CEFR Listening bo'limi",
+      "section_skill": "listening"
+    },
+    {
+      "key": "reading",
+      "title": "Reading (o'qib tushunish)",
+      "description": "CEFR Reading bo'limi",
+      "section_skill": "reading"
+    },
+    {
+      "key": "writing",
+      "title": "Writing (yozma nutq)",
+      "description": "CEFR Writing bo'limi",
+      "section_skill": "writing"
+    }
+  ]
+}

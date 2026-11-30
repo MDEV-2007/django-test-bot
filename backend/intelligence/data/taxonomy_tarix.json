@@ -4,31 +4,141 @@
   "subject": "Tarix",
   "source": "docs/intelligence/TAXONOMY_TARIX_DRAFT.md",
   "topics": [
-    {"key": "u1", "title": "O'zbekiston qadimda (mil.avv. – IV asr)", "description": "Ilk davlatlar, Ahamoniylar, Kushonlar"},
-    {"key": "u2", "title": "Ilk o'rta asrlarda ijtimoiy-siyosiy hayot", "description": "Eftaliylar, Sosoniylar ta'siri"},
-    {"key": "u3", "title": "Turk xoqonligi va mahalliy hokimliklar", "description": ""},
-    {"key": "u4", "title": "Arab istilosi va Islomning yoyilishi", "description": "Qutayba ibn Muslim, xalifalar"},
-    {"key": "u5", "title": "Xalifalikka qarshi xalq qo'zg'olonlari", "description": "Abu Muslim, Muqanna"},
-    {"key": "u6", "title": "IX–XII asrlar davlatlari", "description": "Tohiriylar, Somoniylar, G'aznaviylar, Qoraxoniylar, Xorazmshohlar"},
-    {"key": "u7", "title": "IX–XII asrlar madaniyati va ilm-fani", "description": "Adabiyot, diniy ilmlar, olimlar"},
-    {"key": "u8", "title": "Mo'g'ullar istilosi va Chig'atoy ulusi", "description": ""},
-    {"key": "u9", "title": "Amir Temur davlati", "description": "Markazlashgan davlat"},
-    {"key": "u10", "title": "Temuriylar davri: siyosiy jarayonlar", "description": ""},
-    {"key": "u11", "title": "Temuriylar davri ilm-fani va madaniyati", "description": ""},
-    {"key": "u12", "title": "O'zbek xonliklari (XVI – XIX asr)", "description": "Shayboniylar, Buxoro, Xiva, Qo'qon"},
-    {"key": "u13", "title": "Rossiya bosqini va mustamlaka davri", "description": "XIX oxiri – 1917, jadidlar"},
-    {"key": "u14", "title": "Sovet davri (1917–1991)", "description": "Turkiston ASSR, sovet siyosati"},
-    {"key": "u15", "title": "Mustaqil O'zbekiston", "description": "1991 – hozirgi kun"},
-    {"key": "j1", "title": "Ibtidoiy jamoa va tosh-bronza davri", "description": "", "reuse": true},
-    {"key": "j2", "title": "Qadimgi Sharq", "description": "Misr, Mesopotamiya, Hindiston, Xitoy, Fors"},
-    {"key": "j3", "title": "Qadimgi Yunoniston va ellinizm", "description": "Makedoniyalik Aleksandr"},
-    {"key": "j4", "title": "Antik davlatlar va Qadimgi Rim", "description": "", "reuse": true},
-    {"key": "j5", "title": "Ilk o'rta asrlar Yevropasi va Vizantiya", "description": "Franklar, Vizantiya, keltlar, Kiyev Rusi, rus knyazliklari"},
-    {"key": "j6", "title": "Rivojlangan o'rta asrlar Yevropasi", "description": "Salib yurishlari, ritsar ordenlari, Angliya va Fransiya, Germaniya, gotika"},
-    {"key": "j7", "title": "O'rta asrlar Sharqi", "description": "Arab xalifaligi, Usmonlilar, Xitoy, Yaponiya, Koreya, mo'g'ullar"},
-    {"key": "j8", "title": "O'rta asrlarda Amerika va Afrika", "description": "Inklar, actseklar, mayya"},
-    {"key": "j9", "title": "Yangi davr (XVI – XVIII asr)", "description": "Geografik kashfiyotlar, inqiloblar"},
-    {"key": "j10", "title": "XIX – XX asr boshi jahon tarixi", "description": "Bolqon, Yaponiya modernizatsiyasi, AQSh va Lotin Amerikasi, Fransiya II imperiyasi"},
-    {"key": "j11", "title": "Eng yangi davr (XX – XXI asr)", "description": "Jahon urushlari, hozirgi dunyo"}
-  ]
+    {
+      "key": "u1",
+      "title": "O'zbekiston qadimda (mil.avv. – IV asr)",
+      "description": "Ilk davlatlar, Ahamoniylar, Kushonlar"
+    },
+    {
+      "key": "u2",
+      "title": "Ilk o'rta asrlarda ijtimoiy-siyosiy hayot",
+      "description": "Eftaliylar, Sosoniylar ta'siri"
+    },
+    {
+      "key": "u3",
+      "title": "Turk xoqonligi va mahalliy hokimliklar",
+      "description": ""
+    },
+    {
+      "key": "u4",
+      "title": "Arab istilosi va Islomning yoyilishi",
+      "description": "Qutayba ibn Muslim, xalifalar"
+    },
+    {
+      "key": "u5",
+      "title": "Xalifalikka qarshi xalq qo'zg'olonlari",
+      "description": "Abu Muslim, Muqanna"
+    },
+    {
+      "key": "u6",
+      "title": "IX–XII asrlar davlatlari",
+      "description": "Tohiriylar, Somoniylar, G'aznaviylar, Qoraxoniylar, Xorazmshohlar"
+    },
+    {
+      "key": "u7",
+      "title": "IX–XII asrlar madaniyati va ilm-fani",
+      "description": "Adabiyot, diniy ilmlar, olimlar"
+    },
+    {
+      "key": "u8",
+      "title": "Mo'g'ullar istilosi va Chig'atoy ulusi",
+      "description": ""
+    },
+    {
+      "key": "u9",
+      "title": "Amir Temur davlati",
+      "description": "Markazlashgan davlat"
+    },
+    {
+      "key": "u10",
+      "title": "Temuriylar davri: siyosiy jarayonlar",
+      "description": ""
+    },
+    {
+      "key": "u11",
+      "title": "Temuriylar davri ilm-fani va madaniyati",
+      "description": ""
+    },
+    {
+      "key": "u12",
+      "title": "O'zbek xonliklari (XVI – XIX asr)",
+      "description": "Shayboniylar, Buxoro, Xiva, Qo'qon"
+    },
+    {
+      "key": "u13",
+      "title": "Rossiya bosqini va mustamlaka davri",
+      "description": "XIX oxiri – 1917, jadidlar"
+    },
+    {
+      "key": "u14",
+      "title": "Sovet davri (1917–1991)",
+      "description": "Turkiston ASSR, sovet siyosati"
+    },
+    {
+      "key": "u15",
+      "title": "Mustaqil O'zbekiston",
+      "description": "1991 – hozirgi kun"
+    },
+    {
+      "key": "j1",
+      "title": "Ibtidoiy jamoa va tosh-bronza davri",
+      "description": "",
+      "reuse": true
+    },
+    {
+      "key": "j2",
+      "title": "Qadimgi Sharq",
+      "description": "Misr, Mesopotamiya, Hindiston, Xitoy, Fors"
+    },
+    {
+      "key": "j3",
+      "title": "Qadimgi Yunoniston va ellinizm",
+      "description": "Makedoniyalik Aleksandr"
+    },
+    {
+      "key": "j4",
+      "title": "Antik davlatlar va Qadimgi Rim",
+      "description": "",
+      "reuse": true
+    },
+    {
+      "key": "j5",
+      "title": "Ilk o'rta asrlar Yevropasi va Vizantiya",
+      "description": "Franklar, Vizantiya, keltlar, Kiyev Rusi, rus knyazliklari"
+    },
+    {
+      "key": "j6",
+      "title": "Rivojlangan o'rta asrlar Yevropasi",
+      "description": "Salib yurishlari, ritsar ordenlari, Angliya va Fransiya, Germaniya, gotika"
+    },
+    {
+      "key": "j7",
+      "title": "O'rta asrlar Sharqi",
+      "description": "Arab xalifaligi, Usmonlilar, Xitoy, Yaponiya, Koreya, mo'g'ullar"
+    },
+    {
+      "key": "j8",
+      "title": "O'rta asrlarda Amerika va Afrika",
+      "description": "Inklar, actseklar, mayya"
+    },
+    {
+      "key": "j9",
+      "title": "Yangi davr (XVI – XVIII asr)",
+      "description": "Geografik kashfiyotlar, inqiloblar"
+    },
+    {
+      "key": "j10",
+      "title": "XIX – XX asr boshi jahon tarixi",
+      "description": "Bolqon, Yaponiya modernizatsiyasi, AQSh va Lotin Amerikasi, Fransiya II imperiyasi"
+    },
+    {
+      "key": "j11",
+      "title": "Eng yangi davr (XX – XXI asr)",
+      "description": "Jahon urushlari, hozirgi dunyo"
+    }
+  ],
+  "umbrella": [
+    "O'zbekiston tarixi (IV-XV asrlar)"
+  ],
+  "umbrella_note": "Old coarse topic overlapping u2-u11: never offered to AI; its questions are re-tag candidates."
 }
