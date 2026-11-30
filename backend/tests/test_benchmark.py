@@ -54,3 +54,13 @@ class BenchmarkCommandTests(TwinTestBase):
         self.assertEqual(result['observations'], 13 * 3 * 3)
         for model in ('baseline', 'bkt', 'pfa'):
             self.assertIn('brier', result[model])
+
+
+class DuplicateReportTests(TwinTestBase):
+    def test_groups_identical_text_within_subject(self):
+        from intelligence.management.commands.intel_duplicate_questions import duplicate_groups
+        from .factories import make_question
+        a = make_question(subject=self.subject, body='<p>Amir Temur qachon   tug‘ilgan?</p>')
+        b = make_question(subject=self.subject, body="Amir Temur qachon tug'ilgan?")
+        groups = duplicate_groups(self.subject.name)
+        self.assertIn(sorted([a.id, b.id]), [sorted(v) for v in groups.values()])
