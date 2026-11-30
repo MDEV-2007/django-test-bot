@@ -1,0 +1,52 @@
+"""Ochiq mavzu sahifalari API: loginsiz ishlaydi, faqat mashq savollari chiqadi — jonli mock va
+arxiv savollari (javob kaliti bilan) hech qachon oshkor bo'lmaydi."""
+from django.core.cache import cache
+from django.test import TestCase
+
+from core.models import TopicCheatSheet
+from tests_app.models import Question
+from tests.factories import make_question, make_subject, make_topic
+from tests.test_audit_loop_battle_stress import make_live_mock
+
+
+class PublicTopicTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        subject = make_subject()
+        self.topic = make_topic(subject=subject, title='Temuriylar davlati')
+        self.practice = [make_question(subject=subject, topic=self.topic, body=f'mashq {i}') for i in range(6)]
+        self.secret = make_question(subject=subject, topic=self.topic, body='MOCK SIRI', correct='SIRLI_JAVOB')
+        make_live_mock(subject, [self.secret])
+        archived = make_question(subject=subject, topic=self.topic, body='ARXIV')
+        Question.objects.filter(pk=archived.pk).update(is_archived=True)
+        make_topic(subject=subject, title='Kam savolli')  # < 5 savol — chiqmaydi
+
+    def test_topic_list_is_public_and_skips_thin_topics(self):
+        res = self.client.get('/api/public/topics/')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual([(t['slug'], t['question_count']) for t in res.json()['topics']],
+                         [(self.topic.slug, 6)])
+
+    def test_topic_page_shows_practice_questions_only(self):
+        TopicCheatSheet.objects.create(topic=self.topic, core_pills=[{'term': '1370', 'definition': 'Balx'}])
+        data = self.client.get(f'/api/public/topics/{self.topic.slug}/').json()
+        bodies = [q['body'] for q in data['questions']]
+        self.assertEqual(len(bodies), 6)
+        self.assertNotIn('MOCK SIRI', ' '.join(bodies))
+        self.assertNotIn('ARXIV', ' '.join(bodies))
+        self.assertNotIn('SIRLI_JAVOB', str(data))
+        self.assertEqual(data['facts'], [{'term': '1370', 'definition': 'Balx'}])
+        self.assertTrue(all(q['correct'] for q in data['questions']))
+
+    def test_unknown_or_thin_topic_is_404(self):
+        self.assertEqual(self.client.get('/api/public/topics/yoq-mavzu/').status_code, 404)
+        self.assertEqual(self.client.get('/api/public/topics/kam-savolli/').status_code, 404)
+
+    def test_slug_with_parentheses_works(self):
+        from learning.models import Topic
+        topic = Topic.objects.create(title="O'zbekiston tarixi (IV-XV)", slug='ozbekiston-tarixi-(iv-xv)',
+                                     subject=self.topic.subject)
+        for i in range(5):
+            make_question(subject=self.topic.subject, topic=topic, body=f'qavs {i}')
+        self.assertEqual(self.client.get('/api/public/topics/ozbekiston-tarixi-(iv-xv)/').status_code, 200)

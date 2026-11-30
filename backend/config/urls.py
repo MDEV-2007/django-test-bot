@@ -22,6 +22,7 @@ from django.urls import path, include
 from accounts.admin_mfa import admin_mfa_enroll_view, admin_mfa_verify_view
 from config.health import healthz
 from config.ops_alerts import sentry_webhook
+from learning import public_api as learning_public_api
 
 urlpatterns = [
     # Docker healthcheck (konteyner ichidan chaqiriladi; nginx bu manzilni tashqariga
@@ -52,6 +53,8 @@ urlpatterns = [
     path('api/battles/', include('battles.api_urls')),
     path('api/shop/', include('shop.api_urls')),
     path('api/premium/', include('premium.api_urls')),
+    path('api/public/topics/', learning_public_api.public_topics_api, name='public_topics'),
+    path('api/public/topics/<str:slug>/', learning_public_api.public_topic_api, name='public_topic'),
     path('api/mock-events/', include('mockevents.api_urls')),
     path('api/classroom/', include('classroom.api_urls')),
     path('api/learning/', include('learning.api_urls')),
