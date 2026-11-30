@@ -13,6 +13,7 @@ import { soundFX } from '@/lib/soundFX';
 import { tgHaptic } from '@/lib/telegram';
 import { formatRichText } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
+import { queueRevenge, sprintProgress } from '@/lib/loopSprint';
 import { toast } from 'sonner';
 import {
   useContinuousLoop,
@@ -27,9 +28,6 @@ import Stage5RewardCeremony from './Stage5RewardCeremony';
 interface ContinuousLoopControllerProps {
   onClose: () => void;
 }
-
-// Sprint ro'yxatdagi shu pozitsiyada tugaydi (qasos nusxalari ham hisoblanadi).
-const SPRINT_LIMIT = 12;
 
 export default function ContinuousLoopController({ onClose }: ContinuousLoopControllerProps) {
   const router = useRouter();
@@ -254,12 +252,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
           .sort(() => Math.random() - 0.5),
       };
 
-      setSprintQuestions((prev) => {
-        const next = [...prev];
-        const insertPos = Math.min(next.length, sprintIndex + 3);
-        next.splice(insertPos, 0, revengeQ);
-        return next;
-      });
+      setSprintQuestions((prev) => queueRevenge(prev, sprintIndex, currentQ, revengeQ));
 
       // AI Mentor Bottom Sheet ochamiz
       setActiveHint({
@@ -275,7 +268,8 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     setIsAnswerChecked(false);
     setShowAiMentorSheet(false);
 
-    if (sprintIndex + 1 < sprintQuestions.length && sprintIndex + 1 < SPRINT_LIMIT) {
+    // Sprint navbat oxirigacha: hamma asl savol javoblanmaguncha tugamaydi (lib/loopSprint).
+    if (sprintIndex + 1 < sprintQuestions.length) {
       setSprintIndex((prev) => prev + 1);
     } else {
       // Sprint tugadi!
@@ -382,7 +376,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
       setCorrectCount(answered.filter((a) => a.is_correct).length);
       setMistakeIds(answered.filter((a) => !a.is_correct).map((a) => a.id));
       const next = qs.findIndex((q) => !done.has(q.id));
-      if (next === -1 || next >= SPRINT_LIMIT) {
+      if (next === -1) {
         void advanceStage('STAGE_2_SPRINT');
       } else {
         setSprintIndex(next);
@@ -405,15 +399,17 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
     }
   }, [isOffline, loop?.id, loop?.current_stage, stageData, advanceStage]);
 
+  const sprintPos = sprintProgress(sprintQuestions, sprintIndex);
+
   // ── PENDING REVENGE SAVOLLARI SONI ──
   const pendingRevengeCount = useMemo(() => {
     return sprintQuestions.slice(sprintIndex + 1).filter((q) => q.isRevenge).length;
   }, [sprintQuestions, sprintIndex]);
 
-  // Stepper qadamlari (60 daqiqalik marafon: 90s Shpargalka + 15 savollik sprint)
+  // Stepper qadamlari (90s shpargalka + 12 savollik sprint)
   const STEPS = [
     { id: 'STAGE_1_WARMUP', label: '1. Shpargalka (90s)', icon: Brain },
-    { id: 'STAGE_2_SPRINT', label: '2. Qasos Sprinti (15 savol)', icon: Zap },
+    { id: 'STAGE_2_SPRINT', label: `2. Qasos Sprinti (${stageData?.sprint?.questions?.length || 12} savol)`, icon: Zap },
     { id: 'STAGE_3_CLEANUP', label: '3. Xatolar Dueli', icon: Swords },
     { id: 'STAGE_4_ARENA', label: '4. 1v1 Arena', icon: Flame },
     { id: 'STAGE_5_COMPLETED', label: '5. Sandiq & Daraxt', icon: Trophy },
@@ -606,7 +602,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-full bg-[var(--ps-paper)] px-3 py-1.5 text-[12.5px] font-bold tabular-nums shadow-sm">
-                      Savol {sprintIndex + 1} / {Math.min(12, sprintQuestions.length)}
+                      Savol {sprintPos.position} / {sprintPos.total}
                     </span>
                     {sprintQuestions[sprintIndex].isRevenge && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-coral)] px-3 py-1.5 text-[12px] font-bold text-white">
@@ -624,7 +620,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 <div className="h-2 overflow-hidden rounded-full bg-[var(--ds-track)]">
                   <div
                     className="h-full rounded-full bg-[var(--ps-purple)] transition-all duration-500"
-                    style={{ width: `${((sprintIndex + 1) / Math.max(1, Math.min(12, sprintQuestions.length))) * 100}%` }}
+                    style={{ width: `${((sprintIndex + 1) / Math.max(1, sprintQuestions.length)) * 100}%` }}
                   />
                 </div>
 
