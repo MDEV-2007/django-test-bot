@@ -105,3 +105,23 @@ class Recommendation(models.Model):
 
     def __str__(self):
         return f'{self.profile_id} {self.action_type} {self.target_topic_id}'
+
+
+class TopicSuggestion(models.Model):
+    """AI-proposed topic for an untagged question. Nothing changes until an admin accepts:
+    accepting sets Question.topic, rejecting keeps the row so the question is not re-asked."""
+    PENDING, ACCEPTED, REJECTED = 'pending', 'accepted', 'rejected'
+    STATUS_CHOICES = [(PENDING, 'Tekshiruvda'), (ACCEPTED, 'Tasdiqlangan'), (REJECTED, 'Rad etilgan')]
+
+    question = models.OneToOneField('tests_app.Question', on_delete=models.CASCADE, related_name='topic_suggestion')
+    suggested_topic = models.ForeignKey('learning.Topic', on_delete=models.CASCADE, related_name='+')
+    final_topic = models.ForeignKey('learning.Topic', on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='+')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING, db_index=True)
+    model_name = models.CharField(max_length=80, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    def __str__(self):
+        return f'q{self.question_id} -> {self.suggested_topic_id} ({self.status})'

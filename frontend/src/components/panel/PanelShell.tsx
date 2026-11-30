@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, Users, GraduationCap, BookMarked, ShoppingBag, FileCheck2,
   BookOpen, Gamepad2, ClipboardList, CreditCard, Megaphone, ScrollText, Settings,
-  LogOut, ArrowLeft, ShieldCheck, ShieldAlert, HardDrive, Bot, Menu, X, ChevronRight, MessageSquareHeart, Award,
+  LogOut, ArrowLeft, ShieldCheck, ShieldAlert, HardDrive, Bot, Network, Menu, X, ChevronRight, MessageSquareHeart, Award,
   TrendingUp, TicketPercent, Send, Activity, Server, Flame, Sliders, Sparkles, Lock, KeyRound, Copy, Check
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,6 +36,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked, tone: 'purple' },
     { href: '/panel/question-reports', label: 'Savol xatolari (xabarlar)', icon: ShieldAlert, tone: 'rose' },
     { href: '/panel/explanation-drafts', label: 'AI izoh qoralamalari', icon: Bot, tone: 'indigo' },
+    { href: '/panel/topic-tagging', label: 'Mavzu biriktirish', icon: Network, tone: 'indigo' },
     { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
     { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
     { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },

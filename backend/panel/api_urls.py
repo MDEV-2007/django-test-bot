@@ -2,6 +2,7 @@ from django.urls import path
 
 from accounts import admin_mfa
 from tests_app import report_api as question_report_api
+from intelligence import panel_api as intelligence_panel_api
 
 from . import api, marketing_api
 
@@ -43,6 +44,12 @@ urlpatterns = [
          name='explanation_drafts_generate'),
     path('explanation-drafts/<int:question_id>/', question_report_api.panel_explanation_draft_review_api,
          name='explanation_draft_review'),
+    path('topic-suggestions/', intelligence_panel_api.topic_suggestions_api, name='topic_suggestions'),
+    path('topic-suggestions/generate/', intelligence_panel_api.topic_suggestions_generate_api,
+         name='topic_suggestions_generate'),
+    path('topic-suggestions/<int:pk>/', intelligence_panel_api.topic_suggestion_review_api,
+         name='topic_suggestion_review'),
+    path('intelligence/rebuild/', intelligence_panel_api.twin_rebuild_api, name='intelligence_rebuild'),
     path('testsets/', api.testsets_api, name='testsets'),
     path('testsets/bulk/', api.testsets_bulk_api, name='testsets_bulk'),
     path('testsets/<int:pk>/', api.testset_detail_api, name='testset_detail'),
