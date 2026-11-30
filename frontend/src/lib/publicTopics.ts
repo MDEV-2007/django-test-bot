@@ -42,3 +42,17 @@ export function plainText(html: string, max = 300): string {
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
+
+export type PublicSubjectSummary = { slug: string; name: string; question_count: number };
+export type PublicSubject = PublicSubjectSummary & {
+  topics: { slug: string; title: string; question_count: number }[];
+  questions: PublicTopic['questions'];
+};
+
+export async function loadPublicSubjects(): Promise<PublicSubjectSummary[]> {
+  return (await getJson<{ subjects: PublicSubjectSummary[] }>('/api/public/subjects/'))?.subjects ?? [];
+}
+
+export async function loadPublicSubject(slug: string): Promise<PublicSubject | null> {
+  return getJson<PublicSubject>(`/api/public/subjects/${encodeURIComponent(slug)}/`);
+}

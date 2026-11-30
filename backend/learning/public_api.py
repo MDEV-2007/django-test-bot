@@ -28,6 +28,58 @@ def _topics_with_questions():
             .filter(n__gte=MIN_QUESTIONS).select_related('subject').order_by('subject__name', 'title'))
 
 
+def _question_payloads(qs, limit=SAMPLE_QUESTIONS):
+    out = []
+    for q in qs.prefetch_related('choices').order_by('id')[:limit]:
+        choices = list(q.choices.all())
+        correct = next((c.text for c in choices if c.is_correct), '')
+        if not correct:
+            continue
+        out.append({
+            'id': q.id,
+            'body': sanitize_rich_html(q.body or ''),
+            'options': [c.text for c in choices],
+            'correct': correct,
+            'explanation': sanitize_rich_html(q.explanation or ''),
+            'source': getattr(q, 'source', ''),
+        })
+    return out
+
+
+def _subjects_with_questions():
+    from tests_app.models import Subject
+    pool = _public_questions().values('id')
+    return (Subject.objects.annotate(n=Count('questions', filter=Q(questions__in=pool)))
+            .filter(n__gte=MIN_QUESTIONS).order_by('order', 'name'))
+
+
+@cache_page(600)
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_subjects_api(request):
+    return Response({'subjects': [{'slug': s.slug, 'name': s.name, 'question_count': s.n}
+                                  for s in _subjects_with_questions()]})
+
+
+@cache_page(600)
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_subject_api(request, slug):
+    subject = get_object_or_404(_subjects_with_questions(), slug=slug)
+    topics = [{'slug': t.slug, 'title': t.title, 'question_count': t.n}
+              for t in _topics_with_questions().filter(subject=subject)]
+    # Izohli savollar birinchi: sahifa javob bilan birga "nega" ni ham ko'rsatsin.
+    qs = _public_questions().filter(subject=subject)
+    with_expl = _question_payloads(qs.exclude(explanation=''))
+    sample = with_expl + _question_payloads(qs.filter(explanation=''), SAMPLE_QUESTIONS - len(with_expl))
+    return Response({
+        'slug': subject.slug, 'name': subject.name, 'question_count': subject.n,
+        'topics': topics, 'questions': sample[:SAMPLE_QUESTIONS],
+    })
+
+
 @cache_page(600)
 @api_view(['GET'])
 @authentication_classes([])
@@ -49,20 +101,7 @@ def public_topic_api(request, slug):
     sheet = getattr(topic, 'cheat_sheet', None)
     facts = [p for p in (getattr(sheet, 'core_pills', None) or []) if isinstance(p, dict) and p.get('term')]
     traps = [t for t in (getattr(sheet, 'exam_traps', None) or []) if isinstance(t, dict) and t.get('correct')]
-    questions = []
-    for q in (_public_questions().filter(topic=topic).prefetch_related('choices').order_by('id')[:SAMPLE_QUESTIONS]):
-        choices = list(q.choices.all())
-        correct = next((c.text for c in choices if c.is_correct), '')
-        if not correct:
-            continue
-        questions.append({
-            'id': q.id,
-            'body': sanitize_rich_html(q.body or ''),
-            'options': [c.text for c in choices],
-            'correct': correct,
-            'explanation': sanitize_rich_html(q.explanation or ''),
-            'source': getattr(q, 'source', ''),  # PR #11 dan keyin to'ldiriladi
-        })
+    questions = _question_payloads(_public_questions().filter(topic=topic))
     return Response({
         'slug': topic.slug, 'title': topic.title,
         'subject': topic.subject.name if topic.subject else '',

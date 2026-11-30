@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { loadPublicTopics } from "@/lib/publicTopics";
+import { loadPublicSubjects, loadPublicTopics } from "@/lib/publicTopics";
 
 // Har so'rovda chiziladi; backend javobi lib/publicTopics da 1 soat keshlanadi. Build paytida
 // backend yo'q — sahifa bo'sh ro'yxat bilan keshlanib qolmasin.
@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", priority: 1.0, changeFrequency: "daily" as const },
     { path: "/milliy-sertifikat", priority: 0.95, changeFrequency: "daily" as const },
     { path: "/dtm-test", priority: 0.95, changeFrequency: "daily" as const },
+    { path: "/fanlar", priority: 0.95, changeFrequency: "weekly" as const },
     { path: "/mavzular", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/cefr", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/faq", priority: 0.8, changeFrequency: "monthly" as const },
@@ -27,11 +28,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Ochiq mavzu sahifalari (GEO): ChatGPT va qidiruv tizimlari shu sahifalardan o'quvchi olib keladi.
+  const subjects = (await loadPublicSubjects()).map((s) => ({
+    path: `/fanlar/${s.slug}`, priority: 0.9, changeFrequency: "weekly" as const,
+  }));
   const topics = (await loadPublicTopics()).map((t) => ({
     path: `/mavzular/${t.slug}`, priority: 0.8, changeFrequency: "weekly" as const,
   }));
 
-  return [...routes, ...topics].map((route) => ({
+  return [...routes, ...subjects, ...topics].map((route) => ({
     url: `${baseUrl}${route.path}`,
     lastModified: now,
     changeFrequency: route.changeFrequency,

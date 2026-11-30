@@ -54,6 +54,8 @@ urlpatterns = [
     path('api/shop/', include('shop.api_urls')),
     path('api/premium/', include('premium.api_urls')),
     path('api/public/topics/', learning_public_api.public_topics_api, name='public_topics'),
+    path('api/public/subjects/', learning_public_api.public_subjects_api, name='public_subjects'),
+    path('api/public/subjects/<str:slug>/', learning_public_api.public_subject_api, name='public_subject'),
     path('api/public/topics/<str:slug>/', learning_public_api.public_topic_api, name='public_topic'),
     path('api/mock-events/', include('mockevents.api_urls')),
     path('api/classroom/', include('classroom.api_urls')),

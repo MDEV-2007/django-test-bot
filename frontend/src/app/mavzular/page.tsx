@@ -8,9 +8,9 @@ import { loadPublicTopics, SITE_URL } from '@/lib/publicTopics';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "Tarix mavzulari bo'yicha testlar va javoblar — Milliy sertifikat, DTM",
+  title: "Mavzular bo'yicha testlar va javoblar — DTM, Milliy sertifikat",
   description:
-    "O'zbekiston va jahon tarixi mavzulari bo'yicha test savollari, to'g'ri javoblar va izohlar. Milliy sertifikat va DTMga bepul tayyorgarlik.",
+    "Tarix, matematika, ona tili, biologiya va boshqa fanlar mavzulari bo'yicha test savollari, to'g'ri javoblar va izohlar. DTM va Milliy sertifikatga bepul tayyorgarlik.",
   alternates: { canonical: '/mavzular' },
   robots: { index: true, follow: true },
   openGraph: { type: 'website', locale: 'uz_UZ', url: `${SITE_URL}/mavzular`, siteName: 'IlmIldizi' },
