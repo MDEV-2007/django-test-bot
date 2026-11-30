@@ -34,6 +34,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Ta'lim kontenti", items: [
     { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked, tone: 'purple' },
+    { href: '/panel/question-reports', label: 'Savol xatolari (xabarlar)', icon: ShieldAlert, tone: 'rose' },
     { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
     { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
     { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },

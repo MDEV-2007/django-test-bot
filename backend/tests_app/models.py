@@ -154,6 +154,13 @@ class Question(models.Model):
     # db_default: code from before versioning (a rollback) can still insert rows.
     content_version = models.PositiveIntegerField(default=1, db_default=1)
     content_hash = models.CharField(max_length=64, blank=True, default='', db_default='')
+    # Ishonch: savol qayerdan olingani va kim tekshirgani. Tekshiruv faqat panel orqali
+    # (QuestionReport ni hal qilish yoki qo'lda) yoziladi. db_default — eski kod qator qo'sha olsin.
+    source = models.CharField(max_length=255, blank=True, default='', db_default='',
+                              help_text="Manba: darslik (nashr, sahifa), rasmiy test yoki boshqa.")
+    verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                                    blank=True, related_name='+')
+    verified_at = models.DateTimeField(null=True, blank=True)
     explanation = models.TextField(
         blank=True,
         help_text="Javob izohi — foydalanuvchiga natija sahifasida ko'rsatiladi (ixtiyoriy).",
@@ -971,3 +978,39 @@ class QuestionRevision(models.Model):
 
     def __str__(self):
         return f"Q{self.question_id} v{self.version}"
+
+
+class QuestionReport(models.Model):
+    """O'quvchi savoldagi xatoni xabar qiladi; panelda ko'rib chiqiladi. Bir o'quvchi bitta savol
+    uchun bir vaqtda bitta ochiq xabar qoldira oladi."""
+    REASON_CHOICES = [
+        ('wrong_answer', "To'g'ri javob noto'g'ri belgilangan"),
+        ('no_correct', "To'g'ri variant yo'q yoki bir nechta"),
+        ('typo', 'Imlo yoki matn xatosi'),
+        ('off_topic', 'Mavzuga mos emas'),
+        ('other', 'Boshqa'),
+    ]
+    STATUS_OPEN, STATUS_FIXED, STATUS_REJECTED = 'open', 'fixed', 'rejected'
+    STATUS_CHOICES = [(STATUS_OPEN, 'Ochiq'), (STATUS_FIXED, 'Tuzatildi'), (STATUS_REJECTED, 'Rad etildi')]
+
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='reports')
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='question_reports')
+    reason = models.CharField(max_length=20, choices=REASON_CHOICES)
+    message = models.CharField(max_length=500, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_OPEN, db_index=True)
+    resolved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                                    blank=True, related_name='+')
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(fields=['profile', 'question'], condition=models.Q(status='open'),
+                                    name='one_open_report_per_student_question'),
+        ]
+        verbose_name = 'Savol xatosi xabari'
+        verbose_name_plural = 'Savol xatosi xabarlari'
+
+    def __str__(self):
+        return f'Q{self.question_id} — {self.reason} ({self.status})'

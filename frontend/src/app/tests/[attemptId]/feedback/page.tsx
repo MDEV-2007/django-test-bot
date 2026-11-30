@@ -14,6 +14,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { canShareToStory, shareToStory, tgHaptic, useIsTelegram } from '@/lib/telegram';
 import { toast } from 'sonner';
+import QuestionReportButton from '@/components/student/QuestionReportButton';
 import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
@@ -1247,6 +1248,7 @@ export default function FeedbackPage() {
                     </div>
                   )}
                   {r.grading_note && <p className="mt-2 text-[12.5px] italic text-[var(--text-secondary)]">{r.grading_note}</p>}
+                  <QuestionReportButton questionId={r.question_id} />
 
                   {/* Tushuntirish va ovozli tahlil */}
                   <div className="mt-4 flex flex-col gap-3 rounded-tile bg-[var(--ps-neutral)] p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-4">
