@@ -129,7 +129,10 @@ def _public_testsets():
 
 def _testset_slug(ts):
     from django.utils.text import slugify
-    words = slugify(ts.title.replace("'", '').replace('ʻ', '').replace('’', ''))[:80]
+    title = ts.title.replace("'", '').replace('ʻ', '').replace('’', '')
+    words = slugify(title.replace('–', '-').replace('—', '-'))  # "14–21-mavzular" -> 14-21, not 1421
+    if len(words) > 80:
+        words = words[:81].rsplit('-', 1)[0]  # cut at a word boundary
     return f"{ts.id}-{words}".rstrip('-')
 
 
