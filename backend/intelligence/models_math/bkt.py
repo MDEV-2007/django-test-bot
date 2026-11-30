@@ -77,3 +77,36 @@ def trace(observations, params):
         p = update(p, correct, params, weight)
         out.append(p)
     return out
+
+
+GRID = {
+    'p_init': (0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+    'p_learn': (0.02, 0.05, 0.1, 0.2),
+    'p_guess': (0.1, 0.2, 0.3),
+    'p_slip': (0.05, 0.1, 0.2),
+}
+
+
+def log_likelihood(sequences, params):
+    """Sum of log P(observed answer) over sequences of [(correct, weight), ...]."""
+    import math
+    total = 0.0
+    for seq in sequences:
+        p = params.p_init
+        for correct, weight in seq:
+            q = predict_correct(p, params)
+            total += math.log(max(q if correct else 1 - q, 1e-12))
+            p = update(p, correct, params, weight)
+    return total
+
+
+def fit_grid(sequences, grid=GRID):
+    """Maximum-likelihood BKT params by grid search (deterministic, bounded G and S)."""
+    import itertools
+    best, best_ll = None, float('-inf')
+    for values in itertools.product(*grid.values()):
+        params = BKTParams(**dict(zip(grid, values)))
+        ll = log_likelihood(sequences, params)
+        if ll > best_ll:
+            best, best_ll = params, ll
+    return best

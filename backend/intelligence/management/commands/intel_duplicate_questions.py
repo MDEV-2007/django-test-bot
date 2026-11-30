@@ -19,14 +19,18 @@ def normalize(body):
 
 
 def duplicate_groups(subject_name=None):
-    qs = Question.objects.filter(is_archived=False).exclude(body='').select_related('subject')
+    qs = (Question.objects.filter(is_archived=False).exclude(body='').select_related('subject')
+          .prefetch_related('choices'))
     if subject_name:
         qs = qs.filter(subject__name=subject_name)
     groups = {}
-    for q in qs.only('id', 'body', 'subject__name').order_by('id'):
+    for q in qs.order_by('id'):
         text = normalize(q.body)
-        if len(text) >= 20:  # very short texts ("Rasmni tanlang") collide by design
-            groups.setdefault((q.subject.name if q.subject else '-', text), []).append(q.id)
+        if len(text) < 20:  # very short texts ("Rasmni tanlang") collide by design
+            continue
+        # Same stem with different options ("…javobni aniqlang") is a different question.
+        options = tuple(sorted(normalize(c.text) for c in q.choices.all()))
+        groups.setdefault((q.subject.name if q.subject else '-', text, options), []).append(q.id)
     return {k: v for k, v in groups.items() if len(v) > 1}
 
 
@@ -41,8 +45,8 @@ class Command(BaseCommand):
         groups = duplicate_groups(subject)
         extra = sum(len(ids) - 1 for ids in groups.values())
         by_subject = {}
-        for (subj, _), ids in groups.items():
+        for (subj, *_), ids in groups.items():
             by_subject[subj] = by_subject.get(subj, 0) + len(ids) - 1
         self.stdout.write(f'{len(groups)} groups, {extra} extra copies; by subject: {by_subject}')
-        for (subj, text), ids in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:show]:
+        for (subj, text, _), ids in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:show]:
             self.stdout.write(f'{subj} | {ids} | {text[:80]}')

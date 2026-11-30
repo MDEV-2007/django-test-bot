@@ -4,7 +4,11 @@ test; every model only sees answers before the one it predicts (no leakage).
 
     python manage.py intel_benchmark
     python manage.py intel_benchmark --save   # stores PFA params + metrics (name 'pfa')
+    python manage.py intel_benchmark --fit-bkt [--save]
+        # also fits BKT params on the train part; --save stores them (name 'bkt', used by the
+        # Twin after intel_rebuild_twin) only if they beat the current params on the test part
 """
+from dataclasses import asdict
 import json
 
 from django.core.management.base import BaseCommand
@@ -22,8 +26,9 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--train', type=float, default=0.8)
         parser.add_argument('--save', action='store_true')
+        parser.add_argument('--fit-bkt', action='store_true')
 
-    def handle(self, *args, train, save, **opts):
+    def handle(self, *args, train, save, fit_bkt, **opts):
         learners = (LearnerSkillState.objects.filter(model_version=TWIN_VERSION)
                     .values_list('profile_id', flat=True).distinct())
         obs = sorted((o for pid in learners for o in all_observations(pid)),
@@ -34,16 +39,20 @@ class Command(BaseCommand):
         cut = int(len(obs) * train)
         test_idx = range(cut, len(obs))
 
+        def run_bkt(params):
+            state, evidence, preds, conf = {}, {}, [], []
+            for o in obs:
+                key = (o.profile_id, o.topic_id)
+                p = state.get(key, params.p_init)
+                a, b = evidence.get(key, (1.0, 1.0))
+                preds.append(bkt.predict_correct(p, params))
+                conf.append(confidence.confidence(a, b))
+                state[key] = bkt.update(p, o.correct, params, o.weight)
+                evidence[key] = (a + o.correct, b + (not o.correct))
+            return preds, conf
+
         params = bkt_params()
-        state, evidence, p_bkt, conf_at = {}, {}, [], []
-        for o in obs:
-            key = (o.profile_id, o.topic_id)
-            p = state.get(key, params.p_init)
-            a, b = evidence.get(key, (1.0, 1.0))
-            p_bkt.append(bkt.predict_correct(p, params))
-            conf_at.append(confidence.confidence(a, b))
-            state[key] = bkt.update(p, o.correct, params, o.weight)
-            evidence[key] = (a + o.correct, b + (not o.correct))
+        p_bkt, conf_at = run_bkt(params)
 
         rows = pfa.features([(o.profile_id, o.topic_id, o.correct) for o in obs])
         model = pfa.fit(rows[:cut])
@@ -65,7 +74,29 @@ class Command(BaseCommand):
             idx = [i for i in test_idx if sel(conf_at[i])]
             if idx:
                 result[name] = evaluation.report([int(obs[i].correct) for i in idx], [p_bkt[i] for i in idx])
+        fitted = None
+        if fit_bkt:
+            seqs = {}
+            for o in obs[:cut]:
+                seqs.setdefault((o.profile_id, o.topic_id), []).append((o.correct, o.weight))
+            fitted = bkt.fit_grid(list(seqs.values()))
+            p_fit, _ = run_bkt(fitted)
+            result['bkt_fitted'] = evaluation.report(y, [p_fit[i] for i in test_idx])
+            result['bkt_fitted_params'] = asdict(fitted)
         self.stdout.write(json.dumps(result, indent=1, ensure_ascii=False))
+        if save and fitted is not None:
+            if result['bkt_fitted']['log_loss'] < result['bkt']['log_loss']:
+                ModelParameterSet.objects.update_or_create(
+                    name=bkt.MODEL_NAME, version=bkt.MODEL_VERSION,
+                    defaults={'params': asdict(fitted), 'metrics': {'test': result['bkt_fitted'],
+                                                                    'previous': result['bkt']},
+                              'trained_at': timezone.now(),
+                              'dataset_version': f"train n={cut} until {obs[cut - 1].observed_at:%F}",
+                              'code_version': bkt.MODEL_VERSION})
+                self.stdout.write('saved ModelParameterSet bkt / ' + bkt.MODEL_VERSION
+                                  + ' — run intel_rebuild_twin --all to apply')
+            else:
+                self.stdout.write('fitted BKT params did not beat the current ones; nothing saved')
 
         if save:
             ModelParameterSet.objects.update_or_create(

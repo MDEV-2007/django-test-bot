@@ -64,3 +64,28 @@ class DuplicateReportTests(TwinTestBase):
         b = make_question(subject=self.subject, body="Amir Temur qachon tug'ilgan?")
         groups = duplicate_groups(self.subject.name)
         self.assertIn(sorted([a.id, b.id]), [sorted(v) for v in groups.values()])
+
+    def test_same_stem_with_different_options_is_not_a_duplicate(self):
+        from intelligence.management.commands.intel_duplicate_questions import duplicate_groups
+        from .factories import make_question
+        make_question(subject=self.subject, body='Quyidagilardan nomuvofiqlik saqlangan', correct='A', wrong='B')
+        make_question(subject=self.subject, body='Quyidagilardan nomuvofiqlik saqlangan', correct='C', wrong='D')
+        self.assertEqual(duplicate_groups(self.subject.name), {})
+
+
+class BKTFitTests(SimpleTestCase):
+    def test_grid_recovers_a_high_guess_rate(self):
+        from intelligence.models_math import bkt
+        r = random.Random(3)
+        truth = bkt.BKTParams(p_init=0.3, p_learn=0.1, p_guess=0.3, p_slip=0.1)
+        seqs = []
+        for _ in range(300):
+            known, seq = r.random() < truth.p_init, []
+            for _ in range(6):
+                correct = (r.random() > truth.p_slip) if known else (r.random() < truth.p_guess)
+                seq.append((correct, 1.0))
+                known = known or r.random() < truth.p_learn
+            seqs.append(seq)
+        fitted = bkt.fit_grid(seqs)
+        self.assertGreater(bkt.log_likelihood(seqs, fitted), bkt.log_likelihood(seqs, bkt.BKTParams()))
+        self.assertGreaterEqual(fitted.p_guess, 0.2)
