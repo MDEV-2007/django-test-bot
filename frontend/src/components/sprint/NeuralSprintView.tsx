@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn, formatRichText } from '@/lib/utils';
 import type { QuestionItem, QuestionOption, SprintSessionSummary } from '@/types/sprint';
 import { useNeuralSprint } from '@/hooks/useNeuralSprint';
+import AiExplanationNote from '@/components/AiExplanationNote';
 
 interface NeuralSprintViewProps {
   questions: QuestionItem[];
@@ -504,6 +505,7 @@ export default function NeuralSprintView({
                       dangerouslySetInnerHTML={{ __html: formatRichText(activeExplanation.memoryHack) }}
                     />
                   </div>
+                  {activeExplanation.modelName !== 'limit' && <AiExplanationNote />}
                 </div>
               ) : (
                 <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs space-y-1">

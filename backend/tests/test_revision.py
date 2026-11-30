@@ -132,3 +132,26 @@ class RevisionScheduleTests(TestCase):
         self.assertTrue(item.mastered)
         self.assertIsNone(item.due_at)
         self.assertEqual(reset_fields(), {'box': 0, 'due_at': None, 'mastered': False})
+
+
+class RevisionExplanationAiFlagTests(RevisionDeckTests):
+    """Students must see when a revision explanation is unverified AI text."""
+
+    def _check_wrong(self):
+        self._finish_attempt(answer_correctly=False)
+        item = RevisionItem.objects.filter(profile=self.profile, mastered=False).first()
+        wrong = item.question.choices.get(is_correct=False)
+        return item, self.client.post(f'/api/tests/revision/{item.id}/check/', {'choice_id': wrong.id},
+                                      format='json').json()
+
+    def test_pending_ai_draft_is_flagged(self):
+        from tests_app.models import Question
+        Question.objects.update(explanation='', explanation_draft='AI qoralama', explanation_draft_status='pending')
+        _, data = self._check_wrong()
+        self.assertEqual((data['explanation'], data['explanation_is_ai']), ('AI qoralama', True))
+
+    def test_verified_explanation_is_not_flagged(self):
+        from tests_app.models import Question
+        Question.objects.update(explanation="O'qituvchi izohi")
+        _, data = self._check_wrong()
+        self.assertFalse(data['explanation_is_ai'])

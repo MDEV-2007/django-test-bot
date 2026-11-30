@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { cn, formatRichText } from '@/lib/utils';
 import { dur, easeOut, shake, springBouncy } from '@/lib/motion';
+import AiExplanationNote from '@/components/AiExplanationNote';
 
 type DeckItem = {
   item_id: number; question_id: number; body: string; type: string; explanation: string; image: string;
@@ -34,7 +35,7 @@ type RevisionData = {
 };
 type CheckResult = {
   ok: boolean; correct: boolean; mastered: boolean; next_due_at?: string | null;
-  correct_choice_id: number | null; explanation: string; correct_answer: string;
+  correct_choice_id: number | null; explanation: string; correct_answer: string; explanation_is_ai?: boolean;
 };
 
 export default function RevisionPage() {
@@ -357,6 +358,7 @@ export default function RevisionPage() {
                       className="text-[13px] leading-relaxed text-[var(--text-secondary)] [&_p]:m-0"
                       dangerouslySetInnerHTML={{ __html: formatRichText(result.explanation || item.explanation) }}
                     />
+                    {result.explanation_is_ai && <AiExplanationNote />}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
