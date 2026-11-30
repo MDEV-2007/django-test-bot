@@ -115,6 +115,10 @@ AUTO_PREFIX = 'auto:'
 
 
 def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep):
+    return list(iter_autotag(subject, limit, apply=apply, ask=ask, pace=pace, sleep=sleep))
+
+
+def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep):
     """Ask twice per question (second time with the topic list shuffled, so position bias
     can't make both runs agree by accident). With apply=True an agreed topic is set on the
     question (only if still empty) and recorded as an accepted TopicSuggestion with
@@ -123,7 +127,7 @@ def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time
     if not topics:
         return []
     model_name = (AUTO_PREFIX + os.environ.get('GROQ_MODEL', 'groq'))[:80]
-    rows, calls = [], 0
+    calls = 0
     for question in candidates(subject).prefetch_related('choices')[:limit]:
         answers = []
         for order in (topics, random.Random(question.id).sample(topics, len(topics))):
@@ -140,8 +144,7 @@ def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time
                     TopicSuggestion.objects.create(
                         question=question, suggested_topic=first, final_topic=first,
                         status=TopicSuggestion.ACCEPTED, model_name=model_name, reviewed_at=timezone.now())
-        rows.append((question, first, second, applied))
-    return rows
+        yield question, first, second, applied
 
 
 def revert_autotags(subject=None):

@@ -22,6 +22,21 @@ SPRINT_QUESTION_COUNT = 12
 ARENA_QUESTION_COUNT = 5
 
 
+def _twin_topic(user, subject=None, exclude_id=None):
+    """Topic chosen from the learner's Twin (uncertain -> weak -> next new topic), or None
+    when the Twin is off, has nothing to say, or picks a topic without questions."""
+    from intelligence.twin import is_enabled
+    profile = getattr(user, 'profile', None)
+    if profile is None or not is_enabled():
+        return None
+    from intelligence.nba import decide
+    topic = decide(profile, subject, exclude_topic_ids=[exclude_id] if exclude_id else (),
+                   revision=False)['target_topic']
+    if topic and Question.objects.filter(topic=topic).exists():
+        return topic
+    return None
+
+
 def _topic_with_questions(subject=None, exclude_id=None, user=None):
     """Savoli bor mavzu. Ilgari `Topic.first()` olinardi — u ko'pincha
     savolsiz mavzu bo'lib, sprintga butunlay boshqa mavzudagi savollar tushardi.
@@ -36,6 +51,9 @@ def _topic_with_questions(subject=None, exclude_id=None, user=None):
         qs = qs.exclude(id=exclude_id)
     if user is None:
         return qs.order_by('-n').first()
+    twin = _twin_topic(user, subject, exclude_id)
+    if twin is not None:
+        return twin
 
     candidates = list(qs.values_list('id', 'n'))
     if not candidates:
@@ -438,6 +456,8 @@ def _create_first_loop(user, today, preferred_subject=None) -> DailyLearningLoop
             q_cnt=Count('questions')
         ).filter(q_cnt__gt=5).first() or Subject.objects.first()
 
+    # With the Twin on, its choice beats "the last wrong answer's topic".
+    weak_topic = _twin_topic(user, weak_subject) or weak_topic
     if not weak_topic and weak_subject:
         weak_topic = _topic_with_questions(weak_subject)
     if not weak_topic:
