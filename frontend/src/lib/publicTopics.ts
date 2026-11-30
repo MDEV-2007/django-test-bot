@@ -56,3 +56,20 @@ export async function loadPublicSubjects(): Promise<PublicSubjectSummary[]> {
 export async function loadPublicSubject(slug: string): Promise<PublicSubject | null> {
   return getJson<PublicSubject>(`/api/public/subjects/${encodeURIComponent(slug)}/`);
 }
+
+export type PublicTestSetSummary = {
+  slug: string; title: string; subject: string; subject_slug: string; question_count: number;
+};
+export type PublicTestSet = PublicTestSetSummary & {
+  description: string;
+  duration_minutes: number;
+  questions: PublicTopic['questions'];
+};
+
+export async function loadPublicTestSets(): Promise<PublicTestSetSummary[]> {
+  return (await getJson<{ testsets: PublicTestSetSummary[] }>('/api/public/testsets/'))?.testsets ?? [];
+}
+
+export async function loadPublicTestSet(slug: string): Promise<PublicTestSet | null> {
+  return getJson<PublicTestSet>(`/api/public/testsets/${encodeURIComponent(slug)}/`);
+}

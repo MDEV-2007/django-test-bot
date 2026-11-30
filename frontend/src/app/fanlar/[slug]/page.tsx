@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LandingNav from '@/components/landing/LandingNav';
-import { loadPublicSubject, plainText, SITE_URL } from '@/lib/publicTopics';
+import { loadPublicSubject, loadPublicTestSets, plainText, SITE_URL } from '@/lib/publicTopics';
 
 // Har so'rovda chiziladi; backend javobi lib/publicTopics da keshlanadi (build paytida backend yo'q).
 export const dynamic = 'force-dynamic';
@@ -51,6 +51,7 @@ export default async function SubjectPage({ params }: Props) {
   const subject = await loadPublicSubject(slug);
   if (!subject) notFound();
   const faq = subjectFaq(subject.name, subject.question_count);
+  const testSets = (await loadPublicTestSets()).filter((t) => t.subject_slug === subject.slug);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -90,6 +91,21 @@ export default async function SubjectPage({ params }: Props) {
           {subject.name} fanidan {subject.question_count} ta ochiq mashq savoli. Quyida namunaviy savollar, to&apos;g&apos;ri
           javoblar va izohlar.
         </p>
+
+        {testSets.length > 0 && (
+          <section className="mt-8">
+            <h2 className="text-xl font-semibold">{subject.name} bo&apos;yicha namunaviy testlar</h2>
+            <ul className="mt-3 space-y-2">
+              {testSets.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/testlar/${t.slug}`} className="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-emerald-400">
+                    {t.title} <span className="text-sm text-slate-500">· {t.question_count} savol</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {subject.topics.length > 0 && (
           <section className="mt-8">

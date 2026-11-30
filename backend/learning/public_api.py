@@ -112,3 +112,54 @@ def public_topic_api(request, slug):
                   for t in traps[:5]],
         'questions': questions,
     })
+
+
+# ── Ochiq test to'plamlari (e'lon qilingan bepul mashq testlari) ─────────────
+# Prodda savollarning ko'pi mavzuga bog'lanmagan, lekin aniq nomli to'plamlarda turibdi
+# ("Ona tili va adabiyot — Milliy sertifikat namunaviy mock" kabi) — bu nomlar qidiruv iborasining o'zi.
+
+def _public_testsets():
+    from tests_app.models import TestSet
+    pool = _public_questions().values('id')
+    return (TestSet.objects.filter(is_published=True, is_live_mock=False, is_premium=False, is_random=False,
+                                   is_archived=False)
+            .annotate(n=Count('questions', filter=Q(questions__in=pool), distinct=True))
+            .filter(n__gte=MIN_QUESTIONS).select_related('subject').order_by('subject__name', 'title'))
+
+
+def _testset_slug(ts):
+    from django.utils.text import slugify
+    words = slugify(ts.title.replace("'", '').replace('ʻ', '').replace('’', ''))[:80]
+    return f"{ts.id}-{words}".rstrip('-')
+
+
+@cache_page(600)
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_testsets_api(request):
+    return Response({'testsets': [{
+        'slug': _testset_slug(t), 'title': t.title, 'subject': t.subject.name if t.subject else '',
+        'subject_slug': t.subject.slug if t.subject else '', 'question_count': t.n,
+    } for t in _public_testsets()]})
+
+
+@cache_page(600)
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_testset_api(request, slug):
+    """`slug` — "<id>-<nom>"; faqat id hisobga olinadi, frontend canonical manzilni qaytaradi."""
+    head = str(slug).split('-', 1)[0]
+    if not head.isdigit():
+        return Response({'detail': 'Topilmadi'}, status=404)
+    ts = get_object_or_404(_public_testsets(), pk=int(head))
+    qs = _public_questions().filter(test_sets=ts)
+    with_expl = _question_payloads(qs.exclude(explanation=''))
+    sample = with_expl + _question_payloads(qs.filter(explanation=''), SAMPLE_QUESTIONS - len(with_expl))
+    return Response({
+        'slug': _testset_slug(ts), 'title': ts.title,
+        'subject': ts.subject.name if ts.subject else '', 'subject_slug': ts.subject.slug if ts.subject else '',
+        'description': ts.description, 'duration_minutes': ts.duration_minutes,
+        'question_count': ts.n, 'questions': sample[:SAMPLE_QUESTIONS],
+    })

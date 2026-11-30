@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { loadPublicSubjects, loadPublicTopics } from "@/lib/publicTopics";
+import { loadPublicSubjects, loadPublicTestSets, loadPublicTopics } from "@/lib/publicTopics";
 
 // Har so'rovda chiziladi; backend javobi lib/publicTopics da 1 soat keshlanadi. Build paytida
 // backend yo'q — sahifa bo'sh ro'yxat bilan keshlanib qolmasin.
@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/milliy-sertifikat", priority: 0.95, changeFrequency: "daily" as const },
     { path: "/dtm-test", priority: 0.95, changeFrequency: "daily" as const },
     { path: "/fanlar", priority: 0.95, changeFrequency: "weekly" as const },
+    { path: "/testlar", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/mavzular", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/cefr", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/faq", priority: 0.8, changeFrequency: "monthly" as const },
@@ -31,11 +32,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const subjects = (await loadPublicSubjects()).map((s) => ({
     path: `/fanlar/${s.slug}`, priority: 0.9, changeFrequency: "weekly" as const,
   }));
+  const testsets = (await loadPublicTestSets()).map((t) => ({
+    path: `/testlar/${t.slug}`, priority: 0.8, changeFrequency: "weekly" as const,
+  }));
   const topics = (await loadPublicTopics()).map((t) => ({
     path: `/mavzular/${t.slug}`, priority: 0.8, changeFrequency: "weekly" as const,
   }));
 
-  return [...routes, ...subjects, ...topics].map((route) => ({
+  return [...routes, ...subjects, ...testsets, ...topics].map((route) => ({
     url: `${baseUrl}${route.path}`,
     lastModified: now,
     changeFrequency: route.changeFrequency,
