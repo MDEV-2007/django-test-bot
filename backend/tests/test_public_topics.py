@@ -50,3 +50,13 @@ class PublicTopicTests(TestCase):
         for i in range(5):
             make_question(subject=self.topic.subject, topic=topic, body=f'qavs {i}')
         self.assertEqual(self.client.get('/api/public/topics/ozbekiston-tarixi-(iv-xv)/').status_code, 200)
+
+    def test_internal_http_fetch_needs_the_forwarded_proto_header(self):
+        """Next server ichkaridan http://web:8000 ga uradi. Prodda SECURE_SSL_REDIRECT bor: sarlavhasiz
+        so'rov https://web:8000 ga yo'naltirilib yiqiladi (2026-11-30 deployda /mavzular bo'sh chiqdi)."""
+        from django.test import override_settings
+        with override_settings(SECURE_SSL_REDIRECT=True,
+                               SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https')):
+            self.assertEqual(self.client.get('/api/public/topics/').status_code, 301)
+            ok = self.client.get('/api/public/topics/', HTTP_X_FORWARDED_PROTO='https')
+            self.assertEqual(ok.status_code, 200)

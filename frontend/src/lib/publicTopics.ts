@@ -10,10 +10,16 @@ export type PublicTopic = PublicTopicSummary & {
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ilmildizi.uz';
 const REVALIDATE_SECONDS = 3600;
 
+/** Ichki (konteynerlar orasidagi) http so'rov uchun: prod Django SECURE_SSL_REDIRECT bilan har bir
+ *  http so'rovni https://web:8000 ga yo'naltiradi va so'rov yiqiladi. Tashqi TLS nginx'da tugaydi,
+ *  nginx ham aynan shu sarlavhani qo'yadi (SECURE_PROXY_SSL_HEADER). */
+export const INTERNAL_HEADERS = { 'X-Forwarded-Proto': 'https' };
+
 async function getJson<T>(path: string): Promise<T | null> {
   try {
     const base = process.env.BACKEND_ORIGIN || 'http://127.0.0.1:8001';
     const res = await fetch(`${base}${path}`, {
+      headers: INTERNAL_HEADERS,
       signal: AbortSignal.timeout(4000),
       next: { revalidate: REVALIDATE_SECONDS },
     });
