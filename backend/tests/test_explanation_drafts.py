@@ -71,3 +71,21 @@ class ExplanationDraftTests(TestCase):
         with mock.patch('core.ai_client.ask_groq', return_value=GOOD):
             call_command('draft_explanations', '--limit', '1', stdout=out)
         self.assertIn('Qoralama yozildi: 1', out.getvalue())
+
+    def test_live_revision_explanation_lands_in_the_panel_queue_once(self):
+        from tests_app.models import RevisionItem
+        student, _ = make_user('drafts_rev_student')
+        auth(self.client, student)
+        item = RevisionItem.objects.create(profile=student.profile, question=self.q1)
+        wrong = self.q1.choices.filter(is_correct=False).first()
+        url = f'/api/tests/revision/{item.id}/check/'
+        with mock.patch('tests_app.api.ask_groq', return_value=GOOD) as ask:
+            res = self.client.post(url, {'choice_id': wrong.id}, content_type='application/json')
+            self.assertEqual(res.json()['explanation'], GOOD)
+            self.q1.refresh_from_db()
+            self.assertEqual((self.q1.explanation, self.q1.explanation_draft, self.q1.explanation_draft_status),
+                             ('', GOOD, drafts.PENDING))
+            cache.clear()  # kesh tugagandan keyin ham qoralama ishlatiladi, AI qayta chaqirilmaydi
+            res = self.client.post(url, {'choice_id': wrong.id}, content_type='application/json')
+            self.assertEqual(res.json()['explanation'], GOOD)
+            self.assertEqual(ask.call_count, 1)
