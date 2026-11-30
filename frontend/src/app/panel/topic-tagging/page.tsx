@@ -26,7 +26,7 @@ type Data = {
   items: Item[];
 };
 
-function SuggestionCard({ item, topics, onDone }: { item: Item; topics: Topic[]; onDone: () => void }) {
+function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: Topic[]; onDone: () => void; onSkip: () => void }) {
   const [topicId, setTopicId] = useState(item.suggested_topic_id);
   const [busy, setBusy] = useState(false);
 
@@ -75,6 +75,7 @@ function SuggestionCard({ item, topics, onDone }: { item: Item; topics: Topic[];
       <div className="mt-3 flex gap-2">
         <Button size="sm" disabled={busy} onClick={() => review('accept')}>Tasdiqlash</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => review('reject')}>Rad etish</Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onSkip}>Bilmayman</Button>
       </div>
     </article>
   );
@@ -84,6 +85,8 @@ export default function TopicTaggingPage() {
   const [subjectId, setSubjectId] = useState<number | null>(null);
   const [data, setData] = useState<Data | null>(null);
   const [busy, setBusy] = useState(false);
+  // "Bilmayman": shu sahifada yashiriladi, serverda hech narsa o'zgarmaydi (keyin ekspert ko'radi).
+  const [skipped, setSkipped] = useState<number[]>([]);
 
   const load = useCallback(() => {
     const q = subjectId ? `?subject_id=${subjectId}` : '';
@@ -144,6 +147,10 @@ export default function TopicTaggingPage() {
           <p className="text-sm text-slate-400">Yuklanmoqda…</p>
         ) : (
           <>
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+              Faqat shu fanni yaxshi biladigan odam tasdiqlasin: tasdiqlangan ma&apos;lumot o&apos;quvchilarga boradi.
+              Ishonchingiz komil bo&apos;lmasa, <b>Bilmayman</b> tugmasini bosing — hech narsa o&apos;zgarmaydi.
+            </p>
             <div className="flex flex-wrap gap-2">
               {data.subjects.map((s) => (
                 <button
@@ -171,12 +178,15 @@ export default function TopicTaggingPage() {
                 <p className="text-sm text-slate-400">
                   Taklif kutayotgan savollar: <span className="text-slate-200">{data.subject.remaining}</span>
                 </p>
-                {data.items.length === 0 ? (
+                {data.items.filter((i) => !skipped.includes(i.id)).length === 0 ? (
                   <p className="text-sm text-slate-400">Tekshiradigan taklif yo&apos;q.</p>
                 ) : (
-                  data.items.map((item) => (
-                    <SuggestionCard key={item.id} item={item} topics={data.topics} onDone={load} />
-                  ))
+                  data.items
+                    .filter((i) => !skipped.includes(i.id))
+                    .map((item) => (
+                      <SuggestionCard key={item.id} item={item} topics={data.topics} onDone={load}
+                        onSkip={() => setSkipped((s) => [...s, item.id])} />
+                    ))
                 )}
               </>
             )}

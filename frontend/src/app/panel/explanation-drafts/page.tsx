@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 type Item = { question_id: number; body: string; options: string[]; correct: string; draft: string };
 type Data = { pending: number; remaining: number; items: Item[] };
 
-function DraftCard({ item, onDone }: { item: Item; onDone: () => void }) {
+function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; onSkip: () => void }) {
   const [text, setText] = useState(item.draft);
   const [busy, setBusy] = useState(false);
 
@@ -54,6 +54,7 @@ function DraftCard({ item, onDone }: { item: Item; onDone: () => void }) {
       <div className="mt-3 flex gap-2">
         <Button size="sm" disabled={busy || !text.trim()} onClick={() => review('approve')}>Tasdiqlash</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => review('reject')}>Rad etish</Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onSkip}>Bilmayman</Button>
       </div>
     </article>
   );
@@ -62,6 +63,8 @@ function DraftCard({ item, onDone }: { item: Item; onDone: () => void }) {
 export default function ExplanationDraftsPage() {
   const [data, setData] = useState<Data | null>(null);
   const [generating, setGenerating] = useState(false);
+  // "Bilmayman": shu sahifada yashiriladi, serverda hech narsa o'zgarmaydi (keyin ekspert ko'radi).
+  const [skipped, setSkipped] = useState<number[]>([]);
 
   const load = () => {
     apiFetch<Data>('/api/panel/explanation-drafts/')
@@ -100,6 +103,10 @@ export default function ExplanationDraftsPage() {
             </div>
           }
         />
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          Faqat shu fanni yaxshi biladigan odam tasdiqlasin: tasdiqlangan ma&apos;lumot o&apos;quvchilarga boradi.
+          Ishonchingiz komil bo&apos;lmasa, <b>Bilmayman</b> tugmasini bosing — hech narsa o&apos;zgarmaydi.
+        </p>
         {data && (
           <p className="text-sm text-slate-400">
             Tekshiruvda: <span className="text-slate-200">{data.pending}</span> · Izohsiz qolgan:{' '}
@@ -108,10 +115,15 @@ export default function ExplanationDraftsPage() {
         )}
         {data === null ? (
           <p className="text-sm text-slate-400">Yuklanmoqda…</p>
-        ) : data.items.length === 0 ? (
+        ) : data.items.filter((i) => !skipped.includes(i.question_id)).length === 0 ? (
           <p className="text-sm text-slate-400">Tekshiradigan qoralama yo&apos;q.</p>
         ) : (
-          data.items.map((item) => <DraftCard key={item.question_id} item={item} onDone={load} />)
+          data.items
+            .filter((i) => !skipped.includes(i.question_id))
+            .map((item) => (
+              <DraftCard key={item.question_id} item={item} onDone={load}
+                onSkip={() => setSkipped((s) => [...s, item.question_id])} />
+            ))
         )}
       </div>
     </PanelShell>
