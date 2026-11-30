@@ -24,6 +24,7 @@ import {
 import AutoplayTransitionBridge from './AutoplayTransitionBridge';
 import LossAversionExitModal from './LossAversionExitModal';
 import Stage5RewardCeremony from './Stage5RewardCeremony';
+import AiExplanationNote from '@/components/AiExplanationNote';
 
 interface ContinuousLoopControllerProps {
   onClose: () => void;
@@ -588,6 +589,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                     {stageData?.warmup?.cheat_sheet_content ||
                       "1. Savol shartini diqqat bilan o'qing: 'emas', 'noto'g'ri', 'mos kelmaydi' inkor so'zlariga urg'u bering.\n2. Birinchi taassurotga ishonmang: chalg'ituvchi variantlar odatda eng tanish tuyuladi.\n3. Istisno usulini qo'llang: mutlaqo noto'g'ri bo'lgan 2 ta javobni darhol chiqarib tashlang."}
                   </p>
+                  {stageData?.warmup?.is_topic_specific && <div className="relative mt-2"><AiExplanationNote /></div>}
 
                   <div className="relative mt-5">
                     <p className="flex items-center gap-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-coral)]">

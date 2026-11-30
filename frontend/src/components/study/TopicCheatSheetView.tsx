@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { tgHaptic } from '@/lib/telegram';
 import { soundFX } from '@/lib/soundFX';
 import { apiFetch } from '@/lib/api-client';
+import AiExplanationNote from '@/components/AiExplanationNote';
 import { cn, formatRichText } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -143,6 +144,8 @@ export default function TopicCheatSheetView({
               <h3 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif] sm:text-[26px]">
                 {data.topic_title || topicTitle}
               </h3>
+              {/* shortcut: every saved cheat sheet is AI-generated today; drop when sheets get a verified flag */}
+              <div className="mt-1 text-white/70 [&_p]:text-white/70"><AiExplanationNote /></div>
             </div>
           </div>
           {/* 60 soniyalik taymer */}
