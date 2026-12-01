@@ -356,7 +356,7 @@ export default function PanelTestSetEditPage() {
         </Card>
 
         {/* CEFR Listening Audio Card */}
-        <Card className="border-indigo-500/30 bg-gradient-to-br from-indigo-500/5 via-card to-card">
+        <Card className="border-indigo-500/30 ">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base text-indigo-600 dark:text-indigo-400">
@@ -419,7 +419,7 @@ export default function PanelTestSetEditPage() {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5 p-6 text-center">
-                <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-3">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground mb-3">
                   <Headphones className="size-6" />
                 </div>
                 <h4 className="text-sm font-semibold text-foreground">Listening audio faylini yuklang</h4>
@@ -494,7 +494,7 @@ export default function PanelTestSetEditPage() {
       <Dialog open={showDelete} onOpenChange={setShowDelete}>
         <DialogContent className="max-w-md">
           <div className="flex items-start gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500">
               <Trash2 className="size-5" />
             </div>
             <div className="flex-1 space-y-1">

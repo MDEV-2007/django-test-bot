@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiFetch } from '@/lib/api-client';
-import PremiumIcon, { PremiumIconTone } from '@/components/ui/premium-icon';
+import type { PremiumIconTone } from '@/components/ui/premium-icon';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { confirmAction } from '@/components/panel/ConfirmDialog';
@@ -188,7 +188,7 @@ export default function PanelReelsPage() {
         published: prev.published + (newStatus ? 1 : -1),
         drafts: prev.drafts + (newStatus ? -1 : 1),
       }));
-      toast.success(newStatus ? "Reel chop etildi! O'quvchilar ko'ra oladi 🚀" : "Reel qoralamaga olindi 🟡");
+      toast.success(newStatus ? "Reel chop etildi! O'quvchilar ko'ra oladi" : "Reel qoralamaga olindi");
     } catch {
       toast.error("Holatni o'zgartirishda xatolik");
     }
@@ -291,7 +291,7 @@ export default function PanelReelsPage() {
         }),
       });
 
-      toast.success(isPublished ? "Reel yaratildi va chop etildi! 🚀" : "Reel qoralama sifatida saqlandi 🟡");
+      toast.success(isPublished ? "Reel yaratildi va chop etildi!" : "Reel qoralama sifatida saqlandi");
       setIsModalOpen(false);
 
       // Savolni yuqoridagi tavsiyalar ro'yxatidan darhol o'chirish va pastga tushirish
@@ -331,15 +331,9 @@ export default function PanelReelsPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <PremiumIcon icon={Sparkles} tone="rose" size="md" glow />
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Bilim Reels
-              </h1>
-              <Badge variant="outline" className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30">
-                Viral 2.0
-              </Badge>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Bilim Reels</h1>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="mt-1 text-sm text-muted-foreground">
               TikTok/Instagram formatidagi mini-darslar va video reelslar. Hamjamiyat postlari moderatsiyasi — &ldquo;Hamjamiyat&rdquo; bo&apos;limida.
             </p>
           </div>
@@ -348,7 +342,7 @@ export default function PanelReelsPage() {
             <Link
               href="/reels"
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-card border border-border text-xs font-bold text-foreground hover:bg-muted transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border text-xs font-bold text-foreground hover:bg-muted transition-colors shadow-sm"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Reelsni ko&apos;rish</span>
@@ -356,14 +350,14 @@ export default function PanelReelsPage() {
             <Link
               href="/feed"
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-card border border-border text-xs font-bold text-foreground hover:bg-muted transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border text-xs font-bold text-foreground hover:bg-muted transition-colors shadow-sm"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Hamjamiyatni ochish</span>
             </Link>
             <Button
               onClick={() => setIsModalOpen(true)}
-              className="rounded-2xl gap-1.5 shadow-md font-bold"
+              className="rounded-xl gap-1.5 shadow-md font-bold"
             >
               <Plus className="w-4 h-4" />
               <span>Yangi Reel Yaratish</span>
@@ -376,33 +370,33 @@ export default function PanelReelsPage() {
           <div className="space-y-6">
             {/* Stats Row */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Card className="rounded-3xl border-border/80 shadow-sm">
+              <Card className="rounded-xl border-border/80 shadow-sm">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
                     <p className="text-xs text-muted-foreground font-medium">Jami Reelslar</p>
                     <p className="text-2xl font-bold text-foreground mt-0.5">{stats.total}</p>
                   </div>
-                  <PremiumIcon icon={Layers} tone="indigo" size="md" />
+                  <Layers className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-border/80 shadow-sm">
+              <Card className="rounded-xl border-border/80 shadow-sm">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
                     <p className="text-xs text-muted-foreground font-medium">O&apos;quvchilarga Ochiq (Chop etilgan)</p>
                     <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{stats.published}</p>
                   </div>
-                  <PremiumIcon icon={CheckCircle2} tone="emerald" size="md" />
+                  <CheckCircle2 className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </CardContent>
               </Card>
 
-              <Card className="rounded-3xl border-border/80 shadow-sm">
+              <Card className="rounded-xl border-border/80 shadow-sm">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
                     <p className="text-xs text-muted-foreground font-medium">Qoralamalar (Yashirin)</p>
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">{stats.drafts}</p>
                   </div>
-                  <PremiumIcon icon={Sliders} tone="amber" size="md" />
+                  <Sliders className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </CardContent>
               </Card>
             </div>
@@ -454,7 +448,7 @@ export default function PanelReelsPage() {
               const uniqueSubjects = Array.from(new Set(activeList.map((q) => q.subject_name))).filter(Boolean);
 
               return (
-                <Card className="rounded-3xl border-rose-500/20 bg-rose-500/5 shadow-sm">
+                <Card className="rounded-xl border-rose-500/20 bg-rose-500/5 shadow-sm">
                   <CardHeader className="pb-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2">
@@ -511,7 +505,7 @@ export default function PanelReelsPage() {
                         }}
                         className={`px-3 py-1.5 rounded-xl text-xs transition-all font-semibold flex items-center gap-1.5 ${
                           recommendationFilter === 'pending'
-                            ? 'bg-rose-500 text-white shadow-xs'
+                            ? 'bg-muted text-foreground'
                             : 'bg-card text-muted-foreground hover:text-foreground border border-border/70'
                         }`}
                       >
@@ -532,7 +526,7 @@ export default function PanelReelsPage() {
                         }}
                         className={`px-3 py-1.5 rounded-xl text-xs transition-all font-semibold flex items-center gap-1.5 ${
                           recommendationFilter === 'converted'
-                            ? 'bg-emerald-600 text-white shadow-xs'
+                            ? 'bg-muted text-foreground'
                             : 'bg-card text-muted-foreground hover:text-foreground border border-border/70'
                         }`}
                       >
@@ -569,7 +563,7 @@ export default function PanelReelsPage() {
                           onClick={() => setQuestionSubjectFilter('all')}
                           className={`px-3 py-1 rounded-xl text-xs transition-all font-medium ${
                             questionSubjectFilter === 'all'
-                              ? 'bg-rose-500/90 text-white shadow-xs font-bold'
+                              ? 'bg-muted text-foreground'
                               : 'bg-card text-muted-foreground hover:text-foreground border border-border/70'
                           }`}
                         >
@@ -584,7 +578,7 @@ export default function PanelReelsPage() {
                               onClick={() => setQuestionSubjectFilter(sName)}
                               className={`px-3 py-1 rounded-xl text-xs transition-all whitespace-nowrap font-medium ${
                                 questionSubjectFilter === sName
-                                  ? 'bg-rose-500/90 text-white shadow-xs font-bold'
+                                  ? 'bg-muted text-foreground'
                                   : 'bg-card text-muted-foreground hover:text-foreground border border-border/70'
                               }`}
                             >
@@ -597,10 +591,10 @@ export default function PanelReelsPage() {
 
                     {/* Bo'sh holat: Agar kutilayotganlar tugagan bo'lsa */}
                     {filtered.length === 0 && (
-                      <div className="text-center py-8 px-4 rounded-2xl bg-card border border-border/70 space-y-2">
+                      <div className="text-center py-8 px-4 rounded-xl bg-card border border-border/70 space-y-2">
                         {recommendationFilter === 'pending' ? (
                           <>
-                            <p className="text-sm font-bold text-foreground">🎉 Barcha tavsiya etilgan testlar bo&apos;yicha Reelslar muvaffaqiyatli yaratildi!</p>
+                            <p className="text-sm font-bold text-foreground">Barcha tavsiya etilgan testlar bo&apos;yicha Reelslar muvaffaqiyatli yaratildi!</p>
                             <p className="text-xs text-muted-foreground">Kutilayotgan boshqa test qolmadi. Tayyorlanganlarni &quot;Chop etilganlar&quot; bo&apos;limida ko&apos;rishingiz mumkin.</p>
                             {convertedQuestions.length > 0 && (
                               <Button
@@ -625,7 +619,7 @@ export default function PanelReelsPage() {
                         return (
                           <div
                             key={q.question_id}
-                            className={`p-3.5 rounded-2xl bg-card border space-y-2.5 flex flex-col justify-between transition-colors shadow-xs ${
+                            className={`p-3.5 rounded-xl bg-card border space-y-2.5 flex flex-col justify-between transition-colors shadow-xs ${
                               converted
                                 ? 'border-emerald-500/40 bg-emerald-500/5'
                                 : 'border-border/80 hover:border-rose-500/40'
@@ -710,7 +704,7 @@ export default function PanelReelsPage() {
                   Reelslar yuklanmoqda...
                 </div>
               ) : reels.length === 0 ? (
-                <div className="text-center py-12 text-sm text-muted-foreground border border-dashed rounded-3xl p-6 bg-card">
+                <div className="text-center py-12 text-sm text-muted-foreground border border-dashed rounded-xl p-6 bg-card">
                   Hozircha hech qanday Reel yaratilmagan. Yuqoridagi tugma orqali birinchi Reelni qo&apos;shing!
                 </div>
               ) : (
@@ -718,7 +712,7 @@ export default function PanelReelsPage() {
                   {reels.map((reel) => (
                     <Card
                       key={reel.id}
-                      className="rounded-3xl border-border/80 bg-card overflow-hidden shadow-sm hover:border-primary/40 transition-all flex flex-col justify-between"
+                      className="rounded-xl border-border/80 bg-card overflow-hidden shadow-sm hover:border-primary/40 transition-all flex flex-col justify-between"
                     >
                       <CardContent className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                         <div className="space-y-2">
@@ -752,7 +746,7 @@ export default function PanelReelsPage() {
 
                           {reel.media_type === 'video' && reel.video_url && (
                             <div className="text-[12px] text-primary truncate bg-primary/5 p-1.5 rounded-lg border border-primary/20">
-                              🔗 {reel.video_url}
+                              {reel.video_url}
                             </div>
                           )}
                         </div>
@@ -768,7 +762,7 @@ export default function PanelReelsPage() {
                                   : "bg-amber-500/10 text-amber-600 border-amber-500/30"
                               )}
                             >
-                              {reel.is_published ? "🟢 Chop etilgan" : "🟡 Qoralama"}
+                              {reel.is_published ? "Chop etilgan" : "Qoralama"}
                             </button>
                           </div>
 
@@ -803,10 +797,10 @@ export default function PanelReelsPage() {
         {/* Create / Edit Reel Modal */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-            <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-card border border-border shadow-2xl p-6 no-scrollbar">
+            <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-card border border-border shadow-2xl p-6 no-scrollbar">
               <div className="flex items-center justify-between pb-4 border-b border-border">
                 <div className="flex items-center gap-2">
-                  <PremiumIcon icon={Sparkles} tone="rose" size="sm" glow />
+                  <Sparkles className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <h3 className="text-lg font-bold text-foreground">
                     Yangi Bilim Reel Yaratish
                   </h3>
@@ -821,7 +815,7 @@ export default function PanelReelsPage() {
 
               <form onSubmit={handleSaveReel} className="space-y-4 pt-4 text-xs">
                 {/* Media Type Switch: Matn vs Video */}
-                <div className="space-y-2 p-3 bg-muted/40 rounded-2xl border border-border">
+                <div className="space-y-2 p-3 bg-muted/40 rounded-xl border border-border">
                   <label className="font-bold text-foreground block">Reel Formati</label>
                   <div className="flex items-center gap-2">
                     <button
@@ -834,7 +828,7 @@ export default function PanelReelsPage() {
                           : "bg-card border-border text-muted-foreground"
                       )}
                     >
-                      📝 Matn & Kvest
+                      Matn & Kvest
                     </button>
                     <button
                       type="button"
@@ -847,7 +841,7 @@ export default function PanelReelsPage() {
                       )}
                     >
                       <Video className="size-3.5" />
-                      <span>🎬 Video Reel</span>
+                      <span>Video Reel</span>
                     </button>
                   </div>
 
@@ -961,7 +955,7 @@ export default function PanelReelsPage() {
                 </div>
 
                 {/* Micro Quiz */}
-                <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3">
+                <div className="p-4 rounded-xl bg-muted/40 border border-border space-y-3">
                   <span className="font-bold text-foreground flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5 text-rose-500" />
                     Tezkor Mikrokvest Savoli va Variantlari
@@ -1088,7 +1082,7 @@ export default function PanelReelsPage() {
                     className="rounded-xl font-bold gap-1.5"
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>{saving ? "Saqlanmoqda..." : isPublished ? "🚀 Chop Etish (Publish)" : "Qoralama sifatida saqlash"}</span>
+                    <span>{saving ? "Saqlanmoqda..." : isPublished ? "Chop Etish (Publish)" : "Qoralama sifatida saqlash"}</span>
                   </Button>
                 </div>
               </form>

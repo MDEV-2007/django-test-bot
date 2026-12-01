@@ -99,45 +99,45 @@ export default function FinancePage() {
 
         {/* 4 ta asosiy moliyaviy KPI kartochkasi */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Wallet className="size-4 text-emerald-400" />
               <span>Jami Sof Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {(summary?.total_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">{summary?.approved_count || 0} ta tasdiqlangan to&apos;lov</p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Calendar className="size-4 text-sky-400" />
               <span>Shu Oydagi Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {(summary?.month_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">Oy boshidan buyon</p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TrendingUp className="size-4 text-amber-400" />
               <span>Bugungi Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {(summary?.today_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">Bugun tasdiqlangan</p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <CreditCard className="size-4 text-purple-400" />
               <span>O&apos;rtacha Chek (ARPU)</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {(summary?.avg_check || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">Bitta to&apos;lovga to&apos;g&apos;ri keladi</p>
@@ -145,7 +145,7 @@ export default function FinancePage() {
         </div>
 
         {/* 30 Kunlik Daromad Grafigi */}
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+        <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
           <div className="mb-4">
             <h3 className="text-base font-semibold text-foreground">30 Kunlik Daromad Dinamikasi</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Kunlik tasdiqlangan tushumlar hajmi (so&apos;mda)</p>
@@ -186,7 +186,7 @@ export default function FinancePage() {
         {/* Ikki ustunli tahlil: Tariflar va Manbalar */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Tariflar bo'yicha tushum */}
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">Tariflar Bo&apos;yicha Tushum</h3>
@@ -214,7 +214,7 @@ export default function FinancePage() {
           </div>
 
           {/* Manbalar va To'lov holatlari */}
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">To&apos;lov Manbalari & Voronka</h3>

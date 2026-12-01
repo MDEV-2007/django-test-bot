@@ -86,7 +86,7 @@ export default function PanelAdvertisersPage() {
     <>
       <PageHeader title="Ads Manager moderatsiya" description="ads.ilmildizi.uz advertiser arizalari va kampaniyalarni tasdiqlash." />
 
-      <section className="mb-8 rounded-2xl border border-border bg-white/[0.03]">
+      <section className="mb-8 rounded-xl border border-border bg-white/[0.03]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
           <h2 className="text-[15px] font-semibold">Kampaniyalar navbati {queue ? `(${queue.length})` : ''}</h2>
         </div>
@@ -117,7 +117,7 @@ export default function PanelAdvertisersPage() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-white/[0.03]">
+      <section className="rounded-xl border border-border bg-white/[0.03]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
           <h2 className="text-[15px] font-semibold">Advertiserlar</h2>
           <div className="flex flex-wrap gap-1">

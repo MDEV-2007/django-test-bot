@@ -239,11 +239,8 @@ export default function PanelCommunityPage() {
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <MessageSquareHeart className="size-6 text-rose-500" />
-              <span>Hamjamiyat &amp; Stories Boshqaruvi</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Hamjamiyat</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Platforma lentasi postlari va 24-soatlik hikoyalarni nazorat qilish, pin qilish va o&apos;chirish
             </p>
           </div>
@@ -251,7 +248,7 @@ export default function PanelCommunityPage() {
           <div className="flex items-center gap-2">
             <Button
               onClick={() => setIsStoryModalOpen(true)}
-              className="rounded-xl font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black text-xs"
+              className="rounded-xl font-bold text-xs bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="size-4 mr-1.5" />
               + Yangi Story Joylash
@@ -277,7 +274,7 @@ export default function PanelCommunityPage() {
             className={cn(
               'px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer',
               activeTab === 'posts'
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
+                ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             )}
           >
@@ -292,7 +289,7 @@ export default function PanelCommunityPage() {
             className={cn(
               'px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer',
               activeTab === 'stories'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/20'
+                ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             )}
           >
@@ -313,11 +310,11 @@ export default function PanelCommunityPage() {
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {[
                   { id: 'all', label: 'Barchasi' },
-                  { id: 'achievement', label: '🔥 Yutuqlar' },
-                  { id: 'test_result', label: '🎯 Natijalar' },
-                  { id: 'certificate', label: '🏆 Sertifikatlar' },
-                  { id: 'sos_question', label: '🙋 SOS Savollar' },
-                  { id: 'moderation', label: '🚩 Shikoyatlar' },
+                  { id: 'achievement', label: 'Yutuqlar' },
+                  { id: 'test_result', label: 'Natijalar' },
+                  { id: 'certificate', label: 'Sertifikatlar' },
+                  { id: 'sos_question', label: 'SOS Savollar' },
+                  { id: 'moderation', label: 'Shikoyatlar' },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -350,7 +347,7 @@ export default function PanelCommunityPage() {
                 Postlar yuklanmoqda...
               </div>
             ) : posts.length === 0 ? (
-              <Card className="rounded-2xl border-dashed">
+              <Card className="rounded-xl border-dashed">
                 <CardContent className="py-12 text-center text-muted-foreground text-sm">
                   Hech qanday post topilmadi.
                 </CardContent>
@@ -361,7 +358,7 @@ export default function PanelCommunityPage() {
                   <Card
                     key={post.id}
                     className={cn(
-                      'rounded-2xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
+                      'rounded-xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
                       post.is_pinned ? 'border-amber-500/50 bg-amber-500/[0.03]' : 'border-border bg-card'
                     )}
                   >
@@ -387,7 +384,7 @@ export default function PanelCommunityPage() {
                         <div className="flex items-center gap-1 shrink-0">
                           {(post.reports_count ?? 0) > 0 && (
                             <Badge className="bg-rose-500/15 text-rose-500 border-rose-500/30 text-[12px] px-1.5 py-0">
-                              🚩 {post.reports_count}
+                              {post.reports_count}
                             </Badge>
                           )}
                           {post.is_hidden && (
@@ -497,8 +494,8 @@ export default function PanelCommunityPage() {
               <div className="flex items-center gap-2">
                 {[
                   { id: 'all', label: 'Barcha Hikoyalar' },
-                  { id: 'active', label: '🟢 Faollar (24s ichida)' },
-                  { id: 'expired', label: '⚪ Muddati o\'tganlar' },
+                  { id: 'active', label: 'Faollar (24s ichida)' },
+                  { id: 'expired', label: 'Muddati o\'tganlar' },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -506,7 +503,7 @@ export default function PanelCommunityPage() {
                     className={cn(
                       'px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer',
                       storyFilter === f.id
-                        ? 'bg-amber-500 text-black shadow-xs'
+                        ? 'bg-muted text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
@@ -525,12 +522,12 @@ export default function PanelCommunityPage() {
                 Hikoyalar yuklanmoqda...
               </div>
             ) : stories.length === 0 ? (
-              <Card className="rounded-2xl border-dashed">
+              <Card className="rounded-xl border-dashed">
                 <CardContent className="py-12 text-center space-y-2">
                   <p className="text-sm text-muted-foreground">Ushbu bo&apos;limda hozircha hikoya yo&apos;q.</p>
                   <Button
                     onClick={() => setIsStoryModalOpen(true)}
-                    className="rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black text-xs"
+                    className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                   >
                     <Plus className="size-4 mr-1.5" /> Yangi Story Joylash
                   </Button>
@@ -542,7 +539,7 @@ export default function PanelCommunityPage() {
                   <Card
                     key={story.id}
                     className={cn(
-                      'rounded-2xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
+                      'rounded-xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
                       story.is_expired ? 'opacity-60 bg-muted/20 border-border/60' : 'border-amber-500/30 bg-card ring-1 ring-amber-500/20'
                     )}
                   >
@@ -643,7 +640,7 @@ export default function PanelCommunityPage() {
               <img
                 src={lightboxImg}
                 alt="Post to'liq rasm"
-                className="max-h-[85vh] w-auto rounded-2xl object-contain shadow-2xl"
+                className="max-h-[85vh] w-auto rounded-xl object-contain shadow-2xl"
               />
             </div>
           </div>
@@ -651,7 +648,7 @@ export default function PanelCommunityPage() {
 
         {/* Create Story Dialog */}
         <Dialog open={isStoryModalOpen} onOpenChange={setIsStoryModalOpen}>
-          <DialogContent className="max-w-md rounded-3xl bg-card border-border p-6 shadow-2xl">
+          <DialogContent className="max-w-md rounded-xl bg-card border-border p-6 shadow-2xl">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold flex items-center gap-2">
                 <Sparkles className="size-5 text-amber-500" />
@@ -753,9 +750,9 @@ export default function PanelCommunityPage() {
                 <Button
                   type="submit"
                   disabled={creatingStory}
-                  className="rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black text-xs"
+                  className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                 >
-                  {creatingStory ? "Chop etilmoqda..." : "Storyni Chop Etish 🚀"}
+                  {creatingStory ? "Chop etilmoqda..." : "Storyni Chop Etish"}
                 </Button>
               </DialogFooter>
             </form>

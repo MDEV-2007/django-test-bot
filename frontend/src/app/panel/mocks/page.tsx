@@ -295,9 +295,7 @@ export default function PanelMocksPage() {
         {/* Sarlavha & Asosiy tugmalar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-              <Award className="size-6 text-amber-500" /> Mock Imtihon Natijalari
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Mock imtihon natijalari</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Mock testlarini topshirgan barcha o&apos;quvchilar ro&apos;yxati, ballari, sertifikat darajalari va reytingi.
             </p>
@@ -333,7 +331,7 @@ export default function PanelMocksPage() {
               size="sm"
               onClick={handleExportPdf}
               disabled={exportingPdf || loading}
-              className="gap-1.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold shadow-sm"
+              className="gap-1.5 font-semibold shadow-sm bg-primary text-primary-foreground hover:bg-primary/90"
               title="Tanlangan filtrlar bo'yicha rasmiy PDF hisobot yuklab olish"
             >
               {exportingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />}
@@ -480,7 +478,7 @@ export default function PanelMocksPage() {
               <div className="px-4 py-2.5 bg-amber-500/10 border-t border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1 shrink-0">
-                    🥇 Imtihon reytingi:
+                    Imtihon reytingi:
                   </span>
                   <span className="font-semibold text-foreground truncate">
                     &ldquo;{activeMock.title}&rdquo; ({activeMock.subject_name})
@@ -510,7 +508,7 @@ export default function PanelMocksPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+              <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
                 <UserCheck className="size-5.5" />
               </div>
               <div className="min-w-0">
@@ -524,7 +522,7 @@ export default function PanelMocksPage() {
 
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+              <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
                 <Flame className="size-5.5" />
               </div>
               <div className="min-w-0">
@@ -538,7 +536,7 @@ export default function PanelMocksPage() {
 
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+              <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
                 <Trophy className="size-5.5" />
               </div>
               <div className="min-w-0">
@@ -552,7 +550,7 @@ export default function PanelMocksPage() {
 
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
+              <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
                 <Sparkles className="size-5.5" />
               </div>
               <div className="min-w-0">
@@ -652,8 +650,8 @@ export default function PanelMocksPage() {
                   onChange={(e) => setSelectedSort(e.target.value as 'score' | 'date')}
                   className="h-9.5 rounded-lg border border-input bg-background/80 px-3 text-xs font-medium text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
                 >
-                  <option value="score">🏆 Reyting (Ball bo&apos;yicha)</option>
-                  <option value="date">🕒 Oxirgi topshirganlar</option>
+                  <option value="score">Reyting (Ball bo&apos;yicha)</option>
+                  <option value="date">Oxirgi topshirganlar</option>
                 </select>
 
                 {/* 5. Holat */}
@@ -787,15 +785,15 @@ export default function PanelMocksPage() {
                         <td className="py-3.5 px-4 text-center">
                           {isTop1 ? (
                             <span className="inline-flex size-7 items-center justify-center rounded-full bg-amber-500/20 text-amber-500 font-bold text-sm shadow-xs ring-1 ring-amber-500/40">
-                              🥇
+                              {item.rank}
                             </span>
                           ) : isTop2 ? (
                             <span className="inline-flex size-7 items-center justify-center rounded-full bg-slate-400/20 text-muted-foreground font-bold text-sm shadow-xs ring-1 ring-slate-400/40">
-                              🥈
+                              {item.rank}
                             </span>
                           ) : isTop3 ? (
                             <span className="inline-flex size-7 items-center justify-center rounded-full bg-amber-700/20 text-amber-700 dark:text-amber-600 font-bold text-sm shadow-xs ring-1 ring-amber-700/40">
-                              🥉
+                              {item.rank}
                             </span>
                           ) : item.is_cheating_flagged ? (
                             <span
@@ -817,7 +815,7 @@ export default function PanelMocksPage() {
                             <button
                               type="button"
                               onClick={(e) => handleOpenCertificate(item, e)}
-                              className="size-9 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs uppercase shrink-0 ring-1 ring-amber-500/30 hover:scale-105 hover:bg-amber-500/20 transition-all cursor-pointer"
+                              className="size-9 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-bold text-xs uppercase shrink-0 ring-1 ring-amber-500/30 hover:scale-105 hover:bg-amber-500/20 transition-all cursor-pointer"
                               title="Sertifikatni ko'rish"
                             >
                               {item.student_name.slice(0, 2)}

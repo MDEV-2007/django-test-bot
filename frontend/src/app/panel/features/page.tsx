@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { apiFetch } from '@/lib/api-client';
-import PremiumIcon, { PremiumIconTone } from '@/components/ui/premium-icon';
+import type { PremiumIconTone } from '@/components/ui/premium-icon';
 import { toast } from 'sonner';
 import { useFeaturesStore } from '@/lib/features';
 import AdminFeatureFlags from '@/components/admin/AdminFeatureFlags';
@@ -219,12 +219,7 @@ export default function FeaturesManagementPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-voice text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Funksiyalar &amp; 2.0 Boshqaruvi
-              </h1>
-              <Badge variant="outline" className="gap-1 border-primary/30 bg-primary/10 text-primary font-semibold">
-                <Sparkles className="size-3" /> Feature Flags
-              </Badge>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Funksiya flaglari</h1>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               Saytdagi har bir sahifani serverni qayta deploy qilmasdan 1 soniyada yoqing, o&apos;chiring yoki faqat Adminlar uchun Beta qilib qo&apos;ying.
@@ -268,23 +263,23 @@ export default function FeaturesManagementPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="py-3 px-4">
               <p className="text-xs text-muted-foreground">Jami Modullar</p>
-              <p className="font-mono text-2xl font-bold text-foreground">{data.stats.total}</p>
+              <p className="tabular-nums text-2xl font-bold text-foreground">{data.stats.total}</p>
             </Card>
             <Card className="py-3 px-4 border-emerald-500/30 bg-emerald-500/[0.04]">
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Barchaga Ochiq</p>
-              <p className="font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              <p className="tabular-nums text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {data.stats.enabled}
               </p>
             </Card>
             <Card className="py-3 px-4 border-amber-500/30 bg-amber-500/[0.04]">
               <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">Beta (Faqat Admin)</p>
-              <p className="font-mono text-2xl font-bold text-amber-600 dark:text-amber-400">
+              <p className="tabular-nums text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {data.stats.admin_only}
               </p>
             </Card>
             <Card className="py-3 px-4 border-rose-500/30 bg-rose-500/[0.04]">
               <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">Vaqtincha O&apos;chiq</p>
-              <p className="font-mono text-2xl font-bold text-rose-600 dark:text-rose-400">
+              <p className="tabular-nums text-2xl font-bold text-rose-600 dark:text-rose-400">
                 {data.stats.disabled}
               </p>
             </Card>
@@ -295,7 +290,7 @@ export default function FeaturesManagementPage() {
         <AdminFeatureFlags />
 
         {/* Eslatma / Info */}
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-xs text-muted-foreground">
+        <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-muted-foreground">
           <Info className="size-5 shrink-0 text-primary mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-foreground">
@@ -361,7 +356,7 @@ export default function FeaturesManagementPage() {
                 <div>
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
-                      <PremiumIcon icon={Icon} tone={tone} size="md" glow={feat.is_enabled} />
+                      <Icon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                       <div className="flex items-center gap-1.5">
                         {(() => {
                           const a = AREAS.find((x) => x.key === areaOf(feat.key))!;

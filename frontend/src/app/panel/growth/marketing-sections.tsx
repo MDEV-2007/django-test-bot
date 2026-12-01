@@ -306,11 +306,11 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           
           {/* Bugun yangi userlar */}
-          <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60">
+          <Card className="border border-border/70 shadow-xs ">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">Bugun yangi userlar</span>
-                <div className="size-8 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                   <Users className="size-4" />
                 </div>
               </div>
@@ -334,11 +334,11 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
           </Card>
 
           {/* Faol o'quvchilar (DAU) */}
-          <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60">
+          <Card className="border border-border/70 shadow-xs ">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">Bugun faol (DAU)</span>
-                <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                   <Activity className="size-4" />
                 </div>
               </div>
@@ -357,11 +357,11 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
           </Card>
 
           {/* Aktivatsiya stavkasi */}
-          <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60">
+          <Card className="border border-border/70 shadow-xs ">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">1-testni tugatdi</span>
-                <div className="size-8 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                   <Target className="size-4" />
                 </div>
               </div>
@@ -380,11 +380,11 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
           </Card>
 
           {/* Pullik konversiya */}
-          <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60">
+          <Card className="border border-border/70 shadow-xs ">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">Konversiya (To&apos;lov)</span>
-                <div className="size-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
                   <CreditCard className="size-4" />
                 </div>
               </div>
@@ -476,7 +476,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
 
                     <div className="mt-4 p-3 bg-muted/40 rounded-xl border border-border/60 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                       <span className="text-muted-foreground">
-                        💡 <strong>Marketing Xulosasi:</strong> Eng katta uzilish 1-testni boshlash va tugatish orasida yuz beradi ({data?.activation.completion_dropoff_pct ?? 0}% tugatmay chiqib ketgan).
+                        <strong>Marketing Xulosasi:</strong> Eng katta uzilish 1-testni boshlash va tugatish orasida yuz beradi ({data?.activation.completion_dropoff_pct ?? 0}% tugatmay chiqib ketgan).
                       </span>
                       <Link href="/panel/tests">
                         <Button variant="link" size="sm" className="h-auto p-0 text-xs font-semibold">
@@ -885,7 +885,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
           {/* TAB 4: VIRAL TELEGRAM POST GENERATOR */}
           <TabsContent value="generator" className="space-y-6">
             <div id="viral-generator">
-              <Card className="border-2 border-rose-500/30 bg-gradient-to-br from-card via-card to-rose-500/5 shadow-md">
+              <Card className="border-2 border-rose-500/30 shadow-md">
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
@@ -916,7 +916,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                       <Button
                         size="sm"
                         onClick={() => setShowSendModal(true)}
-                        className="gap-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm"
+                        className="gap-1.5 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                       >
                         <Send className="size-3.5" /> Kanalga Yuborish
                       </Button>
@@ -934,7 +934,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                       onClick={() => handleSelectTemplate('daily_digest')}
                       className="text-xs font-semibold gap-1.5"
                     >
-                      🔥 1. Kunlik Xulosa (Daily Snapshot)
+                      1. Kunlik Xulosa (Daily Snapshot)
                     </Button>
                     <Button
                       type="button"
@@ -943,7 +943,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                       onClick={() => handleSelectTemplate('hardest_question')}
                       className="text-xs font-semibold gap-1.5"
                     >
-                      🧠 2. Kunning Eng Qiyin Savoli
+                      2. Kunning Eng Qiyin Savoli
                     </Button>
                     <Button
                       type="button"
@@ -952,7 +952,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                       onClick={() => handleSelectTemplate('weekly_leaderboard')}
                       className="text-xs font-semibold gap-1.5"
                     >
-                      🏆 3. Hafta Peshqadamlari
+                      3. Hafta Peshqadamlari
                     </Button>
                   </div>
 
@@ -1054,7 +1054,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
 
                             <div className="bg-background/90 p-3 rounded-lg border border-border/70 text-xs space-y-2">
                               <p className="font-semibold text-foreground leading-relaxed whitespace-pre-wrap">
-                                ❓ {activeQ.text}
+                                {activeQ.text}
                               </p>
                               {activeQ.options_text && (
                                 <div className="p-2.5 bg-muted/50 rounded-md border border-border/50 font-mono text-[12px] text-muted-foreground whitespace-pre-wrap leading-relaxed">
@@ -1141,12 +1141,12 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                   </div>
 
                   {/* Growth Loop izohi */}
-                  <div className="p-4 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-indigo-500/10 rounded-xl border border-rose-500/20 text-xs space-y-1">
+                  <div className="p-4 rounded-xl border border-rose-500/20 text-xs space-y-1">
                     <p className="font-bold text-foreground flex items-center gap-1.5">
-                      🔁 IlmIldizi Viral Marketing Tsikli qanday ishlaydi?
+                      IlmIldizi Viral Marketing Tsikli qanday ishlaydi?
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
-                      117 nafar o&apos;quvchi test yechadi ➔ Real qiyin savol va natija postga aylanadi ➔ Telegram kanaldagi obunachilar o&apos;z bilimini sinash uchun saytga kiradi ➔ Yangi o&apos;quvchilar qo&apos;shiladi ➔ Yana yangi kontent generatsiya qilinadi!
+                      117 nafar o&apos;quvchi test yechadi Real qiyin savol va natija postga aylanadi Telegram kanaldagi obunachilar o&apos;z bilimini sinash uchun saytga kiradi Yangi o&apos;quvchilar qo&apos;shiladi Yana yangi kontent generatsiya qilinadi!
                     </p>
                   </div>
                 </CardContent>
@@ -1204,7 +1204,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                 size="sm"
                 onClick={handleSendToTelegram}
                 disabled={sendingToTg || !postText.trim()}
-                className="text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white gap-1.5"
+                className="text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5"
               >
                 {sendingToTg ? (
                   <>

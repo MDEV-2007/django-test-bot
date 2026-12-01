@@ -41,7 +41,7 @@ const fmtPct = (v: number | null) => (v === null ? '—' : `${v}%`);
 
 function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Users; label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Icon className="size-4 text-emerald-400" />
         <span>{label}</span>
@@ -84,7 +84,7 @@ export function GrowthOverview() {
         </div>
 
         {data && !data.tracking_since && (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
             Faollik hali yozilmagan. O&apos;quvchilar saytga kirgan sari DAU va qaytish ko&apos;rsatkichlari to&apos;planadi.
           </div>
         )}
@@ -99,7 +99,7 @@ export function GrowthOverview() {
                hint={m ? `Hozir PRO: ${m.paying_now} ta` : undefined} />
         </div>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold text-foreground">Kunlik faol o&apos;quvchilar — 30 kun</h2>
           <div className="mt-4 flex h-32 items-end gap-1" role="img" aria-label="Kunlik faol o'quvchilar grafigi">
             {a?.series.map((s) => (
@@ -117,7 +117,7 @@ export function GrowthOverview() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold text-foreground">Qaytish (haftalik kogortalar)</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               D1 — ertasi kuni, D7 — 7-kuni, D30 — 30-kuni qaytganlar ulushi.
@@ -143,7 +143,7 @@ export function GrowthOverview() {
             </table>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold text-foreground">To&apos;lov voronkasi — {m?.window_days ?? 30} kun</h2>
             <p className="mt-1 text-xs text-muted-foreground">Har bosqichdagi noyob o&apos;quvchilar soni.</p>
             <ol className="mt-4 space-y-2.5">
@@ -170,7 +170,7 @@ export function GrowthOverview() {
           </section>
         </div>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold text-foreground">
             Manbalar bo&apos;yicha — {data?.source_window_days ?? 90} kun
           </h2>
@@ -207,7 +207,7 @@ export function GrowthOverview() {
         </section>
 
         {data?.activation && (
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold text-foreground">Aktivatsiya — oxirgi {data.activation.window_days} kunda ro&apos;yxatdan o&apos;tganlar</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Ertasi kuni qaytdi: {data.activation.day2_return.returned} / {data.activation.day2_return.eligible}{' '}
@@ -230,7 +230,7 @@ export function GrowthOverview() {
           </section>
         )}
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-semibold text-foreground">Learning loop voronkasi — 30 kun</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {data?.loop?.tracking_since

@@ -124,7 +124,7 @@ export default function PanelTestDetailPage() {
         )}
 
         {/* CEFR Listening Audio Status & Player */}
-        <Card className="border-indigo-500/20 bg-gradient-to-br from-indigo-500/5 via-card to-card">
+        <Card className="border-indigo-500/20 ">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base text-indigo-600 dark:text-indigo-400">

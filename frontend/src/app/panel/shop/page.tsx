@@ -23,7 +23,7 @@ export default function PanelShopPage() {
   const columns: Column<ItemRow>[] = [
     { key: 'name', label: 'Nomi', sortKey: 'name', render: (i) => i.name },
     { key: 'cat', label: 'Turkum', render: (i) => <Badge text={i.category_display} tone="blue" /> },
-    { key: 'price', label: 'Narx', sortKey: 'price_coins', render: (i) => `${i.price_coins} 🪙` },
+    { key: 'price', label: 'Narx', sortKey: 'price_coins', render: (i) => `${i.price_coins} ` },
     { key: 'rarity', label: 'Nodirlik', render: (i) => <Badge text={i.rarity_display} tone={i.rarity_tone} /> },
     { key: 'owners', label: 'Egalari', render: (i) => i.owned_by_count },
     { key: 'status', label: 'Holat', render: (i) => <Badge text={i.is_active ? 'Faol' : 'Nofaol'} tone={i.is_active ? 'green' : 'gray'} /> },

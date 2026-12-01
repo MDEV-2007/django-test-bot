@@ -57,7 +57,7 @@ const EXPENSE_KINDS = [
 
 function Section({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <section className="mb-6 rounded-2xl border border-border bg-white/[0.03]">
+    <section className="mb-6 rounded-xl border border-border bg-white/[0.03]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {actions}

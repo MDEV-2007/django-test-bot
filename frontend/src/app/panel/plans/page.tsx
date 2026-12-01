@@ -46,7 +46,7 @@ function PlanCard({ plan, onSaved }: { plan: Plan; onSaved: () => void }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-white/[0.03] p-4">
+    <section className="space-y-3 rounded-xl border border-border bg-white/[0.03] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[15px] font-semibold">{plan.name}</h2>
         <Badge variant="outline">{plan.plan_type_display}</Badge>

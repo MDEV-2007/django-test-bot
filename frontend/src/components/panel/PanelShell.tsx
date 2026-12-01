@@ -246,7 +246,7 @@ function SidebarContent({ nav, rail = false, onNavigate, onLockMfa }: { nav: Nav
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-14 shrink-0 items-center gap-2.5 border-b border-border', rail ? 'justify-center' : 'px-4')}>
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <ShieldCheck className="size-4" strokeWidth={1.75} />
         </div>
         {!rail && (
@@ -515,9 +515,9 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (mfa.recovery_codes && mfa.recovery_codes.length > 0) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-emerald-500/30 bg-card p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-xl border border-emerald-500/30 bg-card p-6 shadow-2xl">
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <KeyRound className="size-5" />
             </div>
             <div>
@@ -565,9 +565,9 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (!mfa.enrolled) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <ShieldCheck className="size-6" />
             </div>
             <div>
@@ -669,9 +669,9 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (!mfa.verified) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <Lock className="size-6" />
             </div>
             <div>

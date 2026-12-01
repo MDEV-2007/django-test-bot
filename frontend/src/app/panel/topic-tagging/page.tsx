@@ -46,7 +46,7 @@ function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: 
 
   const changed = topicId !== item.suggested_topic_id;
   return (
-    <article className="rounded-2xl border border-border bg-card p-5">
+    <article className="rounded-xl border border-border bg-card p-5">
       {item.sets.length > 0 && <p className="mb-2 text-xs text-muted-foreground/75">{item.sets.join(' · ')}</p>}
       <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
       {item.options.length > 0 && (
