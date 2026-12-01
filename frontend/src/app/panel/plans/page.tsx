@@ -55,7 +55,7 @@ function PlanCard({ plan, onSaved }: { plan: Plan; onSaved: () => void }) {
         <span className="text-xs text-muted-foreground">{plan.approved_payments} ta tasdiqlangan to&apos;lov</span>
       </div>
       {!plan.on_sale && plan.is_active && (
-        <p className="text-xs text-amber-300">Tarif faol, lekin tegishli funksiya bayrog&apos;i o&apos;chiq (Funksiyalar sahifasi).</p>
+        <p className="text-xs text-amber-700">Tarif faol, lekin tegishli funksiya bayrog&apos;i o&apos;chiq (Funksiyalar sahifasi).</p>
       )}
       <div className="grid gap-3 md:grid-cols-4">
         <label className="space-y-1 text-sm md:col-span-2">

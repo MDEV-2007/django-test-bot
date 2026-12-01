@@ -254,7 +254,7 @@ export default function PanelSurveysPage() {
           <div className="flex items-center gap-2.5">
             <Button
               onClick={() => setCreateModalOpen(true)}
-              className="gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md shadow-emerald-600/20"
+              className="gap-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-md shadow-emerald-600/20"
             >
               <Plus className="size-4" /> Yangi sharh qo&apos;shish
             </Button>
@@ -270,7 +270,7 @@ export default function PanelSurveysPage() {
         </div>
 
         {/* Statistika Kartalari */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Card className="border-[var(--border-card)] bg-[var(--surface-card)]">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
@@ -301,7 +301,7 @@ export default function PanelSurveysPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">O&apos;rtacha Baho</p>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="text-2xl font-bold text-foreground">{avgRating}</span>
-                  <div className="flex items-center text-amber-400">
+                  <div className="flex items-center text-amber-600">
                     <Star className="size-4 fill-amber-400" />
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export default function PanelSurveysPage() {
 
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="size-10 rounded-full border border-amber-500/30 text-amber-500 font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
+                        <div className="size-10 rounded-full border border-amber-500/30 text-amber-600 font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
                           {initials}
                         </div>
                         <div className="min-w-0">
@@ -462,7 +462,7 @@ export default function PanelSurveysPage() {
                             key={sIdx}
                             className={`size-3.5 ${
                               sIdx < item.platform_rating
-                                ? 'fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.4)]'
+                                ? 'fill-amber-400 text-amber-600 drop-shadow-[0_0_4px_rgba(251,191,36,0.4)]'
                                 : 'text-muted-foreground/20'
                             }`}
                           />
@@ -478,7 +478,7 @@ export default function PanelSurveysPage() {
                       <div className="space-y-1.5 mb-2.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {item.subject_name && (
-                            <Badge variant="outline" className="text-[12px] font-bold px-2 py-0.5 border-amber-500/40 bg-amber-500/10 text-amber-400 shrink-0">
+                            <Badge variant="outline" className="text-[12px] font-bold px-2 py-0.5 border-amber-500/40 bg-amber-500/10 text-amber-600 shrink-0">
                               {item.subject_name}
                             </Badge>
                           )}
@@ -499,9 +499,9 @@ export default function PanelSurveysPage() {
                       {/* Sharh matni */}
                       {item.comment ? (
                         <div className="relative rounded-xl border border-[var(--border-card)] bg-[var(--surface-hover)]/40 p-3 text-xs leading-relaxed text-foreground italic shadow-inner">
-                          <span className="text-amber-500 font-serif font-bold text-sm mr-1">&ldquo;</span>
+                          <span className="text-amber-600 font-serif font-bold text-sm mr-1">&ldquo;</span>
                           {item.comment}
-                          <span className="text-amber-500 font-serif font-bold text-sm ml-1">&rdquo;</span>
+                          <span className="text-amber-600 font-serif font-bold text-sm ml-1">&rdquo;</span>
                         </div>
                       ) : (
                         <p className="text-[12px] text-muted-foreground/60 italic py-1">
@@ -542,7 +542,7 @@ export default function PanelSurveysPage() {
                           className={`w-full text-xs font-bold rounded-xl h-8.5 ${
                             item.is_featured
                               ? 'border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700'
-                              : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                              : 'bg-primary text-primary-foreground hover:bg-primary/90'
                           }`}
                         >
                           {item.is_featured ? (

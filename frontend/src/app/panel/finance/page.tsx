@@ -38,7 +38,7 @@ type FinanceData = {
 };
 
 const chartConfig = {
-  amount: { label: "Tushum (so'm)", color: '#10b981' },
+  amount: { label: "Tushum (so'm)", color: '#6366f1' },
 } satisfies ChartConfig;
 
 export default function FinancePage() {
@@ -89,7 +89,7 @@ export default function FinancePage() {
                 <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Yangilash
               </Button>
               <Link href="/panel/payments">
-                <Button size="sm" className="gap-1.5 text-xs h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-medium">
+                <Button size="sm" className="gap-1.5 text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 font-medium">
                   <CreditCard className="size-3.5" /> Barcha To&apos;lovlar
                 </Button>
               </Link>
@@ -98,10 +98,10 @@ export default function FinancePage() {
         />
 
         {/* 4 ta asosiy moliyaviy KPI kartochkasi */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Wallet className="size-4 text-emerald-400" />
+              <Wallet className="size-4 text-emerald-600" />
               <span>Jami Sof Tushum</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -112,7 +112,7 @@ export default function FinancePage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Calendar className="size-4 text-sky-400" />
+              <Calendar className="size-4 text-sky-600" />
               <span>Shu Oydagi Tushum</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -123,7 +123,7 @@ export default function FinancePage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <TrendingUp className="size-4 text-amber-400" />
+              <TrendingUp className="size-4 text-amber-600" />
               <span>Bugungi Tushum</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -134,7 +134,7 @@ export default function FinancePage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <CreditCard className="size-4 text-purple-400" />
+              <CreditCard className="size-4 text-purple-600" />
               <span>O&apos;rtacha Chek (ARPU)</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -156,14 +156,14 @@ export default function FinancePage() {
               <AreaChart data={dailySeries} margin={{ left: -10, right: 10, top: 10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#1e2330" />
-                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EEF1F6" />
+                <XAxis dataKey="date" stroke="#7A809C" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#64748b"
+                  stroke="#7A809C"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -173,7 +173,7 @@ export default function FinancePage() {
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#10b981"
+                  stroke="#6366f1"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#revGrad)"
@@ -192,7 +192,7 @@ export default function FinancePage() {
                 <h3 className="text-sm font-semibold text-foreground">Tariflar Bo&apos;yicha Tushum</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">Qaysi tarif paketi eng ko&apos;p daromad keltirmoqda</p>
               </div>
-              <ShoppingBag className="size-4 text-sky-400" />
+              <ShoppingBag className="size-4 text-sky-600" />
             </div>
 
             <div className="space-y-4">
@@ -220,7 +220,7 @@ export default function FinancePage() {
                 <h3 className="text-sm font-semibold text-foreground">To&apos;lov Manbalari & Voronka</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">Web ilova va Telegram bot orqali tushumlar</p>
               </div>
-              <Globe className="size-4 text-emerald-400" />
+              <Globe className="size-4 text-emerald-600" />
             </div>
 
             <div className="space-y-3">
@@ -230,9 +230,9 @@ export default function FinancePage() {
                   <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
                     <div className="flex items-center gap-2.5">
                       {s.source === 'bot' ? (
-                        <Send className="size-4 text-sky-400" />
+                        <Send className="size-4 text-sky-600" />
                       ) : (
-                        <Globe className="size-4 text-emerald-400" />
+                        <Globe className="size-4 text-emerald-600" />
                       )}
                       <div>
                         <p className="text-xs font-semibold text-foreground">{s.label}</p>
@@ -249,16 +249,16 @@ export default function FinancePage() {
 
               <div className="grid grid-cols-3 gap-2 pt-2">
                 <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-3 text-center">
-                  <p className="text-[12px] text-emerald-400 font-medium">Tasdiqlangan</p>
-                  <p className="font-mono text-lg font-bold text-emerald-300 mt-0.5">{statusCounts?.approved || 0}</p>
+                  <p className="text-[12px] text-emerald-600 font-medium">Tasdiqlangan</p>
+                  <p className="font-mono text-lg font-bold text-emerald-700 mt-0.5">{statusCounts?.approved || 0}</p>
                 </div>
                 <div className="rounded-xl border border-amber-900/40 bg-amber-950/20 p-3 text-center">
-                  <p className="text-[12px] text-amber-400 font-medium">Kutayotgan</p>
-                  <p className="font-mono text-lg font-bold text-amber-300 mt-0.5">{statusCounts?.pending || 0}</p>
+                  <p className="text-[12px] text-amber-600 font-medium">Kutayotgan</p>
+                  <p className="font-mono text-lg font-bold text-amber-700 mt-0.5">{statusCounts?.pending || 0}</p>
                 </div>
                 <div className="rounded-xl border border-rose-900/40 bg-rose-950/20 p-3 text-center">
-                  <p className="text-[12px] text-rose-400 font-medium">Rad etilgan</p>
-                  <p className="font-mono text-lg font-bold text-rose-300 mt-0.5">{statusCounts?.rejected || 0}</p>
+                  <p className="text-[12px] text-rose-600 font-medium">Rad etilgan</p>
+                  <p className="font-mono text-lg font-bold text-rose-700 mt-0.5">{statusCounts?.rejected || 0}</p>
                 </div>
               </div>
             </div>

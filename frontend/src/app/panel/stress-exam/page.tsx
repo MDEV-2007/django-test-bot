@@ -169,7 +169,7 @@ export default function StressExamAdminPage() {
         />
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-kpi-row className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Jami Stress Testlar</CardTitle>
@@ -217,7 +217,7 @@ export default function StressExamAdminPage() {
               <TrendingDown className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-amber-500">
+              <div className="text-2xl font-bold text-amber-600">
                 {loading ? <Skeleton className="h-8 w-20" /> : `-${data?.stats.avg_lost_points || 0}%`}
               </div>
               <p className="text-xs text-muted-foreground mt-1">Titulga o&apos;z vaqtida ko&apos;chirmaslik tufayli</p>

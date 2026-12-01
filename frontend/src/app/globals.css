@@ -834,62 +834,259 @@ html[data-tg='on'] [class*="blur-[10"] {
   }
 }
 
-/* ── Super Admin Panel — Qat'iy Qorong'i (Dark Mode) ──────────────────────────
-   O'qituvchi paneli bu yerda emas: u `pastel-theme.css` dagi meros mavzusida. */
-[data-panel="superadmin"] {
-  color-scheme: dark !important;
-  --bg-page: #08090c !important;
-  --bg-surface: #0f1117 !important;
-  --surface-base: #0f1117 !important;
-  --surface-card: #101319 !important;
-  --surface-card-soft: #101319 !important;
-  --surface-card-medium: #161a22 !important;
-  --surface-card-strong: #161a22 !important;
-  --surface-input: #1d222c !important;
-  --surface-hover: rgba(255, 255, 255, 0.05) !important;
-  --surface-hover-strong: rgba(255, 255, 255, 0.09) !important;
-  --border-card: rgba(255, 255, 255, 0.09) !important;
-  --border-soft: rgba(255, 255, 255, 0.06) !important;
-  --border-strong: rgba(255, 255, 255, 0.18) !important;
-  --text-primary: #f0f1f3 !important;
-  --text-secondary: #a3a7ae !important;
-  --text-muted: #8d9094 !important;
-  --text-subtitle: #8d9094 !important;
-  --text-faint: #5a5d63 !important;
-  --foreground: #f0f1f3 !important;
-  --background: #08090c !important;
-  --card: #101319 !important;
-  --card-foreground: #f0f1f3 !important;
-  --popover: #101319 !important;
-  --popover-foreground: #f0f1f3 !important;
-  --muted: #161a22 !important;
-  --muted-foreground: #8d9094 !important;
-  --border: rgba(255, 255, 255, 0.1) !important;
-  --input: #1d222c !important;
-  background-color: #08090c !important;
-  color: #f0f1f3 !important;
+/* ── Super Admin Panel — yorug' pastel tema ─────────────────────────────────────
+   Oq kartalar, yumshoq soyalar, indigo urg'u. Panel sahifalari ranglarni faqat shu
+   tokenlardan oladi (4c bosqichi), shuning uchun tema shu blokda boshqariladi.
+   O'qituvchi paneli bu yerda emas: u `pastel-theme.css` dagi meros mavzusida.
+   body:has(...) — dialog, select va toast portal'da (panel konteyneridan tashqarida)
+   chiziladi; tokenlar body'da ham turgani uchun ular ham panel ranglarini oladi. */
+[data-panel="superadmin"],
+body:has([data-panel="superadmin"]) {
+  color-scheme: light !important;
+  --bg-page: #F4F6FB !important;
+  --bg-surface: #FFFFFF !important;
+  --surface-base: #FFFFFF !important;
+  --surface-card: #FFFFFF !important;
+  --surface-card-soft: #FFFFFF !important;
+  --surface-card-medium: #F7F8FC !important;
+  --surface-card-strong: #F1F3F9 !important;
+  --surface-input: #FFFFFF !important;
+  --surface-hover: rgba(91, 91, 246, 0.06) !important;
+  --surface-hover-strong: rgba(91, 91, 246, 0.10) !important;
+  --border-card: #E9ECF4 !important;
+  --border-soft: #EEF1F6 !important;
+  --border-strong: #DCE1EC !important;
+  --text-primary: #1B1F3B !important;
+  --text-secondary: #4A5072 !important;
+  --text-muted: #7A809C !important;
+  --text-subtitle: #7A809C !important;
+  --text-faint: #A3A8BF !important;
+  --foreground: #1B1F3B !important;
+  --background: #F4F6FB !important;
+  --card: #FFFFFF !important;
+  --card-foreground: #1B1F3B !important;
+  --popover: #FFFFFF !important;
+  --popover-foreground: #1B1F3B !important;
+  --muted: #F1F3F9 !important;
+  --muted-foreground: #7A809C !important;
+  --border: #E9ECF4 !important;
+  --input: #E3E7F0 !important;
+
+  /* Urg'u: indigo (rasmdagi Week tugmasi, faol menyu) */
+  --brand: #5B5BF6 !important;
+  --brand-hover: #4B4BE6 !important;
+  --brand-soft: rgba(91, 91, 246, 0.10) !important;
+  --brand-border: rgba(91, 91, 246, 0.30) !important;
+  --brand-text: #4F46E5 !important;
+  --accent: #5B5BF6 !important;
+  --accent-hover: #4B4BE6 !important;
+  --accent-soft: rgba(91, 91, 246, 0.10) !important;
+  --accent-border: rgba(91, 91, 246, 0.30) !important;
+  --accent-text: #4F46E5 !important;
+  --on-accent: #FFFFFF !important;
+  --primary: #5B5BF6 !important;
+  --primary-foreground: #FFFFFF !important;
+  --ring: rgba(91, 91, 246, 0.35) !important;
+
+  /* Holat ranglari — oq fonda o'qiladigan qiymatlar */
+  --success: #12B76A !important;
+  --success-soft: rgba(18, 183, 106, 0.12) !important;
+  --success-text: #067647 !important;
+  --danger: #F04438 !important;
+  --danger-soft: rgba(240, 68, 56, 0.10) !important;
+  --danger-text: #C01048 !important;
+  --warning: #F79009 !important;
+  --warning-soft: rgba(247, 144, 9, 0.12) !important;
+  --warning-text: #B54708 !important;
+
+  --panel-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.05);
+  background-color: #F4F6FB !important;
+  color: #1B1F3B !important;
 }
 
 [data-panel="superadmin"] [data-slot="card"],
 [data-panel="superadmin"] .bg-card {
-  background-color: #101319 !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
-  color: #f0f1f3 !important;
+  background-color: #FFFFFF !important;
+  border-color: #E9ECF4 !important;
+  color: #1B1F3B !important;
 }
 
-[data-panel="superadmin"] [data-slot="button"][data-variant="outline"] {
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  background-color: rgba(255, 255, 255, 0.03) !important;
-  color: #f0f1f3 !important;
+/* Kartalar: rasmdagidek katta radius va yumshoq soya */
+[data-panel="superadmin"] main [data-slot="card"],
+[data-panel="superadmin"] main .rounded-xl.border.bg-card {
+  border-radius: 1rem !important;
+  box-shadow: var(--panel-shadow) !important;
+}
+
+[data-panel="superadmin"] [data-slot="button"][data-variant="outline"],
+body:has([data-panel="superadmin"]) [data-slot="button"][data-variant="outline"] {
+  border-color: #E3E7F0 !important;
+  background-color: #FFFFFF !important;
+  color: #1B1F3B !important;
 }
 
 [data-panel="superadmin"] [data-slot="input"],
 [data-panel="superadmin"] [data-slot="select-trigger"],
 [data-panel="superadmin"] [data-slot="textarea"] {
-  background-color: #1d222c !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #f0f1f3 !important;
+  background-color: #FFFFFF !important;
+  border-color: #E3E7F0 !important;
+  color: #1B1F3B !important;
 }
+
+/* ── Panel elementlari: jadval, badge, tugma, maydon, dialog, tab ────────────── */
+/* Jadval: oq konteyner, och sarlavha qatori, yumshoq ajratgichlar, hover */
+body:has([data-panel="superadmin"]) main table thead tr,
+body:has([data-panel="superadmin"]) main table thead th {
+  background-color: #F8F9FC !important;
+}
+body:has([data-panel="superadmin"]) main table th {
+  color: #7A809C !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  border-color: #EEF1F6 !important;
+  height: 44px;
+  white-space: nowrap;
+}
+body:has([data-panel="superadmin"]) main table td {
+  border-color: #EEF1F6 !important;
+  color: #1B1F3B;
+}
+body:has([data-panel="superadmin"]) main table tbody tr {
+  border-color: #EEF1F6 !important;
+  transition: background-color 120ms ease;
+}
+body:has([data-panel="superadmin"]) main table tbody tr:hover {
+  background-color: #F7F7FF !important;
+}
+body:has([data-panel="superadmin"]) main table tbody tr[data-state="selected"] {
+  background-color: rgba(91, 91, 246, 0.07) !important;
+}
+
+/* Badge: yumaloq pastel "pill" */
+body:has([data-panel="superadmin"]) [data-slot="badge"] {
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  padding-inline: 0.55rem !important;
+}
+
+/* Tugmalar: bir xil yumaloqlik; asosiy tugma indigo soyali */
+body:has([data-panel="superadmin"]) [data-slot="button"] {
+  border-radius: 0.75rem !important;
+  font-weight: 600 !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="button"][data-variant="default"] {
+  box-shadow: 0 6px 16px -8px rgba(91, 91, 246, 0.6) !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="button"][data-variant="ghost"]:hover {
+  background-color: rgba(91, 91, 246, 0.07) !important;
+}
+
+/* Maydonlar: oq, 12px radius, indigo fokus */
+body:has([data-panel="superadmin"]) [data-slot="input"],
+body:has([data-panel="superadmin"]) [data-slot="textarea"],
+body:has([data-panel="superadmin"]) [data-slot="select-trigger"],
+body:has([data-panel="superadmin"]) main select,
+body:has([data-panel="superadmin"]) main input[type="date"],
+body:has([data-panel="superadmin"]) main input[type="text"]:not([data-slot]),
+body:has([data-panel="superadmin"]) main input[type="number"]:not([data-slot]) {
+  border-radius: 0.75rem !important;
+  background-color: #FFFFFF !important;
+  border-color: #E3E7F0 !important;
+  color: #1B1F3B !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="input"]:focus-visible,
+body:has([data-panel="superadmin"]) [data-slot="textarea"]:focus-visible,
+body:has([data-panel="superadmin"]) [data-slot="select-trigger"]:focus-visible,
+body:has([data-panel="superadmin"]) main select:focus-visible {
+  border-color: #5B5BF6 !important;
+  box-shadow: 0 0 0 3px rgba(91, 91, 246, 0.15) !important;
+  outline: none !important;
+}
+
+/* Select/menu ro'yxatlari, dialoglar: oq, katta radius, chuqur yumshoq soya */
+body:has([data-panel="superadmin"]) [data-slot="select-content"],
+body:has([data-panel="superadmin"]) [data-slot="dialog-content"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E9ECF4 !important;
+  color: #1B1F3B !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 24px 48px -12px rgba(27, 31, 59, 0.18) !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="select-content"] { border-radius: 0.9rem !important; }
+body:has([data-panel="superadmin"]) [data-slot="select-item"][data-highlighted] {
+  background-color: rgba(91, 91, 246, 0.08) !important;
+  color: #4F46E5 !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="dialog-overlay"] {
+  background-color: rgba(27, 31, 59, 0.35) !important;
+  backdrop-filter: blur(3px);
+}
+
+/* Tablar (shadcn Tabs): oq pill konteyner, faol tab indigo */
+body:has([data-panel="superadmin"]) [data-slot="tabs-list"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E9ECF4 !important;
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  height: auto !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="tabs-trigger"] {
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  color: #7A809C !important;
+}
+body:has([data-panel="superadmin"]) [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: #5B5BF6 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px -8px rgba(91, 91, 246, 0.7) !important;
+}
+
+/* Checkbox va switch — indigo */
+body:has([data-panel="superadmin"]) [data-slot="checkbox"] { border-radius: 6px !important; border-color: #CBD2E1 !important; }
+body:has([data-panel="superadmin"]) [data-slot="checkbox"][data-state="checked"] { background-color: #5B5BF6 !important; border-color: #5B5BF6 !important; color: #FFFFFF !important; }
+body:has([data-panel="superadmin"]) [data-slot="switch"][data-state="checked"] { background-color: #5B5BF6 !important; }
+body:has([data-panel="superadmin"]) [data-slot="switch"][data-state="unchecked"] { background-color: #DCE1EC !important; }
+
+/* Skeleton: och */
+body:has([data-panel="superadmin"]) [data-slot="skeleton"] { background-color: #EDF0F7 !important; }
+
+/* Karta sarlavhasi: rasmdagi "Task Management" kabi to'q, aniq */
+body:has([data-panel="superadmin"]) main [data-slot="card-title"] { color: #1B1F3B !important; font-weight: 700 !important; letter-spacing: -0.01em; }
+body:has([data-panel="superadmin"]) main [data-slot="card-description"] { color: #7A809C !important; }
+
+/* Panelga xos ingichka skrollbar */
+body:has([data-panel="superadmin"]) main ::-webkit-scrollbar { width: 8px; height: 8px; }
+body:has([data-panel="superadmin"]) main ::-webkit-scrollbar-thumb { background: #D5DAE6; border-radius: 9999px; }
+body:has([data-panel="superadmin"]) main ::-webkit-scrollbar-track { background: transparent; }
+
+/* KPI qatori (data-kpi-row): har karta pastel gradient, oq matn — bosh sahifadagi
+   StatTile bilan bir xil ko'rinish, sahifalarni qayta yozmasdan. */
+[data-panel="superadmin"] [data-kpi-row] > * {
+  --kpi-a: #A78BFA; --kpi-b: #8B5CF6; --kpi-glow: rgba(139, 92, 246, 0.35);
+  background-color: transparent !important;
+  background-image: linear-gradient(135deg, var(--kpi-a), var(--kpi-b)) !important;
+  border: 0 !important;
+  border-radius: 1rem !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 12px 24px -14px var(--kpi-glow) !important;
+}
+[data-panel="superadmin"] [data-kpi-row] > *:nth-child(6n+2) { --kpi-a: #818CF8; --kpi-b: #3B82F6; --kpi-glow: rgba(59, 130, 246, 0.35); }
+[data-panel="superadmin"] [data-kpi-row] > *:nth-child(6n+3) { --kpi-a: #FBBF24; --kpi-b: #FB923C; --kpi-glow: rgba(251, 146, 60, 0.35); }
+[data-panel="superadmin"] [data-kpi-row] > *:nth-child(6n+4) { --kpi-a: #F472B6; --kpi-b: #D946EF; --kpi-glow: rgba(217, 70, 239, 0.35); }
+[data-panel="superadmin"] [data-kpi-row] > *:nth-child(6n+5) { --kpi-a: #34D399; --kpi-b: #14B8A6; --kpi-glow: rgba(20, 184, 166, 0.35); }
+[data-panel="superadmin"] [data-kpi-row] > *:nth-child(6n) { --kpi-a: #38BDF8; --kpi-b: #06B6D4; --kpi-glow: rgba(6, 182, 212, 0.35); }
+[data-panel="superadmin"] [data-kpi-row] > * * {
+  color: inherit !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+[data-panel="superadmin"] [data-kpi-row] > * [class*="text-muted"],
+[data-panel="superadmin"] [data-kpi-row] > * [class*="text-foreground/"] { opacity: 0.85; }
+[data-panel="superadmin"] [data-kpi-row] > * [data-slot="card"],
+[data-panel="superadmin"] [data-kpi-row] > * [data-slot="card-content"] { background: transparent !important; box-shadow: none !important; }
+[data-panel="superadmin"] [data-kpi-row] > * [data-slot="badge"],
+[data-panel="superadmin"] [data-kpi-row] > * .bg-muted { background-color: rgba(255, 255, 255, 0.2) !important; }
 
 /* ── Toast (Sonner) iOS Banner Design ──────────────────────────────────────── */
 .cn-toast {

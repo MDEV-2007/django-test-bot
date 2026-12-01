@@ -49,7 +49,7 @@ function ReportCard({ item, onDone }: { item: Item; onDone: () => void }) {
     <article className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
-        <span className="shrink-0 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300">
+        <span className="shrink-0 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-700">
           {item.count} ta xabar
         </span>
       </div>

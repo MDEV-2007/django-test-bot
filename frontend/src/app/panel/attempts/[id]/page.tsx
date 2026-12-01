@@ -54,7 +54,7 @@ export default function PanelAttemptDetailPage() {
             onClick={() => setCertOpen(true)}
             className="gap-1.5 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 hover:border-amber-500/50 shrink-0"
           >
-            <Award className="size-4 text-amber-500" /> Sertifikatni ko&apos;rish
+            <Award className="size-4 text-amber-600" /> Sertifikatni ko&apos;rish
           </Button>
         </div>
         <div className="space-y-2">

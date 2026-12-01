@@ -90,7 +90,7 @@ export default function PanelTestDetailPage() {
           actions={
             <div className="flex items-center gap-2">
               {data.is_premium && (
-                <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-500 font-semibold">
+                <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-600 font-semibold">
                   PRO {data.price ? `(${Number(data.price).toLocaleString('uz-UZ')} so'm)` : '(10 000 so\'m)'}
                 </Badge>
               )}

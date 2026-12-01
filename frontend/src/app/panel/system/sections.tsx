@@ -295,10 +295,10 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-                    <Server className="size-4 text-sky-400" />
+                    <Server className="size-4 text-sky-600" />
                     <span>Server Holati</span>
                   </div>
-                  <Badge variant="outline" className={isHealthy ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-amber-500/40 text-amber-400'}>
+                  <Badge variant="outline" className={isHealthy ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'border-amber-500/40 text-amber-600'}>
                     {isHealthy ? 'Barqaror (Healthy)' : 'Diqqat (Degraded)'}
                   </Badge>
                 </div>
@@ -313,13 +313,13 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-                    <Database className="size-4 text-emerald-400" />
+                    <Database className="size-4 text-emerald-600" />
                     <span>PostgreSQL Bazasi</span>
                   </div>
-                  <span className="font-mono text-xs text-emerald-400">{health?.database?.latency_ms || 0} ms</span>
+                  <span className="font-mono text-xs text-emerald-600">{health?.database?.latency_ms || 0} ms</span>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <CheckCircle2 className="size-5 text-emerald-400" />
+                  <CheckCircle2 className="size-5 text-emerald-600" />
                   <p className="text-lg font-bold text-foreground">Ulangan (Connected)</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground/75">So&apos;rovlar normal tezlikda bajarilmoqda</p>
@@ -328,13 +328,13 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-                    <Zap className="size-4 text-amber-400" />
+                    <Zap className="size-4 text-amber-600" />
                     <span>Redis &amp; Tezkor Kesh</span>
                   </div>
-                  <span className="font-mono text-xs text-amber-400">{health?.cache?.latency_ms || 0} ms</span>
+                  <span className="font-mono text-xs text-amber-600">{health?.cache?.latency_ms || 0} ms</span>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <CheckCircle2 className="size-5 text-amber-400" />
+                  <CheckCircle2 className="size-5 text-amber-600" />
                   <p className="text-lg font-bold text-foreground">Faol (Active Cache)</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground/75">Dashboard va sessiyalar keshda saqlanadi</p>
@@ -346,7 +346,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between border-b border-border pb-3">
                   <h3 className="text-sm font-semibold text-foreground">Dasturiy Muhit (Runtime)</h3>
-                  <Cpu className="size-4 text-sky-400" />
+                  <Cpu className="size-4 text-sky-600" />
                 </div>
                 <div className="divide-y divide-border text-xs">
                   <div className="py-2.5 flex items-center justify-between">
@@ -359,7 +359,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                   </div>
                   <div className="py-2.5 flex items-center justify-between">
                     <span className="text-muted-foreground">DEBUG Rejimi (Production)</span>
-                    <Badge variant="outline" className={env?.debug_mode ? 'border-amber-500 text-amber-400' : 'border-emerald-500 text-emerald-400'}>
+                    <Badge variant="outline" className={env?.debug_mode ? 'border-amber-500 text-amber-600' : 'border-emerald-500 text-emerald-600'}>
                       {env?.debug_mode ? 'ON (DEBUG)' : 'OFF (Qat\'iy Xavfsiz)'}
                     </Badge>
                   </div>
@@ -375,7 +375,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between border-b border-border pb-3">
                   <h3 className="text-sm font-semibold text-foreground">Baza Yozuvlari Hajmi</h3>
-                  <HardDrive className="size-4 text-emerald-400" />
+                  <HardDrive className="size-4 text-emerald-600" />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="rounded-xl bg-muted p-3 border border-border">
@@ -407,22 +407,22 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
             </div>
 
             {/* Server Logs */}
-            <div className="rounded-xl border border-border bg-[#0c0e14] overflow-hidden shadow-sm">
-              <div className="p-3.5 bg-[#12151f] border-b border-border flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800 bg-[#0c0e14] overflow-hidden shadow-sm">
+              <div className="p-3.5 bg-[#12151f] border-b border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Terminal className="size-4 text-emerald-400" />
-                  <span className="text-xs font-mono font-semibold text-foreground">Server Voqealari &amp; Xatoliklar Jurnali (Logs)</span>
+                  <span className="text-xs font-mono font-semibold text-slate-100">Server Voqealari &amp; Xatoliklar Jurnali (Logs)</span>
                 </div>
-                <span className="text-[12px] text-muted-foreground font-mono">So&apos;nggi 100 qator</span>
+                <span className="text-[12px] text-slate-400 font-mono">So&apos;nggi 100 qator</span>
               </div>
-              <div className="p-4 font-mono text-xs text-foreground/85 max-h-80 overflow-y-auto space-y-1 select-text bg-[#090b10]">
+              <div className="p-4 font-mono text-xs text-slate-200 max-h-80 overflow-y-auto space-y-1 select-text bg-[#090b10]">
                 {logs.length === 0 ? (
-                  <p className="text-muted-foreground/75 py-4 text-center">Loglar mavjud emas yoki bo&apos;sh.</p>
+                  <p className="text-slate-400 py-4 text-center">Loglar mavjud emas yoki bo&apos;sh.</p>
                 ) : (
                   logs.map((line, i) => (
                     <div key={i} className="hover:bg-muted/60 px-1 py-0.5 rounded-sm whitespace-pre-wrap break-all">
-                      <span className="text-muted-foreground/75 mr-2 select-none">{i + 1}</span>
-                      <span className={line.includes('ERROR') || line.includes('crash') ? 'text-rose-400' : (line.includes('WARNING') ? 'text-amber-300' : 'text-foreground/85')}>
+                      <span className="text-slate-500 mr-2 select-none">{i + 1}</span>
+                      <span className={line.includes('ERROR') || line.includes('crash') ? 'text-rose-400' : (line.includes('WARNING') ? 'text-amber-300' : 'text-slate-200')}>
                         {line.trim()}
                       </span>
                     </div>
@@ -437,11 +437,11 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
         {activeTab === 'anticheat' && (
           <div className="space-y-6">
             {/* Statistika Kartochkalari */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Jami Yakunlangan Testlar</span>
-                  <CheckCircle2 className="size-4 text-sky-400" />
+                  <CheckCircle2 className="size-4 text-sky-600" />
                 </div>
                 <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                   {antiCheat?.summary?.total_completed || 0}
@@ -450,40 +450,40 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               </div>
 
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-amber-400">
+                <div className="flex items-center justify-between text-xs text-amber-600">
                   <span>Tab Almashtirganlar (3+)</span>
-                  <ShieldAlert className="size-4 text-amber-400" />
+                  <ShieldAlert className="size-4 text-amber-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-amber-300">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-amber-700">
                   {antiCheat?.summary?.tab_issue_count || 0}
                 </p>
-                <p className="mt-1 text-xs text-amber-400/80">
+                <p className="mt-1 text-xs text-amber-600/80">
                   Barcha testlarning {antiCheat?.summary?.tab_issue_pct || 0}% qismida
                 </p>
               </div>
 
               <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-5 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-rose-400">
+                <div className="flex items-center justify-between text-xs text-rose-600">
                   <span>Shubhali Tezlik Belgisi</span>
-                  <AlertTriangle className="size-4 text-rose-400" />
+                  <AlertTriangle className="size-4 text-rose-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-rose-300">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-rose-700">
                   {antiCheat?.summary?.speed_flag_count || 0}
                 </p>
-                <p className="mt-1 text-xs text-rose-400/80">
+                <p className="mt-1 text-xs text-rose-600/80">
                   Vaqtning 20% dan kamida topshirilgan ({antiCheat?.summary?.speed_flag_pct || 0}%)
                 </p>
               </div>
 
               <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-emerald-400">
+                <div className="flex items-center justify-between text-xs text-emerald-600">
                   <span>Halol Urinishlar</span>
-                  <ShieldCheck className="size-4 text-emerald-400" />
+                  <ShieldCheck className="size-4 text-emerald-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-300">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-700">
                   {Math.max(0, (antiCheat?.summary?.total_completed || 0) - (antiCheat?.summary?.tab_issue_count || 0))}
                 </p>
-                <p className="mt-1 text-xs text-emerald-400/80">Hech qanday ogohlantirishsiz topshirganlar</p>
+                <p className="mt-1 text-xs text-emerald-600/80">Hech qanday ogohlantirishsiz topshirganlar</p>
               </div>
             </div>
 
@@ -494,11 +494,11 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                 <div className="p-4 border-b border-border flex items-center justify-between bg-muted">
                   <div>
                     <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                      <ShieldAlert className="size-4 text-amber-400" /> Ko&apos;p Tab Almashtirganlar (Top 30)
+                      <ShieldAlert className="size-4 text-amber-600" /> Ko&apos;p Tab Almashtirganlar (Top 30)
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">Test davomida brauzer tabini almashtirib turganlar</p>
                   </div>
-                  <Badge variant="outline" className="border-amber-500/40 text-amber-400 bg-amber-500/10 text-xs">
+                  <Badge variant="outline" className="border-amber-500/40 text-amber-600 bg-amber-500/10 text-xs">
                     {antiCheat?.tab_switchers?.length || 0} ta holat
                   </Badge>
                 </div>
@@ -532,7 +532,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                               {s.test_title}
                             </td>
                             <td className="py-2.5 px-3 text-center">
-                              <span className="font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                              <span className="font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-700">
                                 {s.tab_switch_count}x
                               </span>
                             </td>
@@ -542,7 +542,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                             <td className="py-2.5 px-3 text-right">
                               <Link
                                 href={`/panel/attempts/${s.attempt_id}`}
-                                className="inline-flex items-center gap-1 text-[12px] text-sky-400 hover:text-sky-300"
+                                className="inline-flex items-center gap-1 text-[12px] text-sky-600 hover:text-sky-700"
                               >
                                 <Eye className="size-3" /> Ko&apos;rish
                               </Link>
@@ -560,11 +560,11 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                 <div className="p-4 border-b border-border flex items-center justify-between bg-muted">
                   <div>
                     <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                      <AlertTriangle className="size-4 text-rose-400" /> Shubhali Tezlikda Topshirganlar (Top 30)
+                      <AlertTriangle className="size-4 text-rose-600" /> Shubhali Tezlikda Topshirganlar (Top 30)
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">Ajratilgan vaqtning 20% dan kamida topshirilgan</p>
                   </div>
-                  <Badge variant="outline" className="border-rose-500/40 text-rose-400 bg-rose-500/10 text-xs">
+                  <Badge variant="outline" className="border-rose-500/40 text-rose-600 bg-rose-500/10 text-xs">
                     {antiCheat?.speed_flags?.length || 0} ta holat
                   </Badge>
                 </div>
@@ -602,7 +602,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                                 {s.test_title}
                               </td>
                               <td className="py-2.5 px-3 text-center">
-                                <span className="font-mono text-rose-300 font-bold px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30">
+                                <span className="font-mono text-rose-700 font-bold px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30">
                                   {timeStr}
                                 </span>
                                 <span className="block text-[12px] text-muted-foreground/75 mt-0.5">
@@ -615,7 +615,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                               <td className="py-2.5 px-3 text-right">
                                 <Link
                                   href={`/panel/attempts/${s.attempt_id}`}
-                                  className="inline-flex items-center gap-1 text-[12px] text-sky-400 hover:text-sky-300"
+                                  className="inline-flex items-center gap-1 text-[12px] text-sky-600 hover:text-sky-700"
                                 >
                                   <Eye className="size-3" /> Ko&apos;rish
                                 </Link>
@@ -639,11 +639,11 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
             <div className="rounded-xl border border-emerald-500/30 p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <HardDrive className="size-5 text-emerald-400" />
+                  <HardDrive className="size-5 text-emerald-600" />
                   <h3 className="text-base font-bold text-foreground">One-Click Ma&apos;lumotlar Bazasi Zaxirasi</h3>
                 </div>
                 <p className="text-xs text-muted-foreground max-w-xl">
-                  Bitta tugma orqali butun bazaning (foydalanuvchilar, testlar, to&apos;lovlar, darslar) eng so&apos;nggi zaxira nusxasi yaratiladi va serverdagi xavfsiz <code className="text-emerald-300 font-mono">media/backups/</code> papkasida saqlanadi.
+                  Bitta tugma orqali butun bazaning (foydalanuvchilar, testlar, to&apos;lovlar, darslar) eng so&apos;nggi zaxira nusxasi yaratiladi va serverdagi xavfsiz <code className="text-emerald-700 font-mono">media/backups/</code> papkasida saqlanadi.
                 </p>
               </div>
 
@@ -651,7 +651,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                 size="default"
                 disabled={creatingBackup}
                 onClick={handleCreateBackup}
-                className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 h-11 shrink-0 shadow-md transition-all"
+                className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-5 h-11 shrink-0 shadow-md transition-all"
               >
                 <Download className={`size-4 ${creatingBackup ? 'animate-bounce' : ''}`} />
                 {creatingBackup ? "Zaxira yaratilmoqda..." : "Hozir Zaxiralash (Backup)"}
@@ -663,7 +663,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="p-4 border-b border-border flex items-center justify-between bg-muted">
                 <div>
                   <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                    <Database className="size-4 text-emerald-400" /> Mavjud Zaxira Nusxalari (Backups)
+                    <Database className="size-4 text-emerald-600" /> Mavjud Zaxira Nusxalari (Backups)
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">Yaratilgan barcha SQL va DB fayllar ro&apos;yxati</p>
                 </div>
@@ -691,10 +691,10 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                       backups.map((b, i) => (
                         <tr key={i} className="hover:bg-muted transition-colors">
                           <td className="py-3 px-4 font-mono font-semibold text-foreground flex items-center gap-2">
-                            <FileDown className="size-4 text-emerald-400 shrink-0" />
+                            <FileDown className="size-4 text-emerald-600 shrink-0" />
                             <span>{b.filename}</span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-emerald-300 font-bold">
+                          <td className="py-3 px-4 font-mono text-emerald-700 font-bold">
                             {b.size_display}
                           </td>
                           <td className="py-3 px-4 text-muted-foreground font-mono">
@@ -702,14 +702,14 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                           </td>
                           <td className="py-3 px-4 text-right">
                             <div className="flex items-center justify-end gap-2">
-                              <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 bg-emerald-500/10 text-xs hidden sm:inline-flex">
+                              <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 bg-emerald-500/10 text-xs hidden sm:inline-flex">
                                 ✓ Xavfsiz saqlangan
                               </Badge>
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleDownloadBackup(b.filename)}
-                                className="h-7 px-2.5 text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200"
+                                className="h-7 px-2.5 text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-700"
                               >
                                 <Download className="size-3" /> Yuklab olish
                               </Button>
@@ -729,16 +729,16 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
         {activeTab === 'ai' && (
           <div className="space-y-6">
             {/* Stat Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-5 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-purple-400">
+                <div className="flex items-center justify-between text-xs text-purple-600">
                   <span>Jami Sarflangan Tokenlar</span>
-                  <Bot className="size-4 text-purple-400" />
+                  <Bot className="size-4 text-purple-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-purple-200">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-purple-700">
                   {(aiUsage?.summary?.total_tokens || 0).toLocaleString('uz-UZ')}
                 </p>
-                <p className="mt-1 text-xs text-purple-400/80">
+                <p className="mt-1 text-xs text-purple-600/80">
                   Jami so&apos;rovlar: {aiUsage?.summary?.total_calls || 0} ta
                 </p>
               </div>
@@ -746,7 +746,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Bugungi Sarf &amp; Narx</span>
-                  <Zap className="size-4 text-amber-400" />
+                  <Zap className="size-4 text-amber-600" />
                 </div>
                 <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                   ${(aiUsage?.summary?.today_cost_usd || 0).toFixed(4)}
@@ -759,9 +759,9 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Oylik AI Xarajati</span>
-                  <BarChart3 className="size-4 text-emerald-400" />
+                  <BarChart3 className="size-4 text-emerald-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-300">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-700">
                   ${(aiUsage?.summary?.month_cost_usd || 0).toFixed(4)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground/75">
@@ -772,9 +772,9 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Muvaffaqiyat &amp; Tezlik</span>
-                  <Activity className="size-4 text-sky-400" />
+                  <Activity className="size-4 text-sky-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-sky-300">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-sky-700">
                   {aiUsage?.summary?.success_rate ?? 100}%
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground/75">
@@ -788,7 +788,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
               <div className="p-4 border-b border-border flex items-center justify-between bg-muted">
                 <div>
                   <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                    <Cpu className="size-4 text-purple-400" /> AI Modellar Bo&apos;yicha Taqsimot
+                    <Cpu className="size-4 text-purple-600" /> AI Modellar Bo&apos;yicha Taqsimot
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">Groq va boshqa provayderlar modellarining token sarfi</p>
                 </div>
@@ -820,10 +820,10 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
                           <td className="py-3 px-4 text-center font-mono text-foreground/85">
                             {m.calls}
                           </td>
-                          <td className="py-3 px-4 text-center font-mono font-bold text-purple-300">
+                          <td className="py-3 px-4 text-center font-mono font-bold text-purple-700">
                             {m.tokens.toLocaleString('uz-UZ')}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400">
+                          <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600">
                             ${m.cost.toFixed(4)}
                           </td>
                         </tr>

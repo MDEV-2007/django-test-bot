@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Download, Megaphone, Loader2, Crown } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
+import InitialsAvatar from '@/components/panel/InitialsAvatar';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 import { Button } from '@/components/ui/button';
 
@@ -61,10 +62,11 @@ export default function PanelUsersPage() {
       key: 'name',
       label: 'Foydalanuvchi',
       render: (u) => (
-        <span className="inline-flex items-center gap-1.5 font-medium">
+        <span className="inline-flex items-center gap-2.5 font-medium">
+          <InitialsAvatar name={u.full_name} />
           <span>{u.full_name}</span>
           {u.is_premium && (
-            <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-sm bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-sm bg-amber-500/15 text-amber-600 border border-amber-500/30">
               PRO
             </span>
           )}
@@ -104,7 +106,7 @@ export default function PanelUsersPage() {
               disabled={downloading}
               className="gap-1.5 text-xs h-9 border-border bg-card text-foreground hover:text-foreground"
             >
-              {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5 text-emerald-400" />}
+              {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5 text-emerald-600" />}
               Excel/CSV Yuklash
             </Button>
             <Link href="/panel/broadcast">
@@ -130,9 +132,9 @@ export default function PanelUsersPage() {
             <Button
               variant="outline"
               size="sm"
-              className="text-xs h-7 px-3 rounded-lg border-amber-500/40 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 font-bold gap-1.5 shadow-xs"
+              className="text-xs h-7 px-3 rounded-lg border-amber-500/40 text-amber-600 bg-amber-500/10 hover:bg-amber-500/20 font-bold gap-1.5 shadow-xs"
             >
-              <Crown className="size-3 text-amber-400" /> Faqat Premium Foydalanuvchilar 
+              <Crown className="size-3 text-amber-600" /> Faqat Premium Foydalanuvchilar 
             </Button>
           </Link>
           <Link href="/panel/users?role=student">
@@ -148,7 +150,7 @@ export default function PanelUsersPage() {
             <Button
               variant="outline"
               size="sm"
-              className="text-xs h-7 px-3 rounded-lg border-sky-500/30 text-sky-400 bg-sky-500/10 hover:bg-sky-500/20"
+              className="text-xs h-7 px-3 rounded-lg border-sky-500/30 text-sky-600 bg-sky-500/10 hover:bg-sky-500/20"
             >
               O&apos;qituvchilar
             </Button>

@@ -8,6 +8,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, RefreshCw } from 'luci
 import { apiFetch } from '@/lib/api-client';
 import PageHeader from '@/components/panel/PageHeader';
 import { ErrorState } from '@/components/panel/States';
+import StatTile, { type StatTone } from '@/components/panel/StatTile';
 import { ageHours, ageLabel, slaTone, useInbox } from '@/components/panel/inbox-store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,8 +37,8 @@ const num = new Intl.NumberFormat('uz-UZ');
 const som = (v: number) => `${num.format(v)} so'm`;
 
 const chartConfig = {
-  active_learners: { label: "Faol o'quvchilar", color: '#34d399' },
-  completed_attempts: { label: 'Yakunlangan testlar', color: '#60a5fa' },
+  active_learners: { label: "Faol o'quvchilar", color: '#6366f1' },
+  completed_attempts: { label: 'Yakunlangan testlar', color: '#ec4899' },
 } satisfies ChartConfig;
 
 /** Change against the previous period. Small bases get the absolute change only:
@@ -45,48 +46,29 @@ const chartConfig = {
 function Delta({ cur, prev, money = false }: { cur: number; prev: number; money?: boolean }) {
   const diff = cur - prev;
   if (diff === 0) {
-    return <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"><Minus className="size-3" /> o&apos;zgarishsiz</span>;
+    return <span className="inline-flex items-center gap-0.5 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-semibold"><Minus className="size-3" /> o&apos;zgarishsiz</span>;
   }
   const up = diff > 0;
   const abs = money ? som(Math.abs(diff)) : num.format(Math.abs(diff));
   // Money: one payment moves the % wildly, so absolute only.
   const pct = !money && prev >= 20 ? ` (${up ? '+' : '−'}${Math.round(Math.abs(diff) / prev * 100)}%)` : '';
   return (
-    <span className={cn('inline-flex items-center gap-0.5 text-xs font-medium tabular-nums',
-      up ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]')}>
+    <span className="inline-flex items-center gap-0.5 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
       {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
       {up ? '+' : '−'}{abs}{pct}
     </span>
   );
 }
 
-function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const max = Math.max(...values, 1);
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${28 - (v / max) * 26}`).join(' ');
-  return (
-    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-full text-emerald-400/80" aria-hidden>
-      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-function Kpi({ label, value, unit, sub, cur, prev, money, series }: {
-  label: string; value: string; unit?: string; sub?: string; cur: number; prev: number; money?: boolean; series?: number[];
+function Kpi({ tone, label, value, unit, sub, cur, prev, money, series, progress }: {
+  tone: StatTone; label: string; value: string; unit?: string; sub?: string; cur: number; prev: number;
+  money?: boolean; series?: number[]; progress?: number;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums tracking-tight">
-        {value}{unit && <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>}
-      </p>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <Delta cur={cur} prev={prev} money={money} />
-        <span className="text-[11px] text-muted-foreground">oldingi davrga nisbatan</span>
-      </div>
-      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
-      {series && <div className="mt-auto pt-2"><Sparkline values={series} /></div>}
-    </div>
+    <StatTile tone={tone} label={label} value={value} unit={unit} series={series} progress={progress}>
+      <div className="flex flex-wrap items-center gap-1.5"><Delta cur={cur} prev={prev} money={money} /><span>oldingi davrga</span></div>
+      {sub && <p className="text-white/75">{sub}</p>}
+    </StatTile>
   );
 }
 
@@ -130,12 +112,12 @@ export default function PanelHomePage() {
         description="Platforma holati: tanlangan davr oldingi shunday davr bilan solishtiriladi. Faqat o'quvchilar hisoblanadi."
         actions={
           <>
-            <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label="Davr">
+            <div className="flex rounded-full border border-border bg-card p-1 shadow-sm" role="group" aria-label="Davr">
               {RANGES.map((r) => (
                 <button key={r} type="button" aria-pressed={days === r}
                   onClick={() => router.replace(r === 7 ? pathname : `${pathname}?days=${r}`, { scroll: false })}
-                  className={cn('rounded-md px-3 py-1 text-xs font-medium transition-colors',
-                    days === r ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                  className={cn('rounded-full px-4 py-1.5 text-xs font-semibold transition-colors',
+                    days === r ? 'bg-[var(--accent)] text-white shadow-sm shadow-indigo-500/30' : 'text-muted-foreground hover:text-foreground')}>
                   {r} kun
                 </button>
               ))}
@@ -158,17 +140,18 @@ export default function PanelHomePage() {
       {c && p && data && (
         <div className={cn('space-y-6 transition-opacity', loading && 'opacity-60')}>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-            <Kpi label="Faol o'quvchilar" value={num.format(c.active_learners)} cur={c.active_learners}
+            <Kpi tone="violet" label="Faol o'quvchilar" value={num.format(c.active_learners)} cur={c.active_learners}
               prev={p.active_learners} series={data.series.active_learners} sub="Davrda kamida 1 kun faol" />
-            <Kpi label="Yangi o'quvchilar" value={num.format(c.new_students)} cur={c.new_students}
+            <Kpi tone="blue" label="Yangi o'quvchilar" value={num.format(c.new_students)} cur={c.new_students}
               prev={p.new_students} series={data.series.new_students} />
-            <Kpi label="Faollashdi" value={`${c.activated} / ${c.new_students}`} cur={c.activated} prev={p.activated}
-              sub="Yangi o'quvchilardan kamida 1 test yakunlagani" />
-            <Kpi label="Yakunlangan testlar" value={num.format(c.completed_attempts)} cur={c.completed_attempts}
+            <Kpi tone="pink" label="Faollashdi" value={`${c.activated} / ${c.new_students}`} cur={c.activated} prev={p.activated}
+              sub="Kamida 1 test yakunlagan yangi o'quvchilar"
+              progress={c.new_students ? c.activated / c.new_students : 0} />
+            <Kpi tone="amber" label="Yakunlangan testlar" value={num.format(c.completed_attempts)} cur={c.completed_attempts}
               prev={p.completed_attempts} series={data.series.completed_attempts} />
-            <Kpi label="Tushum" value={num.format(c.revenue)} unit="so'm" cur={c.revenue} prev={p.revenue} money
+            <Kpi tone="emerald" label="Tushum" value={num.format(c.revenue)} unit="so'm" cur={c.revenue} prev={p.revenue} money
               sub="Tasdiqlangan to'lovlar, tasdiq sanasi bo'yicha" />
-            <Kpi label="To'lovchilar" value={num.format(c.payers)} cur={c.payers} prev={p.payers} />
+            <Kpi tone="sky" label="To'lovchilar" value={num.format(c.payers)} cur={c.payers} prev={p.payers} />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -231,7 +214,7 @@ export default function PanelHomePage() {
                     <div key={s.key} className="grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 text-sm">
                       <span className="truncate text-muted-foreground">{s.label}</span>
                       <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-emerald-500/70" style={{ width: `${share * 100}%` }} />
+                        <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${share * 100}%` }} />
                       </div>
                       <span className="w-24 text-right tabular-nums">
                         {s.users}{signups > 0 && s.key !== 'signup' && <span className="text-muted-foreground"> / {signups}</span>}

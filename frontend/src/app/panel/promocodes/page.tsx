@@ -148,10 +148,10 @@ export default function PromocodesPage() {
         />
 
         {/* 3 ta yuqori KPI kartochka */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <TicketPercent className="size-4 text-emerald-400" />
+              <TicketPercent className="size-4 text-emerald-600" />
               <span>Jami Promokodlar</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{promos.length} ta</p>
@@ -159,7 +159,7 @@ export default function PromocodesPage() {
           </div>
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Users className="size-4 text-sky-400" />
+              <Users className="size-4 text-sky-600" />
               <span>Foydalanildi</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{totalUsed} marta</p>
@@ -167,7 +167,7 @@ export default function PromocodesPage() {
           </div>
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <TrendingUp className="size-4 text-amber-400" />
+              <TrendingUp className="size-4 text-amber-600" />
               <span>Keltirilgan Tushum</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{totalRev.toLocaleString('uz-UZ')} so&apos;m</p>
@@ -210,7 +210,7 @@ export default function PromocodesPage() {
                     <tr key={p.id} className="hover:bg-muted transition-colors">
                       <td className="py-3 px-4 font-medium">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
+                          <span className="font-mono text-sm font-bold text-emerald-600 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
                             {p.code}
                           </span>
                           <button
@@ -245,7 +245,7 @@ export default function PromocodesPage() {
                       <td className="py-3 px-4">
                         <Badge
                           variant="outline"
-                          className={p.is_active ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-border text-muted-foreground bg-slate-800/20'}
+                          className={p.is_active ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'border-border text-muted-foreground bg-slate-800/20'}
                         >
                           {p.is_active ? 'Faol' : 'To\'xtatilgan'}
                         </Badge>
@@ -259,13 +259,13 @@ export default function PromocodesPage() {
                             className="size-8 p-0 text-muted-foreground hover:text-foreground"
                             title={p.is_active ? "To'xtatish" : "Faollashtirish"}
                           >
-                            <Power className={`size-4 ${p.is_active ? 'text-amber-400' : 'text-emerald-400'}`} />
+                            <Power className={`size-4 ${p.is_active ? 'text-amber-600' : 'text-emerald-600'}`} />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => deletePromo(p.id, p.code)}
-                            className="size-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30"
+                            className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-950/30"
                             title="O'chirish"
                           >
                             <Trash2 className="size-4" />
@@ -391,7 +391,7 @@ export default function PromocodesPage() {
                   type="submit"
                   size="sm"
                   disabled={creating}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
                 >
                   {creating ? "Yaratilmoqda..." : "Yaratish"}
                 </Button>

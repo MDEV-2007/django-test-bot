@@ -26,12 +26,12 @@ export default function GrowthPage() {
         title="O'sish analitikasi"
         description="Faollik, qaytish, voronkalar, trafik manbalari va kontent. Faqat o'quvchilar hisoblanadi."
       />
-      <nav className="flex flex-wrap gap-1 border-b border-border" aria-label="O'sish analitikasi bo'limlari">
+      <nav className="flex w-fit flex-wrap gap-1 rounded-full border border-border bg-card p-1 shadow-sm" aria-label="O'sish analitikasi bo'limlari">
         {TABS.map((t) => (
           <Link key={t.key} href={t.key === 'overview' ? '/panel/growth' : `/panel/growth?tab=${t.key}`}
             aria-current={tab === t.key ? 'page' : undefined} scroll={false}
-            className={cn('-mb-px border-b-2 px-3 py-2 text-sm transition-colors',
-              tab === t.key ? 'border-emerald-400 font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+            className={cn('rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+              tab === t.key ? 'bg-[var(--accent)] text-white shadow-sm shadow-indigo-500/30' : 'text-muted-foreground hover:text-foreground')}>
             {t.label}
           </Link>
         ))}

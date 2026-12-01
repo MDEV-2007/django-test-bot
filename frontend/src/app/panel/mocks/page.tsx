@@ -306,7 +306,7 @@ export default function PanelMocksPage() {
               variant="outline"
               size="sm"
               onClick={openLiveMonitor}
-              className="gap-2 border-emerald-500/40 bg-emerald-950/30 text-emerald-400 hover:bg-emerald-950/60 text-xs font-semibold shadow-xs"
+              className="gap-2 border-emerald-500/40 bg-emerald-950/30 text-emerald-600 hover:bg-emerald-950/60 text-xs font-semibold shadow-xs"
             >
               <span className="relative flex size-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -359,7 +359,7 @@ export default function PanelMocksPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm sm:text-base font-bold text-foreground flex items-center gap-1.5">
-                    <Trophy className="size-4.5 text-amber-500" />
+                    <Trophy className="size-4.5 text-amber-600" />
                     Mock Imtihon Sessiyalari
                   </span>
                   <Badge variant="secondary" className="text-[12px] font-semibold">
@@ -495,7 +495,7 @@ export default function PanelMocksPage() {
               </div>
             ) : (
               <div className="px-4 py-2 bg-muted/40 border-t border-border/40 text-[12px] text-muted-foreground flex items-center gap-1.5">
-                <HelpCircle className="size-3.5 text-amber-500 shrink-0" />
+                <HelpCircle className="size-3.5 text-amber-600 shrink-0" />
                 <span>
                   Maslahat: Masalan, tarixdan 2 ta mock o&apos;tkazilgan bo&apos;lsa, har birining 1-o&apos;rin g&apos;oliblari va o&apos;rinlarini alohida ko&apos;rish uchun yuqoridagi mos imtihon kartochkasini bosing.
                 </span>
@@ -505,7 +505,7 @@ export default function PanelMocksPage() {
         )}
 
         {/* KPI Tezkor Statistika */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div data-kpi-row className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
               <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
@@ -688,7 +688,7 @@ export default function PanelMocksPage() {
             {(selectedSubjectId || selectedDate || selectedTestId || selectedStatus) && (
               <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40 text-xs">
                 <span className="font-semibold text-muted-foreground flex items-center gap-1">
-                  <Filter className="size-3 text-amber-500" /> Faol filtrlar:
+                  <Filter className="size-3 text-amber-600" /> Faol filtrlar:
                 </span>
                 {selectedSubjectId && (
                   <Badge variant="outline" className="gap-1 bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400">
@@ -784,7 +784,7 @@ export default function PanelMocksPage() {
                         {/* O'rin */}
                         <td className="py-3.5 px-4 text-center">
                           {isTop1 ? (
-                            <span className="inline-flex size-7 items-center justify-center rounded-full bg-amber-500/20 text-amber-500 font-bold text-sm shadow-xs ring-1 ring-amber-500/40">
+                            <span className="inline-flex size-7 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 font-bold text-sm shadow-xs ring-1 ring-amber-500/40">
                               {item.rank}
                             </span>
                           ) : isTop2 ? (
@@ -825,13 +825,13 @@ export default function PanelMocksPage() {
                                 <button
                                   type="button"
                                   onClick={(e) => handleOpenCertificate(item, e)}
-                                  className="font-semibold text-foreground truncate hover:text-amber-500 text-left transition-colors flex items-center gap-1.5 group/name"
+                                  className="font-semibold text-foreground truncate hover:text-amber-600 text-left transition-colors flex items-center gap-1.5 group/name"
                                   title="Sertifikatni ko'rish uchun bosing"
                                 >
                                   <span className="underline decoration-dotted underline-offset-3 decoration-amber-500/50 group-hover/name:decoration-amber-500">
                                     {item.student_name}
                                   </span>
-                                  <Award className="size-3.5 text-amber-500 shrink-0 opacity-80 group-hover/name:opacity-100 group-hover/name:scale-110 transition-transform" />
+                                  <Award className="size-3.5 text-amber-600 shrink-0 opacity-80 group-hover/name:opacity-100 group-hover/name:scale-110 transition-transform" />
                                 </button>
                               </div>
                               <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
@@ -929,7 +929,7 @@ export default function PanelMocksPage() {
                               onClick={(e) => handleOpenCertificate(item, e)}
                               title="Sertifikatni ochish va yuklab olish"
                             >
-                              <Award className="size-3.5 text-amber-500" /> Sertifikat
+                              <Award className="size-3.5 text-amber-600" /> Sertifikat
                             </Button>
                             <Button
                               variant="ghost"
@@ -998,7 +998,7 @@ export default function PanelMocksPage() {
                   </span>
                   <DialogTitle className="text-base font-semibold">Jonli Mock Nazorati (Live Control Room)</DialogTitle>
                 </div>
-                <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 bg-emerald-500/10 text-xs">
+                <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 bg-emerald-500/10 text-xs">
                   {liveData?.active_count || 0} nafar ayni paytda test yechmoqda
                 </Badge>
               </div>
@@ -1029,7 +1029,7 @@ export default function PanelMocksPage() {
                           <p className="text-[12px] text-muted-foreground">{t.test_title}</p>
                         </div>
                         <div className="text-right">
-                          <span className="font-mono text-emerald-400 font-medium">
+                          <span className="font-mono text-emerald-600 font-medium">
                             {t.elapsed_minutes} daqiqa o&apos;tdi
                           </span>
                           <p className="text-[12px] text-muted-foreground">{t.answered_count} ta savol belgilandi</p>
@@ -1058,7 +1058,7 @@ export default function PanelMocksPage() {
                           <p className="font-semibold text-foreground text-sm">{test.title}</p>
                           <p className="text-[12px] text-muted-foreground mt-0.5">
                             Fan: <span className="text-foreground/85">{test.subject_name}</span> • 
-                            Eslatma oluvchilar: <span className="text-amber-400 font-semibold">{test.reminders_count} nafar</span>
+                            Eslatma oluvchilar: <span className="text-amber-600 font-semibold">{test.reminders_count} nafar</span>
                           </p>
                         </div>
 

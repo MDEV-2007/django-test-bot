@@ -188,22 +188,22 @@ export default function TelegramCenterPage() {
         />
 
         {/* Bot Status & Telegram User Stats Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Bot className="size-4 text-sky-400" />
+              <Bot className="size-4 text-sky-600" />
               <span>Bot Holati</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
               {statusData?.has_token && bot ? (
                 <>
-                  <CheckCircle2 className="size-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
                   <span className="font-semibold text-foreground text-base">Online (Faol)</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="size-5 text-rose-400 shrink-0" />
-                  <span className="font-semibold text-rose-300 text-base">Aloqa yo&apos;q</span>
+                  <XCircle className="size-5 text-rose-600 shrink-0" />
+                  <span className="font-semibold text-rose-700 text-base">Aloqa yo&apos;q</span>
                 </>
               )}
             </div>
@@ -214,19 +214,19 @@ export default function TelegramCenterPage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Radio className="size-4 text-emerald-400" />
+              <Radio className="size-4 text-emerald-600" />
               <span>Webhook Ulanishi</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
               {webhook?.url ? (
                 <>
-                  <CheckCircle2 className="size-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
                   <span className="font-semibold text-foreground text-base">Ulangan</span>
                 </>
               ) : (
                 <>
-                  <AlertTriangle className="size-5 text-amber-400 shrink-0" />
-                  <span className="font-semibold text-amber-300 text-base">Polling / Ochiq</span>
+                  <AlertTriangle className="size-5 text-amber-600 shrink-0" />
+                  <span className="font-semibold text-amber-700 text-base">Polling / Ochiq</span>
                 </>
               )}
             </div>
@@ -237,7 +237,7 @@ export default function TelegramCenterPage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <Users className="size-4 text-indigo-400" />
+              <Users className="size-4 text-indigo-600" />
               <span>Telegram Ulangan</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -250,7 +250,7 @@ export default function TelegramCenterPage() {
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
-              <MessageSquare className="size-4 text-purple-400" />
+              <MessageSquare className="size-4 text-purple-600" />
               <span>Telegram Usernames</span>
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
@@ -265,10 +265,10 @@ export default function TelegramCenterPage() {
           <div className="rounded-xl border border-border bg-card p-4 text-xs font-mono text-muted-foreground flex items-center justify-between">
             <div className="flex items-center gap-2 truncate">
               <span className="text-muted-foreground/75">Webhook URL:</span>
-              <span className="text-sky-300 truncate">{webhook.url}</span>
+              <span className="text-sky-700 truncate">{webhook.url}</span>
             </div>
             {webhook.last_error_message && (
-              <span className="text-rose-400 text-[12px] shrink-0 font-sans">
+              <span className="text-rose-600 text-[12px] shrink-0 font-sans">
                 Oxirgi xatolik: {webhook.last_error_message}
               </span>
             )}
@@ -287,7 +287,7 @@ export default function TelegramCenterPage() {
             <Button
               size="sm"
               onClick={() => setShowAddChannel(true)}
-              className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+              className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
             >
               <Plus className="size-3.5" /> Kanal Qo&apos;shish
             </Button>
@@ -311,7 +311,7 @@ export default function TelegramCenterPage() {
                     <td className="py-3 px-4 font-medium text-foreground">
                       Asosiy Tizim Kanali (Sozlamalardan)
                     </td>
-                    <td className="py-3 px-4 font-mono text-sky-400">
+                    <td className="py-3 px-4 font-mono text-sky-600">
                       {statusData.default_channel}
                     </td>
                     <td className="py-3 px-4">
@@ -319,13 +319,13 @@ export default function TelegramCenterPage() {
                         href={`https://t.me/${statusData.default_channel.replace('@', '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sky-400 hover:underline inline-flex items-center gap-1"
+                        className="text-sky-600 hover:underline inline-flex items-center gap-1"
                       >
                         Kanalga o&apos;tish <ExternalLink className="size-3" />
                       </a>
                     </td>
                     <td className="py-3 px-4">
-                      <Badge variant="outline" className="border-sky-500/40 text-sky-400 bg-sky-500/10">
+                      <Badge variant="outline" className="border-sky-500/40 text-sky-600 bg-sky-500/10">
                         Doimiy Faol
                       </Badge>
                     </td>
@@ -349,7 +349,7 @@ export default function TelegramCenterPage() {
                           href={c.invite_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-sky-400 hover:underline inline-flex items-center gap-1"
+                          className="text-sky-600 hover:underline inline-flex items-center gap-1"
                         >
                           Havola <ExternalLink className="size-3" />
                         </a>
@@ -360,7 +360,7 @@ export default function TelegramCenterPage() {
                     <td className="py-3 px-4">
                       <Badge
                         variant="outline"
-                        className={c.is_active ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-border text-muted-foreground'}
+                        className={c.is_active ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'border-border text-muted-foreground'}
                       >
                         {c.is_active ? 'Faol' : 'Nofaol'}
                       </Badge>
@@ -370,7 +370,7 @@ export default function TelegramCenterPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteChannel(c.id, c.title)}
-                        className="size-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30"
+                        className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-950/30"
                         title="O'chirish"
                       >
                         <Trash2 className="size-4" />
@@ -448,7 +448,7 @@ export default function TelegramCenterPage() {
                   type="submit"
                   size="sm"
                   disabled={addingChannel}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
                 >
                   {addingChannel ? "Qo'shilmoqda..." : "Saqlash"}
                 </Button>

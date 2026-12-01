@@ -52,7 +52,7 @@ function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: 
       {item.options.length > 0 && (
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
           {item.options.map((o) => (
-            <li key={o} className={o === item.correct ? 'font-semibold text-emerald-300' : ''}>
+            <li key={o} className={o === item.correct ? 'font-semibold text-emerald-700' : ''}>
               {o === item.correct ? '✓ ' : '• '}{o}
             </li>
           ))}
@@ -146,7 +146,7 @@ export default function TopicTaggingPage() {
           <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : (
           <>
-            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
               Faqat shu fanni yaxshi biladigan odam tasdiqlasin: tasdiqlangan ma&apos;lumot o&apos;quvchilarga boradi.
               Ishonchingiz komil bo&apos;lmasa, <b>Bilmayman</b> tugmasini bosing — hech narsa o&apos;zgarmaydi.
             </p>
@@ -157,7 +157,7 @@ export default function TopicTaggingPage() {
                   type="button"
                   onClick={() => setSubjectId(s.id)}
                   className={`rounded-full border px-3 py-1.5 text-xs ${
-                    data.subject?.id === s.id ? 'border-indigo-400 text-indigo-200' : 'border-border text-foreground/85'
+                    data.subject?.id === s.id ? 'border-indigo-400 text-indigo-700' : 'border-border text-foreground/85'
                   }`}
                 >
                   {s.name} · {s.untagged} mavzusiz · {s.topics} mavzu{s.pending ? ` · ${s.pending} tekshiruvda` : ''}

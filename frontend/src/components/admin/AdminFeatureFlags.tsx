@@ -87,18 +87,18 @@ export default function AdminFeatureFlags() {
   }
 
   return (
-    <Card className="border border-white/[0.08] bg-[#07090E] rounded-xl shadow-2xl text-white">
-      <CardHeader className="border-b border-white/[0.08] pb-4">
+    <Card className="border border-border bg-card rounded-xl text-foreground">
+      <CardHeader className="border-b border-border pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <Sliders className="size-4 text-indigo-400" />
+              <Sliders className="size-4 text-indigo-600" />
             </div>
             <div>
-              <CardTitle className="text-base font-bold text-white tracking-tight">
+              <CardTitle className="text-base font-bold text-foreground tracking-tight">
                 Super Admin: Dynamic Module Toggles (Feature Flags)
               </CardTitle>
-              <CardDescription className="text-xs text-zinc-400">
+              <CardDescription className="text-xs text-muted-foreground">
                 Kodni qayta deploy qilmasdan, yangi o&apos;sish drayverlarini real vaqtda yoqib-o&apos;chirish
               </CardDescription>
             </div>
@@ -109,7 +109,7 @@ export default function AdminFeatureFlags() {
             variant="ghost"
             onClick={refreshFlags}
             disabled={loading}
-            className="size-8 p-0 text-zinc-400 hover:text-white hover:bg-white/[0.06] rounded-lg"
+            className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           >
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
           </Button>
@@ -122,10 +122,10 @@ export default function AdminFeatureFlags() {
           const isChanging = updatingKey === mod.key;
 
           const toneColors = {
-            rose: "border-rose-500/30 text-rose-400 bg-rose-500/10",
-            amber: "border-amber-500/30 text-amber-400 bg-amber-500/10",
-            emerald: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10",
-            blue: "border-blue-500/30 text-blue-400 bg-blue-500/10",
+            rose: "border-rose-500/30 text-rose-600 bg-rose-500/10",
+            amber: "border-amber-500/30 text-amber-600 bg-amber-500/10",
+            emerald: "border-emerald-500/30 text-emerald-600 bg-emerald-500/10",
+            blue: "border-blue-500/30 text-blue-600 bg-blue-500/10",
           }[mod.tone];
 
           const IconComponent = mod.icon;
@@ -136,8 +136,8 @@ export default function AdminFeatureFlags() {
               className={cn(
                 "p-4 rounded-xl border transition-all duration-200",
                 isEnabled
-                  ? "bg-zinc-900/65 border-white/[0.12] shadow-lg shadow-black/40"
-                  : "bg-zinc-950/40 border-white/[0.04] opacity-75"
+                  ? "bg-card border-border shadow-sm"
+                  : "bg-muted/50 border-border opacity-75"
               )}
             >
               <div className="flex items-start justify-between gap-4">
@@ -151,30 +151,30 @@ export default function AdminFeatureFlags() {
 
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-xs sm:text-sm font-bold text-zinc-100 tracking-tight">
+                      <h4 className="text-xs sm:text-sm font-bold text-foreground tracking-tight">
                         {mod.title}
                       </h4>
                       <Badge variant="outline" className={cn("text-[11px] font-mono py-0 px-1.5", toneColors)}>
                         {mod.badge}
                       </Badge>
                       {isEnabled ? (
-                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-600">
                           <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           Faol
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-zinc-500">
-                          <span className="size-1.5 rounded-full bg-zinc-600" />
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-muted-foreground">
+                          <span className="size-1.5 rounded-full bg-muted-foreground/40" />
                           O&apos;chirilgan
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {mod.description}
                     </p>
 
-                    <div className="pt-1 flex items-center gap-2 text-[12px] text-zinc-500">
+                    <div className="pt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
                       <span>🎯 <strong>O&apos;sish kuchi:</strong> {mod.impact}</span>
                     </div>
                   </div>

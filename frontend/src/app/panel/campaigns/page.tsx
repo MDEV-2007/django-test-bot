@@ -423,7 +423,7 @@ export default function PanelCampaignsPage() {
                               {camp.center_name}
                             </p>
                             <p className="text-[12px] text-muted-foreground flex items-center gap-1">
-                              <Star className="size-3 fill-amber-400 text-amber-400" />
+                              <Star className="size-3 fill-amber-400 text-amber-600" />
                               <span>{camp.rating}</span>
                               <span>• {camp.target_region}</span>
                             </p>
@@ -445,7 +445,7 @@ export default function PanelCampaignsPage() {
                         {camp.title}
                       </h4>
 
-                      <Badge className="bg-amber-500/15 text-amber-500 border-amber-500/30 text-xs font-bold block truncate max-w-full text-center">
+                      <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-xs font-bold block truncate max-w-full text-center">
                         {camp.offer_badge}
                       </Badge>
 
@@ -596,7 +596,7 @@ export default function PanelCampaignsPage() {
                               <span className="text-muted-foreground">—</span>
                             )}
                           </td>
-                          <td className="p-3.5 font-semibold text-amber-500">
+                          <td className="p-3.5 font-semibold text-amber-600">
                             {lead.campaign_name}
                           </td>
                           <td className="p-3.5">
@@ -638,7 +638,7 @@ export default function PanelCampaignsPage() {
           <DialogContent className="max-w-lg rounded-xl bg-card border-border p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold flex items-center gap-2">
-                <Building2 className="size-5 text-amber-500" />
+                <Building2 className="size-5 text-amber-600" />
                 <span>{editingCampaign ? "Kampaniyani Tahrirlash" : "Yangi Reklama Kampaniyasi"}</span>
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">

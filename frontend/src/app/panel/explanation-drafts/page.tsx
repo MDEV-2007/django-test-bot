@@ -35,7 +35,7 @@ function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; o
       <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
       <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
         {item.options.map((o) => (
-          <li key={o} className={o === item.correct ? 'font-semibold text-emerald-300' : ''}>
+          <li key={o} className={o === item.correct ? 'font-semibold text-emerald-700' : ''}>
             {o === item.correct ? '✓ ' : '• '}{o}
           </li>
         ))}
@@ -102,7 +102,7 @@ export default function ExplanationDraftsPage() {
             </div>
           }
         />
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
           Faqat shu fanni yaxshi biladigan odam tasdiqlasin: tasdiqlangan ma&apos;lumot o&apos;quvchilarga boradi.
           Ishonchingiz komil bo&apos;lmasa, <b>Bilmayman</b> tugmasini bosing — hech narsa o&apos;zgarmaydi.
         </p>

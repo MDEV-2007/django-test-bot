@@ -63,7 +63,7 @@ export default function BusinessKpis() {
       <h2 className="text-lg font-semibold">Biznes KPI <span className="text-sm font-normal text-muted-foreground">· oxirgi {data.window_days} kun</span></h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {GROUPS.map((g) => (
-          <div key={g.key} className="rounded-xl border border-border bg-[#0f1219] p-4">
+          <div key={g.key} className="rounded-xl border border-border bg-muted/40 p-4">
             <h3 className="mb-3 text-sm font-semibold text-foreground">{g.title}</h3>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {g.rows.map(([k, label, kind]) => (
