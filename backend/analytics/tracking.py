@@ -15,8 +15,11 @@ logger = logging.getLogger(__name__)
 CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view'}
 # Learning loop voronkasi: sikl (DailyLearningLoop) bo'yicha bir martalik. Klient bularni
 # /api/analytics/event/ orqali emas, /api/v1/loop/event/ orqali yuboradi — sikl serverda aniqlanadi.
-LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit'}
-SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | {'parent_invoice_sent'}
+LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit', 'loop_completed'}
+# Learning Intelligence (spec A §11): once per object, schema-versioned props.
+INTELLIGENCE_EVENTS = {'recommendation_shown', 'recommendation_accepted', 'recommendation_skipped'}
+EVENT_SCHEMA_VERSION = 1
+SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | INTELLIGENCE_EVENTS | {'parent_invoice_sent'}
 ALLOWED_PROP_KEYS = {'feature', 'plan_id', 'source'}
 
 
@@ -103,3 +106,18 @@ def track_loop_event(profile, loop, name, stage=None):
         )
     except Exception:  # pragma: no cover — analitika asosiy oqimni to'xtatmasin
         logger.warning('track_loop_event failed', exc_info=True)
+
+
+def track_once(profile, name, dedup_key, **props):
+    """Idempotent server event: a repeat with the same dedup_key is ignored."""
+    if name not in INTELLIGENCE_EVENTS:
+        raise ValueError(f'unknown intelligence event: {name}')
+    try:
+        from .models import ProductEvent
+        ProductEvent.objects.bulk_create(
+            [ProductEvent(profile=profile, name=name, dedup_key=f'{name}:{dedup_key}'[:80],
+                          props={**props, 'v': EVENT_SCHEMA_VERSION})],
+            ignore_conflicts=True,
+        )
+    except Exception:  # pragma: no cover — analitika asosiy oqimni to'xtatmasin
+        logger.warning('track_once failed', exc_info=True)

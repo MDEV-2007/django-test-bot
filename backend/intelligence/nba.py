@@ -105,6 +105,9 @@ def next_best_action(profile, subject=None):
             expected_duration_s=DURATION[action['action_type']], difficulty=action['difficulty'],
             confidence=action['confidence'], context=action['context'], model_version=MODEL_VERSION,
         )
+        from analytics.tracking import track_once
+        track_once(profile, 'recommendation_shown', rec.pk, recommendation_id=rec.pk,
+                   action_type=rec.action_type, topic_id=rec.target_topic_id, model_version=MODEL_VERSION)
     return {
         'id': rec.id,
         'action_type': rec.action_type,
@@ -127,5 +130,7 @@ def record_feedback(profile, rec_id, outcome):
     qs = Recommendation.objects.filter(pk=rec_id, profile=profile)
     if not qs.exists():
         return False
-    qs.filter(accepted_at__isnull=True, skipped_at__isnull=True).update(**{field: timezone.now()})
+    if qs.filter(accepted_at__isnull=True, skipped_at__isnull=True).update(**{field: timezone.now()}):
+        from analytics.tracking import track_once
+        track_once(profile, f'recommendation_{outcome}', rec_id, recommendation_id=rec_id)
     return True

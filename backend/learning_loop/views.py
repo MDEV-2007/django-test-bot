@@ -251,6 +251,7 @@ def _complete_cycle(loop: DailyLearningLoop, user, eco_tree) -> dict:
         loop.combo_multiplier = min(2.5, round(loop.combo_multiplier + 0.5, 1))
 
     loop.current_stage = DailyLearningLoop.STAGE_5_COMPLETED
+    track_loop_event(getattr(user, 'profile', None), loop, 'loop_completed')
 
     # Mukofot faqat haqiqiy ish uchun (audit ECON-001): sprint va arenaning savollariga
     # javob berilgan bo'lishi shart. Ilgari 4 ta bo'sh POST bilan kuniga 3 sikl x 200 tanga olinardi.

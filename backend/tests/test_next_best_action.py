@@ -127,3 +127,15 @@ class DashboardWiringTests(NBATestBase):
         data = self._home()
         self.assertNotIn('next_action', data)
         self.assertFalse(Recommendation.objects.exists())
+
+
+class IntelligenceEventTests(NBATestBase):
+    def test_shown_once_and_feedback_events_are_versioned(self):
+        from analytics.models import ProductEvent
+        rec = nba.next_best_action(self.profile, self.subject)
+        nba.next_best_action(self.profile, self.subject)  # reused -> no second "shown"
+        nba.record_feedback(self.profile, rec['id'], 'accepted')
+        nba.record_feedback(self.profile, rec['id'], 'skipped')  # ignored, first answer wins
+        names = list(ProductEvent.objects.order_by('id').values_list('name', flat=True))
+        self.assertEqual(names, ['recommendation_shown', 'recommendation_accepted'])
+        self.assertEqual(ProductEvent.objects.first().props['v'], 1)
