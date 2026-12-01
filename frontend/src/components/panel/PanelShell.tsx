@@ -37,6 +37,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     { href: '/panel/question-reports', label: 'Savol xatolari (xabarlar)', icon: ShieldAlert, tone: 'rose' },
     { href: '/panel/explanation-drafts', label: 'AI izoh qoralamalari', icon: Bot, tone: 'indigo' },
     { href: '/panel/topic-tagging', label: 'Mavzu biriktirish', icon: Network, tone: 'indigo' },
+    { href: '/panel/intelligence', label: 'Learning Intelligence', icon: Bot, tone: 'indigo' },
     { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
     { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
     { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },

@@ -331,3 +331,16 @@ class NightlyTests(TestCase):
         self.assertIn('Tarix [', out.getvalue())
         self.assertIn('1 applied', out.getvalue())
         self.assertIn("Yo'q fan: no such subject", out.getvalue())
+
+
+class IntelligenceStatsTests(TestCase):
+    def test_superadmin_gets_all_sections_students_refused(self):
+        admin, _ = make_user(username='boss', role='superadmin')
+        student, _ = make_user(username='pupil')
+        client = APIClient()
+        client.force_authenticate(user=student)
+        self.assertEqual(client.get('/api/panel/intelligence/stats/').status_code, 403)
+        client.force_authenticate(user=admin)
+        data = client.get('/api/panel/intelligence/stats/').json()
+        for key in ('twin', 'recommendations', 'learning_gain', 'revision', 'experiments', 'tagging', 'models'):
+            self.assertIn(key, data)

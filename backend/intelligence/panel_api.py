@@ -102,3 +102,84 @@ def twin_rebuild_api(request):
     """Recompute every learner's Twin in the background (after new topics were accepted)."""
     queued = submit(_rebuild_all)
     return Response({'ok': bool(queued)}, status=202 if queued else 503)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsSuperAdmin])
+def intelligence_stats_api(request):
+    """Spec A §11 learning metrics in one place (read-only)."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tests_app.models import RevisionAttempt
+
+    from .models import Experiment, LearnerSkillEvent, LearnerSkillState, Recommendation
+    from .models_math import stats
+    from .twin import LOW_CONFIDENCE, TWIN_VERSION
+
+    now = timezone.now()
+    states = LearnerSkillState.objects.filter(model_version=TWIN_VERSION)
+    events = LearnerSkillEvent.objects.filter(model_version=TWIN_VERSION)
+    n_states = states.count()
+
+    recs = []
+    for row in (Recommendation.objects.values('action_type')
+                .annotate(shown=Count('id'), accepted=Count('id', filter=Q(accepted_at__isnull=False)),
+                          skipped=Count('id', filter=Q(skipped_at__isnull=False))).order_by('-shown')):
+        lo, hi = stats.wilson_interval(row['accepted'], row['shown'])
+        recs.append({**row, 'acceptance': round(row['accepted'] / row['shown'], 3) if row['shown'] else None,
+                     'ci': [round(lo, 3), round(hi, 3)]})
+
+    # Learning gain proxy: Twin mastery change on topics practised at least twice.
+    gains = {}
+    for pid, tid, before, after in events.order_by('id').values_list('profile_id', 'topic_id', 'p_before', 'p_after'):
+        first, _, n = gains.get((pid, tid), (before, after, 0))
+        gains[(pid, tid)] = (first, after, n + 1)
+    deltas = [last - first for first, last, n in gains.values() if n >= 2]
+
+    month = RevisionAttempt.objects.filter(answered_at__gte=now - timedelta(days=30))
+    revision = {'reviews_30d': month.count(), 'correct_30d': month.filter(is_correct=True).count(),
+                'by_box': list(month.values('box_before').annotate(n=Count('id'), correct=Count(
+                    'id', filter=Q(is_correct=True))).order_by('box_before'))}
+
+    experiments = []
+    for exp in Experiment.objects.all():
+        arms = []
+        for arm in exp.arms:
+            pids = exp.assignments.filter(arm=arm).values_list('profile_id', flat=True)
+            qs = RevisionAttempt.objects.filter(profile_id__in=pids, answered_at__gte=exp.started_at or now)
+            n, x = qs.count(), qs.filter(is_correct=True).count()
+            arms.append({'arm': arm, 'learners': len(pids), 'reviews': n, 'correct_rate': round(x / n, 3) if n else None})
+        experiments.append({'key': exp.key, 'status': exp.status, 'started_at': exp.started_at, 'arms': arms})
+
+    tagging = [{'subject': s.name, 'tagged': s.tagged, 'total': s.total,
+                'auto': TopicSuggestion.objects.filter(question__subject=s, status=TopicSuggestion.ACCEPTED,
+                                                       model_name__startswith=topic_suggest.AUTO_PREFIX).count()}
+               for s in Subject.objects.annotate(
+                   total=Count('questions', filter=Q(questions__is_archived=False), distinct=True),
+                   tagged=Count('questions', filter=Q(questions__is_archived=False, questions__topic__isnull=False),
+                                distinct=True)).filter(total__gt=0).order_by('-total')]
+
+    from .models import ModelParameterSet
+    models = []
+    for m in ModelParameterSet.objects.order_by('name'):
+        metrics = m.metrics or {}
+        test = metrics.get('test') or {k: metrics[k] for k in ('baseline', 'bkt', 'pfa', 'pfa_irt',
+                                                                 'dina_topic_qmatrix', 'rasch', '2pl') if k in metrics}
+        models.append({'name': m.name, 'version': m.version, 'trained_at': m.trained_at, 'metrics': test})
+
+    return Response({
+        'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
+                 'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
+                 if n_states else None,
+                 'events_7d': dict(events.filter(created_at__gte=now - timedelta(days=7)).values_list('source')
+                                   .annotate(n=Count('id')))},
+        'recommendations': recs,
+        'learning_gain': {'topics': len(deltas),
+                          'mean_delta': round(sum(deltas) / len(deltas), 4) if deltas else None},
+        'revision': revision,
+        'experiments': experiments,
+        'tagging': tagging,
+        'models': models,
+    })
