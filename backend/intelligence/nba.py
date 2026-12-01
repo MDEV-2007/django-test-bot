@@ -59,6 +59,12 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
         states = states.filter(topic__subject=subject)
 
     uncertain = states.filter(confidence__lt=LOW_CONFIDENCE).order_by('-last_practiced_at', 'topic_id').first()
+    # A topic with a repeated-error hypothesis is checked first (spec A §4.5).
+    from .diagnosis import error_hypotheses
+    flagged = [h['topic_id'] for h in error_hypotheses(profile, subject)
+               if h['kind'] == 'repeated_topic_errors' and h['topic_id'] not in skipped]
+    if flagged:
+        uncertain = states.filter(topic_id=flagged[0]).first() or uncertain
     if uncertain:
         return {'action_type': 'diagnostic', 'target_topic': uncertain.topic,
                 'confidence': uncertain.confidence, 'difficulty': _difficulty(uncertain.p_mastery),
@@ -105,6 +111,9 @@ def next_best_action(profile, subject=None):
             expected_duration_s=DURATION[action['action_type']], difficulty=action['difficulty'],
             confidence=action['confidence'], context=action['context'], model_version=MODEL_VERSION,
         )
+        from analytics.tracking import track_once
+        track_once(profile, 'recommendation_shown', rec.pk, recommendation_id=rec.pk,
+                   action_type=rec.action_type, topic_id=rec.target_topic_id, model_version=MODEL_VERSION)
     return {
         'id': rec.id,
         'action_type': rec.action_type,
@@ -127,5 +136,7 @@ def record_feedback(profile, rec_id, outcome):
     qs = Recommendation.objects.filter(pk=rec_id, profile=profile)
     if not qs.exists():
         return False
-    qs.filter(accepted_at__isnull=True, skipped_at__isnull=True).update(**{field: timezone.now()})
+    if qs.filter(accepted_at__isnull=True, skipped_at__isnull=True).update(**{field: timezone.now()}):
+        from analytics.tracking import track_once
+        track_once(profile, f'recommendation_{outcome}', rec_id, recommendation_id=rec_id)
     return True

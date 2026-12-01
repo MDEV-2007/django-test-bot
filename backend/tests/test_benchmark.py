@@ -89,3 +89,74 @@ class BKTFitTests(SimpleTestCase):
         fitted = bkt.fit_grid(seqs)
         self.assertGreater(bkt.log_likelihood(seqs, fitted), bkt.log_likelihood(seqs, bkt.BKTParams()))
         self.assertGreaterEqual(fitted.p_guess, 0.2)
+
+
+class IRTTests(SimpleTestCase):
+    def _simulate(self, two_pl):
+        from intelligence.models_math import irt
+        r = random.Random(5)
+        thetas = {p: r.gauss(0, 1) for p in range(150)}
+        items = {i: (r.uniform(-1.5, 1.5), r.uniform(0.6, 1.8) if two_pl else 1.0) for i in range(20)}
+        data = [(p, i, int(r.random() < irt.prob(t, b, a))) for p, t in thetas.items() for i, (b, a) in items.items()]
+        return irt, items, data
+
+    def test_rasch_recovers_difficulty_order(self):
+        irt, items, data = self._simulate(False)
+        model = irt.fit(data)
+        true_order = sorted(items, key=lambda i: items[i][0])
+        est = model['b']
+        hits = sum(est[true_order[k]] < est[true_order[k + 5]] for k in range(15))
+        self.assertGreaterEqual(hits, 14)
+        fit = irt.outfit(data, model)
+        self.assertLess(abs(sum(fit.values()) / len(fit) - 1), 0.2)
+
+    def test_information_and_se(self):
+        from intelligence.models_math import irt
+        self.assertAlmostEqual(irt.information(0, 0, 1), 0.25)
+        self.assertAlmostEqual(irt.ability_se(0, [(0, 1)] * 4), 1.0)
+
+
+class CDMTests(SimpleTestCase):
+    Q = {'i1': (1, 0), 'i2': (0, 1), 'i3': (1, 1), 'i4': (1, 0), 'i5': (0, 1)}
+
+    def test_dina_vs_dino_ideal_response(self):
+        from intelligence.models_math import cdm
+        self.assertFalse(cdm.ideal((1, 0), (1, 1), 'dina'))
+        self.assertTrue(cdm.ideal((1, 0), (1, 1), 'dino'))
+
+    def test_posterior_identifies_mastered_skill(self):
+        from intelligence.models_math import cdm
+        s = {j: 0.1 for j in self.Q}
+        g = {j: 0.2 for j in self.Q}
+        marg, _ = cdm.posterior({'i1': 1, 'i4': 1, 'i2': 0, 'i5': 0, 'i3': 0}, self.Q, s, g)
+        self.assertGreater(marg[0], 0.8)
+        self.assertLess(marg[1], 0.2)
+
+    def test_em_recovers_slip_and_guess(self):
+        from intelligence.models_math import cdm
+        r = random.Random(11)
+        data = []
+        for _ in range(400):
+            prof = (r.random() < 0.5, r.random() < 0.5)
+            data.append({j: int(r.random() < (0.9 if cdm.ideal(prof, q) else 0.15)) for j, q in self.Q.items()})
+        slip, guess = cdm.fit_em(data, self.Q)
+        self.assertLess(abs(sum(slip.values()) / 5 - 0.1), 0.06)
+        self.assertLess(abs(sum(guess.values()) / 5 - 0.15), 0.06)
+
+
+class BanditTests(SimpleTestCase):
+    def test_ucb_tries_untried_then_prefers_better(self):
+        from intelligence.models_math import bandit
+        self.assertEqual(bandit.ucb1({'a': (5, 3.0), 'b': (0, 0.0)}), 'b')
+        self.assertEqual(bandit.ucb1({'a': (500, 450.0), 'b': (500, 50.0)}), 'a')
+
+    def test_thompson_and_replay_find_the_better_arm(self):
+        from intelligence.models_math import bandit
+        r = random.Random(2)
+        picks = [bandit.thompson({'a': (100, 80.0), 'b': (100, 20.0)}, r) for _ in range(50)]
+        self.assertGreater(picks.count('a'), 45)
+        logged = [(arm, float(r.random() < (0.8 if arm == 'a' else 0.2)))
+                  for arm in (r.choice('ab') for _ in range(4000))]
+        value, n = bandit.replay(lambda s: bandit.ucb1(s), logged)
+        self.assertGreater(value, 0.6)
+        self.assertGreater(n, 500)

@@ -128,3 +128,30 @@ class TopicSuggestion(models.Model):
 
     def __str__(self):
         return f'q{self.question_id} -> {self.suggested_topic_id} ({self.status})'
+
+
+class Experiment(models.Model):
+    """A/B study (spec A §14). Created as draft; assignment only happens while running.
+    Starting one needs the owner's consent/data decision (minors) — see IMPLEMENTATION_STATUS."""
+    DRAFT, RUNNING, STOPPED = 'draft', 'running', 'stopped'
+    key = models.SlugField(max_length=60, unique=True)
+    hypothesis = models.TextField()
+    arms = models.JSONField(default=list, help_text="Arm names; first one is the control")
+    status = models.CharField(max_length=10, default=DRAFT,
+                              choices=[(DRAFT, 'Draft'), (RUNNING, 'Running'), (STOPPED, 'Stopped')])
+    started_at = models.DateTimeField(null=True, blank=True)
+    stopped_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.key} ({self.status})'
+
+
+class ExperimentAssignment(models.Model):
+    experiment = models.ForeignKey(Experiment, on_delete=models.CASCADE, related_name='assignments')
+    profile = models.ForeignKey('accounts.Profile', on_delete=models.CASCADE, related_name='experiment_assignments')
+    arm = models.CharField(max_length=40)
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['experiment', 'profile'], name='intel_one_arm_per_learner')]
