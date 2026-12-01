@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, Users, GraduationCap, BookMarked, ShoppingBag, FileCheck2,
   BookOpen, Gamepad2, ClipboardList, CreditCard, Megaphone, ScrollText, Settings,
@@ -23,7 +23,7 @@ type Icon = typeof LayoutDashboard;
 type NavItem = { href: string; label: string; icon: Icon };
 type NavModule = { label: string; icon: Icon; items: NavItem[] };
 
-/* 8 modul (PANEL_REDESIGN_AUDIT_2026-12-01 §2). URLlar hali eski — ular 2-bosqichda o'zgaradi.
+/* 8 modul (PANEL_REDESIGN_AUDIT_2026-12-01 §2). Har funksiya o'z URLida (`?tab=` yo'q).
    Bitta havolali modul sarlavhasiz oddiy havola bo'lib chiziladi. */
 const NAV: NavModule[] = [
   { label: 'Bosh sahifa', icon: LayoutDashboard, items: [
@@ -45,10 +45,10 @@ const NAV: NavModule[] = [
   ] },
   { label: 'Imtihonlar', icon: School, items: [
     { href: '/panel/mocks', label: 'Mock imtihonlar', icon: Trophy },
-    { href: '/panel/monetization?tab=events', label: 'Mock tadbirlar', icon: CalendarClock },
+    { href: '/panel/exams/events', label: 'Mock tadbirlar', icon: CalendarClock },
     { href: '/panel/attempts', label: 'Barcha natijalar', icon: ClipboardList },
     { href: '/panel/stress-exam', label: 'Stress simulyator', icon: Timer },
-    { href: '/panel/system?tab=anticheat', label: 'Anti-cheat', icon: ShieldAlert },
+    { href: '/panel/exams/anticheat', label: 'Anti-cheat', icon: ShieldAlert },
   ] },
   { label: "Ta'lim analitikasi", icon: BrainCircuit, items: [
     { href: '/panel/intelligence', label: 'Learning Intelligence', icon: BrainCircuit },
@@ -58,14 +58,14 @@ const NAV: NavModule[] = [
     { href: '/panel/payments', label: "To'lovlar", icon: CreditCard },
     { href: '/panel/plans', label: 'Tariflar', icon: Wallet },
     { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent },
-    { href: '/panel/monetization?tab=partners', label: 'Hamkorlar', icon: Handshake },
+    { href: '/panel/partners', label: 'Hamkorlar', icon: Handshake },
     { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag },
   ] },
   { label: 'Reklama', icon: Megaphone, items: [
     { href: '/panel/advertisers', label: 'Reklama beruvchilar', icon: Building2 },
     { href: '/panel/campaigns', label: 'Kampaniyalar', icon: Megaphone },
-    { href: '/panel/monetization?tab=deposits', label: 'Depozitlar', icon: Banknote },
-    { href: '/panel/monetization?tab=fraud', label: "Fraud va e'tirozlar", icon: ShieldX },
+    { href: '/panel/ads/deposits', label: 'Depozitlar', icon: Banknote },
+    { href: '/panel/ads/fraud', label: "Fraud va e'tirozlar", icon: ShieldX },
   ] },
   { label: "O'sish va aloqa", icon: Rocket, items: [
     { href: '/panel/marketing', label: 'Marketing voronkasi', icon: Funnel },
@@ -76,9 +76,9 @@ const NAV: NavModule[] = [
     { href: '/panel/surveys', label: 'Sharhlar va fikrlar', icon: Star },
   ] },
   { label: 'Tizim', icon: Wrench, items: [
-    { href: '/panel/system?tab=health', label: 'Server va loglar', icon: Server },
-    { href: '/panel/system?tab=backup', label: 'Zaxira (backup)', icon: HardDrive },
-    { href: '/panel/system?tab=ai', label: 'AI tokenlar', icon: Cpu },
+    { href: '/panel/system/health', label: 'Server va loglar', icon: Server },
+    { href: '/panel/system/backup', label: 'Zaxira (backup)', icon: HardDrive },
+    { href: '/panel/system/ai', label: 'AI tokenlar', icon: Cpu },
     { href: '/panel/features', label: 'Funksiya flaglari', icon: Sliders },
     { href: '/panel/settings', label: 'Sozlamalar', icon: Settings },
     { href: '/panel/audit-log', label: 'Audit jurnali', icon: ScrollText },
@@ -88,18 +88,14 @@ const NAV: NavModule[] = [
 const RAIL_KEY = 'panel:rail';
 const OPEN_KEY = 'panel:open-modules';
 
-function isActive(pathname: string, href: string, tab: string | null) {
+function isActive(pathname: string, href: string) {
   if (href === '/panel') return pathname === '/panel';
-  const [baseHref, query] = href.split('?');
-  const pathOk = pathname === baseHref || pathname.startsWith(baseHref + '/');
-  // `?tab=` havolalari: bir sahifaning bir nechta tabi menyuda turadi — faqat ochilgani belgilanadi.
-  if (!pathOk || !query) return pathOk;
-  return !tab || new URLSearchParams(query).get('tab') === tab;
+  return pathname === href || pathname.startsWith(href + '/');
 }
 
-function findCurrent(pathname: string, tab: string | null) {
+function findCurrent(pathname: string) {
   for (const mod of NAV) {
-    const item = mod.items.find((i) => isActive(pathname, i.href, tab));
+    const item = mod.items.find((i) => isActive(pathname, i.href));
     if (item) return { mod, item };
   }
   return null;
@@ -130,10 +126,9 @@ function NavLink({ item, active, rail, onNavigate }: { item: NavItem; active: bo
 
 function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolean; onNavigate?: () => void; onLockMfa?: () => void }) {
   const pathname = usePathname();
-  const tab = useSearchParams().get('tab');
   const router = useRouter();
   const { user, logout } = useAuthStore();
-  const activeModule = findCurrent(pathname, tab)?.mod.label;
+  const activeModule = findCurrent(pathname)?.mod.label;
   const [open, setOpen] = useState<string[]>([]);
 
   useEffect(() => {
@@ -169,7 +164,7 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
               <div key={mod.label} className={cn(rail && 'space-y-1 border-t border-border pt-1 first:border-0 first:pt-0')}>
                 {mod.items.map((item) => (
                   <NavLink key={item.href} item={item} rail={rail} onNavigate={onNavigate}
-                    active={isActive(pathname, item.href, tab)} />
+                    active={isActive(pathname, item.href)} />
                 ))}
               </div>
             );
@@ -195,7 +190,7 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
                 <div className="mb-1 ml-[17px] space-y-0.5 border-l border-border pl-2">
                   {mod.items.map((item) => (
                     <NavLink key={item.href} item={item} rail={false} onNavigate={onNavigate}
-                      active={isActive(pathname, item.href, tab)} />
+                      active={isActive(pathname, item.href)} />
                   ))}
                 </div>
               )}
@@ -257,7 +252,6 @@ type MfaState = {
 
 export default function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const tab = useSearchParams().get('tab');
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [rail, setRail] = useState(false);
@@ -267,7 +261,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedRecovery, setCopiedRecovery] = useState(false);
-  const current = findCurrent(pathname, tab);
+  const current = findCurrent(pathname);
 
   const fetchMfaStatus = async (reset = false) => {
     try {

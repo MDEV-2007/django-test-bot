@@ -265,7 +265,7 @@ export default function PanelDashboard() {
           </Link>
 
           <Link
-            href="/panel/system?tab=anticheat"
+            href="/panel/exams/anticheat"
             className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 transition-all hover:bg-amber-500/15 hover:border-amber-500/50 group shadow-xs"
           >
             <PremiumIcon icon={ShieldAlert} tone="amber" size="md" glow />
@@ -276,7 +276,7 @@ export default function PanelDashboard() {
           </Link>
 
           <Link
-            href="/panel/system?tab=backup"
+            href="/panel/system/backup"
             className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 transition-all hover:bg-emerald-500/15 hover:border-emerald-500/50 group shadow-xs"
           >
             <PremiumIcon icon={HardDrive} tone="emerald" size="md" glow />
@@ -287,7 +287,7 @@ export default function PanelDashboard() {
           </Link>
 
           <Link
-            href="/panel/system?tab=ai"
+            href="/panel/system/ai"
             className="flex items-center gap-3 rounded-2xl border border-purple-500/30 bg-purple-500/10 p-3.5 transition-all hover:bg-purple-500/15 hover:border-purple-500/50 group shadow-xs"
           >
             <PremiumIcon icon={Bot} tone="purple" size="md" glow />
