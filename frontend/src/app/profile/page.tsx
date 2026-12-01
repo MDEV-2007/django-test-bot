@@ -19,6 +19,7 @@ import ScriptToggle from '@/components/ScriptToggle';
 import DeleteAccount from '@/components/student/DeleteAccount';
 import KnowledgeTree from '@/components/student/KnowledgeTree';
 import StudentSpiderRadar, { type SkillRadar } from '@/components/student/StudentSpiderRadar';
+import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
 import { GrowthCard, WeeklyFocus, buildWeek } from '@/components/dashboard/pastel/PastelSections';
 import { AudioToggle, ThemeToggle } from '@/components/SettingsToggles';
 import { Button } from '@/components/ui/button';
@@ -161,6 +162,10 @@ export default function ProfilePage() {
     access ? '/api/learning/feed/?mine=1' : null
   );
   const { data: analyticsData, error: analyticsError } = useApiQuery<AnalyticsDashboard>(access ? '/api/analytics/' : null);
+  // Learning Intelligence: all-subject mastery map + the evidence behind it (feature-flagged).
+  const { data: knowledge } = useApiQuery<{ enabled: boolean } & Partial<KnowledgeMap> & {
+    history?: { topic: string; correct: boolean; source: string; at: string; mastery_after: number }[];
+  }>(access ? '/api/dashboard/knowledge/' : null);
 
   const [equipBusy, setEquipBusy] = useState<string | null>(null);
   const [inventoryTab, setInventoryTab] = useState<string>('all');
@@ -983,6 +988,29 @@ export default function ProfilePage() {
                   <StudentSpiderRadar radar={skillRadar} />
                 </div>
               </section>
+
+              {knowledge?.enabled && knowledge.items && (
+                <section className="space-y-4">
+                  <KnowledgeMapCard map={knowledge as KnowledgeMap} />
+                  {!!knowledge.history?.length && (
+                    <div className="ps-card p-5 sm:p-6">
+                      <p className="ps-eyebrow text-[var(--text-muted)]">O&apos;qish tarixi</p>
+                      <ul className="mt-3 divide-y divide-[var(--border-strong)]/30 text-sm">
+                        {knowledge.history.map((h, i) => (
+                          <li key={i} className="flex items-center justify-between gap-3 py-2">
+                            <span className="min-w-0 truncate">
+                              {h.correct ? '✓' : '✗'} {h.topic}
+                            </span>
+                            <span className="shrink-0 text-xs text-[var(--text-muted)]">
+                              {new Date(h.at).toLocaleDateString('uz-UZ')} · {h.mastery_after}%
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* 6. PLATFORMA YUTUQLARI & NISHONLAR */}
               <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">

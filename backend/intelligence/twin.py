@@ -153,7 +153,7 @@ LOW_CONFIDENCE = 0.4
 KNOWLEDGE_MAP_LIMIT = 8
 
 
-def knowledge_map(profile, subject=None):
+def knowledge_map(profile, subject=None, limit=KNOWLEDGE_MAP_LIMIT):
     """Read path for the dashboard (None when the Twin is off). One indexed query."""
     if not is_enabled():
         return None
@@ -170,7 +170,7 @@ def knowledge_map(profile, subject=None):
         'is_estimate': s.confidence < LOW_CONFIDENCE,
         'attempts': s.attempts,
         'last_practiced_at': s.last_practiced_at,
-    } for s in qs.order_by('-attempts', 'topic_id')[:KNOWLEDGE_MAP_LIMIT]]
+    } for s in qs.order_by('-attempts', 'topic_id')[:limit]]
     return {'model_version': TWIN_VERSION, 'low_confidence': LOW_CONFIDENCE, 'items': items}
 
 
