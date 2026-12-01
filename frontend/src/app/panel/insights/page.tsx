@@ -236,7 +236,7 @@ export default function PanelDashboard() {
             >
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Yangilash
             </Button>
-            <Link href="/panel/marketing">
+            <Link href="/panel/growth?tab=funnels">
               <Button size="sm" className="gap-1.5 text-xs h-9 font-semibold bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white shadow-xs">
                 <Flame className="size-3.5" /> Marketing & Voronka
               </Button>
@@ -254,7 +254,7 @@ export default function PanelDashboard() {
         {/* ============================================================ */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Link
-            href="/panel/marketing"
+            href="/panel/growth?tab=funnels"
             className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 transition-all hover:bg-rose-500/15 hover:border-rose-500/50 group shadow-xs"
           >
             <PremiumIcon icon={Flame} tone="rose" size="md" glow />

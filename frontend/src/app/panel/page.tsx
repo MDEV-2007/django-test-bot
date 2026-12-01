@@ -221,7 +221,7 @@ export default function PanelHomePage() {
                   <p className="text-xs text-muted-foreground">So&apos;nggi {funnel.window_days} kunda ro&apos;yxatdan o&apos;tgan o&apos;quvchilar</p>
                 </div>
                 <Link href="/panel/growth" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                  O&apos;sish metrikalari <ArrowRight className="size-3" />
+                  O&apos;sish analitikasi <ArrowRight className="size-3" />
                 </Link>
               </div>
               <div className="space-y-2">
