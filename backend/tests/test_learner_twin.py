@@ -309,3 +309,20 @@ class MentorTwinContextTests(TwinTestBase):
         from learning.services import _build_mentor_context
         _, snippet, weak = _build_mentor_context('salom yordam bering', self.profile, self.subject)
         self.assertEqual((snippet, weak), ('', ''))
+
+
+class MentorVerifiedSourceTests(TwinTestBase):
+    def test_published_lesson_or_verified_explanation_with_source(self):
+        from learning.models import Lesson
+        from learning.services import _build_mentor_context, mentor_sources
+        from tests_app.models import Question
+        Lesson.objects.create(topic=self.topic, title='Temur yurishlari', content='Temur yurishlari haqida',
+                              is_published=False)
+        lesson, snippet, _ = _build_mentor_context('temur yurishlari qanday', self.profile, self.subject)
+        self.assertIsNone(lesson)  # unpublished lesson is not verified material
+        Question.objects.filter(pk=self.q[0].pk).update(body='Temur yurishlari qachon?',
+                                                         explanation='Temur 1370-yilda taxtga chiqdi.')
+        lesson, snippet, _ = _build_mentor_context('temur yurishlari qanday', self.profile, self.subject)
+        self.assertIn('tasdiqlangan izoh', snippet)
+        self.assertEqual(mentor_sources(lesson, snippet), f'Manba: IlmIldizi savol #{self.q[0].pk} izohi.')
+        self.assertIn('AI bilimiga', mentor_sources(None, ''))

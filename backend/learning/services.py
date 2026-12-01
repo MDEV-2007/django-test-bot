@@ -107,6 +107,33 @@ def _twin_context(profile, subject):
                    + ". Javobni shu holatga moslang, lekin bilim darajasini o'zingiz baholamang.")
 
 
+def _verified_explanation(words, subject):
+    """Teacher-written or human-approved question explanation matching the message, with
+    its source, or ''. Pending AI drafts are not verified and are never used here."""
+    from tests_app.models import Question
+    query = Q()
+    for w in words:
+        query |= Q(body__icontains=w)
+    qs = Question.objects.filter(query, is_archived=False).exclude(explanation='')
+    if subject:
+        qs = qs.filter(subject=subject)
+    q = qs.order_by('id').first()
+    if q is None:
+        return ''
+    text = re.sub(r'\s+', ' ', _strip_html(q.explanation)).strip()[:420]
+    return f"Savol #{q.id} uchun tasdiqlangan izoh: {text}"
+
+
+def mentor_sources(lesson, context_snippet):
+    """Human-readable provenance line for the answer (spec A §13 source-aware answers)."""
+    if lesson is not None:
+        return f"Manba: '{lesson.title}' darsi (IlmIldizi)."
+    match = re.match(r'Savol #(\d+) uchun tasdiqlangan izoh', context_snippet or '')
+    if match:
+        return f"Manba: IlmIldizi savol #{match.group(1)} izohi."
+    return "Manba: tasdiqlangan material topilmadi — javob AI bilimiga asoslangan, xato bo'lishi mumkin."
+
+
 def _build_mentor_context(user_message, profile, subject):
     """Lesson-match + weak-topic lookup shared by build_mentor_reply (non-streaming
     fallback) and the streaming view — factored out so both build the exact same
@@ -119,7 +146,8 @@ def _build_mentor_context(user_message, profile, subject):
         query = Q()
         for w in words:
             query |= Q(title__icontains=w) | Q(content__icontains=w)
-        lesson_qs = Lesson.objects.filter(query).select_related('topic')
+        # Only published lessons count as verified material (RAG source, spec A §6).
+        lesson_qs = Lesson.objects.filter(query, is_published=True).select_related('topic')
         if subject:
             lesson_qs = lesson_qs.filter(topic__subject=subject)
         matched_lesson = lesson_qs.first()
@@ -132,11 +160,14 @@ def _build_mentor_context(user_message, profile, subject):
         if len(snippet) > 420:
             snippet = snippet[:420].rsplit(' ', 1)[0] + "..."
         context_snippet = f"'{matched_lesson.title}' ({matched_lesson.topic.title}) darsi: {snippet}"
-    elif (twin_note := _twin_context(profile, subject)):
+    elif words and (expl := _verified_explanation(words, subject)):
+        context_snippet = expl
+    if not matched_lesson and (twin_note := _twin_context(profile, subject)):
         # Learner Twin (validated answers, BKT) beats an AI-written weak-topic guess. Topic
         # names and bands only — no personal data goes into the prompt.
-        weak_topic, context_snippet = twin_note
-    else:
+        weak_topic, note = twin_note
+        context_snippet = f"{context_snippet}\n{note}".strip()
+    elif not matched_lesson and not context_snippet:
         # No direct lesson match — personalize using the profile's real weak-topic history
         # within this subject.
         from tests_app.models import Attempt
@@ -173,7 +204,7 @@ def build_mentor_reply(user_message, profile, subject=None, allow_ai=True):
             {"role": "user", "content": user_prompt},
         ])
         if ai_reply:
-            return ai_reply.strip()
+            return ai_reply.strip() + '\n\n' + mentor_sources(matched_lesson, context_snippet)
 
     # Groq unavailable/unconfigured — fall back to the rule-based reply
     if matched_lesson:
