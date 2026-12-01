@@ -15,9 +15,13 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from intelligence.models import LearnerSkillState, ModelParameterSet
-from intelligence.models_math import bkt, cdm, confidence, evaluation, pfa
+from intelligence.models_math import bkt, cdm, confidence, evaluation, irt, pfa
 from intelligence.observations import all_observations
 from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, bkt_params
+
+
+# Rough floor for trying deep knowledge tracing (spec B §1.10); below it DKT overfits.
+DKT_MIN_OBSERVATIONS = 100_000
 
 
 class Command(BaseCommand):
@@ -74,6 +78,17 @@ class Command(BaseCommand):
             idx = [i for i in test_idx if sel(conf_at[i])]
             if idx:
                 result[name] = evaluation.report([int(obs[i].correct) for i in idx], [p_bkt[i] for i in idx])
+        # PFA + item difficulty: Rasch b fitted on the TRAIN part only (no leakage).
+        rasch = irt.fit([(o.profile_id, o.question_id, int(o.correct)) for o in obs[:cut]], epochs=150)
+        rows_i = [(k, s, f, yv, o.question_id) for (k, s, f, yv), o in zip(rows, obs)]
+        model_i = pfa.fit_with_difficulty(rows_i[:cut], rasch['b'])
+        result['pfa_irt'] = evaluation.report(
+            y, [pfa.predict_with_difficulty(model_i, *rows_i[i][:3], rows_i[i][4]) for i in test_idx])
+        result['pfa_irt_params'] = {'gamma': round(model_i['gamma'], 4), 'rho': round(model_i['rho'], 4),
+                                    'w': round(model_i['w'], 4)}
+        result['dkt_ready'] = {'observations': len(obs), 'needed': DKT_MIN_OBSERVATIONS,
+                               'ready': len(obs) >= DKT_MIN_OBSERVATIONS}
+
         # DINA with a provisional Q-matrix (one skill per item = its topic), see cdm.py.
         seq_train = {}
         for o in obs[:cut]:
