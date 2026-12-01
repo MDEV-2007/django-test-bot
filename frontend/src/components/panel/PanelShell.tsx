@@ -123,7 +123,7 @@ function findCurrent(pathname: string) {
 
 function Badge({ n }: { n: number }) {
   return (
-    <span className="ml-auto min-w-5 shrink-0 rounded-full bg-emerald-500/15 px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5 text-emerald-300">
+    <span className="ml-auto min-w-5 shrink-0 rounded-full bg-[var(--accent)] px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5 text-white">
       {n > 99 ? '99+' : n}
     </span>
   );
@@ -139,17 +139,17 @@ function NavLink({ item, active, rail, badge = 0, onNavigate }: { item: NavItem;
       aria-label={rail ? item.label : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative flex items-center gap-2.5 rounded-md text-[13px] transition-colors',
+        'relative flex items-center gap-2.5 rounded-lg text-sm transition-colors',
         rail ? 'justify-center py-2' : 'px-2.5 py-1.5',
         active
-          ? 'bg-muted font-medium text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-emerald-400'
+          ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)] before:absolute before:inset-y-1.5 before:-left-2.5 before:w-1 before:rounded-r-full before:bg-[var(--accent)]'
           : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
       )}
     >
-      <Icon className={cn('size-4 shrink-0', active && 'text-emerald-400')} strokeWidth={1.75} />
+      <Icon className={cn('size-4 shrink-0', active && 'text-[var(--accent-text)]')} strokeWidth={1.75} />
       {!rail && <span className="truncate">{item.label}</span>}
       {badge > 0 && (rail
-        ? <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-emerald-400" aria-label={`${badge} ta kutilmoqda`} />
+        ? <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[var(--accent)]" aria-label={`${badge} ta kutilmoqda`} />
         : <Badge n={badge} />)}
     </Link>
   );
@@ -179,7 +179,7 @@ function InboxBell() {
       aria-label={total ? `Inbox: ${total} ta kutilmoqda` : 'Inbox'} title="Inbox">
       <Bell className="size-4" strokeWidth={1.75} />
       {total > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-emerald-500 px-1 text-center text-[10px] font-bold leading-4 text-white tabular-nums">
+        <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-[var(--accent)] px-1 text-center text-[10px] font-bold leading-4 text-white tabular-nums">
           {total > 99 ? '99+' : total}
         </span>
       )}
@@ -246,12 +246,12 @@ function SidebarContent({ nav, rail = false, onNavigate, onLockMfa }: { nav: Nav
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-14 shrink-0 items-center gap-2.5 border-b border-border', rail ? 'justify-center' : 'px-4')}>
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <ShieldCheck className="size-4" strokeWidth={1.75} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 text-white shadow-sm shadow-indigo-500/30">
+          <ShieldCheck className="size-4" strokeWidth={2} />
         </div>
         {!rail && (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">IlmIldizi</p>
+            <p className="truncate text-base font-bold tracking-tight text-foreground">IlmIldizi</p>
             <p className="truncate text-[11px] text-muted-foreground">Boshqaruv paneli · 2FA</p>
           </div>
         )}
@@ -278,7 +278,7 @@ function SidebarContent({ nav, rail = false, onNavigate, onLockMfa }: { nav: Nav
                 onClick={() => toggle(mod.label)}
                 aria-expanded={isOpen}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-muted/60',
+                  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-muted/60',
                   mod.label === activeModule ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -305,7 +305,7 @@ function SidebarContent({ nav, rail = false, onNavigate, onLockMfa }: { nav: Nav
           href="/dashboard"
           onClick={onNavigate}
           title={rail ? 'Saytga qaytish' : undefined}
-          className={cn('flex items-center gap-2.5 rounded-md py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground',
+          className={cn('flex items-center gap-2.5 rounded-md py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground',
             rail ? 'justify-center' : 'px-2.5')}
         >
           <ArrowLeft className="size-4" strokeWidth={1.75} />
@@ -401,7 +401,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     const prevTheme = document.documentElement.dataset.theme;
-    document.documentElement.dataset.theme = 'dark';
+    document.documentElement.dataset.theme = 'light';
     fetchMfaStatus();
     setRail(localStorage.getItem(RAIL_KEY) === '1');
     return () => {
@@ -502,9 +502,9 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
   if (mfa.loading) {
     return (
-      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background text-foreground">
+      <div data-panel="superadmin" className="flex min-h-screen w-full items-center justify-center bg-background text-foreground">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <ShieldCheck className="size-5 animate-pulse text-emerald-400" />
+          <ShieldCheck className="size-5 animate-pulse text-[var(--accent-text)]" />
           <span>2-bosqichli MFA xavfsizlik holati tekshirilmoqda...</span>
         </div>
       </div>
@@ -514,8 +514,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Show recovery codes right after initial enrollment before entering panel
   if (mfa.recovery_codes && mfa.recovery_codes.length > 0) {
     return (
-      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-xl border border-emerald-500/30 bg-card p-6 shadow-2xl">
+      <div data-panel="superadmin" className="flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+        <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <KeyRound className="size-5" />
@@ -526,7 +526,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-black/40 p-4 font-mono text-sm text-emerald-300">
+          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted p-4 font-mono text-sm text-foreground">
             {mfa.recovery_codes.map((rc) => (
               <div key={rc} className="rounded bg-muted/60 px-2.5 py-1.5 text-center tracking-wider">
                 {rc}
@@ -545,12 +545,12 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                 toast.success('Zaxira kodlari nusxalandi!');
               }}
             >
-              {copiedRecovery ? <Check className="mr-1.5 size-4 text-emerald-400" /> : <Copy className="mr-1.5 size-4" />}
+              {copiedRecovery ? <Check className="mr-1.5 size-4 text-[var(--accent-text)]" /> : <Copy className="mr-1.5 size-4" />}
               Nusxa olish
             </Button>
             <Button
               type="button"
-              className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => setMfa((prev) => ({ ...prev, verified: true, recovery_codes: undefined }))}
             >
               Panelga o&apos;tish
@@ -564,7 +564,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Enrollment screen if admin hasn't configured TOTP MFA yet
   if (!mfa.enrolled) {
     return (
-      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+      <div data-panel="superadmin" className="flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
         <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
@@ -586,7 +586,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
           {mfa.secret && (
             <div className="mb-4">
               <p className="mb-1.5 text-xs text-muted-foreground">Yoki maxfiy kalitni qo&apos;lda kiriting:</p>
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-black/50 px-3 py-2 font-mono text-sm tracking-widest text-emerald-300">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted px-3 py-2 font-mono text-sm tracking-widest text-[var(--accent-text)]">
                 <span className="truncate">{mfa.secret}</span>
                 <button
                   type="button"
@@ -598,16 +598,16 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                   className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   title="Nusxa olish"
                 >
-                  {copiedSecret ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
+                  {copiedSecret ? <Check className="size-4 text-[var(--accent-text)]" /> : <Copy className="size-4" />}
                 </button>
               </div>
             </div>
           )}
 
           {errorMsg && (
-            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300 space-y-1">
+            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 space-y-1">
               <p>{errorMsg}</p>
-              <p className="text-[11px] text-rose-200/80">
+              <p className="text-[11px] text-rose-700/80">
                 💡 Maslahat: Telefoningiz soati to&apos;g&apos;riligini tekshiring yoki Google Authenticator sozlamalaridan &quot;Vaqtni sinxronlash&quot; (Sync now) tugmasini bosing.
               </p>
             </div>
@@ -625,7 +625,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                 placeholder="000000"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl border border-border bg-black/50 px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] text-foreground outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-border bg-muted px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] text-foreground outline-none focus:border-[var(--accent)]"
                 required
               />
             </div>
@@ -634,7 +634,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <button
                 type="button"
                 onClick={() => fetchMfaStatus(true)}
-                className="text-xs text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs text-[var(--accent-text)] hover:underline inline-flex items-center gap-1 cursor-pointer"
                 title="Yangi QR kod yaratish"
               >
                 🔄 Yangi QR kod olish
@@ -654,7 +654,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <Button
                 type="submit"
                 disabled={submitting || !code.trim()}
-                className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {submitting ? 'Tekshirilmoqda...' : 'MFA ni faollashtirish'}
               </Button>
@@ -668,7 +668,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Verification screen when enrolled but current session is not verified
   if (!mfa.verified) {
     return (
-      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+      <div data-panel="superadmin" className="flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
         <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
@@ -683,7 +683,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
           </div>
 
           {errorMsg && (
-            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300">
+            <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700">
               {errorMsg}
             </div>
           )}
@@ -696,7 +696,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                 placeholder="6 xonali TOTP yoki zaxira kod"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl border border-border bg-black/50 px-4 py-3 text-center font-mono text-lg tracking-widest text-foreground outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-border bg-muted px-4 py-3 text-center font-mono text-lg tracking-widest text-foreground outline-none focus:border-[var(--accent)]"
                 autoFocus
                 required
               />
@@ -714,7 +714,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <Button
                 type="submit"
                 disabled={submitting || !code.trim()}
-                className="flex-1 bg-emerald-600 text-white hover:bg-emerald-500"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {submitting ? 'Tasdiqlanmoqda...' : 'Tasdiqlash'}
               </Button>
@@ -726,7 +726,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div data-panel="superadmin" className="dark flex min-h-screen w-full bg-background text-foreground">
+    <div data-panel="superadmin" className="flex min-h-screen w-full bg-background text-foreground">
       <aside className={cn('fixed inset-y-0 left-0 z-30 hidden border-r border-border bg-card transition-[width] lg:block',
         rail ? 'w-16' : 'w-60')}>
         <SidebarContent nav={nav} rail={rail} onLockMfa={handleLockMfa} />
@@ -742,7 +742,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
       )}
 
       <div className={cn('flex min-w-0 flex-1 flex-col transition-[padding]', rail ? 'lg:pl-16' : 'lg:pl-60')}>
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-background/85 px-4 backdrop-blur-md sm:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -792,7 +792,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 px-4 pb-8 pt-2 sm:px-8">{children}</main>
         <ConfirmHost />
         <CommandPalette pages={paletteLinks(nav)} open={paletteOpen} onOpenChange={setPaletteOpen} />
       </div>

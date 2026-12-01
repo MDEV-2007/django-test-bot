@@ -84,12 +84,12 @@ export function GrowthOverview() {
         </div>
 
         {data && !data.tracking_since && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700">
             Faollik hali yozilmagan. O&apos;quvchilar saytga kirgan sari DAU va qaytish ko&apos;rsatkichlari to&apos;planadi.
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi icon={Users} label="Bugun faol (DAU)" value={String(a?.dau ?? '—')} hint={`Jami o'quvchilar: ${data?.students_total ?? '—'}`} />
           <Kpi icon={CalendarDays} label="7 kunda faol (WAU)" value={String(a?.wau ?? '—')} />
           <Kpi icon={CalendarRange} label="30 kunda faol (MAU)" value={String(a?.mau ?? '—')}

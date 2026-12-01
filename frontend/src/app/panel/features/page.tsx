@@ -79,11 +79,11 @@ const TONE_MAP: Record<string, PremiumIconTone> = {
    aks holda u "Boshqa" guruhida chiqadi. */
 type Area = 'student' | 'payments' | 'ads' | 'b2b' | 'other';
 const AREAS: { key: Area; label: string; where: string; tone: string }[] = [
-  { key: 'student', label: "O'quvchi ilovasi", where: 'ilmildizi.uz — o\'quvchi menyusi va sahifalari', tone: 'bg-sky-500/15 text-sky-300' },
-  { key: 'payments', label: "To'lov va tariflar", where: "ilmildizi.uz — Premium, PRO MAX, Mock xaridi va ro'yxat", tone: 'bg-emerald-500/15 text-emerald-300' },
-  { key: 'ads', label: 'Reklama kabineti', where: 'ads.ilmildizi.uz — advertiserlar (o\'quv markazlari)', tone: 'bg-amber-500/15 text-amber-300' },
-  { key: 'b2b', label: 'Tashkilotchi va hamkorlar', where: 'Mock tashkilotchilari va hamkorlik dasturi', tone: 'bg-purple-500/15 text-purple-300' },
-  { key: 'other', label: 'Boshqa', where: '', tone: 'bg-slate-500/15 text-slate-300' },
+  { key: 'student', label: "O'quvchi ilovasi", where: 'ilmildizi.uz — o\'quvchi menyusi va sahifalari', tone: 'bg-sky-500/15 text-sky-700' },
+  { key: 'payments', label: "To'lov va tariflar", where: "ilmildizi.uz — Premium, PRO MAX, Mock xaridi va ro'yxat", tone: 'bg-emerald-500/15 text-emerald-700' },
+  { key: 'ads', label: 'Reklama kabineti', where: 'ads.ilmildizi.uz — advertiserlar (o\'quv markazlari)', tone: 'bg-amber-500/15 text-amber-700' },
+  { key: 'b2b', label: 'Tashkilotchi va hamkorlar', where: 'Mock tashkilotchilari va hamkorlik dasturi', tone: 'bg-purple-500/15 text-purple-700' },
+  { key: 'other', label: 'Boshqa', where: '', tone: 'bg-slate-500/15 text-slate-700' },
 ];
 const FLAG_AREA: Record<string, Area> = {
   reels: 'student', study: 'student', flashcards: 'student', battles: 'student', learning: 'student',
@@ -260,7 +260,7 @@ export default function FeaturesManagementPage() {
 
         {/* Statistika ko'rsatkichlari */}
         {data && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div data-kpi-row className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="py-3 px-4">
               <p className="text-xs text-muted-foreground">Jami Modullar</p>
               <p className="tabular-nums text-2xl font-bold text-foreground">{data.stats.total}</p>

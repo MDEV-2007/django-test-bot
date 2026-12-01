@@ -270,7 +270,7 @@ export default function PanelSurveysPage() {
         </div>
 
         {/* Statistika Kartalari */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Card className="border-[var(--border-card)] bg-[var(--surface-card)]">
             <CardContent className="p-4 flex items-center justify-between">
               <div>

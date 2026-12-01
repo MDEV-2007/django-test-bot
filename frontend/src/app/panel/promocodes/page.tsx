@@ -148,7 +148,7 @@ export default function PromocodesPage() {
         />
 
         {/* 3 ta yuqori KPI kartochka */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TicketPercent className="size-4 text-emerald-400" />
@@ -265,7 +265,7 @@ export default function PromocodesPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => deletePromo(p.id, p.code)}
-                            className="size-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30"
+                            className="size-8 p-0 text-rose-400 hover:text-rose-700 hover:bg-rose-950/30"
                             title="O'chirish"
                           >
                             <Trash2 className="size-4" />

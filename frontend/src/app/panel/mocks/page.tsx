@@ -505,7 +505,7 @@ export default function PanelMocksPage() {
         )}
 
         {/* KPI Tezkor Statistika */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div data-kpi-row className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Card className="border border-border/60 shadow-xs bg-card/60 backdrop-blur-sm">
             <CardContent className="p-4 flex items-center gap-3.5">
               <div className="size-11 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">

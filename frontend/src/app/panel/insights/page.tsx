@@ -269,7 +269,7 @@ export default function PanelDashboard() {
                 {loading ? (
                   <Skeleton className="mt-2.5 h-7 w-16 bg-muted" />
                 ) : (
-                  <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground group-hover:text-amber-300 transition-colors">
+                  <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground group-hover:text-amber-700 transition-colors">
                     {fmt(val)}
                   </p>
                 )}

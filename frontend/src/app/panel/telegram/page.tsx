@@ -188,7 +188,7 @@ export default function TelegramCenterPage() {
         />
 
         {/* Bot Status & Telegram User Stats Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Bot className="size-4 text-sky-400" />
@@ -203,7 +203,7 @@ export default function TelegramCenterPage() {
               ) : (
                 <>
                   <XCircle className="size-5 text-rose-400 shrink-0" />
-                  <span className="font-semibold text-rose-300 text-base">Aloqa yo&apos;q</span>
+                  <span className="font-semibold text-rose-700 text-base">Aloqa yo&apos;q</span>
                 </>
               )}
             </div>
@@ -226,7 +226,7 @@ export default function TelegramCenterPage() {
               ) : (
                 <>
                   <AlertTriangle className="size-5 text-amber-400 shrink-0" />
-                  <span className="font-semibold text-amber-300 text-base">Polling / Ochiq</span>
+                  <span className="font-semibold text-amber-700 text-base">Polling / Ochiq</span>
                 </>
               )}
             </div>
@@ -265,7 +265,7 @@ export default function TelegramCenterPage() {
           <div className="rounded-xl border border-border bg-card p-4 text-xs font-mono text-muted-foreground flex items-center justify-between">
             <div className="flex items-center gap-2 truncate">
               <span className="text-muted-foreground/75">Webhook URL:</span>
-              <span className="text-sky-300 truncate">{webhook.url}</span>
+              <span className="text-sky-700 truncate">{webhook.url}</span>
             </div>
             {webhook.last_error_message && (
               <span className="text-rose-400 text-[12px] shrink-0 font-sans">
@@ -370,7 +370,7 @@ export default function TelegramCenterPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteChannel(c.id, c.title)}
-                        className="size-8 p-0 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30"
+                        className="size-8 p-0 text-rose-400 hover:text-rose-700 hover:bg-rose-950/30"
                         title="O'chirish"
                       >
                         <Trash2 className="size-4" />

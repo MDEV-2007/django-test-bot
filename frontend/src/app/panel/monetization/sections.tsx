@@ -240,7 +240,7 @@ function DepositsTab({ open, reloadKey }: TabProps) {
       <div className="flex gap-1">
         {['pending', 'approved', 'rejected'].map((s) => (
           <button key={s} onClick={() => setStatus(s)}
-            className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
+            className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-700' : 'text-muted-foreground'}`}>{s}</button>
         ))}
       </div>
     }>
@@ -252,7 +252,7 @@ function DepositsTab({ open, reloadKey }: TabProps) {
                 <div className="font-semibold">{d.center.name} — {som(d.amount)}</div>
                 <div className="text-muted-foreground">#{d.id} · {fmt(d.created_at)} {d.admin_note && `· ${d.admin_note}`}</div>
               </div>
-              {d.screenshot && <a className="text-emerald-300 underline" href={d.screenshot} target="_blank" rel="noreferrer noopener">Chek</a>}
+              {d.screenshot && <a className="text-emerald-700 underline" href={d.screenshot} target="_blank" rel="noreferrer noopener">Chek</a>}
               {d.status === 'pending' && (
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => open({
@@ -293,7 +293,7 @@ function FraudTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {['open', 'accepted', 'rejected'].map((s) => (
             <button key={s} onClick={() => setStatus(s)}
-              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-700' : 'text-muted-foreground'}`}>{s}</button>
           ))}
         </div>
       }>
@@ -328,7 +328,7 @@ function FraudTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {[7, 30].map((n) => (
             <button key={n} onClick={() => setDays(n)}
-              className={`rounded-md px-2.5 py-1 text-xs ${days === n ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{n} kun</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${days === n ? 'bg-emerald-500/20 text-emerald-700' : 'text-muted-foreground'}`}>{n} kun</button>
           ))}
         </div>
       }>
@@ -395,7 +395,7 @@ function PartnersTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {['pending', 'approved', 'paid', 'void'].map((s) => (
             <button key={s} onClick={() => setStatus(s)}
-              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-700' : 'text-muted-foreground'}`}>{s}</button>
           ))}
         </div>
       }>

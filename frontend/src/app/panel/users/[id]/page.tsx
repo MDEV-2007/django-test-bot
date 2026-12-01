@@ -170,7 +170,7 @@ export default function UserDetailPage() {
     { label: 'Daraja', value: p.level, icon: Trophy, tone: 'text-[var(--success-text)]' },
     { label: 'XP', value: p.xp, icon: Zap, tone: 'text-[var(--accent-text)]' },
     { label: 'Tanga', value: p.coins, icon: Coins, tone: 'text-amber-400' },
-    { label: 'ELO', value: p.elo_rating, icon: Swords, tone: 'text-rose-300' },
+    { label: 'ELO', value: p.elo_rating, icon: Swords, tone: 'text-rose-700' },
   ];
 
   return (
@@ -185,7 +185,7 @@ export default function UserDetailPage() {
               <Badge variant="outline" className={ROLE_TONE[data.user.role] ?? ''}>{data.user.role_display}</Badge>
               {!data.user.is_active && <Badge variant="outline" className={ROLE_TONE.superadmin}>Bloklangan</Badge>}
               {p.is_premium && (
-                <Badge variant="outline" className="border-amber-500/30 bg-amber-500/12 text-amber-300">
+                <Badge variant="outline" className="border-amber-500/30 bg-amber-500/12 text-amber-700">
                   <Crown className="size-3" /> Premium
                 </Badge>
               )}

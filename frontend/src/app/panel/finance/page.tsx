@@ -98,7 +98,7 @@ export default function FinancePage() {
         />
 
         {/* 4 ta asosiy moliyaviy KPI kartochkasi */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-kpi-row className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Wallet className="size-4 text-emerald-400" />
@@ -250,15 +250,15 @@ export default function FinancePage() {
               <div className="grid grid-cols-3 gap-2 pt-2">
                 <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-3 text-center">
                   <p className="text-[12px] text-emerald-400 font-medium">Tasdiqlangan</p>
-                  <p className="font-mono text-lg font-bold text-emerald-300 mt-0.5">{statusCounts?.approved || 0}</p>
+                  <p className="font-mono text-lg font-bold text-emerald-700 mt-0.5">{statusCounts?.approved || 0}</p>
                 </div>
                 <div className="rounded-xl border border-amber-900/40 bg-amber-950/20 p-3 text-center">
                   <p className="text-[12px] text-amber-400 font-medium">Kutayotgan</p>
-                  <p className="font-mono text-lg font-bold text-amber-300 mt-0.5">{statusCounts?.pending || 0}</p>
+                  <p className="font-mono text-lg font-bold text-amber-700 mt-0.5">{statusCounts?.pending || 0}</p>
                 </div>
                 <div className="rounded-xl border border-rose-900/40 bg-rose-950/20 p-3 text-center">
                   <p className="text-[12px] text-rose-400 font-medium">Rad etilgan</p>
-                  <p className="font-mono text-lg font-bold text-rose-300 mt-0.5">{statusCounts?.rejected || 0}</p>
+                  <p className="font-mono text-lg font-bold text-rose-700 mt-0.5">{statusCounts?.rejected || 0}</p>
                 </div>
               </div>
             </div>

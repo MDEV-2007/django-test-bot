@@ -101,7 +101,7 @@ export default function PanelAdvertisersPage() {
                 <div className="min-w-0 flex-1 space-y-1 text-sm">
                   <div className="text-[15px] font-semibold">{c.title}</div>
                   <div className="text-muted-foreground">{c.advertiser || 'Super Admin'} · yuborilgan {fmt(c.submitted_at)}</div>
-                  {c.offer_badge && <div className="text-amber-300">{c.offer_badge}</div>}
+                  {c.offer_badge && <div className="text-amber-700">{c.offer_badge}</div>}
                   <p className="whitespace-pre-wrap text-foreground/85">{c.description}</p>
                   <div className="text-muted-foreground">
                     Fan: {c.target_subject} · Hudud: {c.target_region} · Lid limiti: {c.max_leads ?? '∞'} · Muddat: {fmt(c.starts_at)} — {fmt(c.ends_at)}
@@ -123,7 +123,7 @@ export default function PanelAdvertisersPage() {
           <div className="flex flex-wrap gap-1">
             {(['pending', 'approved', 'rejected', 'suspended', ''] as const).map((s) => (
               <button key={s || 'all'} onClick={() => setFilter(s)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium ${filter === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground hover:bg-muted/60'}`}>
+                className={`rounded-md px-2.5 py-1 text-xs font-medium ${filter === s ? 'bg-emerald-500/20 text-emerald-700' : 'text-muted-foreground hover:bg-muted/60'}`}>
                 {s ? STATUS_LABEL[s] : 'Barchasi'} {s ? `(${counts[s] || 0})` : ''}
               </button>
             ))}
@@ -145,9 +145,9 @@ export default function PanelAdvertisersPage() {
                     {a.contact_name} · {a.phone} {a.contact_email && `· ${a.contact_email}`} · {a.city_or_region}
                     {a.telegram_username && ` · @${a.telegram_username}`}
                   </div>
-                  {a.website && <a href={a.website} target="_blank" rel="noreferrer noopener" className="text-emerald-300 underline">{a.website}</a>}
+                  {a.website && <a href={a.website} target="_blank" rel="noreferrer noopener" className="text-emerald-700 underline">{a.website}</a>}
                   {a.description && <p className="text-foreground/85">{a.description}</p>}
-                  {a.review_note && <p className="text-amber-300">Izoh: {a.review_note}</p>}
+                  {a.review_note && <p className="text-amber-700">Izoh: {a.review_note}</p>}
                   <div className="text-xs text-muted-foreground/75">Ariza: {fmt(a.created_at)} · Kampaniyalar: {a.campaigns_count}</div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

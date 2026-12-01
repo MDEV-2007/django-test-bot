@@ -369,7 +369,7 @@ export default function PanelReelsPage() {
         {(
           <div className="space-y-6">
             {/* Stats Row */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div data-kpi-row className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Card className="rounded-xl border-border/80 shadow-sm">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div>
