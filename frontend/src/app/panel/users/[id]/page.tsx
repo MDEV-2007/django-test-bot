@@ -9,7 +9,6 @@ import {
 import { toast } from 'sonner';
 import { apiFetch, fetchMe } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -155,13 +154,13 @@ export default function UserDetailPage() {
 
   if (!data) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-3xl space-y-4">
           <Skeleton className="h-9 w-64" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-48 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
@@ -174,7 +173,7 @@ export default function UserDetailPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-3xl space-y-5">
         <PageHeader
           backHref="/panel/users"
@@ -504,6 +503,6 @@ export default function UserDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

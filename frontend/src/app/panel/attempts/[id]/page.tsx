@@ -6,7 +6,6 @@ import { Award } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import BrandLoader from '@/components/BrandLoader';
 import CertificateModal from '@/components/student/CertificateModal';
 import { Button } from '@/components/ui/button';
@@ -34,13 +33,13 @@ export default function PanelAttemptDetailPage() {
       .catch((e) => toast.error(e instanceof Error ? e.message : "Yuklashda xatolik yuz berdi"));
   }, [access, id]);
 
-  if (!data) return <PanelShell><div className="p-10"><BrandLoader /></div></PanelShell>;
+  if (!data) return <><div className="p-10"><BrandLoader /></div></>;
 
   const correctCount = data.correct_answers ?? data.answers.filter((a) => a.is_correct).length;
   const totalCount = data.total_questions ?? (data.answers.length || 45);
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-card)] pb-4">
           <div>
@@ -81,7 +80,7 @@ export default function PanelAttemptDetailPage() {
         date={data.completed_at || undefined}
         attemptId={data.id}
       />
-    </PanelShell>
+    </>
   );
 }
 

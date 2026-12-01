@@ -351,6 +351,13 @@ def build_otpauth_uri(username: str, secret: str, issuer: str = 'IlmIldizi Admin
     return f"otpauth://totp/{label}?{params}"
 
 
+def build_otpauth_qr_svg(otpauth_uri: str) -> str:
+    """QR for the TOTP secret as an SVG data URI, drawn on this server.
+    It used to come from api.qrserver.com, which put every admin's TOTP secret in a third party's logs."""
+    import segno
+    return segno.make(otpauth_uri, error='m').svg_data_uri(scale=5, border=2)
+
+
 def normalize_recovery_code(code: str) -> str:
     return str(code or '').strip().upper().replace('-', '').replace(' ', '')
 
@@ -681,6 +688,7 @@ def panel_mfa_status_api(request):
                 'verified': False,
                 'secret': raw_secret,
                 'otpauth_uri': otpauth_uri,
+                'qr_svg': build_otpauth_qr_svg(otpauth_uri),
             })
         # Also verify key ring & auto-upgrade if needed
         get_device_raw_secret(device)
@@ -816,7 +824,7 @@ def panel_mfa_lock_api(request):
 def _render_enroll_html(request, secret: str, otpauth_uri: str, next_url: str, error: str = '') -> HttpResponse:
     csrf_token = get_token(request)
     err_block = f'<p style="color:#dc2626;font-weight:600;">{html.escape(error)}</p>' if error else ''
-    qr_url = f"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={urllib.parse.quote(otpauth_uri)}"
+    qr_url = build_otpauth_qr_svg(otpauth_uri)
     body = f"""<!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><title>Admin MFA Sozlash</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:480px;margin:40px auto;padding:24px;">

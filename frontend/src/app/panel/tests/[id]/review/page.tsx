@@ -18,7 +18,6 @@ import {
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -182,16 +181,16 @@ export default function PanelTestReviewPage() {
 
   if (!data) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-3xl space-y-4">
           <Skeleton className="h-9 w-72" /><Skeleton className="h-96 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-3xl space-y-5">
         <PageHeader
           backHref={`/panel/tests/${id}`}
@@ -252,7 +251,7 @@ export default function PanelTestReviewPage() {
           </>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }
 

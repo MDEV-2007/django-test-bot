@@ -6,7 +6,6 @@ import { Loader2, Save, Trash2, Flame, Send, CheckCircle2, Headphones, Music, Up
 import { toast } from 'sonner';
 import { apiFetch, apiUpload } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -195,16 +194,16 @@ export default function PanelTestSetEditPage() {
 
   if (!ts) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-2xl space-y-4">
           <Skeleton className="h-9 w-64" /><Skeleton className="h-96 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader
           backHref={`/panel/tests/${id}`}
@@ -531,6 +530,6 @@ export default function PanelTestSetEditPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

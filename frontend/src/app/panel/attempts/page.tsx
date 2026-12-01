@@ -6,7 +6,6 @@ import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { API_URL } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 import { Button } from '@/components/ui/button';
@@ -68,7 +67,7 @@ export default function PanelAttemptsPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-5">
         <PageHeader
           title="Natijalar"
@@ -87,6 +86,6 @@ export default function PanelAttemptsPage() {
           filters={FILTERS}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

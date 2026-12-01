@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 
 type TestRow = {
@@ -42,7 +41,7 @@ export default function PanelTestsPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-4">
         <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Testlar</h1>
         <DataTable
@@ -55,6 +54,6 @@ export default function PanelTestsPage() {
           bulkEndpoint="/api/panel/testsets/bulk/"
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -7,7 +7,6 @@ import {
   Flame, CheckCircle2, XCircle, AlertCircle, Heart, MessageCircle,
   Pin, Sparkles, Trophy, Award, Search, Clock, Film, HelpCircle, X
 } from 'lucide-react';
-import PanelShell from '@/components/panel/PanelShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -227,7 +226,7 @@ export default function PanelCommunityPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -754,6 +753,6 @@ export default function PanelCommunityPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,7 +158,7 @@ export default function TelegramCenterPage() {
   const stats = statusData?.stats;
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Telegram Bot Markazi & Kanallar"
@@ -457,6 +456,6 @@ export default function TelegramCenterPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -11,7 +11,6 @@ import {
 import { toast } from 'sonner';
 import { apiFetch, apiFetchBlob, API_URL } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -258,7 +257,7 @@ function SystemHealthContent() {
   const tables = health?.table_counts || {};
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Tizim & Server Boshqaruvi"
@@ -896,13 +895,13 @@ function SystemHealthContent() {
           </div>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }
 
 export default function SystemHealthPage() {
   return (
-    <Suspense fallback={<PanelShell><div className="p-10 text-center text-slate-400">Tizim holati yuklanmoqda...</div></PanelShell>}>
+    <Suspense fallback={<><div className="p-10 text-center text-slate-400">Tizim holati yuklanmoqda...</div></>}>
       <SystemHealthContent />
     </Suspense>
   );

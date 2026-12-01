@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { apiFetch, API_URL } from '@/lib/api-client';
 import AuthImage from '@/components/common/AuthImage';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -52,11 +51,11 @@ export default function PanelPaymentDetailPage() {
 
   if (!data) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-2xl space-y-4">
           <Skeleton className="h-9 w-64" /><Skeleton className="h-96 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
@@ -67,7 +66,7 @@ export default function PanelPaymentDetailPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader
           backHref="/panel/payments"
@@ -135,6 +134,6 @@ export default function PanelPaymentDetailPage() {
           </div>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

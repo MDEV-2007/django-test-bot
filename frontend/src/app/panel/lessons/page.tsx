@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import PanelShell from '@/components/panel/PanelShell';
 import DataTable, { Badge, type Column } from '@/components/panel/DataTable';
 
 type LessonRow = { id: number; title: string; topic: string; author: string; is_published: boolean };
@@ -16,7 +15,7 @@ export default function PanelLessonsPage() {
     { key: 'status', label: 'Holat', render: (l) => <Badge text={l.is_published ? 'Nashr etilgan' : 'Qoralama'} tone={l.is_published ? 'green' : 'amber'} /> },
   ];
   return (
-    <PanelShell>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Darslar</h1>
@@ -28,6 +27,6 @@ export default function PanelLessonsPage() {
           bulkActions={[{ value: 'publish', label: 'Nashr qilish' }, { value: 'delete', label: "O'chirish" }]}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

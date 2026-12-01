@@ -5,7 +5,6 @@ import { Loader2, Send, Trash2, Users, Image as ImageIcon, Megaphone, Calendar, 
 import { toast } from 'sonner';
 import { apiFetch, apiUpload, API_URL } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -187,7 +186,7 @@ export default function PanelBroadcastPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-3xl space-y-5">
         <PageHeader
           title="Xabar yuborish & Rejalashtirish"
@@ -434,6 +433,6 @@ export default function PanelBroadcastPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

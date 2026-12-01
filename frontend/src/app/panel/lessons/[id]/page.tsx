@@ -6,7 +6,6 @@ import { Loader2, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -71,16 +70,16 @@ export default function PanelLessonEditPage() {
 
   if (!lesson) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-2xl space-y-4">
           <Skeleton className="h-9 w-64" /><Skeleton className="h-80 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader
           backHref="/panel/lessons"
@@ -144,6 +143,6 @@ export default function PanelLessonEditPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

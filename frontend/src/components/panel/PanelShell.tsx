@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard, Users, GraduationCap, BookMarked, ShoppingBag, FileCheck2,
   BookOpen, Gamepad2, ClipboardList, CreditCard, Megaphone, ScrollText, Settings,
@@ -92,19 +92,18 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
-function isActive(pathname: string, href: string) {
+function isActive(pathname: string, href: string, tab: string | null) {
   if (href === '/panel') return pathname === '/panel';
   const [baseHref, query] = href.split('?');
   const pathOk = pathname === baseHref || pathname.startsWith(baseHref + '/');
   // `?tab=` havolalari: bir sahifaning bir nechta tabi menyuda turadi — faqat ochilgani belgilanadi.
-  if (!pathOk || !query || typeof window === 'undefined') return pathOk;
-  const want = new URLSearchParams(query).get('tab');
-  const have = new URLSearchParams(window.location.search).get('tab');
-  return !have || want === have;
+  if (!pathOk || !query) return pathOk;
+  return !tab || new URLSearchParams(query).get('tab') === tab;
 }
 
 function SidebarContent({ onNavigate, onLockMfa }: { onNavigate?: () => void; onLockMfa?: () => void }) {
   const pathname = usePathname();
+  const tab = useSearchParams().get('tab');
   const router = useRouter();
   const { user, logout } = useAuthStore();
 
@@ -135,7 +134,7 @@ function SidebarContent({ onNavigate, onLockMfa }: { onNavigate?: () => void; on
             </p>
             {group.items.map((item) => {
               const Icon = item.icon;
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item.href, tab);
               return (
                 <Link
                   key={item.href}
@@ -219,11 +218,13 @@ type MfaState = {
   verified: boolean;
   secret?: string;
   otpauth_uri?: string;
+  qr_svg?: string;
   recovery_codes?: string[];
 };
 
 export default function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const tab = useSearchParams().get('tab');
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mfa, setMfa] = useState<MfaState>({ loading: true, enrolled: false, verified: false });
@@ -232,7 +233,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedRecovery, setCopiedRecovery] = useState(false);
-  const current = ALL_ITEMS.find((i) => isActive(pathname, i.href));
+  const current = ALL_ITEMS.find((i) => isActive(pathname, i.href, tab));
 
   const fetchMfaStatus = async (reset = false) => {
     try {
@@ -244,6 +245,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         verified: boolean;
         secret?: string;
         otpauth_uri?: string;
+        qr_svg?: string;
       }>(reset ? '/api/panel/mfa/status/?reset=1' : '/api/panel/mfa/status/');
       setMfa({
         loading: false,
@@ -251,6 +253,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         verified: data.verified,
         secret: data.secret,
         otpauth_uri: data.otpauth_uri,
+        qr_svg: data.qr_svg,
       });
       // Server MFA talab qilib sahifani qayta yuklagan bo'lsa (api-client) — bayroqni tozalaymiz.
       if (data.verified) sessionStorage.removeItem('ilm_mfa_reload');
@@ -402,9 +405,6 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
   // Enrollment screen if admin hasn't configured TOTP MFA yet
   if (!mfa.enrolled) {
-    const qrUrl = mfa.otpauth_uri
-      ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(mfa.otpauth_uri)}`
-      : '';
     return (
       <div className="dark flex min-h-screen w-full items-center justify-center bg-[#08090c] p-4 text-[#f0f1f3]">
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
@@ -418,10 +418,10 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          {qrUrl && (
+          {mfa.qr_svg && (
             <div className="mb-4 flex flex-col items-center rounded-xl border border-white/10 bg-white p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qrUrl} alt="TOTP QR Code" width={180} height={180} className="rounded-lg" />
+              <img src={mfa.qr_svg} alt="TOTP QR Code" width={180} height={180} className="rounded-lg" />
             </div>
           )}
 

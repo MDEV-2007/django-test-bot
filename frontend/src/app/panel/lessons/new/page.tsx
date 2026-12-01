@@ -6,7 +6,6 @@ import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -56,7 +55,7 @@ export default function PanelNewLessonPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader backHref="/panel/lessons" title="Yangi dars" description="Dars o'quv markazida shu mavzu ostida ko'rinadi." />
 
@@ -114,6 +113,6 @@ export default function PanelNewLessonPage() {
           </Button>
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

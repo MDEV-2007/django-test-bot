@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -101,11 +101,11 @@ function InlineForm({ fields, submitLabel, onSubmit }: {
 
 export default function PanelMonetizationPage() {
   const [tab, setTab] = useState<Tab>('deposits');
-  // Menyudagi `?tab=` havolalari (PanelShell) to'g'ri tabni ochadi.
+  // Menyudagi `?tab=` havolalari to'g'ri tabni ochadi — sahifa ochiq turganda ham.
+  const tabParam = useSearchParams().get('tab');
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab');
-    if (t === 'deposits' || t === 'fraud' || t === 'partners' || t === 'events') setTab(t);
-  }, []);
+    if (tabParam === 'deposits' || tabParam === 'fraud' || tabParam === 'partners' || tabParam === 'events') setTab(tabParam);
+  }, [tabParam]);
   const [action, setAction] = useState<Action | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -132,7 +132,7 @@ export default function PanelMonetizationPage() {
   };
 
   return (
-    <PanelShell>
+    <>
       <PageHeader title="Monetizatsiya" description="Reklama depozitlari, hamkor komissiyalari va Mock tadbirlar moliyasi." />
       <div className="mb-6 flex flex-wrap gap-1">
         {([['deposits', 'Ads depozitlar'], ['fraud', "Ads fraud & e'tirozlar"], ['partners', 'Hamkorlar'], ['events', 'Mock tadbirlar']] as [Tab, string][]).map(([k, l]) => (
@@ -182,7 +182,7 @@ export default function PanelMonetizationPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }
 

@@ -9,7 +9,6 @@ import {
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -234,7 +233,7 @@ export default function PanelSurveysPage() {
   const withComments = items.filter((i) => i.comment && i.comment.trim().length > 0);
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         {/* Sarlavha & Boshqaruv tugmalari */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -721,6 +720,6 @@ export default function PanelSurveysPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Check, X, Crown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, ApiError } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 import { Button } from '@/components/ui/button';
@@ -104,7 +103,7 @@ export default function PanelPaymentsPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-5">
         <PageHeader
           title="To'lovlar"
@@ -150,6 +149,6 @@ export default function PanelPaymentsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

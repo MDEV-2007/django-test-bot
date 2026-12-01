@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { RefreshCw, Users, CalendarDays, CalendarRange, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import BusinessKpis from '@/components/panel/BusinessKpis';
@@ -75,7 +74,7 @@ export default function GrowthPage() {
   const firstStep = m?.steps[0]?.users || 0;
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="O'sish metrikalari"
@@ -281,6 +280,6 @@ export default function GrowthPage() {
 
         <BusinessKpis />
       </div>
-    </PanelShell>
+    </>
   );
 }

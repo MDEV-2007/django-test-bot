@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 
@@ -98,7 +97,7 @@ export default function QuestionReportsPage() {
   useEffect(load, []);
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Savol xatolari"
@@ -117,6 +116,6 @@ export default function QuestionReportsPage() {
           items.map((item) => <ReportCard key={item.question_id} item={item} onDone={load} />)
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }
