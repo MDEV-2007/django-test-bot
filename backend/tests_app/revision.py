@@ -24,7 +24,11 @@ def promote(item, now=None):
     now = now or timezone.now()
     item.box = min(item.box + 1, MASTER_BOX)
     item.mastered = item.box >= MASTER_BOX
-    item.due_at = None if item.mastered else now + timedelta(days=BOX_DAYS[item.box])
+    days = BOX_DAYS[min(item.box, len(BOX_DAYS) - 1)]
+    if not item.mastered:
+        from intelligence.revision_policy import adaptive_days
+        days = adaptive_days(item) or days  # None unless the learner is in the adaptive arm
+    item.due_at = None if item.mastered else now + timedelta(days=days)
     item.last_reviewed_at = now
     return ['box', 'mastered', 'due_at', 'last_reviewed_at']
 
