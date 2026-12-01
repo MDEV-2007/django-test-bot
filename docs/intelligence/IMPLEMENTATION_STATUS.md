@@ -68,6 +68,27 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
   - Tarix autotag batch with qwen: 45/50 applied (mostly umbrella re-tags into U1–U6), Twin rebuilt with fitted BKT → 3885 events (was 2800). Log `/root/autotag-tarix-2026-12-01-0032.log`.
   - AI Mentor gets Twin context (topic names/bands, no PII). `SCIENTIFIC_REFERENCES.md` added. `intel_duplicate_questions`: prod has 299 groups / 614 extra copies (Tarix 479, Ona tili 90, Matematika 45) — same text and options.
 
+- 2026-12-01 — Round 2 (PR #36, deployed, prod `5e937cb`): events (A §11), experiment engine + adaptive-revision arm (A §14, B §1.7; **no experiment created**), item-bank IRT (`intel_calibrate_items`: 28 479 responses, 918 items, 509 learners; held-out AUC Rasch 0.618 / 2PL 0.631, outfit misfit Rasch 355 vs 2PL 107 items → 2PL saved as `ModelParameterSet irt`), Loop question choice near P(correct)≈0.7 (verified on prod), error diagnosis v1 (hypotheses → NBA/Mentor), DINA/DINO math + EM, bandits + offline replay. Full suite 1150 OK.
+
+## Spec coverage (final)
+| Item | State |
+|---|---|
+| Audit, unified spec, integration map, dependency plan | DONE |
+| Knowledge Graph (5 subjects + CEFR skills, umbrella re-tag, AI tagging with agreement) | DONE (tagging continues in daily batches) |
+| Twin, BKT (ML-fitted), confidence, forgetting math | DONE |
+| PFA, benchmark, calibration metrics | DONE |
+| Rasch (certificates) + item-bank Rasch/2PL | DONE |
+| NBA rules + tracking + events | DONE |
+| Tests, Sprint, Revision, Dashboard, Loop (topic + difficulty), AI Mentor integration | DONE |
+| Error diagnosis v1 | DONE (hypotheses only) |
+| Experiment engine + adaptive revision arm | DONE as code; **not started** (blocker 1) |
+| DINA/DINO | DONE as math; **not wired** (blocker 5: Q-matrix) |
+| Contextual bandits | DONE as math + replay; not used for decisions (spec says offline first) |
+| DKT | NOT BUILT on purpose: spec B §1.10 forbids adding it without data and a baseline it beats; benchmark AUC ≈ 0.55–0.63 on 3k–28k responses |
+| RAG for AI Teacher | NOT BUILT: no verified corpus with provenance (blocker 2) |
+| Rewards for mastery, Arena matching | NOT BUILT: product decisions (blocker 4) |
+| Scientific references | DONE |
+
 ## Blockers / need an owner decision
 - **Experiment engine / adaptive revision (step 7)**: consent and data-minimisation decision for learners (many are minors) + traffic too low for 7/30-day statistics. Not built.
 - **Expert review**: no subject teachers; AI explanation drafts stay unreviewed (students see them with the AI warning). Topic tags come from two-run AI agreement, spot-checked only.
