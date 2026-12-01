@@ -70,6 +70,8 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 
 - 2026-12-01 — Round 2 (PR #36, deployed, prod `5e937cb`): events (A §11), experiment engine + adaptive-revision arm (A §14, B §1.7; **no experiment created**), item-bank IRT (`intel_calibrate_items`: 28 479 responses, 918 items, 509 learners; held-out AUC Rasch 0.618 / 2PL 0.631, outfit misfit Rasch 355 vs 2PL 107 items → 2PL saved as `ModelParameterSet irt`), Loop question choice near P(correct)≈0.7 (verified on prod), error diagnosis v1 (hypotheses → NBA/Mentor), DINA/DINO math + EM, bandits + offline replay. Full suite 1150 OK.
 
+- 2026-12-01 — Round 3 (PR #38, deployed, prod `2acefae`): Mentor uses only published lessons / human explanations and ends replies with a source line; mastery XP reward behind `enable_mastery_rewards` (off); Arena rounds by difficulty near players' ELO (verified on prod). Duplicate archiving deliberately not automated (copies belong to different mock test sets). Full suite 1160 OK. Tarix batch: 35 applied, stopped by the daily Groq quota as designed (re-tags of umbrella questions move evidence, so Twin events stay 3885).
+
 ## Spec coverage (final)
 | Item | State |
 |---|---|
@@ -85,8 +87,9 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 | DINA/DINO | DONE as math; **not wired** (blocker 5: Q-matrix) |
 | Contextual bandits | DONE as math + replay; not used for decisions (spec says offline first) |
 | DKT | NOT BUILT on purpose: spec B §1.10 forbids adding it without data and a baseline it beats; benchmark AUC ≈ 0.55–0.63 on 3k–28k responses |
-| RAG for AI Teacher | NOT BUILT: no verified corpus with provenance (blocker 2) |
-| Rewards for mastery, Arena matching | NOT BUILT: product decisions (blocker 4) |
+| AI Teacher grounded in verified material + source line (RAG over published lessons and human explanations) | DONE (PR #38); a larger verified corpus needs content owners |
+| Rewards for mastery (A §8.7) | DONE as code, flag `enable_mastery_rewards` OFF (economy decision) |
+| Arena rounds of similar difficulty (A §8.5) | DONE (PR #38), live with the Twin flag |
 | Scientific references | DONE |
 
 ## Blockers / need an owner decision
