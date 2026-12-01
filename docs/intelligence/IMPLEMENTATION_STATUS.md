@@ -72,6 +72,12 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 
 - 2026-12-01 — Round 3 (PR #38, deployed, prod `2acefae`): Mentor uses only published lessons / human explanations and ends replies with a source line; mastery XP reward behind `enable_mastery_rewards` (off); Arena rounds by difficulty near players' ELO (verified on prod). Duplicate archiving deliberately not automated (copies belong to different mock test sets). Full suite 1160 OK. Tarix batch: 35 applied, stopped by the daily Groq quota as designed (re-tags of umbrella questions move evidence, so Twin events stay 3885).
 
+- 2026-12-01 — Round 4, owner approved the blocker list (PR #40, prod `f88a3db`):
+  - **Experiment `adaptive-revision` started** in prod (arms leitner / adaptive, started 2026-12-01 01:28 UTC); report: `intel_experiment_report adaptive-revision`.
+  - **Duplicates**: `--archive-safe --apply` archived 568 copies that are in no real test set (all 299 groups keep their real-test copies; 0 real sets touched; attempts use the test set, not Question.is_archived, so open random attempts keep working). Ids: `/root/duplicates-archived-2026-12-01-0236.txt`; undo with `intel_duplicate_questions --restore <ids>`.
+  - **DINA** with a provisional topic Q-matrix added to the benchmark. Prod (time split): baseline log-loss 0.680, BKT(fitted) 0.692, PFA 0.674 (AUC 0.576, best), DINA 0.686 (AUC 0.517).
+  - Still not done, with reason: expert review (permission does not create subject experts; approving AI drafts without one is what produced the 21 wrong explanations); DKT (3k topic-level observations, every model at AUC ≤ 0.58 — a neural model would overfit; spec B §1.10 rule).
+
 ## Spec coverage (final)
 | Item | State |
 |---|---|
@@ -83,8 +89,8 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 | NBA rules + tracking + events | DONE |
 | Tests, Sprint, Revision, Dashboard, Loop (topic + difficulty), AI Mentor integration | DONE |
 | Error diagnosis v1 | DONE (hypotheses only) |
-| Experiment engine + adaptive revision arm | DONE as code; **not started** (blocker 1) |
-| DINA/DINO | DONE as math; **not wired** (blocker 5: Q-matrix) |
+| Experiment engine + adaptive revision arm | DONE, `adaptive-revision` RUNNING in prod (owner-approved) |
+| DINA/DINO | DONE; DINA benchmarked with a provisional topic Q-matrix (multi-skill Q-matrix still needs experts) |
 | Contextual bandits | DONE as math + replay; not used for decisions (spec says offline first) |
 | DKT | NOT BUILT on purpose: spec B §1.10 forbids adding it without data and a baseline it beats; benchmark AUC ≈ 0.55–0.63 on 3k–28k responses |
 | AI Teacher grounded in verified material + source line (RAG over published lessons and human explanations) | DONE (PR #38); a larger verified corpus needs content owners |
