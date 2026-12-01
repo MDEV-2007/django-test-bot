@@ -44,6 +44,7 @@ urlpatterns = [
     path('api/v1/ads-admin/', include('b2b_ads.billing_admin_urls')),
     path('api/v1/partners/', include('partners.api_urls')),
     path('api/v1/system/', include('core.urls')),
+    path('api/review/', include('intelligence.review_urls')),
     path('api/dashboard/', include('dashboard.api_urls')),
     path('api/tests/', include('tests_app.api_urls')),
     path('api/v1/sprint/', include('sprint.urls')),
