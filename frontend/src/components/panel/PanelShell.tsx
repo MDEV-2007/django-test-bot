@@ -470,7 +470,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (mfa.loading) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background text-foreground">
-        <div className="flex items-center gap-3 text-sm text-slate-400">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <ShieldCheck className="size-5 animate-pulse text-emerald-400" />
           <span>2-bosqichli MFA xavfsizlik holati tekshirilmoqda...</span>
         </div>
@@ -488,14 +488,14 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <KeyRound className="size-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Zaxira Kodlari (Recovery Codes)</h2>
-              <p className="text-xs text-slate-400">Faqat bir marta ko&apos;rsatiladi — xavfsiz joyga saqlang</p>
+              <h2 className="text-lg font-bold text-foreground">Zaxira Kodlari (Recovery Codes)</h2>
+              <p className="text-xs text-muted-foreground">Faqat bir marta ko&apos;rsatiladi — xavfsiz joyga saqlang</p>
             </div>
           </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/40 p-4 font-mono text-sm text-emerald-300">
+          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-black/40 p-4 font-mono text-sm text-emerald-300">
             {mfa.recovery_codes.map((rc) => (
-              <div key={rc} className="rounded bg-white/5 px-2.5 py-1.5 text-center tracking-wider">
+              <div key={rc} className="rounded bg-muted/60 px-2.5 py-1.5 text-center tracking-wider">
                 {rc}
               </div>
             ))}
@@ -505,7 +505,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             <Button
               type="button"
               variant="outline"
-              className="flex-1 border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+              className="flex-1 border-border bg-muted/60 text-foreground hover:bg-muted"
               onClick={() => {
                 navigator.clipboard.writeText(mfa.recovery_codes?.join('\n') || '');
                 setCopiedRecovery(true);
@@ -532,19 +532,19 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (!mfa.enrolled) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
               <ShieldCheck className="size-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white">Super Admin — 2-Bosqichli MFA</h1>
-              <p className="text-xs text-slate-400">Google Authenticator yoki 1Password ilovasini ulang</p>
+              <h1 className="text-lg font-bold text-foreground">Super Admin — 2-Bosqichli MFA</h1>
+              <p className="text-xs text-muted-foreground">Google Authenticator yoki 1Password ilovasini ulang</p>
             </div>
           </div>
 
           {mfa.qr_svg && (
-            <div className="mb-4 flex flex-col items-center rounded-xl border border-white/10 bg-white p-3">
+            <div className="mb-4 flex flex-col items-center rounded-xl border border-border bg-white p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={mfa.qr_svg} alt="TOTP QR Code" width={180} height={180} className="rounded-lg" />
             </div>
@@ -552,8 +552,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
           {mfa.secret && (
             <div className="mb-4">
-              <p className="mb-1.5 text-xs text-slate-400">Yoki maxfiy kalitni qo&apos;lda kiriting:</p>
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/50 px-3 py-2 font-mono text-sm tracking-widest text-emerald-300">
+              <p className="mb-1.5 text-xs text-muted-foreground">Yoki maxfiy kalitni qo&apos;lda kiriting:</p>
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-black/50 px-3 py-2 font-mono text-sm tracking-widest text-emerald-300">
                 <span className="truncate">{mfa.secret}</span>
                 <button
                   type="button"
@@ -562,7 +562,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                     setCopiedSecret(true);
                     toast.success('Maxfiy kalit nusxalandi');
                   }}
-                  className="rounded p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                  className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   title="Nusxa olish"
                 >
                   {copiedSecret ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
@@ -582,7 +582,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
           <form onSubmit={handleEnrollSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label className="mb-1.5 block text-xs font-medium text-foreground/85">
                 Authenticator ilovasidagi 6 xonali kodni kiriting:
               </label>
               <input
@@ -592,12 +592,12 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                 placeholder="000000"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] text-white outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-border bg-black/50 px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] text-foreground outline-none focus:border-emerald-500"
                 required
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-400 pb-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground pb-1">
               <button
                 type="button"
                 onClick={() => fetchMfaStatus(true)}
@@ -613,7 +613,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <Button
                 type="button"
                 variant="outline"
-                className="border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                className="border-border bg-muted/60 text-foreground/85 hover:bg-muted"
                 onClick={() => router.push('/dashboard')}
               >
                 Orqaga
@@ -636,14 +636,14 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   if (!mfa.verified) {
     return (
       <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
               <Lock className="size-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white">Super Admin MFA Tasdiqlash</h1>
-              <p className="text-xs text-slate-400">
+              <h1 className="text-lg font-bold text-foreground">Super Admin MFA Tasdiqlash</h1>
+              <p className="text-xs text-muted-foreground">
                 Google Authenticator 6 xonali kodini yoki zaxira kodni kiriting
               </p>
             </div>
@@ -663,7 +663,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
                 placeholder="6 xonali TOTP yoki zaxira kod"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-center font-mono text-lg tracking-widest text-white outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-border bg-black/50 px-4 py-3 text-center font-mono text-lg tracking-widest text-foreground outline-none focus:border-emerald-500"
                 autoFocus
                 required
               />
@@ -673,7 +673,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <Button
                 type="button"
                 variant="outline"
-                className="border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                className="border-border bg-muted/60 text-foreground/85 hover:bg-muted"
                 onClick={() => router.push('/dashboard')}
               >
                 Orqaga

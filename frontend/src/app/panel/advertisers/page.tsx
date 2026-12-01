@@ -86,12 +86,12 @@ export default function PanelAdvertisersPage() {
     <>
       <PageHeader title="Ads Manager moderatsiya" description="ads.ilmildizi.uz advertiser arizalari va kampaniyalarni tasdiqlash." />
 
-      <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
+      <section className="mb-8 rounded-2xl border border-border bg-white/[0.03]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
           <h2 className="text-[15px] font-semibold">Kampaniyalar navbati {queue ? `(${queue.length})` : ''}</h2>
         </div>
-        {!queue ? <p className="p-4 text-sm text-slate-400">Yuklanmoqda…</p> : queue.length === 0 ? (
-          <p className="p-4 text-sm text-slate-400">Moderatsiya kutayotgan kampaniya yo&apos;q.</p>
+        {!queue ? <p className="p-4 text-sm text-muted-foreground">Yuklanmoqda…</p> : queue.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">Moderatsiya kutayotgan kampaniya yo&apos;q.</p>
         ) : (
           <div className="divide-y divide-white/10">
             {queue.map((c) => (
@@ -100,10 +100,10 @@ export default function PanelAdvertisersPage() {
                 {(c.banner_url || c.logo) && <img src={c.banner_url || c.logo} alt="" className="h-28 w-full rounded-lg object-cover md:w-52" />}
                 <div className="min-w-0 flex-1 space-y-1 text-sm">
                   <div className="text-[15px] font-semibold">{c.title}</div>
-                  <div className="text-slate-400">{c.advertiser || 'Super Admin'} · yuborilgan {fmt(c.submitted_at)}</div>
+                  <div className="text-muted-foreground">{c.advertiser || 'Super Admin'} · yuborilgan {fmt(c.submitted_at)}</div>
                   {c.offer_badge && <div className="text-amber-300">{c.offer_badge}</div>}
-                  <p className="whitespace-pre-wrap text-slate-300">{c.description}</p>
-                  <div className="text-slate-400">
+                  <p className="whitespace-pre-wrap text-foreground/85">{c.description}</p>
+                  <div className="text-muted-foreground">
                     Fan: {c.target_subject} · Hudud: {c.target_region} · Lid limiti: {c.max_leads ?? '∞'} · Muddat: {fmt(c.starts_at)} — {fmt(c.ends_at)}
                   </div>
                 </div>
@@ -117,20 +117,20 @@ export default function PanelAdvertisersPage() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
+      <section className="rounded-2xl border border-border bg-white/[0.03]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
           <h2 className="text-[15px] font-semibold">Advertiserlar</h2>
           <div className="flex flex-wrap gap-1">
             {(['pending', 'approved', 'rejected', 'suspended', ''] as const).map((s) => (
               <button key={s || 'all'} onClick={() => setFilter(s)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium ${filter === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:bg-white/5'}`}>
+                className={`rounded-md px-2.5 py-1 text-xs font-medium ${filter === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground hover:bg-muted/60'}`}>
                 {s ? STATUS_LABEL[s] : 'Barchasi'} {s ? `(${counts[s] || 0})` : ''}
               </button>
             ))}
           </div>
         </div>
-        {!advertisers ? <p className="p-4 text-sm text-slate-400">Yuklanmoqda…</p> : advertisers.length === 0 ? (
-          <p className="p-4 text-sm text-slate-400">Yozuv yo&apos;q.</p>
+        {!advertisers ? <p className="p-4 text-sm text-muted-foreground">Yuklanmoqda…</p> : advertisers.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">Yozuv yo&apos;q.</p>
         ) : (
           <div className="divide-y divide-white/10">
             {advertisers.map((a) => (
@@ -139,16 +139,16 @@ export default function PanelAdvertisersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-semibold">{a.name}</span>
                     <Badge variant="outline" className="text-[11px]">{STATUS_LABEL[a.status]}</Badge>
-                    <span className="text-slate-500">@{a.owner_username}</span>
+                    <span className="text-muted-foreground/75">@{a.owner_username}</span>
                   </div>
-                  <div className="text-slate-400">
+                  <div className="text-muted-foreground">
                     {a.contact_name} · {a.phone} {a.contact_email && `· ${a.contact_email}`} · {a.city_or_region}
                     {a.telegram_username && ` · @${a.telegram_username}`}
                   </div>
                   {a.website && <a href={a.website} target="_blank" rel="noreferrer noopener" className="text-emerald-300 underline">{a.website}</a>}
-                  {a.description && <p className="text-slate-300">{a.description}</p>}
+                  {a.description && <p className="text-foreground/85">{a.description}</p>}
                   {a.review_note && <p className="text-amber-300">Izoh: {a.review_note}</p>}
-                  <div className="text-xs text-slate-500">Ariza: {fmt(a.created_at)} · Kampaniyalar: {a.campaigns_count}</div>
+                  <div className="text-xs text-muted-foreground/75">Ariza: {fmt(a.created_at)} · Kampaniyalar: {a.campaigns_count}</div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   {a.status !== 'approved' && <Button size="sm" onClick={() => setPending({ kind: 'advertiser', id: a.id, action: 'approve', name: a.name })}>Tasdiqlash</Button>}
@@ -175,7 +175,7 @@ export default function PanelAdvertisersPage() {
           </DialogHeader>
           {needsNote && (
             <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sabab (majburiy)"
-              className="min-h-24 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm" />
+              className="min-h-24 w-full rounded-lg border border-border bg-black/30 p-3 text-sm" />
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setPending(null)}>Bekor qilish</Button>

@@ -149,51 +149,51 @@ export default function PromocodesPage() {
 
         {/* 3 ta yuqori KPI kartochka */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TicketPercent className="size-4 text-emerald-400" />
               <span>Jami Promokodlar</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">{promos.length} ta</p>
-            <p className="mt-1 text-xs text-slate-500">{activeCount} tasi ayni paytda faol</p>
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{promos.length} ta</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">{activeCount} tasi ayni paytda faol</p>
           </div>
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Users className="size-4 text-sky-400" />
               <span>Foydalanildi</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">{totalUsed} marta</p>
-            <p className="mt-1 text-xs text-slate-500">O&apos;quvchilar tomonidan qo&apos;llandi</p>
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{totalUsed} marta</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">O&apos;quvchilar tomonidan qo&apos;llandi</p>
           </div>
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TrendingUp className="size-4 text-amber-400" />
               <span>Keltirilgan Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">{totalRev.toLocaleString('uz-UZ')} so&apos;m</p>
-            <p className="mt-1 text-xs text-slate-500">Tasdiqlangan to&apos;lovlar orqali</p>
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{totalRev.toLocaleString('uz-UZ')} so&apos;m</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">Tasdiqlangan to&apos;lovlar orqali</p>
           </div>
         </div>
 
         {/* Promokodlar ro'yxati */}
-        <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-[#1e2330] flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">Mavjud Promokodlar</h3>
-            <span className="text-xs text-slate-400">Jami: {promos.length} ta</span>
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground">Mavjud Promokodlar</h3>
+            <span className="text-xs text-muted-foreground">Jami: {promos.length} ta</span>
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-sm text-slate-400">Yuklanmoqda...</div>
+            <div className="p-8 text-center text-sm text-muted-foreground">Yuklanmoqda...</div>
           ) : promos.length === 0 ? (
             <div className="p-12 text-center">
-              <TicketPercent className="mx-auto size-10 text-slate-600 mb-3" />
-              <p className="text-sm font-medium text-slate-300">Hozircha promokodlar yo&apos;q</p>
-              <p className="text-xs text-slate-500 mt-1">Yangi aksiya yaratish uchun yuqoridagi tugmani bosing</p>
+              <TicketPercent className="mx-auto size-10 text-muted-foreground/60 mb-3" />
+              <p className="text-sm font-medium text-foreground/85">Hozircha promokodlar yo&apos;q</p>
+              <p className="text-xs text-muted-foreground/75 mt-1">Yangi aksiya yaratish uchun yuqoridagi tugmani bosing</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#0e1017] text-slate-400 border-b border-[#1e2330]">
+                <thead className="bg-card text-muted-foreground border-b border-border">
                   <tr>
                     <th className="py-3 px-4 font-medium">KOD</th>
                     <th className="py-3 px-4 font-medium">CHEGIRMA</th>
@@ -205,9 +205,9 @@ export default function PromocodesPage() {
                     <th className="py-3 px-4 font-medium text-right">AMALLAR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e2330]">
+                <tbody className="divide-y divide-border">
                   {promos.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#161a24] transition-colors">
+                    <tr key={p.id} className="hover:bg-muted transition-colors">
                       <td className="py-3 px-4 font-medium">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-sm font-bold text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
@@ -216,36 +216,36 @@ export default function PromocodesPage() {
                           <button
                             onClick={() => copyCode(p.code)}
                             title="Nusxalash"
-                            className="text-slate-500 hover:text-slate-300"
+                            className="text-muted-foreground/75 hover:text-foreground/85"
                           >
                             <Copy className="size-3.5" />
                           </button>
                         </div>
-                        {p.description && <p className="text-[12px] text-slate-400 mt-0.5">{p.description}</p>}
+                        {p.description && <p className="text-[12px] text-muted-foreground mt-0.5">{p.description}</p>}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-foreground">
                           {p.discount_type === 'percent' ? `-${p.discount_value}%` : `-${p.discount_value.toLocaleString()} so'm`}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-300">
+                      <td className="py-3 px-4 text-foreground/85">
                         {p.plan_name}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-mono text-slate-200">
+                        <span className="font-mono text-foreground">
                           {p.current_uses} / {p.max_uses === 0 ? '∞' : p.max_uses}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-200">
+                      <td className="py-3 px-4 font-mono text-foreground">
                         {p.total_revenue.toLocaleString()} so&apos;m
                       </td>
-                      <td className="py-3 px-4 text-slate-400 text-[12px]">
+                      <td className="py-3 px-4 text-muted-foreground text-[12px]">
                         {p.valid_until ? new Date(p.valid_until).toLocaleDateString('uz-UZ') : 'Muddatsiz'}
                       </td>
                       <td className="py-3 px-4">
                         <Badge
                           variant="outline"
-                          className={p.is_active ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-slate-600 text-slate-400 bg-slate-800/20'}
+                          className={p.is_active ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-border text-muted-foreground bg-slate-800/20'}
                         >
                           {p.is_active ? 'Faol' : 'To\'xtatilgan'}
                         </Badge>
@@ -256,7 +256,7 @@ export default function PromocodesPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => toggleActive(p.id)}
-                            className="size-8 p-0 text-slate-400 hover:text-white"
+                            className="size-8 p-0 text-muted-foreground hover:text-foreground"
                             title={p.is_active ? "To'xtatish" : "Faollashtirish"}
                           >
                             <Power className={`size-4 ${p.is_active ? 'text-amber-400' : 'text-emerald-400'}`} />
@@ -282,43 +282,43 @@ export default function PromocodesPage() {
 
         {/* Yangi Promokod Yaratish Dialogi */}
         <Dialog open={showCreate} onOpenChange={setShowCreate}>
-          <DialogContent className="sm:max-w-md bg-[#11141c] border-[#1e2330] text-white">
+          <DialogContent className="sm:max-w-md bg-card border-border text-foreground">
             <DialogHeader>
               <DialogTitle className="text-base font-semibold">Yangi Promokod Yaratish</DialogTitle>
-              <DialogDescription className="text-xs text-slate-400">
+              <DialogDescription className="text-xs text-muted-foreground">
                 Aksiya, bayram yoki maxsus hamkorlar uchun chegirma kodi kiriting.
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleCreate} className="space-y-4 py-2">
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-300">Promokod kodi (masalan: BAHOR2026)</Label>
+                <Label className="text-xs text-foreground/85">Promokod kodi (masalan: BAHOR2026)</Label>
                 <Input
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="KOD..."
-                  className="font-mono uppercase bg-[#181d28] border-[#262c3d] text-white"
+                  className="font-mono uppercase bg-muted border-border text-foreground"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-300">Tavsif (ixtiyoriy)</Label>
+                <Label className="text-xs text-foreground/85">Tavsif (ixtiyoriy)</Label>
                 <Input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Masalan: Telegram kanal a'zolari uchun 20% chegirma"
-                  className="bg-[#181d28] border-[#262c3d] text-white text-xs"
+                  className="bg-muted border-border text-foreground text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">Chegirma turi</Label>
+                  <Label className="text-xs text-foreground/85">Chegirma turi</Label>
                   <select
                     value={discountType}
                     onChange={(e) => setDiscountType(e.target.value as 'percent' | 'fixed')}
-                    className="w-full rounded-md border border-[#262c3d] bg-[#181d28] p-2 text-xs text-white"
+                    className="w-full rounded-md border border-border bg-muted p-2 text-xs text-foreground"
                   >
                     <option value="percent">Foiz (%)</option>
                     <option value="fixed">Qat&apos;iy summa (so&apos;m)</option>
@@ -326,13 +326,13 @@ export default function PromocodesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">Chegirma miqdori</Label>
+                  <Label className="text-xs text-foreground/85">Chegirma miqdori</Label>
                   <Input
                     type="number"
                     value={discountValue}
                     onChange={(e) => setDiscountValue(e.target.value)}
                     placeholder={discountType === 'percent' ? '20' : '15000'}
-                    className="bg-[#181d28] border-[#262c3d] text-white"
+                    className="bg-muted border-border text-foreground"
                     required
                   />
                 </div>
@@ -340,33 +340,33 @@ export default function PromocodesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">Foydalanish limiti (0 = cheksiz)</Label>
+                  <Label className="text-xs text-foreground/85">Foydalanish limiti (0 = cheksiz)</Label>
                   <Input
                     type="number"
                     value={maxUses}
                     onChange={(e) => setMaxUses(e.target.value)}
                     placeholder="100"
-                    className="bg-[#181d28] border-[#262c3d] text-white"
+                    className="bg-muted border-border text-foreground"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">Amal qilish muddati</Label>
+                  <Label className="text-xs text-foreground/85">Amal qilish muddati</Label>
                   <Input
                     type="date"
                     value={validUntil}
                     onChange={(e) => setValidUntil(e.target.value)}
-                    className="bg-[#181d28] border-[#262c3d] text-white text-xs"
+                    className="bg-muted border-border text-foreground text-xs"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-300">Muayyan tarif (ixtiyoriy)</Label>
+                <Label className="text-xs text-foreground/85">Muayyan tarif (ixtiyoriy)</Label>
                 <select
                   value={planId}
                   onChange={(e) => setPlanId(e.target.value)}
-                  className="w-full rounded-md border border-[#262c3d] bg-[#181d28] p-2 text-xs text-white"
+                  className="w-full rounded-md border border-border bg-muted p-2 text-xs text-foreground"
                 >
                   <option value="">Barcha tariflar uchun amal qiladi</option>
                   {plans.map((p) => (
@@ -383,7 +383,7 @@ export default function PromocodesPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowCreate(false)}
-                  className="border-[#262c3d] text-slate-300 hover:bg-slate-800"
+                  className="border-border text-foreground/85 hover:bg-muted"
                 >
                   Bekor qilish
                 </Button>

@@ -46,14 +46,14 @@ function ReportCard({ item, onDone }: { item: Item; onDone: () => void }) {
   };
 
   return (
-    <article className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
+    <article className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-sm text-slate-200 [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+        <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
         <span className="shrink-0 rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300">
           {item.count} ta xabar
         </span>
       </div>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-muted-foreground/75">
         Savol #{item.question_id}
         {item.verified_at ? ` · tekshirilgan ${item.verified_at.slice(0, 10)}` : ' · tekshirilmagan'}
         {' · '}
@@ -61,12 +61,12 @@ function ReportCard({ item, onDone }: { item: Item; onDone: () => void }) {
           tahrirlash
         </a>
       </p>
-      <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
+      <ul className="mt-3 space-y-1.5 text-xs text-foreground/85">
         {item.reports.map((r) => (
           <li key={r.id}>
-            <span className="font-semibold text-slate-200">{REASON_LABELS[r.reason] || r.reason}</span>
+            <span className="font-semibold text-foreground">{REASON_LABELS[r.reason] || r.reason}</span>
             {r.message ? ` — ${r.message}` : ''}
-            <span className="text-slate-500"> · {r.created_at.slice(0, 10)}</span>
+            <span className="text-muted-foreground/75"> · {r.created_at.slice(0, 10)}</span>
           </li>
         ))}
       </ul>
@@ -76,7 +76,7 @@ function ReportCard({ item, onDone }: { item: Item; onDone: () => void }) {
           onChange={(e) => setSource(e.target.value)}
           placeholder="Manba: darslik, nashr, sahifa"
           aria-label="Manba"
-          className="min-w-[240px] flex-1 rounded-lg border border-[#1e2330] bg-[#0b0d12] px-3 py-2 text-sm text-slate-200"
+          className="min-w-[240px] flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
         />
         <Button size="sm" disabled={busy} onClick={() => resolve('fixed')}>Tuzatildi</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => resolve('rejected')}>Rad etish</Button>
@@ -109,9 +109,9 @@ export default function QuestionReportsPage() {
           }
         />
         {items === null ? (
-          <p className="text-sm text-slate-400">Yuklanmoqda…</p>
+          <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : items.length === 0 ? (
-          <p className="text-sm text-slate-400">Ochiq xabarlar yo&apos;q.</p>
+          <p className="text-sm text-muted-foreground">Ochiq xabarlar yo&apos;q.</p>
         ) : (
           items.map((item) => <ReportCard key={item.question_id} item={item} onDone={load} />)
         )}

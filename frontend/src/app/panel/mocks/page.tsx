@@ -783,7 +783,7 @@ export default function PanelMocksPage() {
                               🥇
                             </span>
                           ) : isTop2 ? (
-                            <span className="inline-flex size-7 items-center justify-center rounded-full bg-slate-400/20 text-slate-400 font-bold text-sm shadow-xs ring-1 ring-slate-400/40">
+                            <span className="inline-flex size-7 items-center justify-center rounded-full bg-slate-400/20 text-muted-foreground font-bold text-sm shadow-xs ring-1 ring-slate-400/40">
                               🥈
                             </span>
                           ) : isTop3 ? (
@@ -982,7 +982,7 @@ export default function PanelMocksPage() {
 
         {/* Jonli Monitor va Telegram Eslatma Modali */}
         <Dialog open={showLiveModal} onOpenChange={setShowLiveModal}>
-          <DialogContent className="sm:max-w-2xl bg-[#11141c] border-[#1e2330] text-white max-h-[85vh] overflow-y-auto">
+          <DialogContent className="sm:max-w-2xl bg-card border-border text-foreground max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -996,7 +996,7 @@ export default function PanelMocksPage() {
                   {liveData?.active_count || 0} nafar ayni paytda test yechmoqda
                 </Badge>
               </div>
-              <DialogDescription className="text-xs text-slate-400">
+              <DialogDescription className="text-xs text-muted-foreground">
                 Ayni daqiqada test topshirayotgan o&apos;quvchilar va Telegram eslatmalarini yuborish.
               </DialogDescription>
             </DialogHeader>
@@ -1004,29 +1004,29 @@ export default function PanelMocksPage() {
             <div className="space-y-5 py-2">
               {/* 1. Jonli test topshirayotganlar */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-foreground/85 uppercase tracking-wider">
                   Hozir Test Topshirayotganlar
                 </h4>
 
                 {loadingLive ? (
-                  <div className="p-4 text-center text-xs text-slate-400">Yuklanmoqda...</div>
+                  <div className="p-4 text-center text-xs text-muted-foreground">Yuklanmoqda...</div>
                 ) : (liveData?.active_takers?.length || 0) === 0 ? (
-                  <div className="p-6 rounded-xl bg-[#171b26] border border-[#222838] text-center text-xs text-slate-400">
+                  <div className="p-6 rounded-xl bg-muted border border-border text-center text-xs text-muted-foreground">
                     Ayni daqiqada faol test topshirayotgan o&apos;quvchilar yo&apos;q.
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-[#222838] bg-[#171b26] divide-y divide-[#222838] max-h-48 overflow-y-auto">
+                  <div className="rounded-xl border border-border bg-muted divide-y divide-border max-h-48 overflow-y-auto">
                     {liveData?.active_takers.map((t) => (
                       <div key={t.attempt_id} className="p-2.5 flex items-center justify-between text-xs">
                         <div>
-                          <p className="font-semibold text-white">{t.user_name}</p>
-                          <p className="text-[12px] text-slate-400">{t.test_title}</p>
+                          <p className="font-semibold text-foreground">{t.user_name}</p>
+                          <p className="text-[12px] text-muted-foreground">{t.test_title}</p>
                         </div>
                         <div className="text-right">
                           <span className="font-mono text-emerald-400 font-medium">
                             {t.elapsed_minutes} daqiqa o&apos;tdi
                           </span>
-                          <p className="text-[12px] text-slate-400">{t.answered_count} ta savol belgilandi</p>
+                          <p className="text-[12px] text-muted-foreground">{t.answered_count} ta savol belgilandi</p>
                         </div>
                       </div>
                     ))}
@@ -1036,22 +1036,22 @@ export default function PanelMocksPage() {
 
               {/* 2. Jonli Mocklar & Telegram Eslatmalari */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-foreground/85 uppercase tracking-wider">
                   Rejalashtirilgan Mocklar & Telegram Eslatmalari
                 </h4>
 
-                <div className="rounded-xl border border-[#222838] bg-[#171b26] divide-y divide-[#222838]">
+                <div className="rounded-xl border border-border bg-muted divide-y divide-border">
                   {(liveData?.live_tests?.length || 0) === 0 ? (
-                    <div className="p-4 text-center text-xs text-slate-400">
+                    <div className="p-4 text-center text-xs text-muted-foreground">
                       Rejalashtirilgan mock testlar topilmadi.
                     </div>
                   ) : (
                     liveData?.live_tests.map((test) => (
                       <div key={test.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div>
-                          <p className="font-semibold text-white text-sm">{test.title}</p>
-                          <p className="text-[12px] text-slate-400 mt-0.5">
-                            Fan: <span className="text-slate-300">{test.subject_name}</span> • 
+                          <p className="font-semibold text-foreground text-sm">{test.title}</p>
+                          <p className="text-[12px] text-muted-foreground mt-0.5">
+                            Fan: <span className="text-foreground/85">{test.subject_name}</span> • 
                             Eslatma oluvchilar: <span className="text-amber-400 font-semibold">{test.reminders_count} nafar</span>
                           </p>
                         </div>

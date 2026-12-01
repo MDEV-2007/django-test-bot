@@ -102,7 +102,7 @@ export default function PanelUsersPage() {
               size="sm"
               onClick={handleExportCsv}
               disabled={downloading}
-              className="gap-1.5 text-xs h-9 border-[#262c3d] bg-[#11141c] text-slate-200 hover:text-white"
+              className="gap-1.5 text-xs h-9 border-border bg-card text-foreground hover:text-foreground"
             >
               {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5 text-emerald-400" />}
               Excel/CSV Yuklash

@@ -31,16 +31,16 @@ function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; o
   };
 
   return (
-    <article className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-      <div className="text-sm text-slate-200 [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
-      <ul className="mt-2 space-y-0.5 text-xs text-slate-400">
+    <article className="rounded-2xl border border-border bg-card p-5">
+      <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+      <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
         {item.options.map((o) => (
           <li key={o} className={o === item.correct ? 'font-semibold text-emerald-300' : ''}>
             {o === item.correct ? '✓ ' : '• '}{o}
           </li>
         ))}
       </ul>
-      <label className="mt-3 block text-xs font-semibold text-slate-400" htmlFor={`draft-${item.question_id}`}>
+      <label className="mt-3 block text-xs font-semibold text-muted-foreground" htmlFor={`draft-${item.question_id}`}>
         AI qoralamasi (tahrirlash mumkin) · savol #{item.question_id}
       </label>
       <textarea
@@ -48,7 +48,7 @@ function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; o
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={3}
-        className="mt-1 w-full rounded-lg border border-[#1e2330] bg-[#0b0d12] px-3 py-2 text-sm text-slate-200"
+        className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
       />
       <div className="mt-3 flex gap-2">
         <Button size="sm" disabled={busy || !text.trim()} onClick={() => review('approve')}>Tasdiqlash</Button>
@@ -107,15 +107,15 @@ export default function ExplanationDraftsPage() {
           Ishonchingiz komil bo&apos;lmasa, <b>Bilmayman</b> tugmasini bosing — hech narsa o&apos;zgarmaydi.
         </p>
         {data && (
-          <p className="text-sm text-slate-400">
-            Tekshiruvda: <span className="text-slate-200">{data.pending}</span> · Izohsiz qolgan:{' '}
-            <span className="text-slate-200">{data.remaining}</span>
+          <p className="text-sm text-muted-foreground">
+            Tekshiruvda: <span className="text-foreground">{data.pending}</span> · Izohsiz qolgan:{' '}
+            <span className="text-foreground">{data.remaining}</span>
           </p>
         )}
         {data === null ? (
-          <p className="text-sm text-slate-400">Yuklanmoqda…</p>
+          <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : data.items.filter((i) => !skipped.includes(i.question_id)).length === 0 ? (
-          <p className="text-sm text-slate-400">Tekshiradigan qoralama yo&apos;q.</p>
+          <p className="text-sm text-muted-foreground">Tekshiradigan qoralama yo&apos;q.</p>
         ) : (
           data.items
             .filter((i) => !skipped.includes(i.question_id))

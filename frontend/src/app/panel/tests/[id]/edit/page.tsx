@@ -502,7 +502,7 @@ export default function PanelTestSetEditPage() {
                 <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white">
                   Testni o&apos;chirish
                 </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                <DialogDescription className="text-xs sm:text-sm text-muted-foreground/75 dark:text-slate-400 leading-relaxed pt-1">
                   {ts.attempt_count > 0 ? (
                     <>
                       Bu testda <b className="text-foreground">{ts.attempt_count} ta urinish</b> bor. O&apos;quvchilar
