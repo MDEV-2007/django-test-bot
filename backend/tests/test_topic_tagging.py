@@ -317,3 +317,17 @@ class ModelRotationTests(TestCase):
         self.assertEqual(sum(r[3] for r in rows), 3)
         self.assertTrue(TopicSuggestion.objects.filter(model_name='auto:m2').exists())
         self.assertEqual(Question.objects.filter(topic=topic).count(), 3)
+
+
+class NightlyTests(TestCase):
+    def test_tags_and_rebuilds(self):
+        subject = make_subject('Tarix', 'tarix')
+        topic = make_topic(subject, 'Mavzu A')
+        make_question(subject=subject, body='Tungi savol matni')
+        out = StringIO()
+        with mock.patch('intelligence.topic_suggest.suggest_for', return_value=topic), \
+                mock.patch('intelligence.topic_suggest.time.sleep'):
+            call_command('intel_nightly', '--subjects', 'Tarix, Yo\'q fan', '--limit', '5', stdout=out)
+        self.assertIn('Tarix [', out.getvalue())
+        self.assertIn('1 applied', out.getvalue())
+        self.assertIn("Yo'q fan: no such subject", out.getvalue())
