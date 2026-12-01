@@ -160,3 +160,35 @@ class BanditTests(SimpleTestCase):
         value, n = bandit.replay(lambda s: bandit.ucb1(s), logged)
         self.assertGreater(value, 0.6)
         self.assertGreater(n, 500)
+
+
+class SafeArchiveTests(TwinTestBase):
+    def test_safe_archive_keeps_real_test_copies_and_restores(self):
+        from io import StringIO
+        from tests_app.models import Question, TestSet
+        from .factories import make_question, make_test_set
+        copies = [make_question(subject=self.subject, body='Bir xil savol matni shu yerda', correct='A', wrong='B')
+                  for _ in range(3)]
+        make_test_set(subject=self.subject, questions=[copies[1]], title='Real mock')
+        out = StringIO()
+        call_command('intel_duplicate_questions', '--archive-safe', '--apply', stdout=out)
+        archived = set(Question.objects.filter(is_archived=True).values_list('id', flat=True))
+        self.assertEqual(archived, {copies[0].id, copies[2].id})
+        call_command('intel_duplicate_questions', '--restore', f'{copies[0].id},{copies[2].id}', stdout=StringIO())
+        self.assertFalse(Question.objects.filter(is_archived=True).exists())
+
+
+class SingleSkillDINATests(SimpleTestCase):
+    def test_recovers_two_classes(self):
+        from intelligence.models_math import cdm
+        r = random.Random(4)
+        seqs = []
+        for _ in range(500):
+            m = r.random() < 0.4
+            seqs.append([int(r.random() < (0.85 if m else 0.25)) for _ in range(6)])
+        prior, slip, guess = cdm.fit_single_skill(seqs)
+        self.assertLess(abs(prior - 0.4), 0.08)
+        self.assertLess(abs(slip - 0.15), 0.05)
+        self.assertLess(abs(guess - 0.25), 0.05)
+        self.assertGreater(cdm.predict_single_skill([1, 1, 1], prior, slip, guess),
+                           cdm.predict_single_skill([0, 0, 0], prior, slip, guess))
