@@ -10,10 +10,12 @@ import {
   MessageSquareHeart, TrendingUp, TicketPercent, Send, Server, Sliders, Lock, KeyRound, Copy, Check,
   Clapperboard, Flag, Lightbulb, Tags, BrainCircuit, Trophy, CalendarClock, Timer, Wallet, Handshake,
   Building2, Banknote, ShieldX, Funnel, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
-  School, LineChart, CircleDollarSign, Rocket, Wrench,
+  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
+import { openSocket } from '@/lib/ws-client';
+import { useInbox } from '@/components/panel/inbox-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,6 +30,9 @@ type NavModule = { label: string; icon: Icon; items: NavItem[] };
 const NAV: NavModule[] = [
   { label: 'Bosh sahifa', icon: LayoutDashboard, items: [
     { href: '/panel', label: 'Bosh sahifa', icon: LayoutDashboard },
+  ] },
+  { label: 'Inbox', icon: Inbox, items: [
+    { href: '/panel/inbox', label: 'Inbox', icon: Inbox },
   ] },
   { label: 'Foydalanuvchilar', icon: Users, items: [
     { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users },
@@ -101,7 +106,15 @@ function findCurrent(pathname: string) {
   return null;
 }
 
-function NavLink({ item, active, rail, onNavigate }: { item: NavItem; active: boolean; rail: boolean; onNavigate?: () => void }) {
+function Badge({ n }: { n: number }) {
+  return (
+    <span className="ml-auto min-w-5 shrink-0 rounded-full bg-emerald-500/15 px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5 text-emerald-300">
+      {n > 99 ? '99+' : n}
+    </span>
+  );
+}
+
+function NavLink({ item, active, rail, badge = 0, onNavigate }: { item: NavItem; active: boolean; rail: boolean; badge?: number; onNavigate?: () => void }) {
   const Icon = item.icon;
   return (
     <Link
@@ -120,8 +133,79 @@ function NavLink({ item, active, rail, onNavigate }: { item: NavItem; active: bo
     >
       <Icon className={cn('size-4 shrink-0', active && 'text-emerald-400')} strokeWidth={1.75} />
       {!rail && <span className="truncate">{item.label}</span>}
+      {badge > 0 && (rail
+        ? <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-emerald-400" aria-label={`${badge} ta kutilmoqda`} />
+        : <Badge n={badge} />)}
     </Link>
   );
+}
+
+/** Sidebar href -> waiting count. Queue hrefs may carry a query (?status=pending); the sidebar's don't. */
+function useBadges() {
+  const data = useInbox((st) => st.data);
+  const out: Record<string, number> = {};
+  if (!data) return out;
+  for (const q of data.items) {
+    const href = q.href.split('?')[0];
+    out[href] = (out[href] ?? 0) + q.count;
+  }
+  out['/panel/inbox'] = data.total;
+  return out;
+}
+
+function moduleBadge(mod: NavModule, badges: Record<string, number>) {
+  return mod.items.reduce((n, i) => n + (badges[i.href] ?? 0), 0);
+}
+
+function InboxBell() {
+  const total = useInbox((st) => st.data?.total ?? 0);
+  return (
+    <Link href="/panel/inbox" className="relative ml-auto rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+      aria-label={total ? `Inbox: ${total} ta kutilmoqda` : 'Inbox'} title="Inbox">
+      <Bell className="size-4" strokeWidth={1.75} />
+      {total > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-emerald-500 px-1 text-center text-[10px] font-bold leading-4 text-white tabular-nums">
+          {total > 99 ? '99+' : total}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** While MFA is passed: refresh the inbox every minute, and at once when the server pushes a
+ *  notification (new pending payment, new registration) over the existing admin WebSocket. */
+function useInboxLive(enabled: boolean) {
+  const load = useInbox((st) => st.load);
+  useEffect(() => {
+    if (!enabled) return;
+    load();
+    const timer = setInterval(load, 60_000);
+    let ws: WebSocket | null = null;
+    let closed = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const connect = () => {
+      ws = openSocket('/ws/panel/notifications/');
+      ws.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data) as { title?: string; message?: string; url?: string };
+          toast.info(msg.title || 'Yangi hodisa', {
+            description: msg.message,
+            action: msg.url ? { label: 'Ochish', onClick: () => { window.location.href = msg.url!; } } : undefined,
+          });
+        } catch { /* noto'g'ri xabar — e'tiborsiz */ }
+        load();
+      };
+      // Uzilsa 30 s dan keyin qayta ulanadi; 60 s lik yangilash baribir ishlaydi.
+      ws.onclose = () => { if (!closed) retry = setTimeout(connect, 30_000); };
+    };
+    connect();
+    return () => {
+      closed = true;
+      clearInterval(timer);
+      clearTimeout(retry);
+      ws?.close();
+    };
+  }, [enabled, load]);
 }
 
 function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolean; onNavigate?: () => void; onLockMfa?: () => void }) {
@@ -129,6 +213,7 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
   const router = useRouter();
   const { user, logout } = useAuthStore();
   const activeModule = findCurrent(pathname)?.mod.label;
+  const badges = useBadges();
   const [open, setOpen] = useState<string[]>([]);
 
   useEffect(() => {
@@ -163,7 +248,7 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
             return (
               <div key={mod.label} className={cn(rail && 'space-y-1 border-t border-border pt-1 first:border-0 first:pt-0')}>
                 {mod.items.map((item) => (
-                  <NavLink key={item.href} item={item} rail={rail} onNavigate={onNavigate}
+                  <NavLink key={item.href} item={item} rail={rail} onNavigate={onNavigate} badge={badges[item.href]}
                     active={isActive(pathname, item.href)} />
                 ))}
               </div>
@@ -184,12 +269,13 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
               >
                 <ModIcon className="size-4 shrink-0" strokeWidth={1.75} />
                 <span className="flex-1 truncate text-left font-medium">{mod.label}</span>
+                {!isOpen && moduleBadge(mod, badges) > 0 && <Badge n={moduleBadge(mod, badges)} />}
                 <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', !isOpen && '-rotate-90')} />
               </button>
               {isOpen && (
                 <div className="mb-1 ml-[17px] space-y-0.5 border-l border-border pl-2">
                   {mod.items.map((item) => (
-                    <NavLink key={item.href} item={item} rail={false} onNavigate={onNavigate}
+                    <NavLink key={item.href} item={item} rail={false} onNavigate={onNavigate} badge={badges[item.href]}
                       active={isActive(pathname, item.href)} />
                   ))}
                 </div>
@@ -358,6 +444,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
       setSubmitting(false);
     }
   };
+
+  useInboxLive(!mfa.loading && mfa.enrolled && mfa.verified && !mfa.recovery_codes);
 
   const toggleRail = () => {
     setRail((v) => {
@@ -657,6 +745,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               </>
             )}
           </nav>
+
+          <InboxBell />
         </header>
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
