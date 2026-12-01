@@ -142,3 +142,21 @@ class CDMTests(SimpleTestCase):
         slip, guess = cdm.fit_em(data, self.Q)
         self.assertLess(abs(sum(slip.values()) / 5 - 0.1), 0.06)
         self.assertLess(abs(sum(guess.values()) / 5 - 0.15), 0.06)
+
+
+class BanditTests(SimpleTestCase):
+    def test_ucb_tries_untried_then_prefers_better(self):
+        from intelligence.models_math import bandit
+        self.assertEqual(bandit.ucb1({'a': (5, 3.0), 'b': (0, 0.0)}), 'b')
+        self.assertEqual(bandit.ucb1({'a': (500, 450.0), 'b': (500, 50.0)}), 'a')
+
+    def test_thompson_and_replay_find_the_better_arm(self):
+        from intelligence.models_math import bandit
+        r = random.Random(2)
+        picks = [bandit.thompson({'a': (100, 80.0), 'b': (100, 20.0)}, r) for _ in range(50)]
+        self.assertGreater(picks.count('a'), 45)
+        logged = [(arm, float(r.random() < (0.8 if arm == 'a' else 0.2)))
+                  for arm in (r.choice('ab') for _ in range(4000))]
+        value, n = bandit.replay(lambda s: bandit.ucb1(s), logged)
+        self.assertGreater(value, 0.6)
+        self.assertGreater(n, 500)
