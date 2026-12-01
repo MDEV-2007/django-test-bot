@@ -10,13 +10,14 @@ import {
   MessageSquareHeart, TrendingUp, TicketPercent, Send, Server, Sliders, Lock, KeyRound, Copy, Check,
   Clapperboard, Flag, Lightbulb, Tags, BrainCircuit, Trophy, CalendarClock, Timer, Wallet, Handshake,
   Building2, Banknote, ShieldX, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
-  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell, BarChart3, Newspaper,
+  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell, BarChart3, Newspaper, Search,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { openSocket } from '@/lib/ws-client';
 import { useInbox } from '@/components/panel/inbox-store';
 import { ConfirmHost } from '@/components/panel/ConfirmDialog';
+import { CommandPalette, type PaletteLink } from '@/components/panel/CommandPalette';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -92,6 +93,8 @@ const NAV: NavModule[] = [
   ] },
 ];
 
+const PALETTE_PAGES: PaletteLink[] = NAV.flatMap((m) => m.items.map((i) => ({ href: i.href, label: i.label, group: m.label, icon: i.icon })));
+
 const RAIL_KEY = 'panel:rail';
 const OPEN_KEY = 'panel:open-modules';
 
@@ -162,7 +165,7 @@ function moduleBadge(mod: NavModule, badges: Record<string, number>) {
 function InboxBell() {
   const total = useInbox((st) => st.data?.total ?? 0);
   return (
-    <Link href="/panel/inbox" className="relative ml-auto rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+    <Link href="/panel/inbox" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
       aria-label={total ? `Inbox: ${total} ta kutilmoqda` : 'Inbox'} title="Inbox">
       <Bell className="size-4" strokeWidth={1.75} />
       {total > 0 && (
@@ -343,6 +346,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [rail, setRail] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [mfa, setMfa] = useState<MfaState>({ loading: true, enrolled: false, verified: false });
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -447,7 +451,21 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
     }
   };
 
-  useInboxLive(!mfa.loading && mfa.enrolled && mfa.verified && !mfa.recovery_codes);
+  const panelOpen = !mfa.loading && mfa.enrolled && mfa.verified && !mfa.recovery_codes;
+  useInboxLive(panelOpen);
+
+  // Ctrl+K / Cmd+K opens the command palette anywhere in the panel.
+  useEffect(() => {
+    if (!panelOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [panelOpen]);
 
   const toggleRail = () => {
     setRail((v) => {
@@ -748,11 +766,21 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             )}
           </nav>
 
-          <InboxBell />
+          <div className="ml-auto flex items-center gap-1">
+            <button type="button" onClick={() => setPaletteOpen(true)}
+              className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              aria-label="Qidirish (Ctrl+K)">
+              <Search className="size-3.5" />
+              <span className="hidden sm:inline">Qidirish…</span>
+              <kbd className="hidden rounded border border-border px-1 font-mono text-[10px] sm:inline">Ctrl K</kbd>
+            </button>
+            <InboxBell />
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
         <ConfirmHost />
+        <CommandPalette pages={PALETTE_PAGES} open={paletteOpen} onOpenChange={setPaletteOpen} />
       </div>
     </div>
   );
