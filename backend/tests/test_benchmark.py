@@ -192,3 +192,24 @@ class SingleSkillDINATests(SimpleTestCase):
         self.assertLess(abs(guess - 0.25), 0.05)
         self.assertGreater(cdm.predict_single_skill([1, 1, 1], prior, slip, guess),
                            cdm.predict_single_skill([0, 0, 0], prior, slip, guess))
+
+
+class PFAIRTTests(SimpleTestCase):
+    def test_item_difficulty_improves_fit(self):
+        from intelligence.models_math import evaluation as ev
+        r = random.Random(9)
+        b = {i: (i - 5) * 0.5 for i in range(10)}
+        obs = [(p, 'k', i) for p in range(120) for i in r.sample(range(10), 6)]
+        counts, rows = {}, []
+        for p, k, i in obs:
+            s, f = counts.get(p, (0, 0))
+            y = int(r.random() < 1 / (1 + 2.718 ** (b[i] - 0.3 * s)))
+            rows.append((k, s, f, y, i))
+            counts[p] = (s + 1, f) if y else (s, f + 1)
+        with_b = pfa.fit_with_difficulty(rows, b)
+        plain = pfa.fit([row[:4] for row in rows])
+        y = [row[3] for row in rows]
+        ll_b = ev.log_loss(y, [pfa.predict_with_difficulty(with_b, k, s, f, i) for k, s, f, _, i in rows])
+        ll = ev.log_loss(y, [pfa.predict(plain, k, s, f) for k, s, f, _ in [row[:4] for row in rows]])
+        self.assertLess(ll_b, ll)
+        self.assertGreater(with_b['w'], 0.5)
