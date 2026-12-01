@@ -6,91 +6,87 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard, Users, GraduationCap, BookMarked, ShoppingBag, FileCheck2,
   BookOpen, Gamepad2, ClipboardList, CreditCard, Megaphone, ScrollText, Settings,
-  LogOut, ArrowLeft, ShieldCheck, ShieldAlert, HardDrive, Bot, Network, Menu, X, ChevronRight, MessageSquareHeart, Award,
-  TrendingUp, TicketPercent, Send, Activity, Server, Flame, Sliders, Sparkles, Lock, KeyRound, Copy, Check
+  LogOut, ArrowLeft, ShieldCheck, ShieldAlert, HardDrive, Bot, Menu, X, ChevronRight, ChevronDown,
+  MessageSquareHeart, TrendingUp, TicketPercent, Send, Server, Sliders, Lock, KeyRound, Copy, Check,
+  Clapperboard, Flag, Lightbulb, Tags, BrainCircuit, Trophy, CalendarClock, Timer, Wallet, Handshake,
+  Building2, Banknote, ShieldX, Funnel, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
+  School, LineChart, CircleDollarSign, Rocket, Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
-import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon';
+type Icon = typeof LayoutDashboard;
+type NavItem = { href: string; label: string; icon: Icon };
+type NavModule = { label: string; icon: Icon; items: NavItem[] };
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; tone?: PremiumIconTone };
-
-/* Bo'limlar bizness.md 13.1 dagi 12 guruh bo'yicha. Hech bir sahifa olib tashlanmagan —
-   faqat qayta guruhlangan. Monetizatsiya sahifasining tablariga to'g'ridan-to'g'ri havolalar
-   (`?tab=`) tegishli guruhda turadi. */
-const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
-  { label: 'Dashboard', items: [
-    { href: '/panel', label: 'Dashboard', icon: LayoutDashboard, tone: 'indigo' },
+/* 8 modul (PANEL_REDESIGN_AUDIT_2026-12-01 §2). URLlar hali eski — ular 2-bosqichda o'zgaradi.
+   Bitta havolali modul sarlavhasiz oddiy havola bo'lib chiziladi. */
+const NAV: NavModule[] = [
+  { label: 'Bosh sahifa', icon: LayoutDashboard, items: [
+    { href: '/panel', label: 'Bosh sahifa', icon: LayoutDashboard },
   ] },
-  { label: 'Foydalanuvchilar va rollar', items: [
-    { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users, tone: 'indigo' },
-    { href: '/panel/teachers', label: "O'qituvchilar", icon: GraduationCap, tone: 'emerald' },
+  { label: 'Foydalanuvchilar', icon: Users, items: [
+    { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users },
+    { href: '/panel/teachers', label: "O'qituvchilar", icon: GraduationCap },
   ] },
-  { label: "Ta'lim kontenti", items: [
-    { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked, tone: 'purple' },
-    { href: '/panel/question-reports', label: 'Savol xatolari (xabarlar)', icon: ShieldAlert, tone: 'rose' },
-    { href: '/panel/explanation-drafts', label: 'AI izoh qoralamalari', icon: Bot, tone: 'indigo' },
-    { href: '/panel/topic-tagging', label: 'Mavzu biriktirish', icon: Network, tone: 'indigo' },
-    { href: '/panel/intelligence', label: 'Learning Intelligence', icon: Bot, tone: 'indigo' },
-    { href: '/panel/lessons', label: 'Darslar', icon: BookOpen, tone: 'sky' },
-    { href: '/panel/games', label: "O'yinlar", icon: Gamepad2, tone: 'amber' },
-    { href: '/panel/reels', label: 'Bilim Reels', icon: Sparkles, tone: 'purple' },
-    { href: '/panel/community', label: 'Hamjamiyat & Stories', icon: MessageSquareHeart, tone: 'rose' },
+  { label: 'Kontent', icon: FolderKanban, items: [
+    { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked },
+    { href: '/panel/tests', label: 'Testlar', icon: FileCheck2 },
+    { href: '/panel/lessons', label: 'Darslar', icon: BookOpen },
+    { href: '/panel/games', label: "O'yinlar", icon: Gamepad2 },
+    { href: '/panel/reels', label: 'Bilim Reels', icon: Clapperboard },
+    { href: '/panel/question-reports', label: 'Savol shikoyatlari', icon: Flag },
+    { href: '/panel/explanation-drafts', label: 'AI izoh qoralamalari', icon: Lightbulb },
+    { href: '/panel/topic-tagging', label: 'Mavzu biriktirish', icon: Tags },
   ] },
-  { label: 'Testlar va Mock', items: [
-    { href: '/panel/tests', label: 'Testlar', icon: FileCheck2, tone: 'emerald' },
-    { href: '/panel/stress-exam', label: 'BMB Stress Simulyatori', icon: Flame, tone: 'rose' },
-    { href: '/panel/mocks', label: 'Mock Natijalari', icon: Award, tone: 'gold' },
-    { href: '/panel/monetization?tab=events', label: 'Mock tadbirlar moliyasi', icon: Award, tone: 'gold' },
-    { href: '/panel/attempts', label: 'Barcha Natijalar', icon: ClipboardList, tone: 'indigo' },
+  { label: 'Imtihonlar', icon: School, items: [
+    { href: '/panel/mocks', label: 'Mock imtihonlar', icon: Trophy },
+    { href: '/panel/monetization?tab=events', label: 'Mock tadbirlar', icon: CalendarClock },
+    { href: '/panel/attempts', label: 'Barcha natijalar', icon: ClipboardList },
+    { href: '/panel/stress-exam', label: 'Stress simulyator', icon: Timer },
+    { href: '/panel/system?tab=anticheat', label: 'Anti-cheat', icon: ShieldAlert },
   ] },
-  { label: 'Growth va marketing', items: [
-    { href: '/panel/marketing', label: 'Marketing & Voronka', icon: Flame, tone: 'rose' },
-    { href: '/panel/growth', label: "O'sish metrikalari & KPI", icon: Activity, tone: 'indigo' },
-    { href: '/panel/broadcast', label: 'Xabarlar & Rejalashtirish', icon: Megaphone, tone: 'sky' },
-    { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag, tone: 'purple' },
+  { label: "Ta'lim analitikasi", icon: BrainCircuit, items: [
+    { href: '/panel/intelligence', label: 'Learning Intelligence', icon: BrainCircuit },
   ] },
-  { label: 'Reklama (Ads)', items: [
-    { href: '/panel/advertisers', label: 'Advertiser & kampaniya moderatsiyasi', icon: Megaphone, tone: 'amber' },
-    { href: '/panel/campaigns', label: "O'quv Markazlari (B2B Ads)", icon: Megaphone, tone: 'amber' },
-    { href: '/panel/monetization?tab=deposits', label: 'Ads depozitlar', icon: CreditCard, tone: 'emerald' },
-    { href: '/panel/monetization?tab=fraud', label: "Fraud & lid e'tirozlari", icon: ShieldAlert, tone: 'rose' },
+  { label: 'Moliya', icon: CircleDollarSign, items: [
+    { href: '/panel/finance', label: 'Tushum', icon: TrendingUp },
+    { href: '/panel/payments', label: "To'lovlar", icon: CreditCard },
+    { href: '/panel/plans', label: 'Tariflar', icon: Wallet },
+    { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent },
+    { href: '/panel/monetization?tab=partners', label: 'Hamkorlar', icon: Handshake },
+    { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag },
   ] },
-  { label: "Moliya va to'lovlar", items: [
-    { href: '/panel/finance', label: 'Moliya & Tushum', icon: TrendingUp, tone: 'emerald' },
-    { href: '/panel/payments', label: "To'lovlar", icon: CreditCard, tone: 'amber' },
+  { label: 'Reklama', icon: Megaphone, items: [
+    { href: '/panel/advertisers', label: 'Reklama beruvchilar', icon: Building2 },
+    { href: '/panel/campaigns', label: 'Kampaniyalar', icon: Megaphone },
+    { href: '/panel/monetization?tab=deposits', label: 'Depozitlar', icon: Banknote },
+    { href: '/panel/monetization?tab=fraud', label: "Fraud va e'tirozlar", icon: ShieldX },
   ] },
-  { label: 'Premium va tariflar', items: [
-    { href: '/panel/promocodes', label: 'Promokodlar', icon: TicketPercent, tone: 'cyan' },
-    { href: '/panel/plans', label: 'Tariflar (narxlar)', icon: TicketPercent, tone: 'gold' },
+  { label: "O'sish va aloqa", icon: Rocket, items: [
+    { href: '/panel/marketing', label: 'Marketing voronkasi', icon: Funnel },
+    { href: '/panel/growth', label: "O'sish metrikalari", icon: LineChart },
+    { href: '/panel/broadcast', label: 'Xabarlar (broadcast)', icon: Send },
+    { href: '/panel/telegram', label: 'Telegram bot', icon: Bot },
+    { href: '/panel/community', label: 'Hamjamiyat', icon: MessageSquareHeart },
+    { href: '/panel/surveys', label: 'Sharhlar va fikrlar', icon: Star },
   ] },
-  { label: 'Tashkilotlar va hamkorlar', items: [
-    { href: '/panel/monetization?tab=partners', label: 'Hamkorlik dasturi', icon: Users, tone: 'emerald' },
-  ] },
-  { label: 'Moderatsiya', items: [
-    { href: '/panel/system?tab=anticheat', label: 'Anti-Cheat Nazorati', icon: ShieldAlert, tone: 'amber' },
-    { href: '/panel/surveys', label: 'Sharhlar & Fikrlar', icon: MessageSquareHeart, tone: 'rose' },
-  ] },
-  { label: 'Tizim va xavfsizlik', items: [
-    { href: '/panel/system?tab=backup', label: 'Baza Zaxirasi (Backup)', icon: HardDrive, tone: 'emerald' },
-    { href: '/panel/system?tab=ai', label: 'AI Token Monitor', icon: Bot, tone: 'purple' },
-    { href: '/panel/system?tab=health', label: 'Server & Logs', icon: Server, tone: 'cyan' },
-    { href: '/panel/telegram', label: 'Telegram Bot', icon: Send, tone: 'sky' },
-    { href: '/panel/features', label: 'Funksiyalar (flaglar)', icon: Sliders, tone: 'purple' },
-    { href: '/panel/settings', label: 'Sozlamalar', icon: Settings, tone: 'zinc' },
-  ] },
-  { label: 'Audit', items: [
-    { href: '/panel/audit-log', label: 'Audit jurnali', icon: ScrollText, tone: 'zinc' },
+  { label: 'Tizim', icon: Wrench, items: [
+    { href: '/panel/system?tab=health', label: 'Server va loglar', icon: Server },
+    { href: '/panel/system?tab=backup', label: 'Zaxira (backup)', icon: HardDrive },
+    { href: '/panel/system?tab=ai', label: 'AI tokenlar', icon: Cpu },
+    { href: '/panel/features', label: 'Funksiya flaglari', icon: Sliders },
+    { href: '/panel/settings', label: 'Sozlamalar', icon: Settings },
+    { href: '/panel/audit-log', label: 'Audit jurnali', icon: ScrollText },
   ] },
 ];
 
-const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+const RAIL_KEY = 'panel:rail';
+const OPEN_KEY = 'panel:open-modules';
 
 function isActive(pathname: string, href: string, tab: string | null) {
   if (href === '/panel') return pathname === '/panel';
@@ -101,110 +97,147 @@ function isActive(pathname: string, href: string, tab: string | null) {
   return !tab || new URLSearchParams(query).get('tab') === tab;
 }
 
-function SidebarContent({ onNavigate, onLockMfa }: { onNavigate?: () => void; onLockMfa?: () => void }) {
+function findCurrent(pathname: string, tab: string | null) {
+  for (const mod of NAV) {
+    const item = mod.items.find((i) => isActive(pathname, i.href, tab));
+    if (item) return { mod, item };
+  }
+  return null;
+}
+
+function NavLink({ item, active, rail, onNavigate }: { item: NavItem; active: boolean; rail: boolean; onNavigate?: () => void }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      title={rail ? item.label : undefined}
+      aria-label={rail ? item.label : undefined}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'relative flex items-center gap-2.5 rounded-md text-[13px] transition-colors',
+        rail ? 'justify-center py-2' : 'px-2.5 py-1.5',
+        active
+          ? 'bg-muted font-medium text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-emerald-400'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+      )}
+    >
+      <Icon className={cn('size-4 shrink-0', active && 'text-emerald-400')} strokeWidth={1.75} />
+      {!rail && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
+function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolean; onNavigate?: () => void; onLockMfa?: () => void }) {
   const pathname = usePathname();
   const tab = useSearchParams().get('tab');
   const router = useRouter();
   const { user, logout } = useAuthStore();
+  const activeModule = findCurrent(pathname, tab)?.mod.label;
+  const [open, setOpen] = useState<string[]>([]);
+
+  useEffect(() => {
+    try { setOpen(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch { /* buzuq qiymat — bo'sh ro'yxat */ }
+  }, []);
+
+  const toggle = (label: string) => {
+    setOpen((prev) => {
+      const next = prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label];
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-5 py-5">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-rose-500/15 text-rose-300">
-          <ShieldCheck className="size-5" />
+      <div className={cn('flex h-14 shrink-0 items-center gap-2.5 border-b border-border', rail ? 'justify-center' : 'px-4')}>
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+          <ShieldCheck className="size-4" strokeWidth={1.75} />
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <p className="truncate text-sm font-semibold text-foreground">Super Admin</p>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-              2FA
-            </span>
+        {!rail && (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground">IlmIldizi</p>
+            <p className="truncate text-[11px] text-muted-foreground">Boshqaruv paneli · 2FA</p>
           </div>
-          <p className="truncate text-xs text-muted-foreground">IlmIldizi boshqaruvi</p>
-        </div>
+        )}
       </div>
 
-      <Separator />
-
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label} className="space-y-1">
-            <p className="px-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground/70">
-              {group.label}
-            </p>
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(pathname, item.href, tab);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors',
-                    active
-                      ? 'bg-primary/12 font-medium text-[var(--accent-text)]'
-                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                  )}
-                >
-                  <PremiumIcon
-                    icon={Icon}
-                    tone={item.tone || 'primary'}
-                    size="xs"
-                    glow={active}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+      <nav className={cn('flex-1 overflow-y-auto py-3', rail ? 'space-y-1 px-2' : 'space-y-0.5 px-2.5')} aria-label="Panel bo'limlari">
+        {NAV.map((mod) => {
+          if (mod.items.length === 1 || rail) {
+            return (
+              <div key={mod.label} className={cn(rail && 'space-y-1 border-t border-border pt-1 first:border-0 first:pt-0')}>
+                {mod.items.map((item) => (
+                  <NavLink key={item.href} item={item} rail={rail} onNavigate={onNavigate}
+                    active={isActive(pathname, item.href, tab)} />
+                ))}
+              </div>
+            );
+          }
+          const ModIcon = mod.icon;
+          const isOpen = mod.label === activeModule || open.includes(mod.label);
+          return (
+            <div key={mod.label}>
+              <button
+                type="button"
+                onClick={() => toggle(mod.label)}
+                aria-expanded={isOpen}
+                className={cn(
+                  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-muted/60',
+                  mod.label === activeModule ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <ModIcon className="size-4 shrink-0" strokeWidth={1.75} />
+                <span className="flex-1 truncate text-left font-medium">{mod.label}</span>
+                <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', !isOpen && '-rotate-90')} />
+              </button>
+              {isOpen && (
+                <div className="mb-1 ml-[17px] space-y-0.5 border-l border-border pl-2">
+                  {mod.items.map((item) => (
+                    <NavLink key={item.href} item={item} rail={false} onNavigate={onNavigate}
+                      active={isActive(pathname, item.href, tab)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
-      <Separator />
-
-      <div className="space-y-1 p-3">
+      <div className={cn('shrink-0 space-y-1 border-t border-border py-2', rail ? 'px-2' : 'px-2.5')}>
         <Link
           href="/dashboard"
           onClick={onNavigate}
-          className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          title={rail ? 'Saytga qaytish' : undefined}
+          className={cn('flex items-center gap-2.5 rounded-md py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground',
+            rail ? 'justify-center' : 'px-2.5')}
         >
-          <PremiumIcon icon={ArrowLeft} tone="zinc" size="xs" />
-          <span>Saytga qaytish</span>
+          <ArrowLeft className="size-4" strokeWidth={1.75} />
+          {!rail && <span>Saytga qaytish</span>}
         </Link>
 
-        <div className="flex items-center gap-2.5 rounded-lg px-2.5 py-2">
-          <Avatar className="size-8">
+        <div className={cn('flex items-center gap-2', rail ? 'flex-col py-1' : 'px-1.5 py-1')}>
+          <Avatar className="size-7">
             <AvatarImage src={user?.avatar_url ?? undefined} alt="" />
-            <AvatarFallback className="text-xs">
+            <AvatarFallback className="text-[10px]">
               {(user?.first_name || user?.username || '?').slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-foreground">
-              {user?.first_name || user?.username}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">@{user?.username}</p>
-          </div>
+          {!rail && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-medium text-foreground">{user?.first_name || user?.username}</p>
+              <p className="truncate text-[11px] text-muted-foreground">@{user?.username}</p>
+            </div>
+          )}
           {onLockMfa && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 text-emerald-400/80 hover:text-emerald-300"
-              title="MFA ni qayta qulflash (2FA)"
-              onClick={onLockMfa}
-            >
-              <Lock className="size-4" />
+            <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground"
+              title="MFA ni qayta qulflash (2FA)" aria-label="MFA ni qayta qulflash" onClick={onLockMfa}>
+              <Lock className="size-3.5" />
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground hover:text-[var(--danger-text)]"
-            title="Tizimdan chiqish"
-            onClick={() => { logout(); router.push('/login'); }}
-          >
-            <LogOut className="size-4" />
+          <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-[var(--danger-text)]"
+            title="Tizimdan chiqish" aria-label="Tizimdan chiqish" onClick={() => { logout(); router.push('/login'); }}>
+            <LogOut className="size-3.5" />
           </Button>
         </div>
       </div>
@@ -227,13 +260,14 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const tab = useSearchParams().get('tab');
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [rail, setRail] = useState(false);
   const [mfa, setMfa] = useState<MfaState>({ loading: true, enrolled: false, verified: false });
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedRecovery, setCopiedRecovery] = useState(false);
-  const current = ALL_ITEMS.find((i) => isActive(pathname, i.href, tab));
+  const current = findCurrent(pathname, tab);
 
   const fetchMfaStatus = async (reset = false) => {
     try {
@@ -269,6 +303,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
     const prevTheme = document.documentElement.dataset.theme;
     document.documentElement.dataset.theme = 'dark';
     fetchMfaStatus();
+    setRail(localStorage.getItem(RAIL_KEY) === '1');
     return () => {
       document.documentElement.dataset.theme = prevTheme || 'light';
     };
@@ -330,6 +365,13 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
     }
   };
 
+  const toggleRail = () => {
+    setRail((v) => {
+      localStorage.setItem(RAIL_KEY, v ? '0' : '1');
+      return !v;
+    });
+  };
+
   const handleLockMfa = async () => {
     try {
       await apiFetch('/api/panel/mfa/lock/', { method: 'POST' });
@@ -344,7 +386,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
   if (mfa.loading) {
     return (
-      <div className="dark flex min-h-screen w-full items-center justify-center bg-[#08090c] text-[#f0f1f3]">
+      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background text-foreground">
         <div className="flex items-center gap-3 text-sm text-slate-400">
           <ShieldCheck className="size-5 animate-pulse text-emerald-400" />
           <span>2-bosqichli MFA xavfsizlik holati tekshirilmoqda...</span>
@@ -356,8 +398,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Show recovery codes right after initial enrollment before entering panel
   if (mfa.recovery_codes && mfa.recovery_codes.length > 0) {
     return (
-      <div className="dark flex min-h-screen w-full items-center justify-center bg-[#08090c] p-4 text-[#f0f1f3]">
-        <div className="w-full max-w-md rounded-2xl border border-emerald-500/30 bg-[#0f1117] p-6 shadow-2xl">
+      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+        <div className="w-full max-w-md rounded-2xl border border-emerald-500/30 bg-card p-6 shadow-2xl">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
               <KeyRound className="size-5" />
@@ -406,8 +448,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Enrollment screen if admin hasn't configured TOTP MFA yet
   if (!mfa.enrolled) {
     return (
-      <div className="dark flex min-h-screen w-full items-center justify-center bg-[#08090c] p-4 text-[#f0f1f3]">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
+      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
               <ShieldCheck className="size-6" />
@@ -510,8 +552,8 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   // Verification screen when enrolled but current session is not verified
   if (!mfa.verified) {
     return (
-      <div className="dark flex min-h-screen w-full items-center justify-center bg-[#08090c] p-4 text-[#f0f1f3]">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
+      <div data-panel="superadmin" className="dark flex min-h-screen w-full items-center justify-center bg-background p-4 text-foreground">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
               <Lock className="size-6" />
@@ -568,44 +610,62 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div data-panel="superadmin" className="dark flex min-h-screen w-full bg-[#08090c] text-[#f0f1f3]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-white/10 bg-[#0f1117] lg:block">
-        <SidebarContent onLockMfa={handleLockMfa} />
+    <div data-panel="superadmin" className="dark flex min-h-screen w-full bg-background text-foreground">
+      <aside className={cn('fixed inset-y-0 left-0 z-30 hidden border-r border-border bg-card transition-[width] lg:block',
+        rail ? 'w-16' : 'w-60')}>
+        <SidebarContent rail={rail} onLockMfa={handleLockMfa} />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-60 border-r border-white/10 bg-[#0f1117]">
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-border bg-card">
             <SidebarContent onNavigate={() => setMobileOpen(false)} onLockMfa={handleLockMfa} />
           </aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#08090c]/90 px-4 backdrop-blur-md sm:px-6">
+      <div className={cn('flex min-w-0 flex-1 flex-col transition-[padding]', rail ? 'lg:pl-16' : 'lg:pl-60')}>
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden text-slate-300 hover:text-white"
+            className="size-8 text-muted-foreground hover:text-foreground lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Menyu"
           >
-            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden size-8 text-muted-foreground hover:text-foreground lg:inline-flex"
+            onClick={toggleRail}
+            aria-label={rail ? 'Menyuni kengaytirish' : "Menyuni yig'ish"}
+            title={rail ? 'Menyuni kengaytirish' : "Menyuni yig'ish"}
+          >
+            {rail ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </Button>
 
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-            <Link href="/panel" className="shrink-0 text-slate-400 hover:text-slate-200">Panel</Link>
-            {current && current.href !== '/panel' && (
+            <Link href="/panel" className="shrink-0 text-muted-foreground hover:text-foreground">Panel</Link>
+            {current && current.item.href !== '/panel' && (
               <>
-                <ChevronRight className="size-3.5 shrink-0 text-slate-600" />
-                <span className="truncate font-medium text-slate-200">{current.label}</span>
+                {current.mod.items.length > 1 && (
+                  <>
+                    <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" />
+                    <span className="hidden shrink-0 text-muted-foreground sm:inline">{current.mod.label}</span>
+                    <ChevronRight className="hidden size-3.5 shrink-0 text-muted-foreground/60 sm:inline" />
+                  </>
+                )}
+                {current.mod.items.length === 1 && <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" />}
+                <span aria-current="page" className="truncate font-medium text-foreground">{current.item.label}</span>
               </>
             )}
           </nav>
         </header>
 
-        <main className="flex-1 bg-[#08090c] p-4 sm:p-6 text-slate-100">{children}</main>
+        <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );
