@@ -29,4 +29,4 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Ma'lumot saqlash muddati (docs/data-retention.md): har kuni 03:30.
 30 3 * * * flock -n /tmp/ilmildizi-purge_ad_personal_data.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py purge_ad_personal_data --apply' >> /var/log/data_retention.log 2>&1
 # Learning Intelligence: auto-tag questions within the daily AI quota, then rebuild the Twin.
-30 1 * * * flock -n /tmp/ilmildizi-intel_nightly.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py intel_nightly --subjects "Tarix" --limit 100' >> /var/log/ilmildizi-intel-nightly.log 2>&1
+30 1 * * * flock -n /tmp/ilmildizi-intel_nightly.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py intel_nightly --subjects "Tarix,Ona tili,Matematika,Biologiya,Rus tili" --limit 100' >> /var/log/ilmildizi-intel-nightly.log 2>&1
