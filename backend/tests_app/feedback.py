@@ -191,7 +191,8 @@ def _build_ai_feedback_via_groq(answers, score, correct, total, subject_name="Um
         return None
 
     required_keys = {'umumiy_xulosa', 'kuchli_tomonlar', 'aniq_xatolar', 'kuchsiz_mavzular', 'keyingi_qadamlar', 'motivatsiya'}
-    if not required_keys.issubset(data.keys()) or not isinstance(data['aniq_xatolar'], list) or not isinstance(data['keyingi_qadamlar'], list):
+    # The model sometimes returns a JSON array instead of an object.
+    if not isinstance(data, dict) or not required_keys.issubset(data.keys()) or not isinstance(data['aniq_xatolar'], list) or not isinstance(data['keyingi_qadamlar'], list):
         logger.warning("Groq feedback JSON missing expected keys: %r", data)
         return None
 
