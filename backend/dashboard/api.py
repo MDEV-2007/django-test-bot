@@ -358,6 +358,14 @@ def home_api(request):
     })
 
 
+@api_view(['GET'])
+def profile_knowledge_api(request):
+    """Profile page: all-subject mastery map + recent evidence ({'enabled': False} when off)."""
+    from intelligence.reports import profile_report
+    report = profile_report(ensure_profile_for_user(request.user))
+    return Response({'enabled': True, **report} if report is not None else {'enabled': False})
+
+
 @api_view(['POST'])
 def recommendation_feedback_api(request, rec_id):
     """The learner opened (accepted) or passed over (skipped) a Next Best Action."""

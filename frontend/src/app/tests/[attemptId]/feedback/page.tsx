@@ -24,6 +24,7 @@ import ShareToCommunityModal from '@/components/student/ShareToCommunityModal';
 import CertificateCard from '@/components/student/CertificateCard';
 import DailyChestModal from '@/components/student/DailyChestModal';
 import ExamSurveyCard from '@/components/student/ExamSurveyCard';
+import AttemptInsightsCard, { type AttemptInsights } from '@/components/student/AttemptInsightsCard';
 import { WritingReviewCard } from '@/components/cefr/WritingTask';
 import type { WritingReview } from '@/lib/cefr-types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -95,6 +96,8 @@ type FeedbackData = {
     titul_answers?: Record<string, string>;
   };
   rasch?: RaschData;
+  /** Learning Intelligence (Twin); only when the feature is on. */
+  intelligence?: AttemptInsights;
   overall_analysis?: string;
   weak_topics?: string[];
   strong_topics?: string[];
@@ -950,6 +953,8 @@ export default function FeedbackPage() {
         {(user as any)?.attempts_count === 3 && (
           <ExamSurveyCard attemptId={attemptId} testTitle={data?.attempt?.test_title} />
         )}
+
+        {data.intelligence && <AttemptInsightsCard data={data.intelligence} />}
 
         {data.overall_analysis && (
           <Card>

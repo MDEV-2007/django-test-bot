@@ -1444,8 +1444,15 @@ def feedback_api(request, attempt_id):
             'writing': writing_payload(ans),
         })
 
+    from intelligence.reports import attempt_report
+    try:
+        intelligence = attempt_report(attempt)
+    except Exception:
+        logger.exception('attempt_report failed for attempt %s', attempt.pk)
+        intelligence = None
     return Response({
         'status': 'ready',
+        **({'intelligence': intelligence} if intelligence is not None else {}),
         'attempt': {
             'id': attempt.id,
             'is_stress_mode': attempt.is_stress_mode,

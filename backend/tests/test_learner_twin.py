@@ -357,3 +357,29 @@ class MasteryRewardTests(TwinTestBase):
 
     def test_no_xp_when_flag_off(self):
         self.assertEqual(self._master(False), 0)
+
+
+class ReportTests(TwinTestBase):
+    def test_attempt_report_breakdown_change_and_next_step(self):
+        from intelligence.reports import attempt_report
+        enable_twin()
+        a = self.attempt([(self.q[0], True), (self.q[1], False), (self.q_other, True), (self.q[2], None)])
+        twin.record_attempt(a.id)
+        rep = attempt_report(a)
+        by = {r['title']: r for r in rep['topics']}
+        self.assertEqual((by['Amir Temur']['correct'], by['Amir Temur']['total']), (1, 2))
+        self.assertIn('mastery_before', by['Amir Temur'])
+        self.assertIn('mastery_after', by['Amir Temur'])
+        self.assertTrue(rep['twin_updated'])
+        self.assertIn(rep['next_action']['action_type'], ('revision', 'diagnostic', 'practice', 'new_topic', 'mixed'))
+
+    def test_profile_endpoint(self):
+        client = APIClient()
+        client.force_authenticate(user=self.user)
+        self.assertEqual(client.get('/api/dashboard/knowledge/').json(), {'enabled': False})  # Twin off
+        enable_twin()
+        twin.record_attempt(self.attempt([(self.q[0], True), (self.q_other, False)]).id)
+        data = client.get('/api/dashboard/knowledge/').json()
+        self.assertEqual(len(data['items']), 2)
+        self.assertEqual(len(data['history']), 2)
+        self.assertEqual(data['history'][0]['source'], 'test')
