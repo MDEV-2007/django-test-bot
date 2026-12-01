@@ -674,6 +674,9 @@ from .permissions import IsSuperAdminNoMFA as IsSuperAdmin  # noqa: E402
 def panel_mfa_status_api(request):
     """Returns MFA enrollment & current session verification status for Next.js `/panel`."""
     user = request.user
+    from .panel_scopes import ANY, scopes_of
+    granted = scopes_of(getattr(user, 'profile', None))
+    scopes = ANY if granted == ANY else sorted(granted)
     try:
         device = AdminMFADevice.objects.filter(user=user).first()
         if request.GET.get('reset') in ('1', 'true') and (device is None or not device.is_confirmed):
@@ -689,6 +692,7 @@ def panel_mfa_status_api(request):
                 'secret': raw_secret,
                 'otpauth_uri': otpauth_uri,
                 'qr_svg': build_otpauth_qr_svg(otpauth_uri),
+                'scopes': scopes,
             })
         # Also verify key ring & auto-upgrade if needed
         get_device_raw_secret(device)
@@ -697,6 +701,7 @@ def panel_mfa_status_api(request):
             'enrolled': True,
             'verified': verified,
             'remaining_recovery_codes': len(device.recovery_code_hashes or []),
+            'scopes': scopes,
         })
     except MFAEncryptionError:
         return Response({'ok': False, 'error': "MFA shifrlash kaliti sozlanmagan (fail-closed)."}, status=503)
