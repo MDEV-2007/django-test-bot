@@ -9,8 +9,8 @@ import {
   LogOut, ArrowLeft, ShieldCheck, ShieldAlert, HardDrive, Bot, Menu, X, ChevronRight, ChevronDown,
   MessageSquareHeart, TrendingUp, TicketPercent, Send, Server, Sliders, Lock, KeyRound, Copy, Check,
   Clapperboard, Flag, Lightbulb, Tags, BrainCircuit, Trophy, CalendarClock, Timer, Wallet, Handshake,
-  Building2, Banknote, ShieldX, Funnel, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
-  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell, BarChart3,
+  Building2, Banknote, ShieldX, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
+  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell, BarChart3, Newspaper,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
@@ -75,9 +75,9 @@ const NAV: NavModule[] = [
     { href: '/panel/ads/fraud', label: "Fraud va e'tirozlar", icon: ShieldX },
   ] },
   { label: "O'sish va aloqa", icon: Rocket, items: [
-    { href: '/panel/marketing', label: 'Marketing voronkasi', icon: Funnel },
-    { href: '/panel/growth', label: "O'sish metrikalari", icon: LineChart },
+    { href: '/panel/growth', label: "O'sish analitikasi", icon: LineChart },
     { href: '/panel/broadcast', label: 'Xabarlar (broadcast)', icon: Send },
+    { href: '/panel/telegram-posts', label: 'Telegram postlar', icon: Newspaper },
     { href: '/panel/telegram', label: 'Telegram bot', icon: Bot },
     { href: '/panel/community', label: 'Hamjamiyat', icon: MessageSquareHeart },
     { href: '/panel/surveys', label: 'Sharhlar va fikrlar', icon: Star },
