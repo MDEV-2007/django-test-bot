@@ -69,7 +69,7 @@ def suggest_for(question, topics, ask=None):
         from core.ai_client import ask_groq_json
 
         def ask(messages, **kw):
-            return ask_groq_json(messages, model=settings.GROQ_TAGGING_MODEL or None, **kw)
+            return ask_groq_json(messages, model=_current_model(), **kw)
     sets = '; '.join(question.test_sets.filter(is_random=False).values_list('title', flat=True)[:3])
     options = '; '.join(strip_tags(c.text) for c in question.choices.all())[:600]
     listing = '\n'.join(f"{i}. {t.title}" + (f" ({t.description})" if t.description else '')
@@ -144,9 +144,23 @@ def autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time
                              max_failures=max_failures))
 
 
-def _model_label():
+# GROQ_TAGGING_MODEL may list several models ("a,b"): each has its own daily quota, so a
+# run moves to the next one when the current one stops answering.
+_active = {'index': 0}
+
+
+def _models():
     from django.conf import settings
-    return settings.GROQ_TAGGING_MODEL or os.environ.get('GROQ_MODEL', 'groq')
+    return [m.strip() for m in (settings.GROQ_TAGGING_MODEL or '').split(',') if m.strip()]
+
+
+def _current_model():
+    models = _models()
+    return models[min(_active['index'], len(models) - 1)] if models else None
+
+
+def _model_label():
+    return _current_model() or os.environ.get('GROQ_MODEL', 'groq')
 
 
 def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep=time.sleep, max_failures=3):
@@ -157,6 +171,7 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
     topics = topics_for(subject)
     if not topics:
         return []
+    _active['index'] = 0
     model_name = (AUTO_PREFIX + _model_label())[:80]
     calls = misses = 0
     done = 0
@@ -187,7 +202,11 @@ def iter_autotag(subject, limit, apply=False, ask=None, pace=PACE_SECONDS, sleep
         # instead of burning the rest of the batch on 429s.
         misses = misses + 1 if first is None and second is None else 0
         if misses >= max_failures:
-            return
+            if _active['index'] + 1 >= len(_models()):
+                return
+            _active['index'] += 1  # this model's quota looks spent: continue on the next one
+            model_name = (AUTO_PREFIX + _model_label())[:80]
+            misses = 0
 
 
 def revert_autotags(subject=None):

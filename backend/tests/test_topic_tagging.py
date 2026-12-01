@@ -296,3 +296,24 @@ class CefrSkillTaggingTests(TestCase):
         q.refresh_from_db()
         self.assertEqual(q.topic.title, "Reading (o'qib tushunish)")
         self.assertEqual(topic_suggest.revert_autotags(subject), 1)
+
+
+class ModelRotationTests(TestCase):
+    def test_moves_to_next_model_when_first_stops_answering(self):
+        subject = make_subject('Tarix', 'tarix')
+        topic = make_topic(subject, 'Mavzu A')
+        for i in range(6):
+            make_question(subject=subject, body=f'R{i} savol matni')
+        used = []
+
+        def fake_json(messages, model=None, **kw):
+            used.append(model)
+            return {} if model == 'm1' else {'topic': 1}
+        with self.settings(GROQ_TAGGING_MODEL='m1, m2'), \
+                mock.patch('core.ai_client.ask_groq_json', side_effect=fake_json):
+            rows = topic_suggest.autotag(subject, 6, apply=True, pace=0)
+        self.assertEqual(used[:6], ['m1'] * 6)
+        self.assertEqual(set(used[6:]), {'m2'})
+        self.assertEqual(sum(r[3] for r in rows), 3)
+        self.assertTrue(TopicSuggestion.objects.filter(model_name='auto:m2').exists())
+        self.assertEqual(Question.objects.filter(topic=topic).count(), 3)
