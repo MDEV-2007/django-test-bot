@@ -4,7 +4,7 @@ from accounts import admin_mfa
 from tests_app import report_api as question_report_api
 from intelligence import panel_api as intelligence_panel_api
 
-from . import api, inbox_api, marketing_api, overview_api, search_api
+from . import api, inbox_api, marketing_api, overview_api, scopes_api, search_api
 
 app_name = 'panel_api'
 
@@ -13,6 +13,7 @@ urlpatterns = [
     path('inbox/', inbox_api.inbox_api, name='inbox'),
     path('overview/', overview_api.overview_api, name='overview'),
     path('search/', search_api.search_api, name='search'),
+    path('users/<int:pk>/scopes/', scopes_api.user_scopes_api, name='user_scopes'),
     path('mfa/status/', admin_mfa.panel_mfa_status_api, name='mfa_status'),
     path('mfa/enroll/', admin_mfa.panel_mfa_enroll_api, name='mfa_enroll'),
     path('mfa/verify/', admin_mfa.panel_mfa_verify_api, name='mfa_verify'),

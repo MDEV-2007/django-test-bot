@@ -117,13 +117,21 @@ class IsTeacher(BasePermission):
 
 
 class IsSuperAdminNoMFA(BasePermission):
-    """Faqat rol tekshiruvi. FAQAT panel MFA endpointlari uchun (status/enroll/verify/lock):
-    ular MFA'dan oldin chaqiriladi, aks holda admin MFA'ni o'ta olmay qulflanadi."""
-    message = "Faqat administrator uchun."
+    """Rol tekshiruvi (MFA'siz). O'zi FAQAT panel MFA endpointlarida ishlatiladi (status/enroll/
+    verify/lock): ular MFA'dan oldin chaqiriladi, aks holda admin MFA'ni o'ta olmay qulflanadi.
+
+    Superadmin hamma joyga kiradi. Panel xodimi (Profile.panel_scopes) faqat
+    accounts/panel_scopes.py ruxsat bergan yo'l va metodlarga kiradi; qolgani yopiq."""
+    message = "Bu bo'lim uchun ruxsatingiz yo'q."
 
     def has_permission(self, request, view):
         profile = _profile(request.user)
-        return bool(profile and profile.is_superadmin)
+        if profile is None:
+            return False
+        if profile.is_superadmin:
+            return True
+        from .panel_scopes import may_call
+        return may_call(profile, request.path, request.method)
 
 
 def _panel_mfa_required():

@@ -5,6 +5,7 @@ from django.db.models import Q
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from accounts.panel_scopes import has_scope
 from accounts.permissions import IsSuperAdmin
 from learning.models import Lesson
 from premium.models import Payment
@@ -55,11 +56,11 @@ def _subjects(q, num):
 
 
 GROUPS = (
-    ('users', 'Foydalanuvchilar', _users),
-    ('tests', 'Testlar', _tests),
-    ('payments', "To'lovlar", _payments),
-    ('lessons', 'Darslar', _lessons),
-    ('subjects', 'Fanlar', _subjects),
+    ('users', 'Foydalanuvchilar', _users, 'users'),
+    ('tests', 'Testlar', _tests, 'content'),
+    ('payments', "To'lovlar", _payments, 'finance'),
+    ('lessons', 'Darslar', _lessons, 'content'),
+    ('subjects', 'Fanlar', _subjects, 'content'),
 )
 
 
@@ -71,7 +72,10 @@ def search_api(request):
         return Response({'q': q, 'groups': []})
     num = int(q.lstrip('#')) if q.lstrip('#').isdigit() else None
     groups = []
-    for key, label, fn in GROUPS:
+    profile = request.user.profile
+    for key, label, fn, scope in GROUPS:
+        if not has_scope(profile, scope):
+            continue
         items = fn(q, num)
         if items:
             groups.append({'key': key, 'label': label, 'items': items})

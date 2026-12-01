@@ -16,6 +16,9 @@ class Profile(models.Model):
         max_length=20, choices=ROLE_CHOICES, default='student', db_index=True,
         help_text="Foydalanuvchi roli. Boshqaruv panellariga kirish shu bo'yicha aniqlanadi.",
     )
+    # Panel modules a non-superadmin staff member may use (accounts/panel_scopes.py).
+    # Empty for everyone else; a superadmin has every module regardless.
+    panel_scopes = models.JSONField(default=list, blank=True)
     telegram_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     telegram_username = models.CharField(max_length=150, null=True, blank=True)
     # Google account subject id (the stable "sub" claim from the verified ID token) — used
