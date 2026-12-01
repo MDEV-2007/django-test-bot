@@ -169,7 +169,7 @@ export default function UserDetailPage() {
   const metrics = [
     { label: 'Daraja', value: p.level, icon: Trophy, tone: 'text-[var(--success-text)]' },
     { label: 'XP', value: p.xp, icon: Zap, tone: 'text-[var(--accent-text)]' },
-    { label: 'Tanga', value: p.coins, icon: Coins, tone: 'text-amber-400' },
+    { label: 'Tanga', value: p.coins, icon: Coins, tone: 'text-amber-600' },
     { label: 'ELO', value: p.elo_rating, icon: Swords, tone: 'text-rose-700' },
   ];
 
@@ -426,7 +426,7 @@ export default function UserDetailPage() {
         <DialogContent className="sm:max-w-[460px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-emerald-400" /> Parol yangilandi
+              <ShieldCheck className="size-5 text-emerald-600" /> Parol yangilandi
             </DialogTitle>
             <DialogDescription>
               Yangi parol muvaffaqiyatli saqlandi. Quyidagi ma&apos;lumotlarni nusxalab Telegram orqali yuboring.
@@ -435,7 +435,7 @@ export default function UserDetailPage() {
 
           <div className="space-y-3 py-2">
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded-lg border bg-muted px-3 py-2 font-mono text-sm font-bold text-emerald-400">
+              <code className="flex-1 rounded-lg border bg-muted px-3 py-2 font-mono text-sm font-bold text-emerald-600">
                 {newPassword}
               </code>
               <Button
@@ -448,7 +448,7 @@ export default function UserDetailPage() {
                 }}
                 aria-label="Nusxalash"
               >
-                {copied ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
+                {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
               </Button>
             </div>
 
@@ -467,7 +467,7 @@ export default function UserDetailPage() {
                 navigator.clipboard.writeText(text);
                 toast.success("Telegram xabari nusxalandi!");
               }}
-              className="w-full gap-2 font-medium bg-emerald-600 hover:bg-emerald-500 text-white"
+              className="w-full gap-2 font-medium bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <Copy className="size-4" /> Telegram uchun to&apos;liq nusxalash
             </Button>

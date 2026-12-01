@@ -175,7 +175,7 @@ function moduleBadge(mod: NavModule, badges: Record<string, number>) {
 function InboxBell() {
   const total = useInbox((st) => st.data?.total ?? 0);
   return (
-    <Link href="/panel/inbox" className="relative rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+    <Link href="/panel/inbox" className="relative flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground"
       aria-label={total ? `Inbox: ${total} ta kutilmoqda` : 'Inbox'} title="Inbox">
       <Bell className="size-4" strokeWidth={1.75} />
       {total > 0 && (
@@ -780,13 +780,13 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-2">
             <button type="button" onClick={() => setPaletteOpen(true)}
-              className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              className="flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground shadow-sm transition-colors hover:text-foreground sm:min-w-56"
               aria-label="Qidirish (Ctrl+K)">
               <Search className="size-3.5" />
-              <span className="hidden sm:inline">Qidirish…</span>
-              <kbd className="hidden rounded border border-border px-1 font-mono text-[10px] sm:inline">Ctrl K</kbd>
+              <span className="hidden flex-1 text-left sm:inline">Qidirish…</span>
+              <kbd className="hidden rounded-md bg-muted px-1.5 py-0.5 font-sans text-[10px] font-semibold text-muted-foreground sm:inline">Ctrl K</kbd>
             </button>
             <InboxBell />
           </div>

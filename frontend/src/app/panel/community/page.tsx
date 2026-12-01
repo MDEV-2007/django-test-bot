@@ -391,7 +391,7 @@ export default function PanelCommunityPage() {
                             <Badge variant="outline" className="text-[12px] px-1.5 py-0">Yashirin</Badge>
                           )}
                           {post.is_pinned && (
-                            <Badge className="bg-amber-500/20 text-amber-500 border-amber-500/30 text-[12px] px-1.5 py-0">
+                            <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30 text-[12px] px-1.5 py-0">
                               <Pin className="size-2.5 mr-0.5 fill-current" /> Pin
                             </Badge>
                           )}
@@ -448,7 +448,7 @@ export default function PanelCommunityPage() {
                         className="h-8 text-xs font-bold"
                         title={post.is_pinned ? "Pinni olib tashlash" : "Eng tepaga mahkamlash"}
                       >
-                        <Pin className={cn('size-3.5 mr-1', post.is_pinned && 'fill-current text-amber-500')} />
+                        <Pin className={cn('size-3.5 mr-1', post.is_pinned && 'fill-current text-amber-600')} />
                         {post.is_pinned ? 'Unpin' : 'Pin'}
                       </Button>
 
@@ -567,7 +567,7 @@ export default function PanelCommunityPage() {
                             'text-[12px] px-1.5 py-0',
                             story.is_expired
                               ? 'bg-muted text-muted-foreground'
-                              : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                              : 'bg-amber-500/20 text-amber-600 border-amber-500/30'
                           )}
                         >
                           {story.badge || (story.is_expired ? 'Tugagan' : 'Faol')}
@@ -586,7 +586,7 @@ export default function PanelCommunityPage() {
                       )}
 
                       {story.cta_text && (
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[12px] font-bold text-amber-500 truncate flex items-center justify-between">
+                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[12px] font-bold text-amber-600 truncate flex items-center justify-between">
                           <span>{story.cta_text}</span>
                           <span className="text-[11px] text-muted-foreground">{story.cta_link}</span>
                         </div>
@@ -651,7 +651,7 @@ export default function PanelCommunityPage() {
           <DialogContent className="max-w-md rounded-xl bg-card border-border p-6 shadow-2xl">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold flex items-center gap-2">
-                <Sparkles className="size-5 text-amber-500" />
+                <Sparkles className="size-5 text-amber-600" />
                 <span>Yangi Story Chop Etish</span>
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">

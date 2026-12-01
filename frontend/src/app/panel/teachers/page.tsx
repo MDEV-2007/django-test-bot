@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import InitialsAvatar from '@/components/panel/InitialsAvatar';
 
 type TeacherRow = {
   id: number; full_name: string; username: string;
@@ -32,7 +33,7 @@ export default function PanelTeachersPage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const columns: Column<TeacherRow>[] = [
-    { key: 'name', label: "O'qituvchi", render: (t) => <span className="font-medium">{t.full_name}</span> },
+    { key: 'name', label: "O'qituvchi", render: (t) => <span className="inline-flex items-center gap-2.5 font-medium"><InitialsAvatar name={t.full_name} />{t.full_name}</span> },
     { key: 'username', label: 'Username', sortKey: 'username', render: (t) => <code className="text-xs text-muted-foreground">@{t.username}</code> },
     { key: 'tests', label: 'Testlar', render: (t) => <Badge variant="secondary">{t.testsets_count}</Badge> },
     { key: 'lessons', label: 'Darslar', render: (t) => <Badge variant="secondary">{t.lessons_count}</Badge> },

@@ -217,7 +217,7 @@ export default function StressExamAdminPage() {
               <TrendingDown className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-amber-500">
+              <div className="text-2xl font-bold text-amber-600">
                 {loading ? <Skeleton className="h-8 w-20" /> : `-${data?.stats.avg_lost_points || 0}%`}
               </div>
               <p className="text-xs text-muted-foreground mt-1">Titulga o&apos;z vaqtida ko&apos;chirmaslik tufayli</p>

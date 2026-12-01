@@ -41,7 +41,7 @@ export default function InboxPage() {
 
       {data && data.total === 0 && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
-          <CircleCheck className="size-5 text-emerald-400" />
+          <CircleCheck className="size-5 text-emerald-600" />
           <span>Hamma navbat bo&apos;sh — kutayotgan ish yo&apos;q.</span>
         </div>
       )}

@@ -149,8 +149,8 @@ const ACTION_TONE: Record<string, string> = {
 const ACTION_LABEL: Record<string, string> = { create: 'Yaratildi', update: "O'zgardi", delete: "O'chirildi" };
 
 const chartConfig = {
-  reg: { label: "Ro'yxatdan o'tish", color: '#10b981' },
-  attempts: { label: 'Urinishlar', color: '#f59e0b' },
+  reg: { label: "Ro'yxatdan o'tish", color: '#6366f1' },
+  attempts: { label: 'Urinishlar', color: '#ec4899' },
 } satisfies ChartConfig;
 
 function fmt(v: number | string | undefined | null) {
@@ -288,7 +288,7 @@ export default function PanelDashboard() {
                 <CardTitle className="text-base">O&apos;sish dinamikasi</CardTitle>
                 {!loading && series.length > 0 && (
                   <Badge variant="outline" className="text-[12px] font-normal text-muted-foreground border-border/70 hidden sm:inline-flex">
-                    Davr jami: <span className="font-semibold text-amber-400 mx-1">{fmt(totalPeriodAttempts)}</span> urinish &bull; <span className="font-semibold text-emerald-400 mx-1">{fmt(totalPeriodReg)}</span> a&apos;zo
+                    Davr jami: <span className="font-semibold text-amber-600 mx-1">{fmt(totalPeriodAttempts)}</span> urinish &bull; <span className="font-semibold text-emerald-600 mx-1">{fmt(totalPeriodReg)}</span> a&apos;zo
                   </Badge>
                 )}
               </div>
@@ -346,12 +346,12 @@ export default function PanelDashboard() {
                 <AreaChart data={series} margin={{ left: -20, right: 8, top: 8 }}>
                   <defs>
                     <linearGradient id="fillAttempts" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#ec4899" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="#ec4899" stopOpacity={0.02} />
                     </linearGradient>
                     <linearGradient id="fillReg" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#6366f1" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="#6366f1" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
@@ -359,8 +359,8 @@ export default function PanelDashboard() {
                   <YAxis tickLine={false} axisLine={false} fontSize={11} allowDecimals={false} width={44} />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <ChartLegend content={<ChartLegendContent />} />
-                  <Area dataKey="attempts" type="monotone" stroke="#f59e0b" fill="url(#fillAttempts)" strokeWidth={2} />
-                  <Area dataKey="reg" type="monotone" stroke="#10b981" fill="url(#fillReg)" strokeWidth={2} />
+                  <Area dataKey="attempts" type="monotone" stroke="#ec4899" fill="url(#fillAttempts)" strokeWidth={2} />
+                  <Area dataKey="reg" type="monotone" stroke="#6366f1" fill="url(#fillReg)" strokeWidth={2} />
                 </AreaChart>
               </ChartContainer>
             )}
@@ -556,7 +556,7 @@ export default function PanelDashboard() {
                     </Badge>
                     {upcomingMock?.scheduled_at && (
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="size-3 text-amber-500" /> {upcomingMock.scheduled_at}
+                        <Calendar className="size-3 text-amber-600" /> {upcomingMock.scheduled_at}
                       </span>
                     )}
                   </div>
@@ -582,7 +582,7 @@ export default function PanelDashboard() {
                     </div>
                     <div className="bg-background/80 border border-border/70 rounded-xl p-3 min-w-[100px] text-center">
                       <p className="text-[12px] text-muted-foreground font-medium">Oltin (80%+)</p>
-                      <p className="text-lg font-bold text-amber-500 mt-0.5">{fmt(mockAnalytics.gold_count)} ta</p>
+                      <p className="text-lg font-bold text-amber-600 mt-0.5">{fmt(mockAnalytics.gold_count)} ta</p>
                     </div>
                     <Link href="/panel/mocks">
                       <Button size="sm" variant="outline" className="h-full py-3 px-3.5 gap-1 text-xs font-semibold">
@@ -602,7 +602,7 @@ export default function PanelDashboard() {
             <Card className="border border-border/70 shadow-xs">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Trophy className="size-4.5 text-amber-500" />
+                  <Trophy className="size-4.5 text-amber-600" />
                   Ballar Darajalari Taqsimoti
                 </CardTitle>
                 <CardDescription>
@@ -844,7 +844,7 @@ export default function PanelDashboard() {
                   );
                 })}
                 <div className="pt-2 text-[12px] text-muted-foreground flex items-center gap-1.5 border-t border-border/50">
-                  <Zap className="size-3 text-amber-500 shrink-0" />
+                  <Zap className="size-3 text-amber-600 shrink-0" />
                   <span>Jonli mock imtihonlarni <strong>18:00 – 22:00</strong> oralig&apos;iga qo&apos;yish eng yuqori qatnashuvni ta&apos;minlaydi.</span>
                 </div>
               </CardContent>
@@ -896,7 +896,7 @@ export default function PanelDashboard() {
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Trophy className="size-4.5 text-amber-500" />
+                  <Trophy className="size-4.5 text-amber-600" />
                   Platforma Yetakchilari (Top 5)
                 </CardTitle>
                 <CardDescription>

@@ -43,7 +43,7 @@ function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Users; label: st
   return (
     <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <Icon className="size-4 text-emerald-400" />
+        <Icon className="size-4 text-emerald-600" />
         <span>{label}</span>
       </div>
       <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">{value}</p>

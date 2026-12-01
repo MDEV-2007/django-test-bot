@@ -92,7 +92,7 @@ export default function AdminFeatureFlags() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <Sliders className="size-4 text-indigo-400" />
+              <Sliders className="size-4 text-indigo-600" />
             </div>
             <div>
               <CardTitle className="text-base font-bold text-foreground tracking-tight">
@@ -122,10 +122,10 @@ export default function AdminFeatureFlags() {
           const isChanging = updatingKey === mod.key;
 
           const toneColors = {
-            rose: "border-rose-500/30 text-rose-400 bg-rose-500/10",
-            amber: "border-amber-500/30 text-amber-400 bg-amber-500/10",
-            emerald: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10",
-            blue: "border-blue-500/30 text-blue-400 bg-blue-500/10",
+            rose: "border-rose-500/30 text-rose-600 bg-rose-500/10",
+            amber: "border-amber-500/30 text-amber-600 bg-amber-500/10",
+            emerald: "border-emerald-500/30 text-emerald-600 bg-emerald-500/10",
+            blue: "border-blue-500/30 text-blue-600 bg-blue-500/10",
           }[mod.tone];
 
           const IconComponent = mod.icon;
@@ -158,7 +158,7 @@ export default function AdminFeatureFlags() {
                         {mod.badge}
                       </Badge>
                       {isEnabled ? (
-                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-600">
                           <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           Faol
                         </span>

@@ -272,7 +272,7 @@ export default function PanelTestSetEditPage() {
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <CardTitle className="text-base flex items-center gap-1.5">
-                  <Flame className="size-4 text-amber-500" /> Katta Jonli Mock Imtihon
+                  <Flame className="size-4 text-amber-600" /> Katta Jonli Mock Imtihon
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">
                   Belgilangan aniq vaqtda o&apos;tkaziladi, unga qadar sahifada taymer (Countdown) yuradi.

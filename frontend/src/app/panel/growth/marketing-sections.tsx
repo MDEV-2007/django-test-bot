@@ -657,7 +657,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                               <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
                           <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
                           <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
                           <ChartTooltip content={<ChartTooltipContent />} />
@@ -736,7 +736,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
               <Card className="border border-border/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-bold flex items-center gap-2">
-                    <Award className="size-4 text-amber-500" />
+                    <Award className="size-4 text-amber-600" />
                     Eng Ko&apos;p Ishlanayotgan Testlar
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -850,7 +850,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
               <Card className="border border-border/70 shadow-xs">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base font-bold flex items-center gap-2">
-                    <ThumbsDown className="size-4 text-amber-500" />
+                    <ThumbsDown className="size-4 text-amber-600" />
                     O&apos;quvchilarning Eng Zaif Mavzulari
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -889,12 +889,6 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Badge className="bg-rose-500 text-white font-bold text-xs gap-1">
-                          <Sparkles className="size-3" /> Viral Product-Led Growth
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">Real Data Loop</Badge>
-                      </div>
                       <CardTitle className="text-xl font-bold text-foreground">
                         Avtomatik Telegram Kontent Generatori
                       </CardTitle>
@@ -1109,7 +1103,7 @@ export function MarketingSection({ tab }: { tab: MarketingTab }) {
                   {/* Qisqacha ko'rsatkichlar minikartalari */}
                   <div className="p-3.5 bg-muted/40 rounded-xl border border-border/60">
                     <p className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
-                      <Zap className="size-3.5 text-amber-500" />
+                      <Zap className="size-3.5 text-amber-600" />
                       Post ichidagi real ko&apos;rsatkichlar manbasi:
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
