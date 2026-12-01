@@ -155,3 +155,17 @@ class ExperimentAssignment(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['experiment', 'profile'], name='intel_one_arm_per_learner')]
+
+
+class SubjectReviewer(models.Model):
+    """A subject expert allowed to review AI topic suggestions and explanation drafts of one
+    subject (no other admin rights)."""
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='review_subjects')
+    subject = models.ForeignKey('tests_app.Subject', on_delete=models.CASCADE, related_name='reviewers')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'subject'], name='intel_reviewer_once')]
+
+    def __str__(self):
+        return f'{self.user_id} -> {self.subject_id}'

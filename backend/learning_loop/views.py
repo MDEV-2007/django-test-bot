@@ -527,6 +527,29 @@ def _warmup_data(topic, subject) -> dict:
     }
 
 
+def _loop_summary(loop, user, topic, subject):
+    """Final check + next goal (spec A §8.2): Twin mastery on the loop topic before the
+    loop's first answer and now, and the next recommended step. None if the Twin is off."""
+    from intelligence.twin import TWIN_VERSION, is_enabled
+    profile = getattr(user, 'profile', None)
+    if topic is None or profile is None or not is_enabled():
+        return None
+    from intelligence.models import LearnerSkillEvent, LearnerSkillState
+    from intelligence.nba import decide
+    first = (LearnerSkillEvent.objects.filter(profile=profile, topic=topic, model_version=TWIN_VERSION,
+                                              created_at__gte=loop.created_at).order_by('id').first())
+    state = LearnerSkillState.objects.filter(profile=profile, topic=topic, model_version=TWIN_VERSION).first()
+    action = decide(profile, subject, exclude_topic_ids=[topic.id], revision=False)
+    return {
+        'topic': topic.title,
+        'mastery_before': round(first.p_before * 100) if first else None,
+        'mastery_now': round(state.p_mastery * 100) if state else None,
+        'is_estimate': bool(state and state.confidence < 0.4),
+        'next_goal': {'action_type': action['action_type'], 'reason': action['reason'],
+                      'topic': action['target_topic'].title if action['target_topic'] else None},
+    }
+
+
 def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
     """Har bir bosqich uchun boy ma'lumotlar to'plami."""
     _ensure_loop_sessions(loop)
@@ -623,6 +646,7 @@ def _build_stage_data(loop: DailyLearningLoop, user) -> dict:
         },
         'arena': arena_data,
         'rewards': rewards_data,
+        'summary': _loop_summary(loop, user, topic, subject),
     }
 
 

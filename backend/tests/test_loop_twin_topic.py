@@ -103,3 +103,31 @@ class ArenaDifficultyTests(LoopTwinTopicTests):
         from intelligence.selection import arena_questions
         from tests_app.models import Question
         self.assertEqual(len(arena_questions(Question.objects.all(), 3, [1000])), 3)
+
+
+class LoopCycleTests(LoopTwinTopicTests):
+    def test_uncertain_topic_gets_diagnostic_spread(self):
+        import random
+        from intelligence.models import ModelParameterSet
+        from intelligence.selection import _spread, order_by_difficulty
+        self.assertEqual(_spread(list(range(8)))[:3], [4, 2, 6])
+        enable_twin()
+        self.state(self.big, 0.5, 0.1)  # uncertain
+        ids = list(self.big.questions.order_by('id').values_list('id', flat=True))
+        b = {str(i): v for i, v in zip(ids, (-2.0, -0.5, 0.5, 2.0))}
+        ModelParameterSet.objects.create(name='irt', version='irt-1.0.0', params={'b': b})
+        order = order_by_difficulty(self.profile, self.big, ids, random.Random(1))
+        first_two = sorted(b[str(i)] for i in order[:2])
+        self.assertLess(first_two[0], 0)
+        self.assertGreater(first_two[1], 0)  # one easier and one harder item, not two alike
+
+    def test_completed_payload_has_summary_and_next_goal(self):
+        from learning_loop.models import DailyLearningLoop
+        from learning_loop.views import _loop_summary
+        enable_twin()
+        self.state(self.weak, 0.3, 0.8)
+        loop = DailyLearningLoop.objects.create(user=self.user, topic=self.big, subject=self.subject)
+        summary = _loop_summary(loop, self.user, self.big, self.subject)
+        self.assertEqual(summary['topic'], self.big.title)
+        self.assertIn(summary['next_goal']['action_type'], ('diagnostic', 'practice', 'new_topic', 'mixed'))
+        self.assertNotEqual(summary['next_goal']['topic'], self.big.title)

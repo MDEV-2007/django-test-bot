@@ -57,5 +57,26 @@
       "title": "Ekologiya va evolyutsiya",
       "description": "Biotik munosabatlar, evolyutsiya"
     }
-  ]
+  ],
+  "adapter": {
+    "assessment": "Tushuncha, jarayon va hisob masalalari (DNK, energiya)",
+    "error_taxonomy": [
+      "tushuncha",
+      "jarayon ketma-ketligi",
+      "sistematika",
+      "hisob"
+    ],
+    "activities": [
+      "sprint",
+      "revision",
+      "loop"
+    ],
+    "mastery": {
+      "low_mastery": 0.6
+    },
+    "ai_instructions": "Biologiya: jarayonni bosqichlari bilan, atamalarni aniq nomi bilan tushuntir.",
+    "validation": {
+      "allow_cyrillic": false
+    }
+  }
 }

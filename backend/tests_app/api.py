@@ -1705,7 +1705,8 @@ def revision_check_api(request, item_id):
                 cache.set(cache_key, explanation, 7 * 24 * 3600)
                 # Panel navbatiga: o'quvchilar xato qilayotgan savollar birinchi ko'rib chiqiladi.
                 from .explanation_drafts import PENDING, clean_draft
-                draft = clean_draft(ai_text)
+                from intelligence.adapters import adapter_for
+                draft = clean_draft(ai_text, adapter_for(q.subject)['validation'].get('allow_cyrillic', False))
                 if draft:
                     Question.objects.filter(pk=q.pk, explanation='', explanation_draft_status='').update(
                         explanation_draft=draft, explanation_draft_status=PENDING)

@@ -49,5 +49,27 @@
       "title": "Nutq madaniyati va uslubiyat",
       "description": "Uslublar, nutq odobi"
     }
-  ]
+  ],
+  "adapter": {
+    "assessment": "Qoida qo'llash va matn tahlili",
+    "error_taxonomy": [
+      "imlo",
+      "punktuatsiya",
+      "so'z ma'nosi",
+      "sintaktik tahlil",
+      "badiiy tahlil"
+    ],
+    "activities": [
+      "sprint",
+      "revision",
+      "loop"
+    ],
+    "mastery": {
+      "low_mastery": 0.6
+    },
+    "ai_instructions": "Ona tili: qoidani nomi bilan ayt va bitta qisqa misol keltir.",
+    "validation": {
+      "allow_cyrillic": false
+    }
+  }
 }

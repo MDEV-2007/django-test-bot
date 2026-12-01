@@ -30,10 +30,10 @@ def candidates():
             .distinct().order_by('id'))
 
 
-def clean_draft(text):
+def clean_draft(text, allow_cyrillic=False):
     """AI javobini tekshiradi: juda qisqa/uzun yoki kirill harfli matn qabul qilinmaydi (None)."""
     text = re.sub(r'\s+', ' ', strip_tags(text or '')).strip().strip('"')
-    if not (MIN_LEN <= len(text) <= MAX_LEN) or _CYRILLIC.search(text):
+    if not (MIN_LEN <= len(text) <= MAX_LEN) or (not allow_cyrillic and _CYRILLIC.search(text)):
         return None
     return text
 
@@ -52,7 +52,8 @@ def draft_for(question, ask=None):
                                      f"Variantlar: {options[:600]}\n"
                                      f"To'g'ri javob: {strip_tags(correct.text)[:200]}")},
     ], temperature=0.3, timeout=20)
-    return clean_draft(reply)
+    from intelligence.adapters import adapter_for
+    return clean_draft(reply, adapter_for(question.subject)['validation'].get('allow_cyrillic', False))
 
 
 def generate(limit, ask=None, max_failures=3):
