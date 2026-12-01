@@ -52,7 +52,7 @@ from telegrambot.models import RequiredChannel
 from telegrambot.client import api_call as tg_api_call
 from tests_app.models import Attempt, AttemptAnswer, ExamSurvey, Question, Subject, TestSet, StressExamConfig
 
-from .api_utils import bulk_action, list_response
+from .api_utils import bulk_action, list_response, page_of
 from .forms import (
     BroadcastForm, GameForm, LessonForm, ShopItemForm, SiteSettingsForm, SubjectForm,
     TeacherCreateForm, TestSetForm, UserForm,
@@ -1754,7 +1754,8 @@ def surveys_api(request):
         surveys = surveys.filter(is_featured=False)
 
     items = []
-    for s in surveys[:150]:
+    rows, page_meta = page_of(request, surveys, 50)
+    for s in rows:
         user_full = s.author_name or (f"{s.user.first_name} {s.user.last_name}".strip() if s.user else "") or (s.user.username if s.user else "Anonim")
         subj_name = s.test.subject.name if (s.test and getattr(s.test, 'subject', None)) else ""
         items.append({
@@ -1777,6 +1778,7 @@ def surveys_api(request):
 
     return Response({
         'count': surveys.count(),
+        **page_meta,
         'items': items,
     })
 
@@ -2158,8 +2160,11 @@ def mock_attempts_api(request):
 
         items = []
         tz = timezone.get_current_timezone()
-        rank = 0
-        for a in qs[:250]:
+        rows, page_meta = page_of(request, qs, 100)
+        # Rank continues across pages: count the unflagged attempts on earlier pages.
+        offset = (page_meta['page'] - 1) * 100
+        rank = sum(1 for flagged in qs.values_list('is_cheating_flagged', flat=True)[:offset] if not flagged)
+        for a in rows:
             if not a.is_cheating_flagged:
                 rank += 1
             profile = getattr(a, 'profile', None)
@@ -2250,6 +2255,7 @@ def mock_attempts_api(request):
             'gold_count': gold_count,
             'available_subjects': available_subjects,
             'available_mocks': available_mocks,
+            **page_meta,
             'items': items,
         })
     except Exception as e:
@@ -4458,7 +4464,7 @@ def panel_community_posts_api(request):
             )
 
         total = qs.count()
-        posts = qs[:100]
+        posts, page_meta = page_of(request, qs, 50)
 
         posts_data = []
         for p in posts:
@@ -4473,6 +4479,7 @@ def panel_community_posts_api(request):
         return Response({
             'posts': posts_data,
             'total': total,
+            **page_meta,
         })
     except Exception as err:
         logger.exception("panel_community_posts_api error: %s", err)
@@ -5213,7 +5220,8 @@ def panel_campaign_leads_api(request):
         qs = qs.filter(campaign_id=campaign_id)
 
     leads_data = []
-    for l in qs[:150]:
+    rows, page_meta = page_of(request, qs, 50)
+    for l in rows:
         leads_data.append({
             'id': l.id,
             'full_name': l.full_name,
@@ -5232,6 +5240,7 @@ def panel_campaign_leads_api(request):
     return Response({
         'leads': leads_data,
         'total': qs.count(),
+        **page_meta,
     })
 
 

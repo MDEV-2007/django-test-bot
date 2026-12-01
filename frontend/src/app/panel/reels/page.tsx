@@ -50,27 +50,6 @@ type PanelReelItem = {
   created_at: string | null;
 };
 
-type PanelCommunityPost = {
-  id: number;
-  author: {
-    id: number;
-    name: string;
-    username: string;
-    avatar: string;
-    level: number;
-  };
-  post_type: string;
-  title: string;
-  subject_name: string;
-  score: number;
-  caption: string;
-  image_url: string;
-  likes_count: number;
-  comments_count: number;
-  is_pinned: boolean;
-  created_at: string;
-};
-
 type HardestQuestion = {
   question_id: number;
   subject_name: string;
@@ -98,7 +77,6 @@ const THEMES = [
 ];
 
 export default function PanelReelsPage() {
-  const [activeTab, setActiveTab] = useState<'reels' | 'community'>('reels');
 
   // Reels state
   const [reels, setReels] = useState<PanelReelItem[]>([]);
@@ -110,12 +88,6 @@ export default function PanelReelsPage() {
   const [loading, setLoading] = useState(true);
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [deletingReelId, setDeletingReelId] = useState<number | null>(null);
-
-  // Hamjamiyat state
-  const [communityPosts, setCommunityPosts] = useState<PanelCommunityPost[]>([]);
-  const [communityLoading, setCommunityLoading] = useState(false);
-  const [communityFilter, setCommunityFilter] = useState('all');
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Modal / Form state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -170,31 +142,6 @@ export default function PanelReelsPage() {
     }
   }, []);
 
-  // Load community posts
-  const loadCommunityPosts = useCallback(async (filter = 'all') => {
-    setCommunityLoading(true);
-    try {
-      const q = filter !== 'all' ? `?type=${encodeURIComponent(filter)}` : '';
-      let data: { posts: PanelCommunityPost[]; total: number } | null = null;
-      try {
-        data = await apiFetch<{ posts: PanelCommunityPost[]; total: number }>(`/api/panel/community/${q}`);
-      } catch (err: any) {
-        if (err?.status === 404) {
-          data = await apiFetch<{ posts: PanelCommunityPost[]; total: number }>(`/api/learning/feed/${q}`);
-        } else {
-          throw err;
-        }
-      }
-      if (data && data.posts) {
-        setCommunityPosts(data.posts);
-      }
-    } catch {
-      toast.error("Hamjamiyat postlarini yuklashda xatolik");
-    } finally {
-      setCommunityLoading(false);
-    }
-  }, []);
-
   // Load hardest questions
   const loadHardestQuestions = useCallback(async () => {
     setQuestionsLoading(true);
@@ -223,8 +170,7 @@ export default function PanelReelsPage() {
   useEffect(() => {
     loadReels();
     loadHardestQuestions();
-    loadCommunityPosts();
-  }, [loadReels, loadHardestQuestions, loadCommunityPosts]);
+  }, [loadReels, loadHardestQuestions]);
 
   // Toggle publish status
   const handleTogglePublish = async (reel: PanelReelItem) => {
@@ -276,56 +222,6 @@ export default function PanelReelsPage() {
       toast.error(err?.message || "O'chirishda xatolik");
     } finally {
       setDeletingReelId(null);
-    }
-  };
-
-  // Toggle Pin for community post
-  const handleTogglePin = async (postId: number) => {
-    try {
-      let res: { success: boolean; is_pinned: boolean } | null = null;
-      try {
-        res = await apiFetch<{ success: boolean; is_pinned: boolean }>(
-          `/api/panel/community/${postId}/pin/`,
-          { method: 'POST' }
-        );
-      } catch (err: any) {
-        if (err?.status === 404) {
-          res = await apiFetch<{ success: boolean; is_pinned: boolean }>(
-            `/api/learning/feed/${postId}/pin/`,
-            { method: 'POST' }
-          );
-        } else {
-          throw err;
-        }
-      }
-      if (res) {
-        setCommunityPosts((prev) =>
-          prev.map((p) => (p.id === postId ? { ...p, is_pinned: res.is_pinned } : p))
-        );
-        toast.success(res.is_pinned ? "Post yuqoriga qadaldi 📌" : "Post qadoqdan olindi");
-      }
-    } catch {
-      toast.error("Pin holatini o'zgartirib bo'lmadi");
-    }
-  };
-
-  // Delete Community Post
-  const handleDeleteCommunityPost = async (postId: number) => {
-    if (!(await confirmAction("Haqiqatan ham ushbu postni o'chirmoqchimisiz?", { destructive: true }))) return;
-    try {
-      try {
-        await apiFetch(`/api/panel/community/${postId}/delete/`, { method: 'DELETE' });
-      } catch (err: any) {
-        if (err?.status === 404) {
-          await apiFetch(`/api/learning/feed/${postId}/delete/`, { method: 'DELETE' });
-        } else {
-          throw err;
-        }
-      }
-      setCommunityPosts((prev) => prev.filter((p) => p.id !== postId));
-      toast.success("Post hamjamiyatdan o'chirildi");
-    } catch {
-      toast.error("Postni o'chirishda xatolik");
     }
   };
 
@@ -437,14 +333,14 @@ export default function PanelReelsPage() {
             <div className="flex items-center gap-2">
               <PremiumIcon icon={Sparkles} tone="rose" size="md" glow />
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Bilim Reels & Hamjamiyat Boshqaruvi
+                Bilim Reels
               </h1>
               <Badge variant="outline" className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30">
                 Viral 2.0
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              TikTok/Instagram formatidagi mini-darslar, video reelslar hamda o&apos;quvchilarning hamjamiyat postlari moderatsiyasi
+              TikTok/Instagram formatidagi mini-darslar va video reelslar. Hamjamiyat postlari moderatsiyasi — &ldquo;Hamjamiyat&rdquo; bo&apos;limida.
             </p>
           </div>
 
@@ -475,39 +371,8 @@ export default function PanelReelsPage() {
           </div>
         </div>
 
-        {/* Tab Switcher: Bilim Reels vs Hamjamiyat Moderatsiyasi */}
-        <div className="flex items-center gap-2 border-b border-border pb-3">
-          <button
-            onClick={() => setActiveTab('reels')}
-            className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border",
-              activeTab === 'reels'
-                ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 shadow-sm"
-                : "text-muted-foreground hover:bg-muted border-transparent"
-            )}
-          >
-            <Sparkles className="size-4" />
-            <span>🎬 Bilim Reels ({stats.total})</span>
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab('community');
-              loadCommunityPosts(communityFilter);
-            }}
-            className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border",
-              activeTab === 'community'
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-sm"
-                : "text-muted-foreground hover:bg-muted border-transparent"
-            )}
-          >
-            <Sparkles className="size-4" />
-            <span>Hamjamiyat Moderatsiyasi ({communityPosts.length})</span>
-          </button>
-        </div>
-
         {/* TAB 1: BILIM REELS */}
-        {activeTab === 'reels' && (
+        {(
           <div className="space-y-6">
             {/* Stats Row */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -933,182 +798,7 @@ export default function PanelReelsPage() {
         )}
 
         {/* TAB 2: HAMJAMIYAT MODERATSIYASI */}
-        {activeTab === 'community' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {[
-                  { id: 'all', label: 'Barchasi' },
-                  { id: 'certificate', label: '🏆 Sertifikatlar' },
-                  { id: 'test_result', label: '📝 Test Natijalari' },
-                  { id: 'achievement', label: '✨ Erkin Postlar' },
-                ].map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => {
-                      setCommunityFilter(f.id);
-                      loadCommunityPosts(f.id);
-                    }}
-                    className={cn(
-                      "px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors",
-                      communityFilter === f.id
-                        ? "bg-emerald-500 text-white border-emerald-500"
-                        : "bg-card border-border text-muted-foreground hover:bg-muted"
-                    )}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
 
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => loadCommunityPosts(communityFilter)}
-                className="rounded-xl gap-1 text-xs"
-              >
-                <RefreshCw className="size-3.5" /> Yangilash
-              </Button>
-            </div>
-
-            {communityLoading ? (
-              <div className="text-center py-16 text-muted-foreground text-xs animate-pulse">
-                Hamjamiyat postlari yuklanmoqda...
-              </div>
-            ) : communityPosts.length === 0 ? (
-              <div className="text-center py-16 border border-dashed rounded-3xl bg-card text-muted-foreground text-xs space-y-2">
-                <Globe className="size-8 mx-auto text-muted-foreground/40" />
-                <p>Hozircha hech qanday post topilmadi.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {communityPosts.map((post) => (
-                  <Card key={post.id} className="rounded-3xl border-border/80 bg-card overflow-hidden shadow-sm">
-                    <CardContent className="p-4 space-y-3">
-                      {/* Author Header */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <Avatar className="size-9 border border-primary/20">
-                            {post.author.avatar && <AvatarImage src={post.author.avatar} alt={post.author.name} />}
-                            <AvatarFallback className="font-bold text-xs bg-primary/20 text-primary">
-                              {post.author.name.charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-foreground text-xs">{post.author.name}</span>
-                              <span className="text-[12px] text-muted-foreground">@{post.author.username}</span>
-                              {post.is_pinned && (
-                                <span className="text-[12px] bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1 rounded flex items-center gap-0.5">
-                                  <Pin className="size-2.5" /> Qadalgan
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[12px] text-muted-foreground">{post.created_at}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          {/* Pin/Unpin */}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleTogglePin(post.id)}
-                            className={cn(
-                              "size-8 p-0 rounded-xl transition-colors",
-                              post.is_pinned
-                                ? "text-rose-500 hover:bg-rose-500/10"
-                                : "text-muted-foreground hover:bg-muted"
-                            )}
-                            title={post.is_pinned ? "Qadoqdan olish" : "Yuqoriga qadash"}
-                          >
-                            <Pin className="size-4" />
-                          </Button>
-
-                          {/* Delete */}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDeleteCommunityPost(post.id)}
-                            className="size-8 p-0 text-rose-500 hover:bg-rose-500/10 rounded-xl"
-                            title="Postni o'chirish"
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Content */}
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className="text-[12px]">
-                            {post.subject_name || 'Umumiy'}
-                          </Badge>
-                          {post.score > 0 && (
-                            <Badge className="bg-emerald-500/15 text-emerald-500 text-[12px]">
-                              {post.score.toFixed(0)}% natija
-                            </Badge>
-                          )}
-                        </div>
-                        <h4 className="font-bold text-foreground text-sm leading-snug">{post.title}</h4>
-                        {post.caption && (
-                          <p className="text-xs text-muted-foreground line-clamp-2 italic">
-                            &ldquo;{post.caption}&rdquo;
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Image Thumbnail */}
-                      {post.image_url && (
-                        <div
-                          onClick={() => setLightboxImage(post.image_url)}
-                          className="relative rounded-xl overflow-hidden border border-border bg-black/40 h-36 flex items-center justify-center cursor-pointer group"
-                        >
-                          <img
-                            src={post.image_url}
-                            alt="Post rasmi"
-                            className="w-full h-full object-contain group-hover:scale-105 transition-transform"
-                          />
-                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-foreground text-xs font-bold gap-1">
-                            <ExternalLink className="size-3.5" /> Kattalashtirish
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Footer Stats */}
-                      <div className="flex items-center justify-between text-[12px] text-muted-foreground pt-2 border-t border-border">
-                        <span className="flex items-center gap-1">
-                          <Heart className="size-3 text-rose-500" /> {post.likes_count} ta reaksiya
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MessageCircle className="size-3 text-sky-500" /> {post.comments_count} ta izoh
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Lightbox for post images */}
-        {lightboxImage && (
-          <div
-            onClick={() => setLightboxImage(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
-          >
-            <div className="relative max-w-2xl w-full max-h-[85vh] overflow-hidden rounded-3xl border border-border shadow-2xl flex items-center justify-center bg-black/60">
-              <button
-                onClick={() => setLightboxImage(null)}
-                className="absolute top-4 right-4 z-10 size-8 rounded-full bg-black/80 text-foreground flex items-center justify-center"
-              >
-                <X className="size-4" />
-              </button>
-              <img src={lightboxImage} alt="Post" className="max-h-[80vh] w-auto object-contain" />
-            </div>
-          </div>
-        )}
 
         {/* Create / Edit Reel Modal */}
         {isModalOpen && (

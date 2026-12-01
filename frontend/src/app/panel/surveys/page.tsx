@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
+import Pager from '@/components/panel/Pager';
 import { useAuthStore } from '@/lib/auth-store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +40,8 @@ interface SurveyItem {
 
 interface SurveysData {
   count: number;
+  page?: number;
+  num_pages?: number;
   items: SurveyItem[];
 }
 
@@ -52,6 +55,7 @@ const DIFFICULTY_MAP: Record<string, { label: string; tone: string; emoji: strin
 export default function PanelSurveysPage() {
   const { access } = useAuthStore();
   const [data, setData] = useState<SurveysData | null>(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
   const [filterRating, setFilterRating] = useState<string>('');
@@ -86,6 +90,7 @@ export default function PanelSurveysPage() {
     if (filterRating) params.set('rating', filterRating);
     if (filterDifficulty) params.set('difficulty', filterDifficulty);
     if (filterFeatured) params.set('featured', filterFeatured);
+    params.set('page', String(page));
 
     apiFetch<SurveysData>(`/api/panel/surveys/?${params.toString()}`)
       .then((res) => {
@@ -100,7 +105,9 @@ export default function PanelSurveysPage() {
 
   useEffect(() => {
     loadSurveys();
-  }, [access, filterRating, filterDifficulty, filterFeatured]);
+  }, [access, filterRating, filterDifficulty, filterFeatured, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { setPage(1); }, [filterRating, filterDifficulty, filterFeatured]);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -556,6 +563,8 @@ export default function PanelSurveysPage() {
             })}
           </div>
         )}
+
+        <Pager page={data?.page ?? 1} numPages={data?.num_pages ?? 1} onPage={setPage} />
 
         {/* Modal: Sharhni Landing uchun sozlash / tahrirlash */}
         <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>

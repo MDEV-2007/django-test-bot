@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import Pager from '@/components/panel/Pager';
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -71,6 +72,8 @@ interface MockData {
   available_subjects?: { id: number; name: string }[];
   available_mocks: AvailableMock[];
   items: MockItem[];
+  page?: number;
+  num_pages?: number;
 }
 
 const GRADE_BADGE_STYLES: Record<string, string> = {
@@ -88,6 +91,7 @@ export default function PanelMocksPage() {
   const router = useRouter();
   const { access } = useAuthStore();
   const [data, setData] = useState<MockData | null>(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [exporting, setExporting] = useState<boolean>(false);
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
@@ -162,6 +166,7 @@ export default function PanelMocksPage() {
     if (selectedDate) params.set('date', selectedDate);
     if (selectedSort) params.set('sort', selectedSort);
     if (selectedStatus) params.set('completed', selectedStatus);
+    params.set('page', String(page));
 
     apiFetch<MockData>(`/api/panel/mocks/?${params.toString()}`)
       .then((res) => {
@@ -177,7 +182,9 @@ export default function PanelMocksPage() {
 
   useEffect(() => {
     loadMocks();
-  }, [access, selectedSubjectId, selectedTestId, selectedDate, selectedSort, selectedStatus]);
+  }, [access, selectedSubjectId, selectedTestId, selectedDate, selectedSort, selectedStatus, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { setPage(1); }, [selectedSubjectId, selectedTestId, selectedDate, selectedSort, selectedStatus]);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -957,6 +964,7 @@ export default function PanelMocksPage() {
               </span>
             </div>
           )}
+          <div className="px-4 pb-3"><Pager page={data?.page ?? 1} numPages={data?.num_pages ?? 1} onPage={setPage} /></div>
         </Card>
 
         {/* Tanlangan o'quvchi sertifikati modali */}

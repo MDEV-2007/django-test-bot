@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiFetch } from '@/lib/api-client';
+import Pager from '@/components/panel/Pager';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
@@ -67,6 +68,8 @@ export default function PanelCommunityPage() {
 
   // Posts state
   const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [postPage, setPostPage] = useState(1);
+  const [postPages, setPostPages] = useState(1);
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [postFilter, setPostFilter] = useState('all');
   const [postSearch, setPostSearch] = useState('');
@@ -101,16 +104,20 @@ export default function PanelCommunityPage() {
       if (postFilter === 'moderation') q.set('moderation', '1');
       else if (postFilter !== 'all') q.set('type', postFilter);
       if (postSearch.trim()) q.set('q', postSearch.trim());
-      const res = await apiFetch<{ posts: CommunityPost[]; total: number }>(`/api/panel/community/?${q.toString()}`);
+      q.set('page', String(postPage));
+      const res = await apiFetch<{ posts: CommunityPost[]; total: number; num_pages: number }>(`/api/panel/community/?${q.toString()}`);
       if (res?.posts) {
         setPosts(res.posts);
+        setPostPages(res.num_pages ?? 1);
       }
     } catch (e) {
       toast.error("Postlarni yuklashda xatolik");
     } finally {
       setLoadingPosts(false);
     }
-  }, [postFilter, postSearch]);
+  }, [postFilter, postSearch, postPage]);
+
+  useEffect(() => { setPostPage(1); }, [postFilter, postSearch]);
 
   // Load Stories
   const loadStories = useCallback(async () => {
@@ -477,6 +484,7 @@ export default function PanelCommunityPage() {
                 ))}
               </div>
             )}
+            <Pager page={postPage} numPages={postPages} onPage={setPostPage} />
           </div>
         )}
 
