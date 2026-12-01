@@ -62,3 +62,37 @@ def fit_em(data, q_matrix, rule='dina', iterations=30):
             if n_non[j]:
                 guess[j] = min(0.45, max(0.01, c_non[j] / n_non[j]))
     return slip, guess
+
+
+def fit_single_skill(sequences, iterations=50):
+    """DINA with a provisional one-skill-per-item Q-matrix (skill = topic) and shared
+    slip/guess: a two-class latent model per learner-topic. sequences: [[0/1, ...], ...].
+    Returns (prior P(mastered), slip, guess)."""
+    prior, slip, guess = 0.5, 0.2, 0.2
+    for _ in range(iterations):
+        w_sum = n1 = c1 = n0 = c0 = 0.0
+        for seq in sequences:
+            like1 = like0 = 1.0
+            for y in seq:
+                like1 *= (1 - slip) if y else slip
+                like0 *= guess if y else (1 - guess)
+            w = prior * like1 / (prior * like1 + (1 - prior) * like0 or 1.0)
+            w_sum += w
+            n1 += w * len(seq)
+            c1 += w * sum(seq)
+            n0 += (1 - w) * len(seq)
+            c0 += (1 - w) * sum(seq)
+        prior = min(0.99, max(0.01, w_sum / max(1, len(sequences))))
+        slip = min(0.45, max(0.01, 1 - c1 / n1)) if n1 else slip
+        guess = min(0.45, max(0.01, c0 / n0)) if n0 else guess
+    return prior, slip, guess
+
+
+def predict_single_skill(history, prior, slip, guess):
+    """P(next correct) given this learner's earlier answers on the skill."""
+    like1 = like0 = 1.0
+    for y in history:
+        like1 *= (1 - slip) if y else slip
+        like0 *= guess if y else (1 - guess)
+    p = prior * like1 / (prior * like1 + (1 - prior) * like0 or 1.0)
+    return p * (1 - slip) + (1 - p) * guess

@@ -15,7 +15,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from intelligence.models import LearnerSkillState, ModelParameterSet
-from intelligence.models_math import bkt, confidence, evaluation, pfa
+from intelligence.models_math import bkt, cdm, confidence, evaluation, pfa
 from intelligence.observations import all_observations
 from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, bkt_params
 
@@ -74,6 +74,19 @@ class Command(BaseCommand):
             idx = [i for i in test_idx if sel(conf_at[i])]
             if idx:
                 result[name] = evaluation.report([int(obs[i].correct) for i in idx], [p_bkt[i] for i in idx])
+        # DINA with a provisional Q-matrix (one skill per item = its topic), see cdm.py.
+        seq_train = {}
+        for o in obs[:cut]:
+            seq_train.setdefault((o.profile_id, o.topic_id), []).append(int(o.correct))
+        prior, slip, guess = cdm.fit_single_skill(list(seq_train.values()))
+        hist, p_dina = {}, []
+        for o in obs:
+            key = (o.profile_id, o.topic_id)
+            p_dina.append(cdm.predict_single_skill(hist.get(key, []), prior, slip, guess))
+            hist.setdefault(key, []).append(int(o.correct))
+        result['dina_topic_qmatrix'] = evaluation.report(y, [p_dina[i] for i in test_idx])
+        result['dina_params'] = {'prior': round(prior, 3), 'slip': round(slip, 3), 'guess': round(guess, 3)}
+
         fitted = None
         if fit_bkt:
             seqs = {}
