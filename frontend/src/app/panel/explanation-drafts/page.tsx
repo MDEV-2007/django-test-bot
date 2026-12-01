@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 
@@ -87,7 +86,7 @@ export default function ExplanationDraftsPage() {
   };
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="AI izoh qoralamalari"
@@ -126,6 +125,6 @@ export default function ExplanationDraftsPage() {
             ))
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

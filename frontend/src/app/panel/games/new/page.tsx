@@ -6,7 +6,6 @@ import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -60,7 +59,7 @@ export default function PanelNewGamePage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader backHref="/panel/games" title="Yangi o'yin" description="Elementlar (kartalar/savollar) keyin qo'shiladi." />
 
@@ -120,6 +119,6 @@ export default function PanelNewGamePage() {
           </Button>
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

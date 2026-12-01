@@ -6,7 +6,6 @@ import { Loader2, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -65,17 +64,17 @@ export default function PanelSubjectEditPage() {
 
   if (!subject) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-xl space-y-4">
           <Skeleton className="h-9 w-56" />
           <Skeleton className="h-64 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-xl space-y-5">
         <PageHeader
           backHref="/panel/subjects"
@@ -146,6 +145,6 @@ export default function PanelSubjectEditPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

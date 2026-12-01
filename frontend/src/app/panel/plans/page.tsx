@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -110,11 +109,11 @@ export default function PanelPlansPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <PanelShell>
+    <>
       <PageHeader title="Tariflar" description="Narx, nom va xususiyatlar. O'zgarish faqat yangi to'lovlarga ta'sir qiladi va audit jurnaliga yoziladi." />
       {!plans ? <p className="text-sm text-slate-400">Yuklanmoqda…</p> : (
         <div className="space-y-4">{plans.map((p) => <PlanCard key={p.id} plan={p} onSaved={load} />)}</div>
       )}
-    </PanelShell>
+    </>
   );
 }

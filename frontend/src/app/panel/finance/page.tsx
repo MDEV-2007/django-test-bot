@@ -9,7 +9,6 @@ import {
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -73,7 +72,7 @@ export default function FinancePage() {
   const totalSourceRevenue = bySource.reduce((sum, s) => sum + s.amount, 0) || 1;
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Moliya va Daromad Analitikasi"
@@ -266,6 +265,6 @@ export default function FinancePage() {
           </div>
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

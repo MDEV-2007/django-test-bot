@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import DataTable, { type Column } from '@/components/panel/DataTable';
 import { Button } from '@/components/ui/button';
@@ -54,7 +53,7 @@ export default function PanelSubjectsPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-5">
         <PageHeader
           title="Fanlar"
@@ -101,7 +100,7 @@ export default function PanelSubjectsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }
 

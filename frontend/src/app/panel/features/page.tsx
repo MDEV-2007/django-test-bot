@@ -7,7 +7,6 @@ import {
   ExternalLink, Layers, Swords, BookOpen, Gamepad2, Bot,
   GraduationCap, ShoppingBag, Trophy, FileCheck2, Info, Headphones, Zap,
 } from 'lucide-react';
-import PanelShell from '@/components/panel/PanelShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -213,7 +212,7 @@ export default function FeaturesManagementPage() {
   }) ?? [];
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6 pb-12">
         {/* Sarlavha & Boshqaruv tugmalari */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -440,6 +439,6 @@ export default function FeaturesManagementPage() {
           })}
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

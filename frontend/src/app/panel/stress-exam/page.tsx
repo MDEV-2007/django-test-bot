@@ -7,7 +7,6 @@ import {
   Clock, Award, Users, AlertTriangle, Save, Plus, Trash2, Play, RefreshCw,
   TrendingDown, CheckCircle2, ChevronRight, Sparkles, Sliders,
 } from 'lucide-react';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -152,7 +151,7 @@ export default function StressExamAdminPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6 max-w-7xl mx-auto pb-16">
         {/* Header */}
         <PageHeader
@@ -526,6 +525,6 @@ export default function StressExamAdminPage() {
           </CardContent>
         </Card>
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -8,7 +8,6 @@ import {
   BookOpen, Swords, Dna, Globe, Sliders, Layers, HelpCircle,
   Pin, Video, Camera, MessageCircle, X
 } from 'lucide-react';
-import PanelShell from '@/components/panel/PanelShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -429,7 +428,7 @@ export default function PanelReelsPage() {
   };
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6 pb-12">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1406,6 +1405,6 @@ export default function PanelReelsPage() {
           </div>
         )}
       </div>
-    </PanelShell>
+    </>
   );
 }

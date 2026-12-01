@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import PanelShell from '@/components/panel/PanelShell';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 
 const FILTERS: FilterConfig[] = [
@@ -31,7 +30,7 @@ export default function PanelShopPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Coin do&apos;kon</h1>
@@ -44,6 +43,6 @@ export default function PanelShopPage() {
           bulkActions={[{ value: 'delete', label: "O'chirish" }]}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -70,7 +69,7 @@ export default function NewShopItemPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-5">
         <PageHeader backHref="/panel/shop" title="Yangi mahsulot" description="Do'konda tangaga sotiladigan artefakt." />
 
@@ -161,6 +160,6 @@ export default function NewShopItemPage() {
           </Button>
         </div>
       </div>
-    </PanelShell>
+    </>
   );
 }

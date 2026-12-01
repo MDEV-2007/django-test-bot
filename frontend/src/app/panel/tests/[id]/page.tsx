@@ -7,7 +7,6 @@ import { Copy, Pencil, Eye, EyeOff, Loader2, ListChecks, ClipboardCheck, Headpho
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -71,18 +70,18 @@ export default function PanelTestDetailPage() {
 
   if (!data) {
     return (
-      <PanelShell>
+      <>
         <div className="mx-auto max-w-3xl space-y-4">
           <Skeleton className="h-9 w-72" /><Skeleton className="h-96 w-full" />
         </div>
-      </PanelShell>
+      </>
     );
   }
 
   const published = data.status.tone === 'green';
 
   return (
-    <PanelShell>
+    <>
       <div className="mx-auto max-w-3xl space-y-5">
         <PageHeader
           backHref="/panel/tests"
@@ -198,6 +197,6 @@ export default function PanelTestDetailPage() {
           </CardContent>
         </Card>
       </div>
-    </PanelShell>
+    </>
   );
 }

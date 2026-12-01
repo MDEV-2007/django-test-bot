@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { TicketPercent, Plus, Trash2, Power, Check, Copy, TrendingUp, Users, Calendar, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -132,7 +131,7 @@ export default function PromocodesPage() {
   const activeCount = promos.filter((p) => p.is_active).length;
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Promokodlar va Chegirmalar"
@@ -400,6 +399,6 @@ export default function PromocodesPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </PanelShell>
+    </>
   );
 }

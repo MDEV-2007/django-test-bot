@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Download, Megaphone, Loader2, Crown } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import DataTable, { Badge, type Column, type FilterConfig } from '@/components/panel/DataTable';
 import { Button } from '@/components/ui/button';
 
@@ -90,7 +89,7 @@ export default function PanelUsersPage() {
   ];
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -163,6 +162,6 @@ export default function PanelUsersPage() {
           bulkActions={[{ value: 'block', label: 'Bloklash' }, { value: 'unblock', label: 'Blokdan chiqarish' }]}
         />
       </div>
-    </PanelShell>
+    </>
   );
 }

@@ -11,7 +11,6 @@ import {
 import { toast } from 'sonner';
 import { apiFetch, API_URL } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
-import PanelShell from '@/components/panel/PanelShell';
 import CertificateModal from '@/components/student/CertificateModal';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -283,7 +282,7 @@ export default function PanelMocksPage() {
   const activeMock = data?.available_mocks?.find((m) => String(m.id) === selectedTestId);
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
 
         {/* Sarlavha & Asosiy tugmalar */}
@@ -1076,6 +1075,6 @@ export default function PanelMocksPage() {
         </Dialog>
 
       </div>
-    </PanelShell>
+    </>
   );
 }

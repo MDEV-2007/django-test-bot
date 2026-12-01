@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +83,7 @@ export default function PanelAdvertisersPage() {
   const needsNote = pending && pending.action !== 'approve';
 
   return (
-    <PanelShell>
+    <>
       <PageHeader title="Ads Manager moderatsiya" description="ads.ilmildizi.uz advertiser arizalari va kampaniyalarni tasdiqlash." />
 
       <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -184,6 +183,6 @@ export default function PanelAdvertisersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PanelShell>
+    </>
   );
 }

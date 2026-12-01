@@ -12,7 +12,6 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 
 import { apiFetch } from '@/lib/api-client';
-import PanelShell from '@/components/panel/PanelShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -289,7 +288,7 @@ export default function MarketingPage() {
   }
 
   return (
-    <PanelShell>
+    <>
       <div className="space-y-6">
         
         {/* HERO / SALLAVHA */}
@@ -1260,6 +1259,6 @@ export default function MarketingPage() {
         </Dialog>
 
       </div>
-    </PanelShell>
+    </>
   );
 }
