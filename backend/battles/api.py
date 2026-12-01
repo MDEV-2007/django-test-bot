@@ -88,7 +88,8 @@ def start_quiz_api(request):
     q_filter = Question.objects.filter(question_type__in=Question.SINGLE_ANSWER_TYPES, is_archived=False)
     if subject:
         q_filter = q_filter.filter(subject=subject)
-    questions = list(q_filter.prefetch_related('choices').order_by('?')[:ROUNDS_PER_BATTLE])
+    from intelligence.selection import arena_questions
+    questions = arena_questions(q_filter.prefetch_related('choices'), ROUNDS_PER_BATTLE, [profile.elo_rating])
     if len(questions) < 2:
         return Response({'error': "Bu fanda jang uchun savollar yetarli emas."}, status=400)
 

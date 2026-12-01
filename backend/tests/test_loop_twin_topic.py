@@ -84,3 +84,22 @@ class LoopDifficultyTests(LoopTwinTopicTests):
         from intelligence.selection import order_by_difficulty
         enable_twin()
         self.assertIsNone(order_by_difficulty(self.profile, self.big, [1, 2], random.Random(1)))
+
+
+class ArenaDifficultyTests(LoopTwinTopicTests):
+    def test_rounds_near_players_level_when_calibrated(self):
+        from intelligence.models import ModelParameterSet
+        from intelligence.selection import arena_questions
+        from tests_app.models import Question
+        enable_twin()
+        ids = list(self.big.questions.order_by('id').values_list('id', flat=True))
+        ModelParameterSet.objects.create(name='irt', version='irt-1.0.0',
+                                         params={'b': {str(ids[0]): 0.1, str(ids[1]): 3.0,
+                                                       str(ids[2]): -0.2, str(ids[3]): -3.0}})
+        picked = arena_questions(Question.objects.filter(id__in=ids), 2, [1000, 1000])
+        self.assertEqual({q.id for q in picked}, {ids[0], ids[2]})
+
+    def test_random_fallback_without_params(self):
+        from intelligence.selection import arena_questions
+        from tests_app.models import Question
+        self.assertEqual(len(arena_questions(Question.objects.all(), 3, [1000])), 3)

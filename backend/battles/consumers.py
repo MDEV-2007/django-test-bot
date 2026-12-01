@@ -92,7 +92,9 @@ def _create_rounds(battle, subject):
     """Bir jang uchun savol to'plami. Ham navbat (matchmaking), ham to'g'ridan-to'g'ri
     chaqiruv (LobbyConsumer) shu bir xil funksiyadan foydalanadi — ikkalasida ham jang
     faollashgach xuddi shu qoida bilan savol tanlanishi kerak."""
-    questions = list(_question_pool(subject).prefetch_related('choices').order_by('?')[:ROUNDS_PER_BATTLE])
+    from intelligence.selection import arena_questions
+    elos = [p.elo_rating for p in (battle.player1, battle.player2) if p is not None]
+    questions = arena_questions(_question_pool(subject).prefetch_related('choices'), ROUNDS_PER_BATTLE, elos)
     BattleRound.objects.bulk_create([
         BattleRound(battle=battle, question=q, round_number=idx)
         for idx, q in enumerate(questions, start=1)
