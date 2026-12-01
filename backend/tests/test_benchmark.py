@@ -89,3 +89,28 @@ class BKTFitTests(SimpleTestCase):
         fitted = bkt.fit_grid(seqs)
         self.assertGreater(bkt.log_likelihood(seqs, fitted), bkt.log_likelihood(seqs, bkt.BKTParams()))
         self.assertGreaterEqual(fitted.p_guess, 0.2)
+
+
+class IRTTests(SimpleTestCase):
+    def _simulate(self, two_pl):
+        from intelligence.models_math import irt
+        r = random.Random(5)
+        thetas = {p: r.gauss(0, 1) for p in range(150)}
+        items = {i: (r.uniform(-1.5, 1.5), r.uniform(0.6, 1.8) if two_pl else 1.0) for i in range(20)}
+        data = [(p, i, int(r.random() < irt.prob(t, b, a))) for p, t in thetas.items() for i, (b, a) in items.items()]
+        return irt, items, data
+
+    def test_rasch_recovers_difficulty_order(self):
+        irt, items, data = self._simulate(False)
+        model = irt.fit(data)
+        true_order = sorted(items, key=lambda i: items[i][0])
+        est = model['b']
+        hits = sum(est[true_order[k]] < est[true_order[k + 5]] for k in range(15))
+        self.assertGreaterEqual(hits, 14)
+        fit = irt.outfit(data, model)
+        self.assertLess(abs(sum(fit.values()) / len(fit) - 1), 0.2)
+
+    def test_information_and_se(self):
+        from intelligence.models_math import irt
+        self.assertAlmostEqual(irt.information(0, 0, 1), 0.25)
+        self.assertAlmostEqual(irt.ability_se(0, [(0, 1)] * 4), 1.0)
