@@ -34,5 +34,27 @@
       "title": "Kundalik mavzular va tushunish",
       "description": "Umumiy bilim savollari"
     }
-  ]
+  ],
+  "adapter": {
+    "assessment": "Grammatika va leksika: kontekstda to'g'ri shakl",
+    "error_taxonomy": [
+      "kelishik",
+      "fe'l turi/zamon",
+      "predlog",
+      "imlo",
+      "leksika"
+    ],
+    "activities": [
+      "sprint",
+      "revision",
+      "loop"
+    ],
+    "mastery": {
+      "low_mastery": 0.6
+    },
+    "ai_instructions": "Rus tili: qoidani o'zbekcha tushuntir, misollarni rus tilida (kirillda) keltir.",
+    "validation": {
+      "allow_cyrillic": true
+    }
+  }
 }

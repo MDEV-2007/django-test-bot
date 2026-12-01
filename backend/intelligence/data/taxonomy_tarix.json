@@ -140,5 +140,27 @@
   "umbrella": [
     "O'zbekiston tarixi (IV-XV asrlar)"
   ],
-  "umbrella_note": "Old coarse topic overlapping u2-u11: never offered to AI; its questions are re-tag candidates."
+  "umbrella_note": "Old coarse topic overlapping u2-u11: never offered to AI; its questions are re-tag candidates.",
+  "adapter": {
+    "assessment": "Fakt va xronologiya: bir javobli savollar, moslashtirish, xaritalar",
+    "error_taxonomy": [
+      "sana/xronologiya",
+      "shaxs-voqea chalkashligi",
+      "sabab-oqibat",
+      "manba tahlili"
+    ],
+    "activities": [
+      "sprint",
+      "revision",
+      "timeline",
+      "loop"
+    ],
+    "mastery": {
+      "low_mastery": 0.6
+    },
+    "ai_instructions": "Tarix: sana, hukmdor va joy nomlarini faqat aniq bilsang yoz; xronologiyani va sabab-oqibatni tushuntir.",
+    "validation": {
+      "allow_cyrillic": false
+    }
+  }
 }

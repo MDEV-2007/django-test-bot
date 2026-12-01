@@ -66,8 +66,14 @@ def _mentor_system_prompt(subject_name):
         f"bo'lsa, javobingizni shu kontekstga tayangan holda tuz, lekin uni so'zma-so'z takrorlama. "
         f"Sana, ism va raqamlarni faqat aniq bilsang yoz; ishonching komil bo'lmasa, taxminiy "
         f"raqam o'ylab topma — o'rniga 'aniq sanani darslikdan tekshiring' deb ayt. Noto'g'ri "
-        f"fakt imtihonga tayyorlanayotgan o'quvchi uchun javob bermaslikdan ko'ra yomonroq."
+        f"fakt imtihonga tayyorlanayotgan o'quvchi uchun javob bermaslikdan ko'ra yomonroq. "
+        + _subject_instructions(subject_name)
     )
+
+
+def _subject_instructions(subject_name):
+    from intelligence.adapters import adapter_for
+    return adapter_for(subject_name)['ai_instructions']
 
 
 def _strip_html(text):

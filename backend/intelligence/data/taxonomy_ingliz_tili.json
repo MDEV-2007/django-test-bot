@@ -22,5 +22,25 @@
       "description": "CEFR Writing bo'limi",
       "section_skill": "writing"
     }
-  ]
+  ],
+  "adapter": {
+    "assessment": "CEFR ko'nikmalari: Listening, Reading, Writing",
+    "error_taxonomy": [
+      "lug'at",
+      "grammatika",
+      "matnni tushunish",
+      "tinglab tushunish"
+    ],
+    "activities": [
+      "cefr-exam",
+      "revision"
+    ],
+    "mastery": {
+      "low_mastery": 0.6
+    },
+    "ai_instructions": "Ingliz tili: tushuntirishni o'zbekcha, misollarni inglizcha ber.",
+    "validation": {
+      "allow_cyrillic": false
+    }
+  }
 }

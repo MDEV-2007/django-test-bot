@@ -72,7 +72,9 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
                 'context': {'p_mastery': uncertain.p_mastery, 'confidence': uncertain.confidence,
                             'attempts': uncertain.attempts}}
 
-    weak = states.filter(p_mastery__lt=LOW_MASTERY).order_by('p_mastery', 'topic_id').first()
+    from .adapters import adapter_for
+    low_mastery = adapter_for(subject)['mastery'].get('low_mastery', LOW_MASTERY) if subject else LOW_MASTERY
+    weak = states.filter(p_mastery__lt=low_mastery).order_by('p_mastery', 'topic_id').first()
     if weak:
         return {'action_type': 'practice', 'target_topic': weak.topic,
                 'confidence': weak.confidence, 'difficulty': _difficulty(weak.p_mastery),

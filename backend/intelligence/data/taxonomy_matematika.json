@@ -54,5 +54,26 @@
       "title": "To'plamlar, kombinatorika va ehtimollik",
       "description": ""
     }
-  ]
+  ],
+  "adapter": {
+    "assessment": "Ko'p bosqichli yechim; javob soni yoki ifoda",
+    "error_taxonomy": [
+      "hisob xatosi",
+      "formula",
+      "masala shartini tushunish",
+      "ko'p bosqichli mulohaza"
+    ],
+    "activities": [
+      "sprint",
+      "revision",
+      "loop"
+    ],
+    "mastery": {
+      "low_mastery": 0.65
+    },
+    "ai_instructions": "Matematika: yechimni qadamlarga bo'lib yoz, har qadamda formulani ko'rsat; oxirgi javobni alohida yoz.",
+    "validation": {
+      "allow_cyrillic": false
+    }
+  }
 }
