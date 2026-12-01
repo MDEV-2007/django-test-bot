@@ -15,7 +15,7 @@ const FILTERS: FilterConfig[] = [
       { value: 'superadmin', label: 'Super Admin' },
       { value: 'teacher', label: "O'qituvchi" },
       { value: 'student', label: "O'quvchi" },
-      { value: 'premium', label: "Premium ⭐" },
+      { value: 'premium', label: "Premium" },
     ]
   },
   { param: 'active', label: 'Holat', options: [{ value: 'True', label: 'Faol' }, { value: 'False', label: 'Bloklangan' }] },
@@ -93,7 +93,7 @@ export default function PanelUsersPage() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Foydalanuvchilar</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Foydalanuvchilar</h1>
             <p className="text-xs text-muted-foreground mt-0.5">Platformadagi barcha ro&apos;yxatdan o&apos;tgan o&apos;quvchi va o&apos;qituvchilar.</p>
           </div>
           <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export default function PanelUsersPage() {
               size="sm"
               className="text-xs h-7 px-3 rounded-lg border-amber-500/40 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 font-bold gap-1.5 shadow-xs"
             >
-              <Crown className="size-3 text-amber-400" /> Faqat Premium Foydalanuvchilar ⭐
+              <Crown className="size-3 text-amber-400" /> Faqat Premium Foydalanuvchilar 
             </Button>
           </Link>
           <Link href="/panel/users?role=student">

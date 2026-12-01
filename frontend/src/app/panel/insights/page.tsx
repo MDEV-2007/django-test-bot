@@ -24,7 +24,7 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart';
 import { cn } from '@/lib/utils';
-import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon';
+import type { PremiumIconTone } from '@/components/ui/premium-icon';
 
 type HardQuestion = { id: number; text: string; subject_name?: string; rate: number; total: number };
 type AuditRow = { id: number; summary: string; action: string; timestamp: string };
@@ -221,7 +221,7 @@ export default function PanelDashboard() {
         {/* ============================================================ */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Platforma tahlili</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Platforma tahlili</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Barcha vaqt bo&apos;yicha jami ko&apos;rsatkichlar, mock natijalari, fanlar, faollik soatlari va yetakchilar.
             </p>
@@ -237,76 +237,16 @@ export default function PanelDashboard() {
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Yangilash
             </Button>
             <Link href="/panel/growth?tab=funnels">
-              <Button size="sm" className="gap-1.5 text-xs h-9 font-semibold bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white shadow-xs">
+              <Button size="sm" className="gap-1.5 text-xs h-9 font-semibold shadow-xs bg-primary text-primary-foreground hover:bg-primary/90">
                 <Flame className="size-3.5" /> Marketing & Voronka
               </Button>
             </Link>
             <Link href="/panel/mocks">
-              <Button size="sm" className="gap-1.5 text-xs h-9 font-semibold bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-xs">
+              <Button size="sm" className="gap-1.5 text-xs h-9 font-semibold shadow-xs bg-primary text-primary-foreground hover:bg-primary/90">
                 <Trophy className="size-3.5" /> Mock Hisobotlari
               </Button>
             </Link>
           </div>
-        </div>
-
-        {/* ============================================================ */}
-        {/* YANGI SUPER ADMIN MODULLARI — TEZKOR O'TISH                  */}
-        {/* ============================================================ */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Link
-            href="/panel/growth?tab=funnels"
-            className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 transition-all hover:bg-rose-500/15 hover:border-rose-500/50 group shadow-xs"
-          >
-            <PremiumIcon icon={Flame} tone="rose" size="md" glow />
-            <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-rose-200">🚀 Marketing &amp; Voronka</p>
-              <p className="text-[12px] text-rose-300/80 truncate">Acquisition, Voronka &amp; Viral Loop</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/panel/exams/anticheat"
-            className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 transition-all hover:bg-amber-500/15 hover:border-amber-500/50 group shadow-xs"
-          >
-            <PremiumIcon icon={ShieldAlert} tone="amber" size="md" glow />
-            <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-amber-200">🛡️ Anti-Cheat Nazorati</p>
-              <p className="text-[12px] text-amber-300/80 truncate">Tab almashtirish &amp; tezkor topshirish</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/panel/system/backup"
-            className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 transition-all hover:bg-emerald-500/15 hover:border-emerald-500/50 group shadow-xs"
-          >
-            <PremiumIcon icon={HardDrive} tone="emerald" size="md" glow />
-            <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-emerald-200">💾 Baza Zaxirasi (Backup)</p>
-              <p className="text-[12px] text-emerald-300/80 truncate">One-Click SQL zaxirasini olish</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/panel/system/ai"
-            className="flex items-center gap-3 rounded-2xl border border-purple-500/30 bg-purple-500/10 p-3.5 transition-all hover:bg-purple-500/15 hover:border-purple-500/50 group shadow-xs"
-          >
-            <PremiumIcon icon={Bot} tone="purple" size="md" glow />
-            <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-purple-200">🤖 AI Token Monitor</p>
-              <p className="text-[12px] text-purple-300/80 truncate">Groq token sarfi va xarajatlar</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/panel/broadcast"
-            className="flex items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5 transition-all hover:bg-sky-500/15 hover:border-sky-500/50 group shadow-xs"
-          >
-            <PremiumIcon icon={Megaphone} tone="sky" size="md" glow />
-            <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-sky-200">📅 Rejali Xabarlar</p>
-              <p className="text-[12px] text-sky-300/80 truncate">Kelajak vaqtga avtomatik rejalashtirish</p>
-            </div>
-          </Link>
         </div>
 
         {/* ============================================================ */}
@@ -320,16 +260,16 @@ export default function PanelDashboard() {
               <Link
                 key={c.key}
                 href={c.href}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:border-border hover:bg-muted block"
+                className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm transition-all hover:border-border hover:bg-muted block"
               >
                 <div className="flex items-center gap-2.5">
-                  <PremiumIcon icon={c.icon} tone={c.tone} size="xs" glow />
+                  <c.icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <p className="truncate text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{c.label}</p>
                 </div>
                 {loading ? (
                   <Skeleton className="mt-2.5 h-7 w-16 bg-muted" />
                 ) : (
-                  <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums group-hover:text-amber-300 transition-colors">
+                  <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground group-hover:text-amber-300 transition-colors">
                     {fmt(val)}
                   </p>
                 )}
@@ -525,11 +465,11 @@ export default function PanelDashboard() {
           {/* 4 TA STRATEGIK KO'RSATKICHLAR */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {/* A. Tugatish darajasi */}
-            <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60 relative overflow-hidden">
+            <Card className="border border-border/70 shadow-xs relative overflow-hidden">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">Tugatish ko&apos;rsatkichi</span>
-                  <PremiumIcon icon={Target} tone="sky" size="sm" glow />
+                  <Target className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
@@ -544,11 +484,11 @@ export default function PanelDashboard() {
             </Card>
 
             {/* B. O'rtacha o'zlashtirish balli */}
-            <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60 relative overflow-hidden">
+            <Card className="border border-border/70 shadow-xs relative overflow-hidden">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">O&apos;rtacha ko&apos;rsatkich</span>
-                  <PremiumIcon icon={Flame} tone="emerald" size="sm" glow />
+                  <Flame className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
@@ -565,11 +505,11 @@ export default function PanelDashboard() {
             </Card>
 
             {/* C. O'tish ko'rsatkichi (Pass Rate >= 60%) */}
-            <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60 relative overflow-hidden">
+            <Card className="border border-border/70 shadow-xs relative overflow-hidden">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">O&apos;tish ko&apos;rsatkichi (60%+)</span>
-                  <PremiumIcon icon={CheckCircle2} tone="amber" size="sm" glow />
+                  <CheckCircle2 className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
@@ -584,11 +524,11 @@ export default function PanelDashboard() {
             </Card>
 
             {/* D. Telegram Bot Integratsiyasi */}
-            <Card className="border border-border/70 shadow-xs bg-gradient-to-br from-card to-card/60 relative overflow-hidden">
+            <Card className="border border-border/70 shadow-xs relative overflow-hidden">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">Telegram bot faolligi</span>
-                  <PremiumIcon icon={Send} tone="purple" size="sm" glow />
+                  <Send className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-foreground">
@@ -607,7 +547,7 @@ export default function PanelDashboard() {
 
           {/* JONLI MOCK STATUSI */}
           {(upcomingMock || (mockAnalytics && mockAnalytics.total_attempts > 0)) && (
-            <Card className="border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card to-card shadow-xs overflow-hidden">
+            <Card className="border border-amber-500/40 shadow-xs overflow-hidden">
               <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1.5 max-w-xl">
                   <div className="flex items-center gap-2">
@@ -674,7 +614,7 @@ export default function PanelDashboard() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       <span className="size-2 rounded-full bg-emerald-500 inline-block" />
-                      🥇 Oltin Daraja (85% — 100%)
+                      Oltin Daraja (85% — 100%)
                     </span>
                     <span className="font-mono font-bold text-foreground">
                       {scoreDist?.gold.count || 0} ta ({scoreDist?.gold.pct || 0}%)
@@ -687,7 +627,7 @@ export default function PanelDashboard() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                       <span className="size-2 rounded-full bg-blue-500 inline-block" />
-                      🥈 Kumush Daraja (70% — 84%)
+                      Kumush Daraja (70% — 84%)
                     </span>
                     <span className="font-mono font-bold text-foreground">
                       {scoreDist?.silver.count || 0} ta ({scoreDist?.silver.pct || 0}%)
@@ -700,7 +640,7 @@ export default function PanelDashboard() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                       <span className="size-2 rounded-full bg-amber-500 inline-block" />
-                      🥉 Bronza Daraja (60% — 69%)
+                      Bronza Daraja (60% — 69%)
                     </span>
                     <span className="font-mono font-bold text-foreground">
                       {scoreDist?.bronze.count || 0} ta ({scoreDist?.bronze.pct || 0}%)
@@ -984,7 +924,7 @@ export default function PanelDashboard() {
                             ? 'bg-amber-700/20 text-amber-700 ring-1 ring-amber-700/40'
                             : 'bg-muted text-muted-foreground'
                         }`}>
-                          {st.rank === 1 ? '🥇' : st.rank === 2 ? '🥈' : st.rank === 3 ? '🥉' : st.rank}
+                          {st.rank}
                         </span>
                         <div>
                           <p className="font-semibold text-xs text-foreground truncate max-w-[200px]">{st.name}</p>

@@ -20,7 +20,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
-import PremiumIcon from '@/components/ui/premium-icon';
 
 type SupervisorMsg = {
   time_sec: number;
@@ -155,13 +154,13 @@ export default function StressExamAdminPage() {
       <div className="space-y-6 max-w-7xl mx-auto pb-16">
         {/* Header */}
         <PageHeader
-          title="🔥 BMB Real Imtihon Zali (Stress Mode)"
+          title="BMB Real Imtihon Zali (Stress Mode)"
           description="Haqiqiy DTM/BMB zali muhiti, parta shitirlashi, nazoratchi ovozi va rasmiy Titul varaqasi (Bubble Sheet) simulyatori sozlamalari"
           actions={
             <Button
               onClick={handleSave}
               disabled={saving || !config}
-              className="bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/20 font-semibold"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
             >
               {saving ? <RefreshCw className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
               Sozlamalarni Saqlash
@@ -174,7 +173,7 @@ export default function StressExamAdminPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Jami Stress Testlar</CardTitle>
-              <PremiumIcon icon={Flame} tone="rose" size="sm" />
+              <Flame className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">
@@ -187,7 +186,7 @@ export default function StressExamAdminPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">O&apos;rtacha Natija</CardTitle>
-              <PremiumIcon icon={Award} tone="amber" size="sm" />
+              <Award className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">
@@ -200,7 +199,7 @@ export default function StressExamAdminPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Titul Xatolari</CardTitle>
-              <PremiumIcon icon={FileSpreadsheet} tone="purple" size="sm" />
+              <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-rose-500">
@@ -215,7 +214,7 @@ export default function StressExamAdminPage() {
           <Card className="border-border bg-card shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Yo&apos;qotilgan Ballar</CardTitle>
-              <PremiumIcon icon={TrendingDown} tone="emerald" size="sm" />
+              <TrendingDown className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-amber-500">
@@ -233,7 +232,7 @@ export default function StressExamAdminPage() {
             <Card className="border-border bg-card shadow-xs">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <PremiumIcon icon={Volume2} tone="rose" size="sm" />
+                  <Volume2 className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <div>
                     <CardTitle className="text-base font-semibold">Audio-bosim (Imtihon Zali Akustikasi)</CardTitle>
                     <CardDescription className="text-xs">
@@ -284,7 +283,7 @@ export default function StressExamAdminPage() {
             <Card className="border-border bg-card shadow-xs">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <PremiumIcon icon={FileSpreadsheet} tone="purple" size="sm" />
+                  <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <div>
                     <CardTitle className="text-base font-semibold">Titul Varaqasi (Bubble Sheet) Tuzog&apos;i</CardTitle>
                     <CardDescription className="text-xs">

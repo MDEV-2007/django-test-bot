@@ -140,7 +140,7 @@ export default function PromocodesPage() {
           actions={
             <Button
               onClick={() => setShowCreate(true)}
-              className="gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-medium shadow-sm"
+              className="gap-2 font-medium shadow-sm bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="size-4" /> Yangi Promokod
             </Button>
@@ -149,34 +149,34 @@ export default function PromocodesPage() {
 
         {/* 3 ta yuqori KPI kartochka */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TicketPercent className="size-4 text-emerald-400" />
               <span>Jami Promokodlar</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{promos.length} ta</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{promos.length} ta</p>
             <p className="mt-1 text-xs text-muted-foreground/75">{activeCount} tasi ayni paytda faol</p>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Users className="size-4 text-sky-400" />
               <span>Foydalanildi</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{totalUsed} marta</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{totalUsed} marta</p>
             <p className="mt-1 text-xs text-muted-foreground/75">O&apos;quvchilar tomonidan qo&apos;llandi</p>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TrendingUp className="size-4 text-amber-400" />
               <span>Keltirilgan Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">{totalRev.toLocaleString('uz-UZ')} so&apos;m</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">{totalRev.toLocaleString('uz-UZ')} so&apos;m</p>
             <p className="mt-1 text-xs text-muted-foreground/75">Tasdiqlangan to&apos;lovlar orqali</p>
           </div>
         </div>
 
         {/* Promokodlar ro'yxati */}
-        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
           <div className="p-4 border-b border-border flex items-center justify-between">
             <h3 className="text-sm font-semibold text-foreground">Mavjud Promokodlar</h3>
             <span className="text-xs text-muted-foreground">Jami: {promos.length} ta</span>

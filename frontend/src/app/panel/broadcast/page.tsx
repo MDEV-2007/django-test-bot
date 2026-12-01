@@ -377,11 +377,11 @@ export default function PanelBroadcastPage() {
                         <p className="font-medium text-foreground text-sm truncate">{b.title}</p>
                         {isPendingSchedule ? (
                           <Badge variant="outline" className="border-amber-500/40 text-amber-400 bg-amber-500/10 text-[12px] px-1.5 py-0">
-                            🕒 Rejalashtirilgan: {new Date(b.scheduled_at!).toLocaleString('uz-UZ')}
+                            Rejalashtirilgan: {new Date(b.scheduled_at!).toLocaleString('uz-UZ')}
                           </Badge>
                         ) : isSending ? (
                           <Badge variant="outline" className="border-sky-500/40 text-sky-400 bg-sky-500/10 text-[12px] px-1.5 py-0 animate-pulse">
-                            ⚡️ Telegramga yuborilmoqda... {b.telegram_sent_count > 0 ? `(${b.telegram_sent_count})` : ''}
+                            Telegramga yuborilmoqda... {b.telegram_sent_count > 0 ? `(${b.telegram_sent_count})` : ''}
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 bg-emerald-500/10 text-[12px] px-1.5 py-0">

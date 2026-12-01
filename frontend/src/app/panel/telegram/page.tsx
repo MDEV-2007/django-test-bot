@@ -189,7 +189,7 @@ export default function TelegramCenterPage() {
 
         {/* Bot Status & Telegram User Stats Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Bot className="size-4 text-sky-400" />
               <span>Bot Holati</span>
@@ -212,7 +212,7 @@ export default function TelegramCenterPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Radio className="size-4 text-emerald-400" />
               <span>Webhook Ulanishi</span>
@@ -235,12 +235,12 @@ export default function TelegramCenterPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Users className="size-4 text-indigo-400" />
               <span>Telegram Ulangan</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {stats?.tg_connected || 0} nafar
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">
@@ -248,12 +248,12 @@ export default function TelegramCenterPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <MessageSquare className="size-4 text-purple-400" />
               <span>Telegram Usernames</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
+            <p className="mt-2 tabular-nums text-2xl font-bold tracking-tight text-foreground">
               {stats?.tg_usernames || 0} nafar
             </p>
             <p className="mt-1 text-xs text-muted-foreground/75">Profilida @username mavjud</p>
@@ -262,7 +262,7 @@ export default function TelegramCenterPage() {
 
         {/* Webhook Batafsil Ma'lumot */}
         {webhook?.url && (
-          <div className="rounded-2xl border border-border bg-card p-4 text-xs font-mono text-muted-foreground flex items-center justify-between">
+          <div className="rounded-xl border border-border bg-card p-4 text-xs font-mono text-muted-foreground flex items-center justify-between">
             <div className="flex items-center gap-2 truncate">
               <span className="text-muted-foreground/75">Webhook URL:</span>
               <span className="text-sky-300 truncate">{webhook.url}</span>
@@ -276,7 +276,7 @@ export default function TelegramCenterPage() {
         )}
 
         {/* Majburiy Kanallar Boshqaruvi */}
-        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
           <div className="p-4 border-b border-border flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-foreground">Majburiy Homiy Kanallar (Channel Gate)</h3>

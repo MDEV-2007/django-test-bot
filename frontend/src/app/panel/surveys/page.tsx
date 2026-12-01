@@ -46,10 +46,10 @@ interface SurveysData {
 }
 
 const DIFFICULTY_MAP: Record<string, { label: string; tone: string; emoji: string }> = {
-  easy: { label: 'Oson', tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', emoji: '🟢' },
-  medium: { label: "O'rtacha", tone: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400', emoji: '🟡' },
-  hard: { label: 'Qiyin', tone: 'border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400', emoji: '🔴' },
-  very_hard: { label: 'Juda murakkab', tone: 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400', emoji: '🔥' },
+  easy: { label: 'Oson', tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', emoji: '' },
+  medium: { label: "O'rtacha", tone: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400', emoji: '' },
+  hard: { label: 'Qiyin', tone: 'border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400', emoji: '' },
+  very_hard: { label: 'Juda murakkab', tone: 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400', emoji: '' },
 };
 
 export default function PanelSurveysPage() {
@@ -246,9 +246,7 @@ export default function PanelSurveysPage() {
         {/* Sarlavha & Boshqaruv tugmalari */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              <MessageSquareHeart className="size-6 text-amber-500" /> O&apos;quvchilar Sharhlari &amp; So&apos;rovnomalar
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sharhlar va fikrlar</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Mock imtihonlarni topshirgan o&apos;quvchilarning baholari. O&apos;zingiz xohlagan sharhlarni to&apos;g&apos;ridan-to&apos;g&apos;ri <strong>Landing sahifasiga</strong> chiqaring.
             </p>
@@ -279,7 +277,7 @@ export default function PanelSurveysPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Jami Sharhlar</p>
                 <p className="text-2xl font-bold text-foreground mt-1">{totalCount}</p>
               </div>
-              <div className="size-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+              <div className="size-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                 <MessageSquareHeart className="size-5" />
               </div>
             </CardContent>
@@ -291,7 +289,7 @@ export default function PanelSurveysPage() {
                 <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Landingda Ko&apos;rinmoqda</p>
                 <p className="text-2xl font-bold text-emerald-700 mt-1">{featuredCount}</p>
               </div>
-              <div className="size-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+              <div className="size-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                 <Globe className="size-5" />
               </div>
             </CardContent>
@@ -308,7 +306,7 @@ export default function PanelSurveysPage() {
                   </div>
                 </div>
               </div>
-              <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <div className="size-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                 <Star className="size-5 fill-emerald-500" />
               </div>
             </CardContent>
@@ -320,7 +318,7 @@ export default function PanelSurveysPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Matnli Fikrlar</p>
                 <p className="text-2xl font-bold text-foreground mt-1">{withComments.length}</p>
               </div>
-              <div className="size-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+              <div className="size-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                 <Sparkles className="size-5" />
               </div>
             </CardContent>
@@ -348,7 +346,7 @@ export default function PanelSurveysPage() {
                 className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500 w-full sm:w-auto"
               >
                 <option value="">Barcha sharhlar</option>
-                <option value="true">⭐ Faqat Landingdagilar</option>
+                <option value="true">Faqat Landingdagilar</option>
                 <option value="false">Oddiy sharhlar</option>
               </select>
 
@@ -359,11 +357,11 @@ export default function PanelSurveysPage() {
                 className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500 w-full sm:w-auto"
               >
                 <option value="">Barcha baholar</option>
-                <option value="5">⭐⭐⭐⭐⭐ (5 yulduz)</option>
-                <option value="4">⭐⭐⭐⭐ (4 yulduz)</option>
-                <option value="3">⭐⭐⭐ (3 yulduz)</option>
-                <option value="2">⭐⭐ (2 yulduz)</option>
-                <option value="1">⭐ (1 yulduz)</option>
+                <option value="5">(5 yulduz)</option>
+                <option value="4">(4 yulduz)</option>
+                <option value="3">(3 yulduz)</option>
+                <option value="2">(2 yulduz)</option>
+                <option value="1">(1 yulduz)</option>
               </select>
 
               {/* Qiyinlik bo'yicha filtr */}
@@ -373,10 +371,10 @@ export default function PanelSurveysPage() {
                 className="h-10 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500 w-full sm:w-auto"
               >
                 <option value="">Barcha qiyinliklar</option>
-                <option value="easy">🟢 Oson</option>
-                <option value="medium">🟡 O&apos;rtacha</option>
-                <option value="hard">🔴 Qiyin</option>
-                <option value="very_hard">🔥 Juda murakkab</option>
+                <option value="easy">Oson</option>
+                <option value="medium">O&apos;rtacha</option>
+                <option value="hard">Qiyin</option>
+                <option value="very_hard">Juda murakkab</option>
               </select>
 
               <Button type="submit" size="sm" className="rounded-xl px-5 font-bold w-full sm:w-auto">
@@ -423,10 +421,10 @@ export default function PanelSurveysPage() {
                 <Card
                   key={item.id}
                   className={`relative overflow-hidden border transition-all duration-300 flex flex-col justify-between ${
-                    item.is_featured
-                      ? 'border-emerald-500/60 bg-gradient-to-br from-emerald-500/5 via-[var(--surface-card)] to-[var(--surface-card)] shadow-lg ring-1 ring-emerald-500/30'
-                      : 'border-[var(--border-strong)] bg-gradient-to-br from-[var(--surface-card)] to-[var(--surface-card-soft)] shadow-md hover:shadow-xl'
-                  }`}
+ item.is_featured
+ ? 'border-emerald-500/60 shadow-lg ring-1 ring-emerald-500/30'
+ : 'border-[var(--border-strong)] shadow-md hover:shadow-xl'
+ }`}
                 >
                   {/* Top Header: Foydalanuvchi ma'lumotlari & Landing Badge */}
                   <CardHeader className="p-4 pb-3">
@@ -446,7 +444,7 @@ export default function PanelSurveysPage() {
 
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="size-10 rounded-full bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-500 font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
+                        <div className="size-10 rounded-full border border-amber-500/30 text-amber-500 font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
                           {initials}
                         </div>
                         <div className="min-w-0">
@@ -686,9 +684,9 @@ export default function PanelSurveysPage() {
                     onChange={(e) => setNewRating(Number(e.target.value))}
                     className="mt-1 w-full h-9 rounded-md border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-semibold"
                   >
-                    <option value={5}>⭐⭐⭐⭐⭐ (5)</option>
-                    <option value={4}>⭐⭐⭐⭐ (4)</option>
-                    <option value={3}>⭐⭐⭐ (3)</option>
+                    <option value={5}>(5)</option>
+                    <option value={4}>(4)</option>
+                    <option value={3}>(3)</option>
                   </select>
                 </div>
               </div>

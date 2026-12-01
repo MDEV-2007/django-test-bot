@@ -43,7 +43,7 @@ export default function PanelTestsPage() {
   return (
     <>
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Testlar</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Testlar</h1>
         <DataTable
           endpoint="/api/panel/testsets/" columns={columns}
           onRowClick={(t) => router.push(`/panel/tests/${t.id}`)}

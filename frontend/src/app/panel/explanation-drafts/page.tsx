@@ -31,7 +31,7 @@ function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; o
   };
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-5">
+    <article className="rounded-xl border border-border bg-card p-5">
       <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
       <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
         {item.options.map((o) => (

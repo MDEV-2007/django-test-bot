@@ -204,7 +204,7 @@ export default function UserDetailPage() {
                     <Icon className={`size-3.5 ${m.tone}`} />
                     <p className="text-xs text-muted-foreground">{m.label}</p>
                   </div>
-                  <p className="mt-1 font-mono text-xl font-bold tabular-nums">{m.value.toLocaleString('uz-UZ')}</p>
+                  <p className="mt-1 tabular-nums text-xl font-bold">{m.value.toLocaleString('uz-UZ')}</p>
                 </CardContent>
               </Card>
             );

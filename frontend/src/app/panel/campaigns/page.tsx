@@ -312,11 +312,8 @@ export default function PanelCampaignsPage() {
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <Building2 className="size-6 text-amber-500" />
-              <span>O&apos;quv Markazlari (B2B Ads) Boshqaruvi</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Kampaniyalar</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Registon, Cambridge LC va hamkor o&apos;quv markazlari reklamalari, maqsadli takliflar va kelib tushgan lidlar
             </p>
           </div>
@@ -324,7 +321,7 @@ export default function PanelCampaignsPage() {
           <div className="flex items-center gap-2">
             <Button
               onClick={handleOpenCreate}
-              className="rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black text-xs"
+              className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
             >
               <Plus className="size-4 mr-1.5" />
               + Yangi Kampaniya Yaratish
@@ -350,7 +347,7 @@ export default function PanelCampaignsPage() {
             className={cn(
               'px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer',
               activeTab === 'campaigns'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/20'
+                ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             )}
           >
@@ -365,7 +362,7 @@ export default function PanelCampaignsPage() {
             className={cn(
               'px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer',
               activeTab === 'leads'
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             )}
           >
@@ -386,12 +383,12 @@ export default function PanelCampaignsPage() {
                 Kampaniyalar yuklanmoqda...
               </div>
             ) : campaigns.length === 0 ? (
-              <Card className="rounded-2xl border-dashed">
+              <Card className="rounded-xl border-dashed">
                 <CardContent className="py-12 text-center space-y-2">
                   <p className="text-sm text-muted-foreground">Hozircha reklama kampaniyasi yaratilmagan.</p>
                   <Button
                     onClick={handleOpenCreate}
-                    className="rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black text-xs"
+                    className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                   >
                     <Plus className="size-4 mr-1.5" /> Yangi Kampaniya Yaratish
                   </Button>
@@ -403,7 +400,7 @@ export default function PanelCampaignsPage() {
                   <Card
                     key={camp.id}
                     className={cn(
-                      'rounded-2xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
+                      'rounded-xl border transition-all shadow-xs flex flex-col justify-between overflow-hidden',
                       camp.is_active ? 'border-amber-500/40 bg-card ring-1 ring-amber-500/20' : 'opacity-60 bg-muted/20 border-border/60'
                     )}
                   >
@@ -417,7 +414,7 @@ export default function PanelCampaignsPage() {
                               className="size-9 rounded-xl object-contain border bg-white p-1"
                             />
                           ) : (
-                            <div className="size-9 rounded-xl bg-amber-500/15 text-amber-500 font-bold flex items-center justify-center text-xs">
+                            <div className="size-9 rounded-xl bg-muted text-muted-foreground font-bold flex items-center justify-center text-xs">
                               {camp.center_name.slice(0, 2).toUpperCase()}
                             </div>
                           )}
@@ -449,7 +446,7 @@ export default function PanelCampaignsPage() {
                       </h4>
 
                       <Badge className="bg-amber-500/15 text-amber-500 border-amber-500/30 text-xs font-bold block truncate max-w-full text-center">
-                        🎁 {camp.offer_badge}
+                        {camp.offer_badge}
                       </Badge>
 
                       {camp.description && (
@@ -535,13 +532,13 @@ export default function PanelCampaignsPage() {
                 Lidlar yuklanmoqda...
               </div>
             ) : leads.length === 0 ? (
-              <Card className="rounded-2xl border-dashed">
+              <Card className="rounded-xl border-dashed">
                 <CardContent className="py-12 text-center text-muted-foreground text-sm">
                   Hozircha o&apos;quvchilardan lidlar tushmagan.
                 </CardContent>
               </Card>
             ) : (
-              <div className="rounded-2xl border border-border overflow-hidden bg-card shadow-xs">
+              <div className="rounded-xl border border-border overflow-hidden bg-card shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-muted/50 border-b border-border text-[12px] font-bold text-muted-foreground uppercase">
@@ -638,7 +635,7 @@ export default function PanelCampaignsPage() {
 
         {/* Create / Edit Campaign Dialog */}
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="max-w-lg rounded-3xl bg-card border-border p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-lg rounded-xl bg-card border-border p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold flex items-center gap-2">
                 <Building2 className="size-5 text-amber-500" />
@@ -788,9 +785,9 @@ export default function PanelCampaignsPage() {
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black text-xs"
+                  className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 text-xs"
                 >
-                  {saving ? "Saqlanmoqda..." : editingCampaign ? "Yangilash" : "Yaratish 🚀"}
+                  {saving ? "Saqlanmoqda..." : editingCampaign ? "Yangilash" : "Yaratish"}
                 </Button>
               </DialogFooter>
             </form>

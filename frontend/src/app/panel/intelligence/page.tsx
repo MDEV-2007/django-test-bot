@@ -23,7 +23,7 @@ const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
+    <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="mb-3 text-sm font-semibold text-foreground">{title}</h2>
       <div className="text-sm text-foreground/85">{children}</div>
     </section>
