@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 interface SurveyItem {
   id: number;
@@ -207,7 +208,7 @@ export default function PanelSurveysPage() {
 
   // Delete Review
   async function handleDeleteSurvey(id: number) {
-    if (!confirm("Haqiqatan ham ushbu sharhni o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Haqiqatan ham ushbu sharhni o'chirmoqchimisiz?", { destructive: true }))) return;
     try {
       await apiFetch(`/api/panel/surveys/${id}/delete/`, { method: 'DELETE' });
       toast.success("Sharh o'chirildi");

@@ -19,6 +19,7 @@ import { apiFetch } from '@/lib/api-client';
 import PremiumIcon, { PremiumIconTone } from '@/components/ui/premium-icon';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type ReelQuiz = {
   question: string;
@@ -249,7 +250,7 @@ export default function PanelReelsPage() {
 
   // Delete Reel
   const handleDeleteReel = async (id: number) => {
-    if (!window.confirm("Rostdan ham ushbu Reelni o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Rostdan ham ushbu Reelni o'chirmoqchimisiz?", { destructive: true }))) return;
     setDeletingReelId(id);
     try {
       const targetReel = reels.find((r) => r.id === id);
@@ -310,7 +311,7 @@ export default function PanelReelsPage() {
 
   // Delete Community Post
   const handleDeleteCommunityPost = async (postId: number) => {
-    if (!window.confirm("Haqiqatan ham ushbu postni o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Haqiqatan ham ushbu postni o'chirmoqchimisiz?", { destructive: true }))) return;
     try {
       try {
         await apiFetch(`/api/panel/community/${postId}/delete/`, { method: 'DELETE' });

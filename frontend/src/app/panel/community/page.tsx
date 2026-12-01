@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type CommunityPost = {
   id: number;
@@ -139,7 +140,7 @@ export default function PanelCommunityPage() {
 
   // Post Actions
   async function handleDeletePost(id: number) {
-    if (!confirm("Haqiqatan ham ushbu postni o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Haqiqatan ham ushbu postni o'chirmoqchimisiz?", { destructive: true }))) return;
     setDeletingPostId(id);
     try {
       await apiFetch(`/api/panel/community/${id}/delete/`, { method: 'POST' });
@@ -179,7 +180,7 @@ export default function PanelCommunityPage() {
 
   // Story Actions
   async function handleDeleteStory(id: number) {
-    if (!confirm("Ushbu storyni o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Ushbu storyni o'chirmoqchimisiz?", { destructive: true }))) return;
     setDeletingStoryId(id);
     try {
       await apiFetch(`/api/panel/stories/${id}/delete/`, { method: 'POST' });

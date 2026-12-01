@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type PromoCode = {
   id: number;
@@ -111,7 +112,7 @@ export default function PromocodesPage() {
   }
 
   async function deletePromo(id: number, codeName: string) {
-    if (!confirm(`'${codeName}' promokodini o'chirishni tasdiqlaysizmi?`)) return;
+    if (!(await confirmAction(`'${codeName}' promokodini o'chirishni tasdiqlaysizmi?`, { destructive: true }))) return;
     try {
       await apiFetch(`/api/panel/promocodes/${id}/`, { method: 'DELETE' });
       toast.success("Promokod o'chirildi");

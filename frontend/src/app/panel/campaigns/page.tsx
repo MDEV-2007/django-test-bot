@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type CampaignItem = {
   id: number;
@@ -225,7 +226,7 @@ export default function PanelCampaignsPage() {
   }
 
   async function handleDeleteCampaign(id: number) {
-    if (!confirm("Haqiqatan ham ushbu reklama kampaniyasini o'chirmoqchimisiz?")) return;
+    if (!(await confirmAction("Haqiqatan ham ushbu reklama kampaniyasini o'chirmoqchimisiz?", { destructive: true }))) return;
     setDeletingId(id);
     try {
       await apiFetch(`/api/panel/campaigns/${id}/delete/`, { method: 'POST' });

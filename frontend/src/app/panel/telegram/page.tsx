@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type BotStatus = {
   has_token: boolean;
@@ -143,7 +144,7 @@ export default function TelegramCenterPage() {
   }
 
   async function handleDeleteChannel(id: number, title: string) {
-    if (!confirm(`'${title}' kanalini ro'yxatdan o'chirishni xohlaysizmi?`)) return;
+    if (!(await confirmAction(`'${title}' kanalini ro'yxatdan o'chirishni xohlaysizmi?`, { destructive: true }))) return;
     try {
       await apiFetch(`/api/panel/telegram/channels/${id}/`, { method: 'DELETE' });
       toast.success("Kanal o'chirildi");
