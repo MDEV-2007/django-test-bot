@@ -78,6 +78,8 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
   - **DINA** with a provisional topic Q-matrix added to the benchmark. Prod (time split): baseline log-loss 0.680, BKT(fitted) 0.692, PFA 0.674 (AUC 0.576, best), DINA 0.686 (AUC 0.517).
   - Still not done, with reason: expert review (permission does not create subject experts; approving AI drafts without one is what produced the 21 wrong explanations); DKT (3k topic-level observations, every model at AUC ≤ 0.58 — a neural model would overfit; spec B §1.10 rule).
 
+- 2026-12-01 — PR #45 (merged 7dcdd6d, deployed, verified on prod: migration intelligence 0007 applied, `/review` 200, Matematika adapter threshold 0.65): subject adapters in taxonomy JSONs (`intelligence/adapters.py`) used by NBA weak threshold, Mentor prompt and explanation-draft cleaning; `SubjectReviewer` + `/api/review/` + `/review` page + `intel_reviewer add|remove|list`; Loop selects items over the whole difficulty range (van der Corput order) while Twin confidence < 0.4, and stage 5 shows mastery before → now plus the next NBA goal. Full suite 1183 OK, 28 skipped.
+
 ## Spec coverage (final)
 | Item | State |
 |---|---|
@@ -97,10 +99,13 @@ Smallest end-to-end vertical slice = steps 2+3+4 on Tests only.
 | Rewards for mastery (A §8.7) | DONE as code, flag `enable_mastery_rewards` OFF (economy decision) |
 | Arena rounds of similar difficulty (A §8.5) | DONE (PR #38), live with the Twin flag |
 | Scientific references | DONE |
+| Subject adapters (A §4: threshold, AI rules, validation per subject) | DONE (PR #45) |
+| Subject reviewer role (`/review`, own subjects only) | DONE (PR #45); no reviewers assigned yet |
+| Learning Loop cycle: diagnostic spread when uncertain, end summary + next goal (A §8.2) | DONE (PR #45) |
 
 ## Blockers / need an owner decision
 - **Experiment engine / adaptive revision (step 7)**: consent and data-minimisation decision for learners (many are minors) + traffic too low for 7/30-day statistics. Not built.
-- **Expert review**: no subject teachers; AI explanation drafts stay unreviewed (students see them with the AI warning). Topic tags come from two-run AI agreement, spot-checked only.
+- **Expert review**: no subject teachers (reviewer role exists: `manage.py intel_reviewer add USER SUBJECT`); AI explanation drafts stay unreviewed (students see them with the AI warning). Topic tags come from two-run AI agreement, spot-checked only.
 - **Duplicate questions** (614 copies): merging/archiving is a content decision (attempt history points at specific copies); report only.
 - **Rewards tied to mastery gain**, **Arena difficulty matching**: product decisions (economy, competition); Arena excluded from mastery by decision.
 - **2PL/3PL, DINA/DINO, DKT, contextual bandits**: blocked by data volume / missing Q-matrix (see MODEL_INTEGRATION_MAP).
