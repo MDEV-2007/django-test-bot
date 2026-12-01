@@ -40,7 +40,7 @@ export default function PanelAttemptsPage() {
         : <span className="text-muted-foreground">—</span>,
     },
     { key: 'correct', label: "To'g'ri", render: (a) => <span className="font-mono tabular-nums">{a.correct_answers}</span> },
-    { key: 'date', label: 'Sana', render: (a) => <span className="text-muted-foreground">{new Date(a.started_at).toLocaleString('uz-UZ')}</span> },
+    { key: 'date', label: 'Sana', sortKey: 'started_at', render: (a) => <span className="text-muted-foreground">{new Date(a.started_at).toLocaleString('uz-UZ')}</span> },
   ];
 
   async function exportCsv() {

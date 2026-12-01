@@ -9,7 +9,7 @@ type GameRow = { id: number; title: string; game_type_display: string; items_cou
 export default function PanelGamesPage() {
   const router = useRouter();
   const columns: Column<GameRow>[] = [
-    { key: 'title', label: 'Nomi', render: (g) => g.title },
+    { key: 'title', label: 'Nomi', sortKey: 'title', render: (g) => g.title },
     { key: 'type', label: 'Turi', render: (g) => g.game_type_display },
     { key: 'items', label: 'Elementlar', render: (g) => g.items_count },
     { key: 'author', label: 'Muallif', render: (g) => g.author },
@@ -25,7 +25,7 @@ export default function PanelGamesPage() {
         <DataTable
           endpoint="/api/panel/games/" columns={columns}
           onRowClick={(g) => router.push(`/panel/games/${g.id}`)}
-          bulkActions={[{ value: 'delete', label: "O'chirish" }]}
+          bulkActions={[{ value: 'delete', label: "O'chirish", destructive: true }]}
         />
       </div>
     </>

@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Search, ChevronLeft, ChevronRight, Inbox, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Search, ChevronLeft, ChevronRight, Loader2, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button } from '@/components/ui/button';
@@ -15,12 +17,16 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
+import { EmptyState, ErrorState } from '@/components/panel/States';
 import { cn } from '@/lib/utils';
 
 export type Column<T> = {
   key: string;
   label: string;
   render: (row: T) => React.ReactNode;
+  /** Backend field for `?order=` (must be in the endpoint's sortable_fields). */
+  sortKey?: string;
 };
 
 export type FilterConfig = {
@@ -29,17 +35,19 @@ export type FilterConfig = {
   options: { value: string; label: string }[];
 };
 
-export type BulkAction = { value: string; label: string };
+export type BulkAction = { value: string; label: string; destructive?: boolean };
 
 type ListResponse<T> = {
   results: T[]; count: number; page: number; num_pages: number;
-  has_next: boolean; has_previous: boolean; [k: string]: unknown;
+  has_next: boolean; has_previous: boolean; current_order?: string; [k: string]: unknown;
 };
 
 /* Select'da bo'sh string qiymat ishlatib bo'lmaydi (Radix uni "tanlanmagan" deb biladi),
    shuning uchun "hammasi" varianti shu sentinel bilan belgilanadi va so'rovga qo'shilmaydi. */
 const ALL = '__all__';
 
+/* Qidiruv, filtrlar, saralash va sahifa raqami URLda turadi: havolani ulashsa yoki
+   "Orqaga" bosilsa jadval aynan shu holatda ochiladi. */
 export default function DataTable<T extends { id: number }>({
   endpoint, columns, onRowClick, searchable = true, extraQuery = '',
   filters, bulkActions, bulkEndpoint,
@@ -54,65 +62,71 @@ export default function DataTable<T extends { id: number }>({
   bulkEndpoint?: string;
 }) {
   const { access } = useAuthStore();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const q = searchParams.get('q') ?? '';
+  const page = Number(searchParams.get('page')) || 1;
+  const order = searchParams.get('order') ?? '';
+  // Pages build `filters` inline (a new array each render), so depend on the param names only.
+  const filterParams = (filters ?? []).map((f) => f.param).join(',');
+  const filterValues = useMemo(() => Object.fromEntries(
+    (filterParams ? filterParams.split(',') : []).map((p) => [p, searchParams.get(p) ?? '']),
+  ), [filterParams, searchParams]);
+
   const [data, setData] = useState<ListResponse<T> | null>(null);
   const [loading, setLoading] = useState(true);
-  const [qInput, setQInput] = useState('');
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(1);
-  const [filterValues, setFilterValues] = useState<Record<string, string>>(() => {
-    if (typeof window !== 'undefined') {
-      const sp = new URLSearchParams(window.location.search);
-      const init: Record<string, string> = {};
-      sp.forEach((val, key) => {
-        if (key !== 'page' && key !== 'q') {
-          init[key] = val;
-        }
-      });
-      return init;
-    }
-    return {};
-  });
+  const [error, setError] = useState('');
+  const [qInput, setQInput] = useState(q);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkAction, setBulkAction] = useState('');
   const [busy, setBusy] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // URL query o'zgarsa (masalan boshqa sahifadan ?role=premium bilan kelsa)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const sp = new URLSearchParams(window.location.search);
-      const init: Record<string, string> = {};
-      sp.forEach((val, key) => {
-        if (key !== 'page' && key !== 'q') {
-          init[key] = val;
-        }
-      });
-      if (Object.keys(init).length > 0) {
-        setFilterValues((prev) => ({ ...prev, ...init }));
-      }
+  /** Writes params to the URL; any change other than the page itself goes back to page 1. */
+  const setParams = useCallback((patch: Record<string, string>) => {
+    const sp = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v && v !== ALL) sp.set(k, v); else sp.delete(k);
     }
-  }, []);
+    if (!('page' in patch)) sp.delete('page');
+    if (sp.get('page') === '1') sp.delete('page');
+    const qs = sp.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
 
-  // Qidiruvni debounce qilamiz — ilgari har bosilgan harf uchun so'rov ketardi.
+  // Qidiruvni debounce qilamiz — har bosilgan harf uchun so'rov ketmasin.
+  const pushedQ = useRef(q);
   useEffect(() => {
-    const t = setTimeout(() => { setQ(qInput); setPage(1); }, 300);
+    if (qInput.trim() === q) return;
+    const t = setTimeout(() => { pushedQ.current = qInput.trim(); setParams({ q: qInput.trim() }); }, 300);
     return () => clearTimeout(t);
-  }, [qInput]);
+  }, [qInput, q, setParams]);
+  // URL o'zimizdan boshqa sababdan o'zgarsa ("Orqaga", havola) — maydonni unga moslaymiz.
+  useEffect(() => {
+    if (q !== pushedQ.current) { pushedQ.current = q; setQInput(q); }
+  }, [q]);
 
   useEffect(() => {
     if (!access) return;
     setLoading(true);
+    setError('');
     const params = new URLSearchParams({
       page: String(page), q,
+      ...(order ? { order } : {}),
       ...(extraQuery ? Object.fromEntries(new URLSearchParams(extraQuery)) : {}),
       ...Object.fromEntries(Object.entries(filterValues).filter(([, v]) => v !== '' && v !== ALL)),
     });
     apiFetch<ListResponse<T>>(`${endpoint}?${params.toString()}`)
       .then(setData)
-      .catch(() => {})
+      .catch((e) => setError(e instanceof Error ? e.message : ''))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [access, endpoint, page, q, extraQuery, filterValues, refreshKey]);
+  }, [access, endpoint, page, q, order, extraQuery, filterValues, refreshKey]);
+
+  function toggleSort(sortKey: string) {
+    const current = data?.current_order || order;
+    setParams({ order: current === sortKey ? `-${sortKey}` : sortKey });
+  }
 
   const colCount = columns.length + (bulkActions?.length ? 1 : 0);
   const allSelected = useMemo(
@@ -135,15 +149,23 @@ export default function DataTable<T extends { id: number }>({
 
   async function runBulkAction() {
     if (!bulkAction || selected.size === 0) return;
+    const action = bulkActions?.find((a) => a.value === bulkAction);
+    const ok = await confirmAction(`${selected.size} ta qator uchun: ${action?.label ?? bulkAction}.`, {
+      destructive: action?.destructive, confirmLabel: action?.label,
+    });
+    if (!ok) return;
     setBusy(true);
     try {
-      await apiFetch(bulkEndpoint || endpoint, {
+      const res = await apiFetch<{ count?: number }>(bulkEndpoint || endpoint, {
         method: 'POST',
         body: JSON.stringify({ action: bulkAction, selected: Array.from(selected) }),
       });
+      toast.success(`Bajarildi: ${res?.count ?? selected.size} ta`);
       setSelected(new Set());
       setBulkAction('');
       setRefreshKey((k) => k + 1);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Bajarilmadi');
     } finally {
       setBusy(false);
     }
@@ -168,19 +190,7 @@ export default function DataTable<T extends { id: number }>({
             <Select
               key={f.param}
               value={filterValues[f.param] || ALL}
-              onValueChange={(v) => {
-                setFilterValues((prev) => ({ ...prev, [f.param]: v }));
-                setPage(1);
-                if (typeof window !== 'undefined') {
-                  const url = new URL(window.location.href);
-                  if (v && v !== ALL) {
-                    url.searchParams.set(f.param, v);
-                  } else {
-                    url.searchParams.delete(f.param);
-                  }
-                  window.history.replaceState({}, '', url.toString());
-                }
-              }}
+              onValueChange={(v) => setParams({ [f.param]: v })}
             >
               <SelectTrigger className="w-auto min-w-36">
                 <SelectValue placeholder={f.label} />
@@ -218,7 +228,7 @@ export default function DataTable<T extends { id: number }>({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className={cn('overflow-hidden rounded-xl border bg-card transition-opacity', loading && data && 'opacity-60')}>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -228,7 +238,21 @@ export default function DataTable<T extends { id: number }>({
                     <Checkbox checked={allSelected} onCheckedChange={toggleSelectAll} aria-label="Hammasini tanlash" />
                   </TableHead>
                 )}
-                {columns.map((c) => <TableHead key={c.key}>{c.label}</TableHead>)}
+                {columns.map((c) => {
+                  if (!c.sortKey) return <TableHead key={c.key}>{c.label}</TableHead>;
+                  const cur = data?.current_order || order;
+                  const dir = cur === c.sortKey ? 'asc' : cur === `-${c.sortKey}` ? 'desc' : null;
+                  const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ArrowUpDown;
+                  return (
+                    <TableHead key={c.key} aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
+                      <button type="button" onClick={() => toggleSort(c.sortKey!)}
+                        className="inline-flex items-center gap-1 hover:text-foreground">
+                        {c.label}
+                        <Icon className={cn('size-3.5', !dir && 'opacity-40')} />
+                      </button>
+                    </TableHead>
+                  );
+                })}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -240,7 +264,7 @@ export default function DataTable<T extends { id: number }>({
                 </TableRow>
               ))}
 
-              {data?.results.map((row) => (
+              {!error && data?.results.map((row) => (
                 <TableRow
                   key={row.id}
                   onClick={() => onRowClick?.(row)}
@@ -260,13 +284,22 @@ export default function DataTable<T extends { id: number }>({
                 </TableRow>
               ))}
 
-              {data && data.results.length === 0 && (
+              {error && !loading && (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={colCount} className="py-12 text-center">
-                    <Inbox className="mx-auto mb-2 size-8 text-muted-foreground/50" />
-                    <p className="text-sm text-muted-foreground">
-                      {q ? `"${q}" bo'yicha hech narsa topilmadi.` : "Ma'lumot yo'q."}
-                    </p>
+                  <TableCell colSpan={colCount} className="p-0">
+                    <ErrorState message={error} onRetry={() => setRefreshKey((k) => k + 1)} />
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!error && data && data.results.length === 0 && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={colCount} className="p-0">
+                    {q || Object.values(filterValues).some(Boolean)
+                      ? <EmptyState title="Hech narsa topilmadi"
+                          hint={q ? `"${q}" bo'yicha natija yo'q. Qidiruv yoki filtrlarni o'zgartiring.` : "Filtrlarni o'zgartirib ko'ring."}
+                          action={<Button variant="outline" size="sm" onClick={() => { setQInput(''); setParams(Object.fromEntries([['q', ''], ...(filters ?? []).map((f) => [f.param, ''])])); }}>Tozalash</Button>} />
+                      : <EmptyState title="Hozircha ma'lumot yo'q" />}
                   </TableCell>
                 </TableRow>
               )}
@@ -281,10 +314,10 @@ export default function DataTable<T extends { id: number }>({
             {data.page}-sahifa / {data.num_pages}
           </span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={!data.has_previous} onClick={() => setPage((p) => p - 1)}>
+            <Button variant="outline" size="sm" disabled={!data.has_previous} onClick={() => setParams({ page: String(page - 1) })}>
               <ChevronLeft className="size-4" /> Oldingi
             </Button>
-            <Button variant="outline" size="sm" disabled={!data.has_next} onClick={() => setPage((p) => p + 1)}>
+            <Button variant="outline" size="sm" disabled={!data.has_next} onClick={() => setParams({ page: String(page + 1) })}>
               Keyingi <ChevronRight className="size-4" />
             </Button>
           </div>

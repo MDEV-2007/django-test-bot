@@ -85,7 +85,7 @@ export default function PanelUsersPage() {
     },
     { key: 'role', label: 'Rol', render: (u) => <Badge text={u.role_display} tone={u.role_tone} /> },
     { key: 'status', label: 'Holat', render: (u) => <Badge text={u.is_active ? 'Faol' : 'Bloklangan'} tone={u.is_active ? 'green' : 'rose'} /> },
-    { key: 'date', label: "Ro'yxatdan o'tgan", render: (u) => new Date(u.date_joined).toLocaleDateString('uz-UZ') },
+    { key: 'date', label: "Ro'yxatdan o'tgan", sortKey: 'date_joined', render: (u) => new Date(u.date_joined).toLocaleDateString('uz-UZ') },
   ];
 
   return (
@@ -159,7 +159,7 @@ export default function PanelUsersPage() {
           endpoint="/api/panel/users/" columns={columns}
           onRowClick={(u) => router.push(`/panel/users/${u.id}`)}
           filters={FILTERS}
-          bulkActions={[{ value: 'block', label: 'Bloklash' }, { value: 'unblock', label: 'Blokdan chiqarish' }]}
+          bulkActions={[{ value: 'block', label: 'Bloklash', destructive: true }, { value: 'unblock', label: 'Blokdan chiqarish' }]}
         />
       </div>
     </>
