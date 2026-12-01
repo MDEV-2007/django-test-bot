@@ -121,6 +121,13 @@ export interface LoopStageData {
     water_reward: number;
     share_caption: string;
   };
+  summary?: {
+    topic: string;
+    mastery_before: number | null;
+    mastery_now: number | null;
+    is_estimate: boolean;
+    next_goal: { action_type: string; reason: string; topic: string | null };
+  } | null;
 }
 
 export interface LoopState {

@@ -803,6 +803,21 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
             )}
 
             {/* ── 5-BOSQICH: SANDIQ & DARAXT ── */}
+            {currentStage === 'STAGE_5_COMPLETED' && stageData?.summary && (
+              <div className="ps-card mb-4 p-4 text-sm">
+                <p className="font-bold">{stageData.summary.topic}</p>
+                {stageData.summary.mastery_now != null && (
+                  <p className="mt-1">
+                    O&apos;zlashtirish: {stageData.summary.mastery_before ?? '—'}% → {stageData.summary.mastery_now}%
+                    {stageData.summary.is_estimate && <span className="text-[var(--text-muted)]"> (taxminiy)</span>}
+                  </p>
+                )}
+                <p className="mt-1 text-[var(--text-muted)]">
+                  Keyingi maqsad: {stageData.summary.next_goal.topic ? `${stageData.summary.next_goal.topic} — ` : ''}
+                  {stageData.summary.next_goal.reason}
+                </p>
+              </div>
+            )}
             {currentStage === 'STAGE_5_COMPLETED' && (
               <Stage5RewardCeremony
                 comboMultiplier={loop.combo_multiplier}
