@@ -10,7 +10,7 @@ import {
   MessageSquareHeart, TrendingUp, TicketPercent, Send, Server, Sliders, Lock, KeyRound, Copy, Check,
   Clapperboard, Flag, Lightbulb, Tags, BrainCircuit, Trophy, CalendarClock, Timer, Wallet, Handshake,
   Building2, Banknote, ShieldX, Funnel, Cpu, Star, PanelLeftClose, PanelLeftOpen, FolderKanban,
-  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell,
+  School, LineChart, CircleDollarSign, Rocket, Wrench, Inbox, Bell, BarChart3,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
@@ -58,6 +58,7 @@ const NAV: NavModule[] = [
   ] },
   { label: "Ta'lim analitikasi", icon: BrainCircuit, items: [
     { href: '/panel/intelligence', label: 'Learning Intelligence', icon: BrainCircuit },
+    { href: '/panel/insights', label: 'Platforma tahlili', icon: BarChart3 },
   ] },
   { label: 'Moliya', icon: CircleDollarSign, items: [
     { href: '/panel/finance', label: 'Tushum', icon: TrendingUp },
