@@ -53,6 +53,18 @@ class AdminMFATests(TestCase):
         self.assertEqual(res.status_code, 302)
         self.assertTrue(res['Location'].startswith('/admin/mfa/enroll/'))
 
+    def test_enroll_qr_is_drawn_locally_not_by_a_third_party(self):
+        self.client.force_login(self.admin_user)
+        html_page = self.client.get('/admin/mfa/enroll/').content.decode()
+        self.assertNotIn('qrserver', html_page)
+        self.assertIn('data:image/svg+xml', html_page)
+
+        api = APIClient()
+        api.force_authenticate(self.admin_user)
+        data = api.get('/api/panel/mfa/status/').json()
+        self.assertFalse(data['enrolled'])
+        self.assertTrue(data['qr_svg'].startswith('data:image/svg+xml'))
+
     def test_mfa_enrollment_and_valid_totp_grants_admin_access(self):
         secret, _codes = self._enroll_mfa()
         # Enrolled session is immediately verified
