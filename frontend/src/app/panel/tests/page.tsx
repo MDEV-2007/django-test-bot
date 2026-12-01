@@ -32,7 +32,7 @@ export default function PanelTestsPage() {
     STATUS_FILTER,
   ];
   const columns: Column<TestRow>[] = [
-    { key: 'title', label: 'Sarlavha', render: (t) => t.title },
+    { key: 'title', label: 'Sarlavha', sortKey: 'title', render: (t) => t.title },
     { key: 'subject', label: 'Fan', render: (t) => t.subject },
     { key: 'q', label: 'Savollar', render: (t) => t.questions_count },
     { key: 'author', label: 'Muallif', render: (t) => t.author },

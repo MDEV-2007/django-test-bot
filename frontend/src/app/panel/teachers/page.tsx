@@ -33,7 +33,7 @@ export default function PanelTeachersPage() {
 
   const columns: Column<TeacherRow>[] = [
     { key: 'name', label: "O'qituvchi", render: (t) => <span className="font-medium">{t.full_name}</span> },
-    { key: 'username', label: 'Username', render: (t) => <code className="text-xs text-muted-foreground">@{t.username}</code> },
+    { key: 'username', label: 'Username', sortKey: 'username', render: (t) => <code className="text-xs text-muted-foreground">@{t.username}</code> },
     { key: 'tests', label: 'Testlar', render: (t) => <Badge variant="secondary">{t.testsets_count}</Badge> },
     { key: 'lessons', label: 'Darslar', render: (t) => <Badge variant="secondary">{t.lessons_count}</Badge> },
     { key: 'games', label: "O'yinlar", render: (t) => <Badge variant="secondary">{t.games_count}</Badge> },

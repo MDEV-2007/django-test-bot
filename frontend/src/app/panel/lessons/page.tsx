@@ -9,7 +9,7 @@ type LessonRow = { id: number; title: string; topic: string; author: string; is_
 export default function PanelLessonsPage() {
   const router = useRouter();
   const columns: Column<LessonRow>[] = [
-    { key: 'title', label: 'Sarlavha', render: (l) => l.title },
+    { key: 'title', label: 'Sarlavha', sortKey: 'title', render: (l) => l.title },
     { key: 'topic', label: 'Mavzu', render: (l) => l.topic },
     { key: 'author', label: 'Muallif', render: (l) => l.author },
     { key: 'status', label: 'Holat', render: (l) => <Badge text={l.is_published ? 'Nashr etilgan' : 'Qoralama'} tone={l.is_published ? 'green' : 'amber'} /> },
@@ -24,7 +24,7 @@ export default function PanelLessonsPage() {
         <DataTable
           endpoint="/api/panel/lessons/" columns={columns}
           onRowClick={(l) => router.push(`/panel/lessons/${l.id}`)}
-          bulkActions={[{ value: 'publish', label: 'Nashr qilish' }, { value: 'delete', label: "O'chirish" }]}
+          bulkActions={[{ value: 'publish', label: 'Nashr qilish' }, { value: 'delete', label: "O'chirish", destructive: true }]}
         />
       </div>
     </>

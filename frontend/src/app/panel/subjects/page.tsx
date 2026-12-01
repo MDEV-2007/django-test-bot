@@ -26,7 +26,7 @@ export default function PanelSubjectsPage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const columns: Column<SubjectRow>[] = [
-    { key: 'name', label: 'Nomi', render: (s) => <span className="font-medium">{s.name}</span> },
+    { key: 'name', label: 'Nomi', sortKey: 'name', render: (s) => <span className="font-medium">{s.name}</span> },
     { key: 'slug', label: 'Slug', render: (s) => <code className="text-xs text-muted-foreground">{s.slug}</code> },
     { key: 'tests', label: 'Testlar', render: (s) => <Badge variant="secondary">{s.testsets_count}</Badge> },
   ];

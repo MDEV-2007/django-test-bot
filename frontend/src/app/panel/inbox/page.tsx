@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronRight, CircleCheck, RefreshCw } from 'lucide-react';
 import PageHeader from '@/components/panel/PageHeader';
+import { ErrorState } from '@/components/panel/States';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ageHours, ageLabel, slaTone, useInbox } from '@/components/panel/inbox-store';
@@ -31,10 +32,7 @@ export default function InboxPage() {
       />
 
       {error && !data && (
-        <div className="rounded-xl border border-border bg-card p-6 text-sm">
-          <p className="font-medium">Navbatlarni yuklab bo&apos;lmadi.</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => load()}>Qayta urinish</Button>
-        </div>
+        <div className="rounded-xl border border-border bg-card"><ErrorState onRetry={() => load()} /></div>
       )}
 
       {!data && !error && (
