@@ -22,6 +22,7 @@ import {
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type Option = { value: string | number; label: string };
 
@@ -95,7 +96,7 @@ export default function PanelTestSetEditPage() {
       ? "Diqqat! Telegram xabarnomasi botdagi BARCHA o'quvchilarga yuboriladi. Hozir yuborasizmi?"
       : "Telegram xabarnomasi faqat eslatma so'ragan (ro'yxatdan o'tgan) o'quvchilarga yuboriladi. Hozir yuborasizmi?";
 
-    if (!confirm(msg)) return;
+    if (!(await confirmAction(msg, { confirmLabel: 'Yuborish' }))) return;
 
     setBroadcasting(true);
     try {
@@ -174,7 +175,7 @@ export default function PanelTestSetEditPage() {
   }
 
   async function handleAudioDelete() {
-    if (!ts || !confirm("Listening audiosini o'chirishni tasdiqlaysizmi?")) return;
+    if (!ts || !(await confirmAction("Listening audiosini o'chirishni tasdiqlaysizmi?", { destructive: true }))) return;
     setAudioDeleting(true);
     try {
       const res = await apiFetch<{ ok: boolean }>(

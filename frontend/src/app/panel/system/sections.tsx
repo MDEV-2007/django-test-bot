@@ -14,6 +14,7 @@ import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 // Types
 type SystemHealth = {
@@ -176,7 +177,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
   }
 
   async function handleCreateBackup() {
-    if (!confirm("Ma'lumotlar bazasining to'liq zaxira nusxasini (Backup) yaratishni tasdiqlaysizmi?")) return;
+    if (!(await confirmAction("Ma'lumotlar bazasining to'liq zaxira nusxasini (Backup) yaratishni tasdiqlaysizmi?", { confirmLabel: 'Zaxira yaratish' }))) return;
     setCreatingBackup(true);
     try {
       const res = await apiFetch<{ success: boolean; filename: string; size_display: string; message: string }>('/api/panel/system/backup/', {
@@ -230,7 +231,7 @@ export function SystemSection({ tab: activeTab }: { tab: TabKey }) {
   }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleFlushCache() {
-    if (!confirm("Barcha Redis va tizim keshini tozalashni tasdiqlaysizmi?")) return;
+    if (!(await confirmAction("Barcha Redis va tizim keshini tozalashni tasdiqlaysizmi?", { destructive: true, confirmLabel: 'Keshni tozalash' }))) return;
     setFlushing(true);
     try {
       const res = await apiFetch<{ success: boolean; message: string }>('/api/panel/system/flush-cache/', {

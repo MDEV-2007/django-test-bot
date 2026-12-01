@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { openSocket } from '@/lib/ws-client';
 import { useInbox } from '@/components/panel/inbox-store';
+import { ConfirmHost } from '@/components/panel/ConfirmDialog';
 import { useAuthStore } from '@/lib/auth-store';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -750,6 +751,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         </header>
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <ConfirmHost />
       </div>
     </div>
   );

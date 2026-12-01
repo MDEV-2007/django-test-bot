@@ -16,6 +16,7 @@ import PremiumIcon, { PremiumIconTone } from '@/components/ui/premium-icon';
 import { toast } from 'sonner';
 import { useFeaturesStore } from '@/lib/features';
 import AdminFeatureFlags from '@/components/admin/AdminFeatureFlags';
+import { confirmAction } from '@/components/panel/ConfirmDialog';
 
 type FeatureItem = {
   id: number;
@@ -189,7 +190,7 @@ export default function FeaturesManagementPage() {
           ? "Asosiy testlardan boshqa barcha qo'shimcha modullar o'chirilsinmi (Minimal xavfsiz rejim)?"
           : "Barcha standart modullar qayta tiklansinmi?";
 
-    if (!confirm(confirmMsg)) return;
+    if (!(await confirmAction(confirmMsg, { confirmLabel: 'Bajarish' }))) return;
 
     try {
       setLoading(true);
