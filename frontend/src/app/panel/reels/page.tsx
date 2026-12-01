@@ -1069,7 +1069,7 @@ export default function PanelReelsPage() {
                             alt="Post rasmi"
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                           />
-                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1">
+                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-foreground text-xs font-bold gap-1">
                             <ExternalLink className="size-3.5" /> Kattalashtirish
                           </div>
                         </div>
@@ -1098,10 +1098,10 @@ export default function PanelReelsPage() {
             onClick={() => setLightboxImage(null)}
             className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
           >
-            <div className="relative max-w-2xl w-full max-h-[85vh] overflow-hidden rounded-3xl border border-white/20 shadow-2xl flex items-center justify-center bg-black/60">
+            <div className="relative max-w-2xl w-full max-h-[85vh] overflow-hidden rounded-3xl border border-border shadow-2xl flex items-center justify-center bg-black/60">
               <button
                 onClick={() => setLightboxImage(null)}
-                className="absolute top-4 right-4 z-10 size-8 rounded-full bg-black/80 text-white flex items-center justify-center"
+                className="absolute top-4 right-4 z-10 size-8 rounded-full bg-black/80 text-foreground flex items-center justify-center"
               >
                 <X className="size-4" />
               </button>

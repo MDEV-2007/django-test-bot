@@ -84,7 +84,7 @@ export default function FinancePage() {
                 size="sm"
                 onClick={loadFinance}
                 disabled={loading}
-                className="gap-1.5 text-xs h-9 border-[#262c3d] bg-[#11141c] text-slate-300 hover:text-white"
+                className="gap-1.5 text-xs h-9 border-border bg-card text-foreground/85 hover:text-foreground"
               >
                 <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Yangilash
               </Button>
@@ -99,56 +99,56 @@ export default function FinancePage() {
 
         {/* 4 ta asosiy moliyaviy KPI kartochkasi */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Wallet className="size-4 text-emerald-400" />
               <span>Jami Sof Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
               {(summary?.total_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
-            <p className="mt-1 text-xs text-slate-500">{summary?.approved_count || 0} ta tasdiqlangan to&apos;lov</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">{summary?.approved_count || 0} ta tasdiqlangan to&apos;lov</p>
           </div>
 
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <Calendar className="size-4 text-sky-400" />
               <span>Shu Oydagi Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
               {(summary?.month_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
-            <p className="mt-1 text-xs text-slate-500">Oy boshidan buyon</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">Oy boshidan buyon</p>
           </div>
 
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <TrendingUp className="size-4 text-amber-400" />
               <span>Bugungi Tushum</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
               {(summary?.today_revenue || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
-            <p className="mt-1 text-xs text-slate-500">Bugun tasdiqlangan</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">Bugun tasdiqlangan</p>
           </div>
 
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <CreditCard className="size-4 text-purple-400" />
               <span>O&apos;rtacha Chek (ARPU)</span>
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white">
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground">
               {(summary?.avg_check || 0).toLocaleString('uz-UZ')} so&apos;m
             </p>
-            <p className="mt-1 text-xs text-slate-500">Bitta to&apos;lovga to&apos;g&apos;ri keladi</p>
+            <p className="mt-1 text-xs text-muted-foreground/75">Bitta to&apos;lovga to&apos;g&apos;ri keladi</p>
           </div>
         </div>
 
         {/* 30 Kunlik Daromad Grafigi */}
-        <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-white">30 Kunlik Daromad Dinamikasi</h3>
-            <p className="text-xs text-slate-400 mt-0.5">Kunlik tasdiqlangan tushumlar hajmi (so&apos;mda)</p>
+            <h3 className="text-base font-semibold text-foreground">30 Kunlik Daromad Dinamikasi</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Kunlik tasdiqlangan tushumlar hajmi (so&apos;mda)</p>
           </div>
 
           {dailySeries.length > 0 && (
@@ -186,11 +186,11 @@ export default function FinancePage() {
         {/* Ikki ustunli tahlil: Tariflar va Manbalar */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Tariflar bo'yicha tushum */}
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1e2330] pb-3">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="text-sm font-semibold text-white">Tariflar Bo&apos;yicha Tushum</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Qaysi tarif paketi eng ko&apos;p daromad keltirmoqda</p>
+                <h3 className="text-sm font-semibold text-foreground">Tariflar Bo&apos;yicha Tushum</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Qaysi tarif paketi eng ko&apos;p daromad keltirmoqda</p>
               </div>
               <ShoppingBag className="size-4 text-sky-400" />
             </div>
@@ -201,8 +201,8 @@ export default function FinancePage() {
                 return (
                   <div key={i} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-slate-200">{p.name}</span>
-                      <span className="font-mono text-slate-400">
+                      <span className="font-medium text-foreground">{p.name}</span>
+                      <span className="font-mono text-muted-foreground">
                         {p.amount.toLocaleString()} so&apos;m ({pct}%) • {p.count} ta
                       </span>
                     </div>
@@ -214,11 +214,11 @@ export default function FinancePage() {
           </div>
 
           {/* Manbalar va To'lov holatlari */}
-          <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1e2330] pb-3">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="text-sm font-semibold text-white">To&apos;lov Manbalari & Voronka</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Web ilova va Telegram bot orqali tushumlar</p>
+                <h3 className="text-sm font-semibold text-foreground">To&apos;lov Manbalari & Voronka</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Web ilova va Telegram bot orqali tushumlar</p>
               </div>
               <Globe className="size-4 text-emerald-400" />
             </div>
@@ -227,7 +227,7 @@ export default function FinancePage() {
               {bySource.map((s, i) => {
                 const pct = Math.round((s.amount / totalSourceRevenue) * 100);
                 return (
-                  <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-[#171b26] border border-[#222838]">
+                  <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-muted border border-border">
                     <div className="flex items-center gap-2.5">
                       {s.source === 'bot' ? (
                         <Send className="size-4 text-sky-400" />
@@ -235,13 +235,13 @@ export default function FinancePage() {
                         <Globe className="size-4 text-emerald-400" />
                       )}
                       <div>
-                        <p className="text-xs font-semibold text-white">{s.label}</p>
-                        <p className="text-[12px] text-slate-400">{s.count} ta muvaffaqiyatli to&apos;lov</p>
+                        <p className="text-xs font-semibold text-foreground">{s.label}</p>
+                        <p className="text-[12px] text-muted-foreground">{s.count} ta muvaffaqiyatli to&apos;lov</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-mono text-xs font-bold text-white">{s.amount.toLocaleString()} so&apos;m</p>
-                      <p className="text-[12px] text-slate-400 font-mono">{pct}% ulush</p>
+                      <p className="font-mono text-xs font-bold text-foreground">{s.amount.toLocaleString()} so&apos;m</p>
+                      <p className="text-[12px] text-muted-foreground font-mono">{pct}% ulush</p>
                     </div>
                   </div>
                 );

@@ -46,11 +46,11 @@ function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: 
 
   const changed = topicId !== item.suggested_topic_id;
   return (
-    <article className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-      {item.sets.length > 0 && <p className="mb-2 text-xs text-slate-500">{item.sets.join(' · ')}</p>}
-      <div className="text-sm text-slate-200 [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+    <article className="rounded-2xl border border-border bg-card p-5">
+      {item.sets.length > 0 && <p className="mb-2 text-xs text-muted-foreground/75">{item.sets.join(' · ')}</p>}
+      <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
       {item.options.length > 0 && (
-        <ul className="mt-2 space-y-0.5 text-xs text-slate-400">
+        <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
           {item.options.map((o) => (
             <li key={o} className={o === item.correct ? 'font-semibold text-emerald-300' : ''}>
               {o === item.correct ? '✓ ' : '• '}{o}
@@ -58,14 +58,14 @@ function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: 
           ))}
         </ul>
       )}
-      <label className="mt-3 block text-xs font-semibold text-slate-400" htmlFor={`topic-${item.id}`}>
+      <label className="mt-3 block text-xs font-semibold text-muted-foreground" htmlFor={`topic-${item.id}`}>
         {changed ? "Mavzu (AI taklifi o'zgartirildi)" : 'AI taklif qilgan mavzu'} · savol #{item.question_id}
       </label>
       <select
         id={`topic-${item.id}`}
         value={topicId}
         onChange={(e) => setTopicId(Number(e.target.value))}
-        className="mt-1 w-full rounded-lg border border-[#1e2330] bg-[#0b0d12] px-3 py-2 text-sm text-slate-200"
+        className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
       >
         {topics.map((t) => (
           <option key={t.id} value={t.id}>{t.title}</option>
@@ -143,7 +143,7 @@ export default function TopicTaggingPage() {
         />
 
         {data === null ? (
-          <p className="text-sm text-slate-400">Yuklanmoqda…</p>
+          <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : (
           <>
             <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
@@ -157,7 +157,7 @@ export default function TopicTaggingPage() {
                   type="button"
                   onClick={() => setSubjectId(s.id)}
                   className={`rounded-full border px-3 py-1.5 text-xs ${
-                    data.subject?.id === s.id ? 'border-indigo-400 text-indigo-200' : 'border-[#1e2330] text-slate-300'
+                    data.subject?.id === s.id ? 'border-indigo-400 text-indigo-200' : 'border-border text-foreground/85'
                   }`}
                 >
                   {s.name} · {s.untagged} mavzusiz · {s.topics} mavzu{s.pending ? ` · ${s.pending} tekshiruvda` : ''}
@@ -166,19 +166,19 @@ export default function TopicTaggingPage() {
             </div>
 
             {!data.subject ? (
-              <p className="text-sm text-slate-400">Fanni tanlang.</p>
+              <p className="text-sm text-muted-foreground">Fanni tanlang.</p>
             ) : data.topics.length === 0 ? (
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 {data.subject.name} fanida mavzular yo&apos;q. Avval tasdiqlangan mavzular ro&apos;yxatini qo&apos;shing
                 (<code>intel_seed_topics</code>).
               </p>
             ) : (
               <>
-                <p className="text-sm text-slate-400">
-                  Taklif kutayotgan savollar: <span className="text-slate-200">{data.subject.remaining}</span>
+                <p className="text-sm text-muted-foreground">
+                  Taklif kutayotgan savollar: <span className="text-foreground">{data.subject.remaining}</span>
                 </p>
                 {data.items.filter((i) => !skipped.includes(i.id)).length === 0 ? (
-                  <p className="text-sm text-slate-400">Tekshiradigan taklif yo&apos;q.</p>
+                  <p className="text-sm text-muted-foreground">Tekshiradigan taklif yo&apos;q.</p>
                 ) : (
                   data.items
                     .filter((i) => !skipped.includes(i.id))

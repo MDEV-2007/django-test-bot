@@ -259,7 +259,7 @@ export default function PanelDashboard() {
           >
             <PremiumIcon icon={Flame} tone="rose" size="md" glow />
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-white group-hover:text-rose-200">🚀 Marketing &amp; Voronka</p>
+              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-rose-200">🚀 Marketing &amp; Voronka</p>
               <p className="text-[12px] text-rose-300/80 truncate">Acquisition, Voronka &amp; Viral Loop</p>
             </div>
           </Link>
@@ -270,7 +270,7 @@ export default function PanelDashboard() {
           >
             <PremiumIcon icon={ShieldAlert} tone="amber" size="md" glow />
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-white group-hover:text-amber-200">🛡️ Anti-Cheat Nazorati</p>
+              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-amber-200">🛡️ Anti-Cheat Nazorati</p>
               <p className="text-[12px] text-amber-300/80 truncate">Tab almashtirish &amp; tezkor topshirish</p>
             </div>
           </Link>
@@ -281,7 +281,7 @@ export default function PanelDashboard() {
           >
             <PremiumIcon icon={HardDrive} tone="emerald" size="md" glow />
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-white group-hover:text-emerald-200">💾 Baza Zaxirasi (Backup)</p>
+              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-emerald-200">💾 Baza Zaxirasi (Backup)</p>
               <p className="text-[12px] text-emerald-300/80 truncate">One-Click SQL zaxirasini olish</p>
             </div>
           </Link>
@@ -292,7 +292,7 @@ export default function PanelDashboard() {
           >
             <PremiumIcon icon={Bot} tone="purple" size="md" glow />
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-white group-hover:text-purple-200">🤖 AI Token Monitor</p>
+              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-purple-200">🤖 AI Token Monitor</p>
               <p className="text-[12px] text-purple-300/80 truncate">Groq token sarfi va xarajatlar</p>
             </div>
           </Link>
@@ -303,7 +303,7 @@ export default function PanelDashboard() {
           >
             <PremiumIcon icon={Megaphone} tone="sky" size="md" glow />
             <div className="min-w-0">
-              <p className="font-bold text-xs sm:text-sm text-white group-hover:text-sky-200">📅 Rejali Xabarlar</p>
+              <p className="font-bold text-xs sm:text-sm text-foreground group-hover:text-sky-200">📅 Rejali Xabarlar</p>
               <p className="text-[12px] text-sky-300/80 truncate">Kelajak vaqtga avtomatik rejalashtirish</p>
             </div>
           </Link>
@@ -320,16 +320,16 @@ export default function PanelDashboard() {
               <Link
                 key={c.key}
                 href={c.href}
-                className="group relative overflow-hidden rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-4 shadow-sm transition-all hover:border-slate-700 hover:bg-[#151923] block"
+                className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:border-border hover:bg-muted block"
               >
                 <div className="flex items-center gap-2.5">
                   <PremiumIcon icon={c.icon} tone={c.tone} size="xs" glow />
-                  <p className="truncate text-xs font-medium text-slate-400 group-hover:text-slate-200 transition-colors">{c.label}</p>
+                  <p className="truncate text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{c.label}</p>
                 </div>
                 {loading ? (
-                  <Skeleton className="mt-2.5 h-7 w-16 bg-slate-800" />
+                  <Skeleton className="mt-2.5 h-7 w-16 bg-muted" />
                 ) : (
-                  <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-white tabular-nums group-hover:text-amber-300 transition-colors">
+                  <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums group-hover:text-amber-300 transition-colors">
                     {fmt(val)}
                   </p>
                 )}
@@ -979,7 +979,7 @@ export default function PanelDashboard() {
                           st.rank === 1
                             ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/40'
                             : st.rank === 2
-                            ? 'bg-slate-400/20 text-slate-400 ring-1 ring-slate-400/40'
+                            ? 'bg-slate-400/20 text-muted-foreground ring-1 ring-slate-400/40'
                             : st.rank === 3
                             ? 'bg-amber-700/20 text-amber-700 ring-1 ring-amber-700/40'
                             : 'bg-muted text-muted-foreground'

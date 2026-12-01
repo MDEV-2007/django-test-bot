@@ -23,9 +23,9 @@ const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-      <h2 className="mb-3 text-sm font-semibold text-slate-200">{title}</h2>
-      <div className="text-sm text-slate-300">{children}</div>
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">{title}</h2>
+      <div className="text-sm text-foreground/85">{children}</div>
     </section>
   );
 }
@@ -33,12 +33,12 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <table className="w-full text-left text-xs">
-      <thead className="text-slate-500">
+      <thead className="text-muted-foreground/75">
         <tr>{head.map((h) => <th key={h} className="py-1 pr-3 font-medium">{h}</th>)}</tr>
       </thead>
       <tbody>
         {rows.map((r, i) => (
-          <tr key={i} className="border-t border-[#1e2330]">{r.map((c, j) => <td key={j} className="py-1 pr-3">{c}</td>)}</tr>
+          <tr key={i} className="border-t border-border">{r.map((c, j) => <td key={j} className="py-1 pr-3">{c}</td>)}</tr>
         ))}
       </tbody>
     </table>
@@ -63,12 +63,12 @@ export default function IntelligencePanelPage() {
           actions={<Button variant="outline" size="sm" onClick={load}><RefreshCw className="mr-1.5 size-4" /> Yangilash</Button>}
         />
         {data === null ? (
-          <p className="text-sm text-slate-400">Yuklanmoqda…</p>
+          <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             <Box title="Twin qamrovi">
               {data.twin.learners} o&apos;quvchi · {data.twin.states} mavzu holati · taxminiy: {pct(data.twin.estimate_share)}
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted-foreground/75">
                 So&apos;nggi 7 kun dalillari: {Object.entries(data.twin.events_7d).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}
               </p>
             </Box>

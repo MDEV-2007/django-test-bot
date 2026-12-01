@@ -57,8 +57,8 @@ const EXPENSE_KINDS = [
 
 function Section({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
+    <section className="mb-6 rounded-2xl border border-border bg-white/[0.03]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {actions}
       </div>
@@ -67,7 +67,7 @@ function Section({ title, children, actions }: { title: string; children: React.
   );
 }
 
-const Empty = ({ text }: { text: string }) => <p className="p-4 text-sm text-slate-400">{text}</p>;
+const Empty = ({ text }: { text: string }) => <p className="p-4 text-sm text-muted-foreground">{text}</p>;
 
 type FormField = { key: string; label: string; type?: string; options?: { value: string; label: string }[]; required?: boolean };
 
@@ -87,15 +87,15 @@ function InlineForm({ fields, submitLabel, onSubmit }: {
     }}>
       {fields.map((f) => (
         <label key={f.key} className="space-y-1 text-xs">
-          <span className="text-slate-400">{f.label}{f.required ? ' *' : ''}</span>
+          <span className="text-muted-foreground">{f.label}{f.required ? ' *' : ''}</span>
           {f.options ? (
-            <select className="block w-36 rounded-md border border-white/10 bg-transparent p-2 text-sm" value={v[f.key] ?? ''}
+            <select className="block w-36 rounded-md border border-border bg-transparent p-2 text-sm" value={v[f.key] ?? ''}
               onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))}>
               <option value="">—</option>
               {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           ) : (
-            <input className="block w-40 rounded-md border border-white/10 bg-transparent p-2 text-sm" type={f.type || 'text'}
+            <input className="block w-40 rounded-md border border-border bg-transparent p-2 text-sm" type={f.type || 'text'}
               value={v[f.key] ?? ''} onChange={(e) => setV((x) => ({ ...x, [f.key]: e.target.value }))} />
           )}
         </label>
@@ -149,23 +149,23 @@ export function MonetizationSection({ tab }: { tab: Tab }) {
           </DialogHeader>
           {action?.extra && (
             <label className="block space-y-1 text-sm">
-              <span className="text-slate-400">{action.extra.label}</span>
+              <span className="text-muted-foreground">{action.extra.label}</span>
               {action.extra.options ? (
-                <select className="w-full rounded-md border border-white/10 bg-transparent p-2"
+                <select className="w-full rounded-md border border-border bg-transparent p-2"
                   value={values[action.extra.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.extra!.key]: e.target.value }))}>
                   <option value="">—</option>
                   {action.extra.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
-                <input className="w-full rounded-md border border-white/10 bg-transparent p-2" type={action.extra.type || 'text'}
+                <input className="w-full rounded-md border border-border bg-transparent p-2" type={action.extra.type || 'text'}
                   value={values[action.extra.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.extra!.key]: e.target.value }))} />
               )}
             </label>
           )}
           {action?.field && (
             <label className="block space-y-1 text-sm">
-              <span className="text-slate-400">{action.field.label}{action.field.required ? ' *' : ''}</span>
-              <input className="w-full rounded-md border border-white/10 bg-transparent p-2" type={action.field.type || 'text'}
+              <span className="text-muted-foreground">{action.field.label}{action.field.required ? ' *' : ''}</span>
+              <input className="w-full rounded-md border border-border bg-transparent p-2" type={action.field.type || 'text'}
                 value={values[action.field.key] ?? ''} onChange={(e) => setValues((v) => ({ ...v, [action.field!.key]: e.target.value }))} />
             </label>
           )}
@@ -197,7 +197,7 @@ function PricingSection({ open, reloadKey }: TabProps) {
   const data = useLoad<{ pricing: Pricing[] }>('/api/v1/ads-admin/pricing/', reloadKey + k);
   return (
     <Section title="Reklama narxlari (versiyalar)">
-      <p className="px-4 pt-3 text-xs text-slate-400">
+      <p className="px-4 pt-3 text-xs text-muted-foreground">
         Yangi narx — yangi versiya; eskisi tahrirlanmaydi. Yuborilgan kampaniyalar o&apos;z narxida qoladi.
         Pullik billing ishlashi uchun Funksiyalar sahifasida ads_cpm/cpc/cpl bayrog&apos;ini ham yoqing.
       </p>
@@ -214,7 +214,7 @@ function PricingSection({ open, reloadKey }: TabProps) {
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
               <div className="min-w-0 flex-1">
                 <span className="font-semibold">{p.billing_model.toUpperCase()} — {som(p.price)}</span>
-                <span className="text-slate-400"> · min {som(p.min_campaign_budget)} · {p.region || 'barcha hududlar'} · {fmt(p.valid_from)} · {p.campaigns} kampaniya{p.note && ` · ${p.note}`}</span>
+                <span className="text-muted-foreground"> · min {som(p.min_campaign_budget)} · {p.region || 'barcha hududlar'} · {fmt(p.valid_from)} · {p.campaigns} kampaniya{p.note && ` · ${p.note}`}</span>
               </div>
               {p.is_active ? (
                 <Button size="sm" variant="outline" onClick={() => open({
@@ -240,7 +240,7 @@ function DepositsTab({ open, reloadKey }: TabProps) {
       <div className="flex gap-1">
         {['pending', 'approved', 'rejected'].map((s) => (
           <button key={s} onClick={() => setStatus(s)}
-            className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+            className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
         ))}
       </div>
     }>
@@ -250,7 +250,7 @@ function DepositsTab({ open, reloadKey }: TabProps) {
             <div key={d.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{d.center.name} — {som(d.amount)}</div>
-                <div className="text-slate-400">#{d.id} · {fmt(d.created_at)} {d.admin_note && `· ${d.admin_note}`}</div>
+                <div className="text-muted-foreground">#{d.id} · {fmt(d.created_at)} {d.admin_note && `· ${d.admin_note}`}</div>
               </div>
               {d.screenshot && <a className="text-emerald-300 underline" href={d.screenshot} target="_blank" rel="noreferrer noopener">Chek</a>}
               {d.status === 'pending' && (
@@ -293,7 +293,7 @@ function FraudTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {['open', 'accepted', 'rejected'].map((s) => (
             <button key={s} onClick={() => setStatus(s)}
-              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
           ))}
         </div>
       }>
@@ -303,8 +303,8 @@ function FraudTab({ open, reloadKey }: TabProps) {
               <div key={d.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{d.center} · {d.campaign} · lid #{d.lead_id}</div>
-                  <div className="text-slate-300">{d.reason}</div>
-                  <div className="text-slate-500">{fmt(d.created_at)}{d.admin_note && ` · ${d.admin_note}`}</div>
+                  <div className="text-foreground/85">{d.reason}</div>
+                  <div className="text-muted-foreground/75">{fmt(d.created_at)}{d.admin_note && ` · ${d.admin_note}`}</div>
                 </div>
                 {d.status === 'open' && (
                   <div className="flex gap-2">
@@ -328,23 +328,23 @@ function FraudTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {[7, 30].map((n) => (
             <button key={n} onClick={() => setDays(n)}
-              className={`rounded-md px-2.5 py-1 text-xs ${days === n ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{n} kun</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${days === n ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{n} kun</button>
           ))}
         </div>
       }>
         {!fraud ? <Empty text="Yuklanmoqda…" /> : fraud.campaigns.length === 0 ? <Empty text="Bu davrda reklama hodisasi yo'q." /> : (
           <div className="overflow-x-auto p-4">
-            <p className="mb-3 text-xs text-slate-400">
+            <p className="mb-3 text-xs text-muted-foreground">
               Belgi: CTR &gt; {fraud.thresholds.ctr}% yoki ko&apos;rsatilmagan reklamaga bosishlar &gt; {fraud.thresholds.invalid_click_share}%.
               Ko&apos;rsatilmagan bosishlar va markaz egasining o&apos;z trafigi uchun pul yechilmaydi.
             </p>
             <table className="w-full text-sm">
-              <thead className="text-left text-slate-400">
+              <thead className="text-left text-muted-foreground">
                 <tr><th className="py-2">Kampaniya</th><th>Ko&apos;rsatish</th><th>Bosish</th><th>CTR</th><th>Ko&apos;rsatilmagan bosish</th><th>Refund</th><th>Signal</th></tr>
               </thead>
               <tbody>
                 {fraud.campaigns.map((r) => (
-                  <tr key={r.campaign_id} className="border-t border-white/10">
+                  <tr key={r.campaign_id} className="border-t border-border">
                     <td className="py-2">{r.title || `#${r.campaign_id}`}</td>
                     <td>{r.impressions}</td><td>{r.clicks}</td><td>{r.ctr ?? 'N/A'}{r.ctr !== null ? '%' : ''}</td>
                     <td>{r.invalid_clicks}{r.invalid_click_share !== null ? ` (${r.invalid_click_share}%)` : ''}</td>
@@ -374,7 +374,7 @@ function PartnersTab({ open, reloadKey }: TabProps) {
               <div key={p.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 font-semibold">{p.center} <Badge variant="outline">{p.status}</Badge></div>
-                  <div className="text-slate-400">{p.code} · komissiya {p.commission_percent}% · {p.signups} ro&apos;yxat · {p.paying_students} to&apos;lovchi</div>
+                  <div className="text-muted-foreground">{p.code} · komissiya {p.commission_percent}% · {p.signups} ro&apos;yxat · {p.paying_students} to&apos;lovchi</div>
                 </div>
                 <Button size="sm" onClick={() => open({
                   title: `${p.center}: komissiyani tasdiqlash`, description: "Foiz o'quvchiga ro'yxatdan o'tishda ochiq ko'rsatiladi.",
@@ -395,7 +395,7 @@ function PartnersTab({ open, reloadKey }: TabProps) {
         <div className="flex gap-1">
           {['pending', 'approved', 'paid', 'void'].map((s) => (
             <button key={s} onClick={() => setStatus(s)}
-              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`}>{s}</button>
+              className={`rounded-md px-2.5 py-1 text-xs ${status === s ? 'bg-emerald-500/20 text-emerald-300' : 'text-muted-foreground'}`}>{s}</button>
           ))}
         </div>
       }>
@@ -405,7 +405,7 @@ function PartnersTab({ open, reloadKey }: TabProps) {
               <div key={c.id} className="flex flex-wrap items-center gap-4 p-4 text-sm">
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{c.center} — {som(c.amount)}</div>
-                  <div className="text-slate-400">To&apos;lov #{c.payment_id}: {som(c.base_amount)} × {c.percent}% · {fmt(c.created_at)}</div>
+                  <div className="text-muted-foreground">To&apos;lov #{c.payment_id}: {som(c.base_amount)} × {c.percent}% · {fmt(c.created_at)}</div>
                 </div>
                 {c.status === 'pending' && <Button size="sm" onClick={() => open({
                   title: 'Komissiyani tasdiqlash', run: () => post(`/api/v1/partners/admin/commissions/${c.id}/approve/`),
@@ -462,7 +462,7 @@ function EventsTab({ open, reloadKey }: TabProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <div className="lg:col-span-2">
         <Section title="Tashkilotchilar">
-          <p className="px-4 pt-3 text-xs text-slate-400">
+          <p className="px-4 pt-3 text-xs text-muted-foreground">
             {(organizers?.organizers || []).map((o) => o.name).join(', ') || "Hali tashkilotchi yo'q."}
           </p>
           <InlineForm submitLabel="Tashkilotchi qo'shish" fields={[
@@ -478,12 +478,12 @@ function EventsTab({ open, reloadKey }: TabProps) {
           <div className="divide-y divide-white/10">
             {events.events.map((e) => (
               <button key={e.id} onClick={() => setSelected(e.id)}
-                className={`block w-full p-4 text-left text-sm hover:bg-white/5 ${selected === e.id ? 'bg-white/5' : ''}`}>
+                className={`block w-full p-4 text-left text-sm hover:bg-muted/60 ${selected === e.id ? 'bg-muted/60' : ''}`}>
                 <div className="flex items-center gap-2 font-semibold">{e.title}
                   <Badge variant="outline">{e.event_type}</Badge>
                   {e.status === 'cancelled' && <Badge variant="destructive">bekor</Badge>}
                 </div>
-                <div className="text-slate-400">{fmt(e.scheduled_at)} · {e.organizer?.name || 'tashkilotchisiz'}{e.sponsor ? ` · homiy: ${e.sponsor.name}` : ''}</div>
+                <div className="text-muted-foreground">{fmt(e.scheduled_at)} · {e.organizer?.name || 'tashkilotchisiz'}{e.sponsor ? ` · homiy: ${e.sponsor.name}` : ''}</div>
               </button>
             ))}
           </div>
@@ -492,7 +492,7 @@ function EventsTab({ open, reloadKey }: TabProps) {
 
       {ev && (
         <Section title={ev.title}>
-          <div className="flex flex-wrap gap-2 border-b border-white/10 p-4">
+          <div className="flex flex-wrap gap-2 border-b border-border p-4">
             <Button size="sm" variant="outline" onClick={() => open({
               title: 'Tadbir turi', extra: { key: 'event_type', label: 'Turi', options: EVENT_TYPES },
               run: (v) => post(`/api/mock-events/test/${ev.test_id}/`, { event_type: v.event_type }),
@@ -546,13 +546,13 @@ function EventsTab({ open, reloadKey }: TabProps) {
               <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5">
                 {REPORT_ROWS.map(([k, label, money]) => (
                   <div key={k} className="contents">
-                    <dt className="text-slate-400">{label}</dt>
+                    <dt className="text-muted-foreground">{label}</dt>
                     <dd className="text-right font-medium">{money ? som(report[k] as string | null) : (report[k] ?? 'N/A')}</dd>
                   </div>
                 ))}
               </dl>
               {ev.settlement && (
-                <p className="text-slate-400">Hisob-kitob: {ev.settlement.status} · tashkilotchiga {som(ev.settlement.organizer_amount)} · platformaga {som(ev.settlement.platform_amount)}</p>
+                <p className="text-muted-foreground">Hisob-kitob: {ev.settlement.status} · tashkilotchiga {som(ev.settlement.organizer_amount)} · platformaga {som(ev.settlement.platform_amount)}</p>
               )}
               {report.refunds.length > 0 && (
                 <div>

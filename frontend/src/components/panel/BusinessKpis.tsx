@@ -60,23 +60,23 @@ export default function BusinessKpis() {
   if (!data) return null;
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Biznes KPI <span className="text-sm font-normal text-slate-400">· oxirgi {data.window_days} kun</span></h2>
+      <h2 className="text-lg font-semibold">Biznes KPI <span className="text-sm font-normal text-muted-foreground">· oxirgi {data.window_days} kun</span></h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {GROUPS.map((g) => (
-          <div key={g.key} className="rounded-2xl border border-[#1e2330] bg-[#0f1219] p-4">
-            <h3 className="mb-3 text-sm font-semibold text-slate-200">{g.title}</h3>
+          <div key={g.key} className="rounded-2xl border border-border bg-[#0f1219] p-4">
+            <h3 className="mb-3 text-sm font-semibold text-foreground">{g.title}</h3>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {g.rows.map(([k, label, kind]) => (
                 <div key={k} className="contents">
-                  <dt className="text-slate-400" title={data.definitions[k] || undefined}>{label}</dt>
-                  <dd className="text-right tabular-nums text-slate-100">{show(data[g.key][k], kind)}</dd>
+                  <dt className="text-muted-foreground" title={data.definitions[k] || undefined}>{label}</dt>
+                  <dd className="text-right tabular-nums text-foreground">{show(data[g.key][k], kind)}</dd>
                 </div>
               ))}
             </dl>
           </div>
         ))}
       </div>
-      <p className="text-xs text-slate-500">Sichqonchani ko&apos;rsatkich nomi ustiga olib boring — manba va formula ko&apos;rinadi. N/A — ma&apos;lumot manbai hali yo&apos;q.</p>
+      <p className="text-xs text-muted-foreground/75">Sichqonchani ko&apos;rsatkich nomi ustiga olib boring — manba va formula ko&apos;rinadi. N/A — ma&apos;lumot manbai hali yo&apos;q.</p>
     </section>
   );
 }

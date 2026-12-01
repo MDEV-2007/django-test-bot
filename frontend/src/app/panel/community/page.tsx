@@ -561,7 +561,7 @@ export default function PanelCommunityPage() {
                           className={cn(
                             'text-[12px] px-1.5 py-0',
                             story.is_expired
-                              ? 'bg-zinc-800 text-zinc-400'
+                              ? 'bg-muted text-muted-foreground'
                               : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
                           )}
                         >

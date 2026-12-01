@@ -41,13 +41,13 @@ const fmtPct = (v: number | null) => (v === null ? '—' : `${v}%`);
 
 function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Users; label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-      <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Icon className="size-4 text-emerald-400" />
         <span>{label}</span>
       </div>
-      <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-white">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -85,7 +85,7 @@ export default function GrowthPage() {
               size="sm"
               onClick={load}
               disabled={loading}
-              className="h-9 gap-1.5 border-[#262c3d] bg-[#11141c] text-xs text-slate-300 hover:text-white"
+              className="h-9 gap-1.5 border-border bg-card text-xs text-foreground/85 hover:text-foreground"
             >
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Yangilash
             </Button>
@@ -108,8 +108,8 @@ export default function GrowthPage() {
                hint={m ? `Hozir PRO: ${m.paying_now} ta` : undefined} />
         </div>
 
-        <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-          <h2 className="text-sm font-semibold text-white">Kunlik faol o&apos;quvchilar — 30 kun</h2>
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="text-sm font-semibold text-foreground">Kunlik faol o&apos;quvchilar — 30 kun</h2>
           <div className="mt-4 flex h-32 items-end gap-1" role="img" aria-label="Kunlik faol o'quvchilar grafigi">
             {a?.series.map((s) => (
               <div key={s.date} className="group relative flex-1">
@@ -117,7 +117,7 @@ export default function GrowthPage() {
                   className="w-full rounded-t-sm bg-emerald-500/70 group-hover:bg-emerald-400"
                   style={{ height: `${Math.max(2, (s.dau / maxDau) * 128)}px` }}
                 />
-                <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-black px-1.5 py-0.5 text-xs text-white group-hover:block">
+                <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-black px-1.5 py-0.5 text-xs text-foreground group-hover:block">
                   {s.date.slice(5)}: {s.dau}
                 </span>
               </div>
@@ -126,19 +126,19 @@ export default function GrowthPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-            <h2 className="text-sm font-semibold text-white">Qaytish (haftalik kogortalar)</h2>
-            <p className="mt-1 text-xs text-slate-400">
+          <section className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">Qaytish (haftalik kogortalar)</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               D1 — ertasi kuni, D7 — 7-kuni, D30 — 30-kuni qaytganlar ulushi.
               {data?.tracking_since && ` Yozuv ${data.tracking_since} dan boshlangan.`}
             </p>
             <table className="mt-4 w-full text-sm">
-              <thead className="text-left text-xs text-slate-400">
+              <thead className="text-left text-xs text-muted-foreground">
                 <tr><th className="py-1.5">Hafta</th><th>Yangi</th><th>D1</th><th>D7</th><th>D30</th></tr>
               </thead>
-              <tbody className="tabular-nums text-slate-200">
+              <tbody className="tabular-nums text-foreground">
                 {data?.retention.length ? data.retention.map((c) => (
-                  <tr key={c.week_start} className="border-t border-[#1e2330]">
+                  <tr key={c.week_start} className="border-t border-border">
                     <td className="py-1.5">{c.week_start}</td>
                     <td>{c.size}</td>
                     <td>{fmtPct(c.d1)}</td>
@@ -146,19 +146,19 @@ export default function GrowthPage() {
                     <td>{fmtPct(c.d30 ?? null)}</td>
                   </tr>
                 )) : (
-                  <tr><td colSpan={5} className="py-3 text-xs text-slate-400">Hali ma&apos;lumot yo&apos;q.</td></tr>
+                  <tr><td colSpan={5} className="py-3 text-xs text-muted-foreground">Hali ma&apos;lumot yo&apos;q.</td></tr>
                 )}
               </tbody>
             </table>
           </section>
 
-          <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-            <h2 className="text-sm font-semibold text-white">To&apos;lov voronkasi — {m?.window_days ?? 30} kun</h2>
-            <p className="mt-1 text-xs text-slate-400">Har bosqichdagi noyob o&apos;quvchilar soni.</p>
+          <section className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">To&apos;lov voronkasi — {m?.window_days ?? 30} kun</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Har bosqichdagi noyob o&apos;quvchilar soni.</p>
             <ol className="mt-4 space-y-2.5">
               {m?.steps.map((s) => (
                 <li key={s.key}>
-                  <div className="flex justify-between text-xs text-slate-300">
+                  <div className="flex justify-between text-xs text-foreground/85">
                     <span>{s.label}</span>
                     <span className="tabular-nums">{s.users}</span>
                   </div>
@@ -172,24 +172,24 @@ export default function GrowthPage() {
               ))}
             </ol>
             {m && (
-              <p className="mt-4 text-xs text-slate-400">
-                Ota-onaga yuborilgan to&apos;lov so&apos;rovlari: <span className="tabular-nums text-slate-200">{m.parent_invoices_sent}</span>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Ota-onaga yuborilgan to&apos;lov so&apos;rovlari: <span className="tabular-nums text-foreground">{m.parent_invoices_sent}</span>
               </p>
             )}
           </section>
         </div>
 
-        <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-          <h2 className="text-sm font-semibold text-white">
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="text-sm font-semibold text-foreground">
             Manbalar bo&apos;yicha — {data?.source_window_days ?? 90} kun
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Reklama havolasi: <code className="text-slate-300">?src=ig_w1_a</code> (sayt) yoki{' '}
-            <code className="text-slate-300">?start=ig_w1_a</code> (bot). Faollashdi = kamida 1 ta test tugatdi.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Reklama havolasi: <code className="text-foreground/85">?src=ig_w1_a</code> (sayt) yoki{' '}
+            <code className="text-foreground/85">?start=ig_w1_a</code> (bot). Faollashdi = kamida 1 ta test tugatdi.
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
-              <thead className="text-left text-xs text-slate-400">
+              <thead className="text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="py-1.5">Manba</th>
                   <th>Ro&apos;yxatdan o&apos;tdi</th>
@@ -198,17 +198,17 @@ export default function GrowthPage() {
                   <th>To&apos;ladi</th>
                 </tr>
               </thead>
-              <tbody className="tabular-nums text-slate-200">
+              <tbody className="tabular-nums text-foreground">
                 {data?.sources?.length ? data.sources.map((r) => (
-                  <tr key={r.source} className="border-t border-[#1e2330]">
+                  <tr key={r.source} className="border-t border-border">
                     <td className="py-1.5 font-medium">{r.source}</td>
                     <td>{r.signups}</td>
-                    <td>{r.activated} <span className="text-xs text-slate-400">({pct(r.activated, r.signups)})</span></td>
-                    <td>{r.active_7d} <span className="text-xs text-slate-400">({pct(r.active_7d, r.signups)})</span></td>
-                    <td>{r.paid} <span className="text-xs text-slate-400">({pct(r.paid, r.signups)})</span></td>
+                    <td>{r.activated} <span className="text-xs text-muted-foreground">({pct(r.activated, r.signups)})</span></td>
+                    <td>{r.active_7d} <span className="text-xs text-muted-foreground">({pct(r.active_7d, r.signups)})</span></td>
+                    <td>{r.paid} <span className="text-xs text-muted-foreground">({pct(r.paid, r.signups)})</span></td>
                   </tr>
                 )) : (
-                  <tr><td colSpan={5} className="py-3 text-xs text-slate-400">Hali manba bilan ro&apos;yxatdan o&apos;tganlar yo&apos;q.</td></tr>
+                  <tr><td colSpan={5} className="py-3 text-xs text-muted-foreground">Hali manba bilan ro&apos;yxatdan o&apos;tganlar yo&apos;q.</td></tr>
                 )}
               </tbody>
             </table>
@@ -216,22 +216,22 @@ export default function GrowthPage() {
         </section>
 
         {data?.activation && (
-          <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-            <h2 className="text-sm font-semibold text-white">Aktivatsiya — oxirgi {data.activation.window_days} kunda ro&apos;yxatdan o&apos;tganlar</h2>
-            <p className="mt-1 text-xs text-slate-400">
+          <section className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">Aktivatsiya — oxirgi {data.activation.window_days} kunda ro&apos;yxatdan o&apos;tganlar</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               Ertasi kuni qaytdi: {data.activation.day2_return.returned} / {data.activation.day2_return.eligible}{' '}
               ({pct(data.activation.day2_return.returned, data.activation.day2_return.eligible)})
             </p>
             <table className="mt-4 w-full text-sm">
-              <thead className="text-left text-xs text-slate-400">
+              <thead className="text-left text-xs text-muted-foreground">
                 <tr><th className="py-1.5">Qadam</th><th>O&apos;quvchi</th><th>Ro&apos;yxatdan</th></tr>
               </thead>
-              <tbody className="tabular-nums text-slate-200">
+              <tbody className="tabular-nums text-foreground">
                 {data.activation.steps.map((s) => (
-                  <tr key={s.key} className="border-t border-[#1e2330]">
+                  <tr key={s.key} className="border-t border-border">
                     <td className="py-1.5 font-medium">{s.label}</td>
                     <td>{s.users}</td>
-                    <td className="text-xs text-slate-400">{pct(s.users, data.activation!.steps[0].users)}</td>
+                    <td className="text-xs text-muted-foreground">{pct(s.users, data.activation!.steps[0].users)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -239,9 +239,9 @@ export default function GrowthPage() {
           </section>
         )}
 
-        <section className="rounded-2xl border border-[#1e2330] bg-[#11141c]/95 p-5">
-          <h2 className="text-sm font-semibold text-white">Learning loop voronkasi — 30 kun</h2>
-          <p className="mt-1 text-xs text-slate-400">
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="text-sm font-semibold text-foreground">Learning loop voronkasi — 30 kun</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
             {data?.loop?.tracking_since
               ? `Oyna ochilishi yozila boshlagandan beri yaratilgan sikllar (${data.loop.tracking_since.slice(0, 10)}).`
               : "Hali loop oynasi ochilishi yozilmagan."}
@@ -249,7 +249,7 @@ export default function GrowthPage() {
           {data?.loop?.steps.length ? (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
-                <thead className="text-left text-xs text-slate-400">
+                <thead className="text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="py-1.5">Qadam</th>
                     <th>Sikl</th>
@@ -257,19 +257,19 @@ export default function GrowthPage() {
                     <th>Oldingi qadamdan</th>
                   </tr>
                 </thead>
-                <tbody className="tabular-nums text-slate-200">
+                <tbody className="tabular-nums text-foreground">
                   {data.loop.steps.map((s, i, all) => (
-                    <tr key={s.key} className="border-t border-[#1e2330]">
+                    <tr key={s.key} className="border-t border-border">
                       <td className="py-1.5 font-medium">{s.label}</td>
                       <td>{s.cycles}</td>
                       <td>{s.users}</td>
-                      <td className="text-xs text-slate-400">{i ? pct(s.users, all[i - 1].users) : '—'}</td>
+                      <td className="text-xs text-muted-foreground">{i ? pct(s.users, all[i - 1].users) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {data.loop.exits.length > 0 && (
-                <p className="mt-3 text-xs text-slate-400">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Oynadan chiqish (bosqich bo&apos;yicha):{' '}
                   {data.loop.exits.map((e) => `${e.stage} — ${e.count}`).join(', ')}
                 </p>
