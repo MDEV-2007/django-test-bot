@@ -17,7 +17,8 @@ CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view'}
 # /api/analytics/event/ orqali emas, /api/v1/loop/event/ orqali yuboradi — sikl serverda aniqlanadi.
 LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit', 'loop_completed'}
 # Learning Intelligence (spec A §11): once per object, schema-versioned props.
-INTELLIGENCE_EVENTS = {'recommendation_shown', 'recommendation_accepted', 'recommendation_skipped'}
+INTELLIGENCE_EVENTS = {'recommendation_shown', 'recommendation_accepted', 'recommendation_skipped',
+                       'mastery_rewarded'}
 EVENT_SCHEMA_VERSION = 1
 SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | INTELLIGENCE_EVENTS | {'parent_invoice_sent'}
 ALLOWED_PROP_KEYS = {'feature', 'plan_id', 'source'}

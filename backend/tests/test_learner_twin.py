@@ -309,3 +309,51 @@ class MentorTwinContextTests(TwinTestBase):
         from learning.services import _build_mentor_context
         _, snippet, weak = _build_mentor_context('salom yordam bering', self.profile, self.subject)
         self.assertEqual((snippet, weak), ('', ''))
+
+
+class MentorVerifiedSourceTests(TwinTestBase):
+    def test_published_lesson_or_verified_explanation_with_source(self):
+        from learning.models import Lesson
+        from learning.services import _build_mentor_context, mentor_sources
+        from tests_app.models import Question
+        Lesson.objects.create(topic=self.topic, title='Temur yurishlari', content='Temur yurishlari haqida',
+                              is_published=False)
+        lesson, snippet, _ = _build_mentor_context('temur yurishlari qanday', self.profile, self.subject)
+        self.assertIsNone(lesson)  # unpublished lesson is not verified material
+        Question.objects.filter(pk=self.q[0].pk).update(body='Temur yurishlari qachon?',
+                                                         explanation='Temur 1370-yilda taxtga chiqdi.')
+        lesson, snippet, _ = _build_mentor_context('temur yurishlari qanday', self.profile, self.subject)
+        self.assertIn('tasdiqlangan izoh', snippet)
+        self.assertEqual(mentor_sources(lesson, snippet), f'Manba: IlmIldizi savol #{self.q[0].pk} izohi.')
+        self.assertIn('AI bilimiga', mentor_sources(None, ''))
+
+
+class MasteryRewardTests(TwinTestBase):
+    def setUp(self):
+        super().setUp()
+        enable_twin()
+        ModelParameterSet.objects.create(name=bkt.MODEL_NAME, version=bkt.MODEL_VERSION,
+                                         params={'p_init': 0.5, 'p_learn': 0.5, 'p_guess': 0.1, 'p_slip': 0.05})
+
+    def _master(self, reward_flag):
+        flags = SystemFeatureFlags.load()
+        flags.enable_mastery_rewards = reward_flag
+        flags.save()
+        with self.captureOnCommitCallbacks(execute=True):
+            for _ in range(3):
+                twin.record_attempt(self.attempt([(q, True) for q in self.q]).id)
+        self.profile.refresh_from_db()
+        return self.profile.xp
+
+    def test_xp_once_when_topic_mastered_and_flag_on(self):
+        from analytics.models import ProductEvent
+        xp = self._master(True)
+        self.assertEqual(xp, twin.MASTERY_REWARD_XP)
+        self.assertEqual(ProductEvent.objects.filter(name='mastery_rewarded').count(), 1)
+        with self.captureOnCommitCallbacks(execute=True):
+            twin.rebuild(self.profile.id)  # replays never pay out
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.xp, twin.MASTERY_REWARD_XP)
+
+    def test_no_xp_when_flag_off(self):
+        self.assertEqual(self._master(False), 0)

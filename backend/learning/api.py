@@ -33,7 +33,7 @@ from .models import (
 )
 from .services import (
     _build_mentor_context, _greeting_reply, _mentor_ai_allowed, _mentor_rate_limited,
-    _mentor_system_prompt, build_mentor_reply, seed_learning_if_needed,
+    _mentor_system_prompt, build_mentor_reply, mentor_sources, seed_learning_if_needed,
     ensure_lesson_for_topic,
 )
 
@@ -77,6 +77,9 @@ class MentorStreamAPI(APIView):
                     ]):
                         streamed = True
                         yield f"data: {json.dumps({'delta': chunk})}\n\n"
+                    if streamed:
+                        source = '\n\n' + mentor_sources(_lesson, context_snippet)
+                        yield f"data: {json.dumps({'delta': source})}\n\n"
                 if not streamed:
                     full_reply = build_mentor_reply(user_message, profile, subject=subject, allow_ai=allow_ai)
                     yield f"data: {json.dumps({'delta': full_reply})}\n\n"

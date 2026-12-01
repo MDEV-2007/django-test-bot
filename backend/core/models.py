@@ -156,6 +156,10 @@ class SystemFeatureFlags(models.Model):
         default=True,
         help_text="Geo-Targeted O'quv Markaz B2B Reklama va Lidlar",
     )
+    enable_mastery_rewards = models.BooleanField(
+        default=False,
+        help_text="Learning Intelligence: mavzu o'zlashtirilganda (Twin) bir martalik XP mukofoti",
+    )
     enable_learner_twin = models.BooleanField(
         default=False,
         help_text="Learning Intelligence: test javoblaridan BKT mastery holatini yozish (intelligence app)",
