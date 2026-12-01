@@ -59,6 +59,12 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
         states = states.filter(topic__subject=subject)
 
     uncertain = states.filter(confidence__lt=LOW_CONFIDENCE).order_by('-last_practiced_at', 'topic_id').first()
+    # A topic with a repeated-error hypothesis is checked first (spec A §4.5).
+    from .diagnosis import error_hypotheses
+    flagged = [h['topic_id'] for h in error_hypotheses(profile, subject)
+               if h['kind'] == 'repeated_topic_errors' and h['topic_id'] not in skipped]
+    if flagged:
+        uncertain = states.filter(topic_id=flagged[0]).first() or uncertain
     if uncertain:
         return {'action_type': 'diagnostic', 'target_topic': uncertain.topic,
                 'confidence': uncertain.confidence, 'difficulty': _difficulty(uncertain.p_mastery),

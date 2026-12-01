@@ -97,6 +97,11 @@ def _twin_context(profile, subject):
         parts.append('kuchli: ' + ', '.join(f"'{i['title']}'" for i in strong[:3]))
     if unsure:
         parts.append("ma'lumot kam: " + ', '.join(f"'{i['title']}'" for i in unsure[:3]))
+    from intelligence.diagnosis import error_hypotheses
+    repeated = [h['topic'] for h in error_hypotheses(profile, subject) if h['kind'] == 'repeated_topic_errors']
+    if repeated:
+        parts.append("so'nggi paytda ko'p xato (sababi aniq emas, tekshirib ko'ring): "
+                     + ', '.join(f"'{t}'" for t in repeated[:2]))
     focus = (weak or unsure or measured)[0]['title']
     return focus, ("O'quvchining bilim holati (test javoblaridan, taxminiy): " + '; '.join(parts)
                    + ". Javobni shu holatga moslang, lekin bilim darajasini o'zingiz baholamang.")

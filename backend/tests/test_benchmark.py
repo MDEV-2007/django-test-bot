@@ -114,3 +114,31 @@ class IRTTests(SimpleTestCase):
         from intelligence.models_math import irt
         self.assertAlmostEqual(irt.information(0, 0, 1), 0.25)
         self.assertAlmostEqual(irt.ability_se(0, [(0, 1)] * 4), 1.0)
+
+
+class CDMTests(SimpleTestCase):
+    Q = {'i1': (1, 0), 'i2': (0, 1), 'i3': (1, 1), 'i4': (1, 0), 'i5': (0, 1)}
+
+    def test_dina_vs_dino_ideal_response(self):
+        from intelligence.models_math import cdm
+        self.assertFalse(cdm.ideal((1, 0), (1, 1), 'dina'))
+        self.assertTrue(cdm.ideal((1, 0), (1, 1), 'dino'))
+
+    def test_posterior_identifies_mastered_skill(self):
+        from intelligence.models_math import cdm
+        s = {j: 0.1 for j in self.Q}
+        g = {j: 0.2 for j in self.Q}
+        marg, _ = cdm.posterior({'i1': 1, 'i4': 1, 'i2': 0, 'i5': 0, 'i3': 0}, self.Q, s, g)
+        self.assertGreater(marg[0], 0.8)
+        self.assertLess(marg[1], 0.2)
+
+    def test_em_recovers_slip_and_guess(self):
+        from intelligence.models_math import cdm
+        r = random.Random(11)
+        data = []
+        for _ in range(400):
+            prof = (r.random() < 0.5, r.random() < 0.5)
+            data.append({j: int(r.random() < (0.9 if cdm.ideal(prof, q) else 0.15)) for j, q in self.Q.items()})
+        slip, guess = cdm.fit_em(data, self.Q)
+        self.assertLess(abs(sum(slip.values()) / 5 - 0.1), 0.06)
+        self.assertLess(abs(sum(guess.values()) / 5 - 0.15), 0.06)

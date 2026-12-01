@@ -139,3 +139,17 @@ class IntelligenceEventTests(NBATestBase):
         names = list(ProductEvent.objects.order_by('id').values_list('name', flat=True))
         self.assertEqual(names, ['recommendation_shown', 'recommendation_accepted'])
         self.assertEqual(ProductEvent.objects.first().props['v'], 1)
+
+
+class DiagnosisTests(NBATestBase):
+    def test_repeated_errors_become_a_checked_hypothesis(self):
+        from intelligence.diagnosis import error_hypotheses
+        twin.record_attempt(self.attempt([(self.q[0], False), (self.q[1], False), (self.q[2], False),
+                                          (self.q_other, True)]).id)
+        from datetime import timedelta
+        LearnerSkillState.objects.filter(topic=self.other_topic).update(  # newer uncertain topic
+            confidence=0.2, last_practiced_at=timezone.now() + timedelta(hours=1))
+        hyp = error_hypotheses(self.profile, self.subject)
+        self.assertEqual((hyp[0]['topic_id'], hyp[0]['evidence'], hyp[0]['status']), (self.topic.id, 3, 'hypothesis'))
+        a = nba.decide(self.profile, self.subject, revision=False)
+        self.assertEqual((a['action_type'], a['target_topic']), ('diagnostic', self.topic))
