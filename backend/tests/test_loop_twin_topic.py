@@ -60,3 +60,27 @@ class LoopTwinTopicTests(TestCase):
         client.force_authenticate(user=self.user)
         self.assertEqual(client.get('/api/v1/loop/current/').status_code, 200)
         self.assertEqual(DailyLearningLoop.objects.get(user=self.user).topic, self.weak)
+
+
+class LoopDifficultyTests(LoopTwinTopicTests):
+    def test_questions_near_learner_level_come_first(self):
+        import random
+        from intelligence.models import ModelParameterSet
+        from intelligence.selection import order_by_difficulty
+        from learning_loop.views import _pick_sprint_questions
+        enable_twin()
+        self.state(self.big, 0.5, 0.8)  # theta 0 -> target b ≈ -0.85
+        ids = list(self.big.questions.order_by('id').values_list('id', flat=True))
+        b = {str(ids[0]): 2.5, str(ids[1]): -0.9, str(ids[2]): 0.0, str(ids[3]): -3.0}
+        ModelParameterSet.objects.create(name='irt', version='irt-1.0.0', params={'b': b})
+        order = order_by_difficulty(self.profile, self.big, ids, random.Random(1))
+        self.assertEqual(order[0], ids[1])
+        self.assertEqual(order[-1], ids[0])
+        picked = _pick_sprint_questions(self.big, self.subject, 2, random.Random(1), user=self.user)
+        self.assertEqual(picked[0].id, ids[1])
+
+    def test_no_params_keeps_random_choice(self):
+        import random
+        from intelligence.selection import order_by_difficulty
+        enable_twin()
+        self.assertIsNone(order_by_difficulty(self.profile, self.big, [1, 2], random.Random(1)))

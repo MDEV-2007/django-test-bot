@@ -68,7 +68,7 @@ def _topic_with_questions(subject=None, exclude_id=None, user=None):
     return Topic.objects.get(id=best_id)
 
 
-def _pick_sprint_questions(topic, subject, count, rng):
+def _pick_sprint_questions(topic, subject, count, rng, user=None):
     """Avval mavzudan, yetmasa fandan tasodifiy savollar.
     Fanning o'zida savol kam bo'lsa, fanning o'z savollari ichida qayta aralashtirib to'ldiriladi,
     lekin boshqa fan (masalan, Tarix) aralashib ketmaydi.
@@ -83,12 +83,17 @@ def _pick_sprint_questions(topic, subject, count, rng):
     elif not topic:
         pools.append(base)
 
-    for qs in pools:
+    for n, qs in enumerate(pools):
         if len(picked) >= count:
             break
         ids = list(qs.exclude(id__in=picked).order_by('id').values_list('id', flat=True))
-        if ids:
-            picked += rng.sample(ids, min(count - len(picked), len(ids)))
+        if not ids:
+            continue
+        ordered = None
+        if n == 0 and topic and user is not None:
+            from intelligence.selection import order_by_difficulty
+            ordered = order_by_difficulty(getattr(user, 'profile', None), topic, ids, rng)
+        picked += ordered[:count - len(picked)] if ordered else rng.sample(ids, min(count - len(picked), len(ids)))
 
     # Agar fanning o'zida savollar soni yetmasa, lekin fanda savol mavjud bo'lsa,
     # boshqa fanga o'tib ketmaslik uchun o'sha fanning savollarini qayta aralashtiramiz:
@@ -166,7 +171,7 @@ def _loop_question_sets(loop: DailyLearningLoop):
     topic = loop.topic
     subject = loop.subject or (topic.subject if topic else None)
     picked = _pick_sprint_questions(topic, subject, SPRINT_QUESTION_COUNT + ARENA_QUESTION_COUNT,
-                                    random.Random(loop.id))
+                                    random.Random(loop.id), user=loop.user)
     sprint_qs = picked[:SPRINT_QUESTION_COUNT]
     # Arena dueli sprintdagi savollarni takrorlamaydi (savol kam bo'lsa — sprintdan oladi).
     arena_pool = picked[SPRINT_QUESTION_COUNT:]
