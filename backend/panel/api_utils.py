@@ -65,3 +65,10 @@ def bulk_action(request, *, base_queryset, allowed_actions, perform_fn):
     qs = base_queryset.filter(pk__in=ids)
     count = perform_fn(action, qs)
     return Response({'ok': True, 'count': count})
+
+
+def page_of(request, queryset, size):
+    """One page of `queryset` for ?page=N, plus {page, num_pages} for the response. For the
+    card lists that used to return only their first `size` rows and silently drop the rest."""
+    page = Paginator(queryset, size).get_page(request.query_params.get('page', 1))
+    return page.object_list, {'page': page.number, 'num_pages': page.paginator.num_pages}
