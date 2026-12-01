@@ -33,7 +33,7 @@ def bkt_params():
     return bkt.BKTParams(**row.params) if row else bkt.BKTParams()
 
 
-def apply_observations(observations, params=None):
+def apply_observations(observations, params=None, reward=False):
     """Apply observations to the Twin. Returns the number of newly applied events."""
     params = params or bkt_params()
     groups = OrderedDict()
@@ -79,19 +79,47 @@ def apply_observations(observations, params=None):
                 ))
             if not events:
                 continue
+            mastered_before = _is_mastered(events[0].p_before, None)
             state.confidence = confidence.confidence(
                 state.evidence_alpha, state.evidence_beta, CONFIDENCE_MASS)
             state.save()
+            if reward and not mastered_before and _is_mastered(state.p_mastery, state.confidence):
+                transaction.on_commit(lambda pid=profile_id, tid=topic_id: _mastery_reward(pid, tid))
             LearnerSkillEvent.objects.bulk_create(events)
             applied += len(events)
     return applied
+
+
+MASTERY_P = 0.95
+MASTERY_REWARD_XP = 100
+
+
+def _is_mastered(p_mastery, conf):
+    return p_mastery >= MASTERY_P and (conf is None or conf >= LOW_CONFIDENCE)
+
+
+def _mastery_reward(profile_id, topic_id):
+    """Spec A §8.7: reward knowledge growth, once per learner and topic, behind its own flag
+    (economy decision). Live answers only — rebuilds never pay out."""
+    from accounts.models import Profile
+    from analytics.models import ProductEvent
+    from analytics.tracking import track_once
+    if not SystemFeatureFlags.load().enable_mastery_rewards:
+        return
+    if ProductEvent.objects.filter(dedup_key=f'mastery_rewarded:{profile_id}:{topic_id}').exists():
+        return
+    profile = Profile.objects.filter(pk=profile_id).first()
+    if profile is None:
+        return
+    track_once(profile, 'mastery_rewarded', f'{profile_id}:{topic_id}', topic_id=topic_id, xp=MASTERY_REWARD_XP)
+    profile.add_xp(MASTERY_REWARD_XP)
 
 
 def record_attempt(attempt_id):
     """Background entry point after a test is completed."""
     if not is_enabled():
         return 0
-    return apply_observations(test_observations(attempt_id=attempt_id))
+    return apply_observations(test_observations(attempt_id=attempt_id), reward=True)
 
 
 def schedule_attempt(attempt_id):
@@ -106,7 +134,7 @@ def record_source(source, source_id):
     """Background entry point for one practice answer (Sprint answer, revision review)."""
     if not is_enabled():
         return 0
-    return apply_observations(SOURCES[source](ids=[source_id]))
+    return apply_observations(SOURCES[source](ids=[source_id]), reward=True)
 
 
 def schedule_source(source, source_id):
