@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiFetch } from '@/lib/api-client';
+import Pager from '@/components/panel/Pager';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
@@ -114,6 +115,8 @@ export default function PanelCampaignsPage() {
 
   // Leads state
   const [leads, setLeads] = useState<LeadItem[]>([]);
+  const [leadPage, setLeadPage] = useState(1);
+  const [leadPages, setLeadPages] = useState(1);
   const [loadingLeads, setLoadingLeads] = useState(true);
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
 
@@ -157,16 +160,17 @@ export default function PanelCampaignsPage() {
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true);
     try {
-      const res = await apiFetch<{ leads: LeadItem[]; total: number }>('/api/panel/campaigns/leads/');
+      const res = await apiFetch<{ leads: LeadItem[]; total: number; num_pages: number }>(`/api/panel/campaigns/leads/?page=${leadPage}`);
       if (res?.leads) {
         setLeads(res.leads);
+        setLeadPages(res.num_pages ?? 1);
       }
     } catch (e) {
       toast.error("Lidlarni yuklashda xatolik");
     } finally {
       setLoadingLeads(false);
     }
-  }, []);
+  }, [leadPage]);
 
   useEffect(() => {
     loadCampaigns();
@@ -628,6 +632,7 @@ export default function PanelCampaignsPage() {
                 </div>
               </div>
             )}
+            <Pager page={leadPage} numPages={leadPages} onPage={setLeadPage} />
           </div>
         )}
 
