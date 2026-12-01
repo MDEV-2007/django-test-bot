@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { apiFetch, fetchMe } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import PageHeader from '@/components/panel/PageHeader';
+import ScopeEditor from '@/components/panel/ScopeEditor';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -238,6 +239,8 @@ export default function UserDetailPage() {
             </Button>
           </CardContent>
         </Card>
+
+        <ScopeEditor userId={id} />
 
         {/* Profil tahriri */}
         <Card>

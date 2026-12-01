@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -24,23 +24,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
 type Icon = typeof LayoutDashboard;
-type NavItem = { href: string; label: string; icon: Icon };
-type NavModule = { label: string; icon: Icon; items: NavItem[] };
+/** Panel module the user needs (accounts/panel_scopes.py): '*' any panel user, 'super' superadmin only. */
+type NavItem = { href: string; label: string; icon: Icon; scope?: string };
+type NavModule = { label: string; icon: Icon; scope: string; items: NavItem[] };
 
 /* 8 modul (PANEL_REDESIGN_AUDIT_2026-12-01 §2). Har funksiya o'z URLida (`?tab=` yo'q).
    Bitta havolali modul sarlavhasiz oddiy havola bo'lib chiziladi. */
 const NAV: NavModule[] = [
-  { label: 'Bosh sahifa', icon: LayoutDashboard, items: [
+  { label: 'Bosh sahifa', icon: LayoutDashboard, scope: 'growth', items: [
     { href: '/panel', label: 'Bosh sahifa', icon: LayoutDashboard },
   ] },
-  { label: 'Inbox', icon: Inbox, items: [
+  { label: 'Inbox', icon: Inbox, scope: '*', items: [
     { href: '/panel/inbox', label: 'Inbox', icon: Inbox },
   ] },
-  { label: 'Foydalanuvchilar', icon: Users, items: [
+  { label: 'Foydalanuvchilar', icon: Users, scope: 'users', items: [
     { href: '/panel/users', label: 'Foydalanuvchilar', icon: Users },
     { href: '/panel/teachers', label: "O'qituvchilar", icon: GraduationCap },
   ] },
-  { label: 'Kontent', icon: FolderKanban, items: [
+  { label: 'Kontent', icon: FolderKanban, scope: 'content', items: [
     { href: '/panel/subjects', label: 'Fanlar', icon: BookMarked },
     { href: '/panel/tests', label: 'Testlar', icon: FileCheck2 },
     { href: '/panel/lessons', label: 'Darslar', icon: BookOpen },
@@ -50,18 +51,18 @@ const NAV: NavModule[] = [
     { href: '/panel/explanation-drafts', label: 'AI izoh qoralamalari', icon: Lightbulb },
     { href: '/panel/topic-tagging', label: 'Mavzu biriktirish', icon: Tags },
   ] },
-  { label: 'Imtihonlar', icon: School, items: [
+  { label: 'Imtihonlar', icon: School, scope: 'exams', items: [
     { href: '/panel/mocks', label: 'Mock imtihonlar', icon: Trophy },
     { href: '/panel/exams/events', label: 'Mock tadbirlar', icon: CalendarClock },
     { href: '/panel/attempts', label: 'Barcha natijalar', icon: ClipboardList },
     { href: '/panel/stress-exam', label: 'Stress simulyator', icon: Timer },
     { href: '/panel/exams/anticheat', label: 'Anti-cheat', icon: ShieldAlert },
   ] },
-  { label: "Ta'lim analitikasi", icon: BrainCircuit, items: [
+  { label: "Ta'lim analitikasi", icon: BrainCircuit, scope: 'learning', items: [
     { href: '/panel/intelligence', label: 'Learning Intelligence', icon: BrainCircuit },
     { href: '/panel/insights', label: 'Platforma tahlili', icon: BarChart3 },
   ] },
-  { label: 'Moliya', icon: CircleDollarSign, items: [
+  { label: 'Moliya', icon: CircleDollarSign, scope: 'finance', items: [
     { href: '/panel/finance', label: 'Tushum', icon: TrendingUp },
     { href: '/panel/payments', label: "To'lovlar", icon: CreditCard },
     { href: '/panel/plans', label: 'Tariflar', icon: Wallet },
@@ -69,21 +70,21 @@ const NAV: NavModule[] = [
     { href: '/panel/partners', label: 'Hamkorlar', icon: Handshake },
     { href: '/panel/shop', label: "Do'kon", icon: ShoppingBag },
   ] },
-  { label: 'Reklama', icon: Megaphone, items: [
+  { label: 'Reklama', icon: Megaphone, scope: 'ads', items: [
     { href: '/panel/advertisers', label: 'Reklama beruvchilar', icon: Building2 },
     { href: '/panel/campaigns', label: 'Kampaniyalar', icon: Megaphone },
     { href: '/panel/ads/deposits', label: 'Depozitlar', icon: Banknote },
     { href: '/panel/ads/fraud', label: "Fraud va e'tirozlar", icon: ShieldX },
   ] },
-  { label: "O'sish va aloqa", icon: Rocket, items: [
+  { label: "O'sish va aloqa", icon: Rocket, scope: 'growth', items: [
     { href: '/panel/growth', label: "O'sish analitikasi", icon: LineChart },
-    { href: '/panel/broadcast', label: 'Xabarlar (broadcast)', icon: Send },
+    { href: '/panel/broadcast', label: 'Xabarlar (broadcast)', icon: Send, scope: 'super' },
     { href: '/panel/telegram-posts', label: 'Telegram postlar', icon: Newspaper },
-    { href: '/panel/telegram', label: 'Telegram bot', icon: Bot },
+    { href: '/panel/telegram', label: 'Telegram bot', icon: Bot, scope: 'super' },
     { href: '/panel/community', label: 'Hamjamiyat', icon: MessageSquareHeart },
     { href: '/panel/surveys', label: 'Sharhlar va fikrlar', icon: Star },
   ] },
-  { label: 'Tizim', icon: Wrench, items: [
+  { label: 'Tizim', icon: Wrench, scope: 'super', items: [
     { href: '/panel/system/health', label: 'Server va loglar', icon: Server },
     { href: '/panel/system/backup', label: 'Zaxira (backup)', icon: HardDrive },
     { href: '/panel/system/ai', label: 'AI tokenlar', icon: Cpu },
@@ -93,7 +94,16 @@ const NAV: NavModule[] = [
   ] },
 ];
 
-const PALETTE_PAGES: PaletteLink[] = NAV.flatMap((m) => m.items.map((i) => ({ href: i.href, label: i.label, group: m.label, icon: i.icon })));
+/** The sidebar a user sees: superadmin ('*') everything, staff only their modules. */
+function visibleNav(scopes: '*' | string[]): NavModule[] {
+  const ok = (scope: string) => scopes === '*' || scope === '*' || (scope !== 'super' && scopes.includes(scope));
+  return NAV.filter((m) => ok(m.scope))
+    .map((m) => ({ ...m, items: m.items.filter((i) => ok(i.scope ?? m.scope)) }))
+    .filter((m) => m.items.length > 0);
+}
+
+const paletteLinks = (nav: NavModule[]): PaletteLink[] =>
+  nav.flatMap((m) => m.items.map((i) => ({ href: i.href, label: i.label, group: m.label, icon: i.icon })));
 
 const RAIL_KEY = 'panel:rail';
 const OPEN_KEY = 'panel:open-modules';
@@ -213,7 +223,7 @@ function useInboxLive(enabled: boolean) {
   }, [enabled, load]);
 }
 
-function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolean; onNavigate?: () => void; onLockMfa?: () => void }) {
+function SidebarContent({ nav, rail = false, onNavigate, onLockMfa }: { nav: NavModule[]; rail?: boolean; onNavigate?: () => void; onLockMfa?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuthStore();
@@ -248,7 +258,7 @@ function SidebarContent({ rail = false, onNavigate, onLockMfa }: { rail?: boolea
       </div>
 
       <nav className={cn('flex-1 overflow-y-auto py-3', rail ? 'space-y-1 px-2' : 'space-y-0.5 px-2.5')} aria-label="Panel bo'limlari">
-        {NAV.map((mod) => {
+        {nav.map((mod) => {
           if (mod.items.length === 1 || rail) {
             return (
               <div key={mod.label} className={cn(rail && 'space-y-1 border-t border-border pt-1 first:border-0 first:pt-0')}>
@@ -335,6 +345,7 @@ type MfaState = {
   loading: boolean;
   enrolled: boolean;
   verified: boolean;
+  scopes?: '*' | string[];
   secret?: string;
   otpauth_uri?: string;
   qr_svg?: string;
@@ -354,6 +365,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedRecovery, setCopiedRecovery] = useState(false);
   const current = findCurrent(pathname);
+  const nav = useMemo(() => visibleNav(mfa.scopes ?? []), [mfa.scopes]);
 
   const fetchMfaStatus = async (reset = false) => {
     try {
@@ -363,6 +375,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
       const data = await apiFetch<{
         enrolled: boolean;
         verified: boolean;
+        scopes?: '*' | string[];
         secret?: string;
         otpauth_uri?: string;
         qr_svg?: string;
@@ -371,6 +384,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
         loading: false,
         enrolled: data.enrolled,
         verified: data.verified,
+        scopes: data.scopes,
         secret: data.secret,
         otpauth_uri: data.otpauth_uri,
         qr_svg: data.qr_svg,
@@ -557,7 +571,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <ShieldCheck className="size-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">Super Admin — 2-Bosqichli MFA</h1>
+              <h1 className="text-lg font-bold text-foreground">Boshqaruv paneli — 2-bosqichli MFA</h1>
               <p className="text-xs text-muted-foreground">Google Authenticator yoki 1Password ilovasini ulang</p>
             </div>
           </div>
@@ -661,7 +675,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
               <Lock className="size-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">Super Admin MFA Tasdiqlash</h1>
+              <h1 className="text-lg font-bold text-foreground">Boshqaruv paneli: MFA tasdiqlash</h1>
               <p className="text-xs text-muted-foreground">
                 Google Authenticator 6 xonali kodini yoki zaxira kodni kiriting
               </p>
@@ -715,14 +729,14 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
     <div data-panel="superadmin" className="dark flex min-h-screen w-full bg-background text-foreground">
       <aside className={cn('fixed inset-y-0 left-0 z-30 hidden border-r border-border bg-card transition-[width] lg:block',
         rail ? 'w-16' : 'w-60')}>
-        <SidebarContent rail={rail} onLockMfa={handleLockMfa} />
+        <SidebarContent nav={nav} rail={rail} onLockMfa={handleLockMfa} />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-64 border-r border-border bg-card">
-            <SidebarContent onNavigate={() => setMobileOpen(false)} onLockMfa={handleLockMfa} />
+            <SidebarContent nav={nav} onNavigate={() => setMobileOpen(false)} onLockMfa={handleLockMfa} />
           </aside>
         </div>
       )}
@@ -780,7 +794,7 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
         <ConfirmHost />
-        <CommandPalette pages={PALETTE_PAGES} open={paletteOpen} onOpenChange={setPaletteOpen} />
+        <CommandPalette pages={paletteLinks(nav)} open={paletteOpen} onOpenChange={setPaletteOpen} />
       </div>
     </div>
   );
