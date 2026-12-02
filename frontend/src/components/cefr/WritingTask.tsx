@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import type { CefrQuestion, WritingReview } from '@/lib/cefr-types';
 import { cn } from '@/lib/utils';
+import SafeHtml from '@/components/SafeHtml';
 
 /* So'z sanash qoidasi backend'dagi services/writing.count_words bilan bir xil bo'lishi
    shart — aks holda o'quvchi ko'rgan raqam AI ko'rgan raqamdan farq qiladi. */
@@ -59,9 +60,9 @@ export default function WritingTask({ question, onSave, onReview }: Props) {
 
   return (
     <div className="space-y-4">
-      <div
+      <SafeHtml
         className="text-[length:var(--reading-size,1.0625rem)] leading-relaxed [&_li]:ml-1 [&_p+p]:mt-2 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5"
-        dangerouslySetInnerHTML={{ __html: question.body }}
+        html={question.body}
       />
 
       <div className="rounded-2xl border border-border/70 bg-card/60 p-1">

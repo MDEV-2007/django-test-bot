@@ -9,11 +9,16 @@ function wsBase() {
   return window.location.origin.replace(/^http/, 'ws');
 }
 
-/** Opens a WebSocket to the Django Channels backend, authenticated via `?token=<JWT>` —
- * see config/ws_auth.py for why (a cross-origin WS handshake can't rely on the Django
- * session cookie the way the old same-origin Django templates did). */
+/** Opens a WebSocket to the Django Channels backend. The JWT is passed via the
+ *  Sec-WebSocket-Protocol header as ``access_token.<jwt>`` so it never appears in
+ *  URLs, browser history, server access logs, or proxy logs (audit P0-03). The server
+ *  echoes the subprotocol on accept. Extra query params (e.g. ``subject=math``) are
+ *  still appended to the URL since they carry no secrets. */
 export function openSocket(path: string, extraParams: Record<string, string> = {}) {
   const access = useAuthStore.getState().access;
-  const params = new URLSearchParams({ ...(access ? { token: access } : {}), ...extraParams });
-  return new WebSocket(`${wsBase()}${path}?${params.toString()}`);
+  const params = new URLSearchParams(extraParams);
+  const qs = params.toString();
+  const url = `${wsBase()}${path}${qs ? `?${qs}` : ''}`;
+  const protocols = access ? [`access_token.${access}`] : undefined;
+  return new WebSocket(url, protocols);
 }

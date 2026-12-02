@@ -12,6 +12,7 @@ import { soundFX } from '@/lib/soundFX';
 import { apiFetch } from '@/lib/api-client';
 import AiExplanationNote from '@/components/AiExplanationNote';
 import { cn, formatRichText } from '@/lib/utils';
+import SafeHtml from '@/components/SafeHtml';
 import { toast } from 'sonner';
 
 type CorePill = {
@@ -229,9 +230,10 @@ export default function TopicCheatSheetView({
                   <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange,#FFB82E)] text-[11px]">💡</span>
                   <span>
                     <b>Layfxak: </b>
-                    <span
+                    <SafeHtml
+                      as="span"
                       className="[&_p]:inline"
-                      dangerouslySetInnerHTML={{ __html: formatRichText(trap.explanation) }}
+                      html={formatRichText(trap.explanation)}
                     />
                   </span>
                 </p>

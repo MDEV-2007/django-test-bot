@@ -8,6 +8,7 @@ import {
   BarChart3, CheckCircle2, AlertTriangle, Zap, Radio, Calendar, Users
 } from 'lucide-react';
 import { toast } from 'sonner';
+import SafeHtml from '@/components/SafeHtml';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import TeacherShell from '@/components/teacher/TeacherShell';
@@ -432,7 +433,7 @@ export default function TestResultsPage() {
                   <div key={s.question_id} className="space-y-1.5 p-3 rounded-lg border border-border/40 bg-muted/10">
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <span className="font-semibold text-xs text-muted-foreground mr-1">#{idx + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-xs" dangerouslySetInnerHTML={{ __html: s.body }} />
+                      <SafeHtml as="span" className="min-w-0 flex-1 truncate text-xs" html={s.body} />
                       <span className={cn('shrink-0 font-mono font-bold text-xs', scoreTone(s.pct))}>
                         {s.pct}% <span className="font-normal text-muted-foreground">({s.correct}/{s.total})</span>
                       </span>

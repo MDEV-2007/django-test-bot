@@ -8,6 +8,7 @@ import { tgHaptic } from '@/lib/telegram';
 import { apiFetch } from '@/lib/api-client';
 import { toast } from 'sonner';
 import { cn, formatRichText } from '@/lib/utils';
+import SafeHtml from '@/components/SafeHtml';
 
 export type SosPollData = {
   question_text: string;
@@ -237,9 +238,9 @@ export default function SosQuestionCard({
                   </span>
                   AI tushuntirishi · Oltin qoida
                 </div>
-                <div
+                <SafeHtml
                   className="relative mt-2.5 text-[14px] leading-relaxed [&_p]:m-0"
-                  dangerouslySetInnerHTML={{ __html: formatRichText(poll.explanation) }}
+                  html={formatRichText(poll.explanation)}
                 />
               </div>
             </motion.div>

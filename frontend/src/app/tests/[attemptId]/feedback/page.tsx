@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { canShareToStory, shareToStory, tgHaptic, useIsTelegram } from '@/lib/telegram';
+import SafeHtml from '@/components/SafeHtml';
 import { toast } from 'sonner';
 import QuestionReportButton from '@/components/student/QuestionReportButton';
 import { useAuthStore } from '@/lib/auth-store';
@@ -1233,7 +1234,7 @@ export default function FeedbackPage() {
                   </div>
 
                   {/* Savol matni */}
-                  <div className="ps-review-body mt-3 text-[14.5px] leading-relaxed text-[var(--text-primary)] sm:text-[15px]" dangerouslySetInnerHTML={{ __html: r.body }} />
+                  <SafeHtml className="ps-review-body mt-3 text-[14.5px] leading-relaxed text-[var(--text-primary)] sm:text-[15px]" html={r.body} />
 
                   {/* Javoblar */}
                   {(r.your_answer || (!r.is_correct && r.correct_answer)) && (
@@ -1261,16 +1262,15 @@ export default function FeedbackPage() {
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                         <Lightbulb className="size-3.5" />
                       </span>
-                      <span
+                      <SafeHtml
+                        as="span"
                         className="pt-1 [&_p]:m-0"
-                        dangerouslySetInnerHTML={{
-                          __html: formatRichText(
-                            r.explanation ||
-                              (status === 'correct'
-                                ? "Barakalla! Ovozli tushuntirish bilan mavzuni yana mustahkamlang."
-                                : "Ovozli tushuntirishni tinglang — savol va to'g'ri javob o'qib beriladi.")
-                          ),
-                        }}
+                        html={formatRichText(
+                          r.explanation ||
+                            (status === 'correct'
+                              ? "Barakalla! Ovozli tushuntirish bilan mavzuni yana mustahkamlang."
+                              : "Ovozli tushuntirishni tinglang — savol va to'g'ri javob o'qib beriladi.")
+                        )}
                       />
                     </p>
                     <VoiceExplanationButton

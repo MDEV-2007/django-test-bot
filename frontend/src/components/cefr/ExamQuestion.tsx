@@ -10,6 +10,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import type { CefrGroup, CefrQuestion } from '@/lib/cefr-types';
 import GapInput from './GapInput';
 import { cn } from '@/lib/utils';
+import SafeHtml from '@/components/SafeHtml';
 
 type Props = {
   question: CefrQuestion;
@@ -49,9 +50,9 @@ export default function ExamQuestion({
           </span>
         )}
         {question.body && (
-          <div
+          <SafeHtml
             className="flex-1 text-[length:var(--reading-size,1.0625rem)] leading-relaxed [&_p]:m-0 [&_p+p]:mt-2"
-            dangerouslySetInnerHTML={{ __html: question.body }}
+            html={question.body}
           />
         )}
       </div>

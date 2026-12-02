@@ -137,9 +137,10 @@ GOOGLE_OAUTH_CLIENT_ID = os.environ.get(
     '534089827568-olhigpeig64rioppsgttm1u1sltuln4i.apps.googleusercontent.com',
 )
 
-# Card shown to students for premium payments. Set in .env.
-PREMIUM_CARD_NUMBER = os.environ.get('PREMIUM_CARD_NUMBER', '4198 1300 0131 6933')
-PREMIUM_CARD_HOLDER = os.environ.get('PREMIUM_CARD_HOLDER', 'Ismoilov Murodulla')
+# Card shown to students for premium payments. Required in .env — no fallback so card
+# details never sit in source control.
+PREMIUM_CARD_NUMBER = os.environ.get('PREMIUM_CARD_NUMBER', '')
+PREMIUM_CARD_HOLDER = os.environ.get('PREMIUM_CARD_HOLDER', '')
 
 # Groq Cloud API key (https://console.groq.com) used for the AI Mentor chat and the
 # post-test AI feedback. Set in .env; when empty, both features fall back to their

@@ -13,6 +13,7 @@ import { soundFX } from '@/lib/soundFX';
 import { tgHaptic } from '@/lib/telegram';
 import { formatRichText } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
+import SafeHtml from '@/components/SafeHtml';
 import { queueRevenge, sprintProgress } from '@/lib/loopSprint';
 import { toast } from 'sonner';
 import {
@@ -652,7 +653,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 </div>
 
                 <section className="ps-card !rounded-hero p-5 sm:p-7">
-                  <div className="text-[16px] font-bold leading-relaxed sm:text-[18px] [&_p]:m-0" dangerouslySetInnerHTML={{ __html: formatRichText(sprintQuestions[sprintIndex].text) }} />
+                  <SafeHtml className="text-[16px] font-bold leading-relaxed sm:text-[18px] [&_p]:m-0" html={formatRichText(sprintQuestions[sprintIndex].text)} />
                 </section>
 
                 <div className="grid gap-2.5">
@@ -683,7 +684,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                         >
                           {showCorrect ? <Check className="size-4 stroke-[3]" /> : showWrong ? <X className="size-4 stroke-[3]" /> : LETTERS[oi] || oi + 1}
                         </span>
-                        <span className="flex-1" dangerouslySetInnerHTML={{ __html: formatRichText(opt.text) }} />
+                        <SafeHtml as="span" className="flex-1" html={formatRichText(opt.text)} />
                       </button>
                     );
                   })}
@@ -714,7 +715,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                     {!isCardFlipped ? (
                       <div className="relative space-y-3">
                         <span className="text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-coral)]">Xato qilingan savol</span>
-                        <div className="text-[17px] font-bold leading-relaxed sm:text-[19px] [&_p]:m-0" dangerouslySetInnerHTML={{ __html: formatRichText(stageData.cleanup.cards[cleanupIndex].front) }} />
+                        <SafeHtml className="text-[17px] font-bold leading-relaxed sm:text-[19px] [&_p]:m-0" html={formatRichText(stageData.cleanup.cards[cleanupIndex].front)} />
                       </div>
                     ) : (
                       <div className="relative space-y-3">
@@ -723,14 +724,16 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                         </span>
                         <div
                           className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[24px] [&_p]:m-0"
-                          dangerouslySetInnerHTML={{ __html: formatRichText(stageData.cleanup.cards[cleanupIndex].back) }}
-                        />
+                        >
+                          <SafeHtml html={formatRichText(stageData.cleanup.cards[cleanupIndex].back)} />
+                        </div>
                         <div className="flex items-start gap-2 rounded-tile bg-white/15 p-3 text-[13px] font-medium leading-relaxed">
                           <Lightbulb className="mt-0.5 size-4 shrink-0" />
                           <div
                             className="flex-1 [&_p]:m-0"
-                            dangerouslySetInnerHTML={{ __html: formatRichText(stageData.cleanup.cards[cleanupIndex].tip) }}
-                          />
+                          >
+                            <SafeHtml html={formatRichText(stageData.cleanup.cards[cleanupIndex].tip)} />
+                          </div>
                         </div>
                       </div>
                     )}
@@ -780,7 +783,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   <span className="text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-coral)]">
                     Tezkor duel savoli · {arenaIndex + 1}/{arenaQuestions.length}
                   </span>
-                  <div className="mt-2 text-[16px] font-bold leading-relaxed sm:text-[18px] [&_p]:m-0" dangerouslySetInnerHTML={{ __html: formatRichText(arenaQuestions[arenaIndex].text) }} />
+                  <SafeHtml className="mt-2 text-[16px] font-bold leading-relaxed sm:text-[18px] [&_p]:m-0" html={formatRichText(arenaQuestions[arenaIndex].text)} />
                 </section>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -795,7 +798,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-grotesk)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[var(--ps-ink-solid)]">
                         {LETTERS[oi] || oi + 1}
                       </span>
-                      <span className="flex-1" dangerouslySetInnerHTML={{ __html: formatRichText(opt.text) }} />
+                      <SafeHtml as="span" className="flex-1" html={formatRichText(opt.text)} />
                     </button>
                   ))}
                 </div>
@@ -870,15 +873,16 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
               <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-muted)]">Aha moment</span>
             </div>
             <div className="space-y-2.5 rounded-tile bg-[var(--ps-neutral)] p-4">
-              <div
+              <SafeHtml
                 className="text-[14.5px] font-bold leading-snug [&_p]:m-0"
-                dangerouslySetInnerHTML={{ __html: formatRichText(activeHint.aha_moment) }}
+                html={formatRichText(activeHint.aha_moment)}
               />
               <div className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
                 <strong className="text-[var(--ps-purple)]">Eslab qolish kodi: </strong>
-                <span
+                <SafeHtml
+                  as="span"
                   className="[&_p]:inline"
-                  dangerouslySetInnerHTML={{ __html: formatRichText(activeHint.memory_code) }}
+                  html={formatRichText(activeHint.memory_code)}
                 />
               </div>
             </div>

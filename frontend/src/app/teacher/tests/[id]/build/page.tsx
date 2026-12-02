@@ -8,6 +8,7 @@ import {
   Share2, Printer, Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import SafeHtml from '@/components/SafeHtml';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import TeacherShell from '@/components/teacher/TeacherShell';
@@ -178,9 +179,10 @@ export default function TestBuildPage() {
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-input)] font-mono text-xs font-bold text-muted-foreground">
                     {i + 1}
                   </span>
-                  <span
+                  <SafeHtml
+                    as="span"
                     className="min-w-0 flex-1 truncate text-sm"
-                    dangerouslySetInnerHTML={{ __html: q.body }}
+                    html={q.body}
                   />
                   <Badge variant="secondary" className="hidden shrink-0 sm:inline-flex">{q.question_type}</Badge>
                   <Button variant="ghost" size="icon" className="size-8" onClick={() => editQuestion(q.id)} aria-label="Tahrirlash">

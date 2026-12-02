@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import BrandLoader from '@/components/BrandLoader';
+import SafeHtml from '@/components/SafeHtml';
 import { Button } from '@/components/ui/button';
 
 type Option = { text: string; is_correct: boolean };
@@ -112,9 +113,9 @@ export default function TestPrintPage() {
             <div key={q.id || idx} className="break-inside-avoid">
               <div className="flex items-start gap-2">
                 <span className="font-bold text-sm min-w-6">{idx + 1}.</span>
-                <div
+                <SafeHtml
                   className="flex-1 text-sm font-medium leading-snug"
-                  dangerouslySetInnerHTML={{ __html: q.body }}
+                  html={q.body}
                 />
               </div>
 

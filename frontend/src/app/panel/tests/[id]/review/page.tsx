@@ -1,5 +1,6 @@
 'use client';
 
+import SafeHtml from '@/components/SafeHtml';
 /* Javoblarni tekshirish — PDF dan import qilingan testning to'g'ri javoblarini tasdiqlash.
  *
  * Import savollarni aniq o'qiydi, lekin to'g'ri javobni AI taxmin qiladi (imtihon varaqasida
@@ -301,7 +302,7 @@ function QuestionCard({ testId, question, saving, onPick, onSaveWritten }: {
             bandlar ("1) ...", "a) ...") har biri alohida <p>, moslashtirish va jadvalli
             savollarda esa <table>. Import shu tuzilmani beradi — bu yerda faqat o'qishga
             qulay qilib bezaladi. Jadval keng bo'lsa sahifani cho'zmasdan o'zi suriladi. */}
-        <div
+        <SafeHtml
           className="space-y-1.5 text-sm leading-relaxed [&_p]:m-0
                      [&_table]:my-2 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto
                      [&_table]:border-collapse [&_table]:text-[13px]
@@ -310,7 +311,7 @@ function QuestionCard({ testId, question, saving, onPick, onSaveWritten }: {
                      [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold
                      [&_tr>td:first-child]:w-10 [&_tr>td:first-child]:text-center
                      [&_tr>td:first-child]:font-medium"
-          dangerouslySetInnerHTML={{ __html: question.body }}
+          html={question.body}
         />
 
         {question.image_url && (

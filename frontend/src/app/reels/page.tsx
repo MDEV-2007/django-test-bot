@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
+import SafeHtml from '@/components/SafeHtml';
 import CommunityTabs from '@/components/feed/CommunityTabs';
 import { celebrate } from '@/lib/confetti';
 import { soundFX } from '@/lib/soundFX';
@@ -948,9 +949,10 @@ function ReelsInner() {
                           </div>
                           <div className="text-[12px] text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-1">
                             <span>💡</span>
-                            <span
+                            <SafeHtml
+                              as="span"
                               className="font-medium [&_p]:m-0"
-                              dangerouslySetInnerHTML={{ __html: formatRichText(quizAnswer.explanation) }}
+                              html={formatRichText(quizAnswer.explanation)}
                             />
                           </div>
                         </div>
