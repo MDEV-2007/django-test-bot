@@ -615,7 +615,7 @@ export default function CommunityFeedPage() {
           {/* 1. Sarlavha */}
           <section className="pt-2">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h1 className="ps-display text-[48px] sm:text-[68px]">
+              <h1 className="ps-display text-[38px] sm:text-[52px]">
                 Nima{' '}
                 <span className="relative inline-block text-[var(--ps-purple)]">
                   gap

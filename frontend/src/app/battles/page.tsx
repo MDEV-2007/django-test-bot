@@ -425,7 +425,7 @@ export default function BattlesPage() {
                 <span className="ps-chip">
                   <Swords className="size-3.5 text-[var(--ps-coral)]" /> Raqobatli o&apos;rganish
                 </span>
-                <h1 className="ps-display mt-5 text-[52px] sm:text-[76px] xl:text-[88px]">
+                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
                   <span className="relative inline-block text-[var(--ps-coral)]">
                     Arena
                     <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">

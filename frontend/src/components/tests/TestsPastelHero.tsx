@@ -58,7 +58,7 @@ export function TestsHero({
         </motion.div>
 
         <motion.h1
-          className="ps-display mt-5 text-[46px] sm:text-[68px] xl:text-[80px]"
+          className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}

@@ -705,7 +705,7 @@ export default function StudyRoomPage() {
                     </span>
                   )}
                 </div>
-                <h1 className="ps-display mt-5 text-[46px] sm:text-[68px] xl:text-[80px]">
+                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
                   O&apos;qish{' '}
                   <span className="relative inline-block text-[var(--ps-purple)]">
                     maydoni

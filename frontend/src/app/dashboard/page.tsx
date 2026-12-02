@@ -13,7 +13,6 @@ import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
 import RegionPrompt from '@/components/dashboard/RegionPrompt';
 import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
-import IldizbekCard from '@/components/ildizbek/IldizbekCard';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -144,14 +143,12 @@ function DashboardSkeleton() {
   return (
     <div className="theme-pastel min-h-screen p-4 sm:p-8 lg:pl-72">
       <div className="mx-auto max-w-[1180px] space-y-5">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-4">
-            <Skeleton className="h-7 w-40 rounded-full bg-white/40" />
-            <Skeleton className="h-28 w-4/5 rounded-3xl bg-white/40" />
-            <Skeleton className="h-12 w-64 rounded-full bg-white/40" />
-          </div>
-          <Skeleton className="mx-auto aspect-square w-full max-w-[380px] rounded-full bg-white/40" />
+        <div className="space-y-3">
+          <Skeleton className="h-7 w-40 rounded-full bg-white/40" />
+          <Skeleton className="h-14 w-3/5 rounded-3xl bg-white/40" />
+          <Skeleton className="h-11 w-64 rounded-full bg-white/40" />
         </div>
+        <Skeleton className="h-64 rounded-card bg-white/40" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-12">
           <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-4" />
           <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
@@ -331,7 +328,7 @@ export default function DashboardPage() {
       <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
 
       <div className="mx-auto w-full max-w-[1180px] space-y-5 sm:space-y-6 overflow-x-clip">
-        {/* 1. Salomlashuv + asosiy harakat */}
+        {/* 1. Compact greeting + CTA */}
         <PastelHero
           greeting={greeting()}
           firstName={firstName}
@@ -350,24 +347,12 @@ export default function DashboardPage() {
           </InView>
         )}
 
-        {/* 2. Seriya holati */}
+        {/* 2. Tavsiyalar — eng muhim harakat yuqorida */}
         <InView>
-          <IldizbekCard
-            streak={p.streak}
-            lastActiveDate={p.last_active_date}
-            freezeCount={data.freeze_count}
-            // Sandiq tayyor bo'lsa yuqoridagi lenta chiqadi; aks holda holatini shu tugma ochadi.
-            onChestClick={chestStatus && !chestStatus.can_claim ? () => setChestModalOpen(true) : undefined}
-          />
+          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
         </InView>
 
-        {/* 3. Bugungi marafon */}
-        <InView className="space-y-5 sm:space-y-6">
-          <MagneticLoopCard userName={firstName} userStreak={p.streak} />
-          <RegionPrompt />
-        </InView>
-
-        {/* 4. Ko'rsatkichlar */}
+        {/* 3. Ko'rsatkichlar */}
         <StatBento
           streak={p.streak}
           freezeCount={data.freeze_count}
@@ -379,7 +364,7 @@ export default function DashboardPage() {
           rank={data.my_rank ?? lbData?.my_rank}
         />
 
-        {/* 5. Kunlik vazifalar + yaqin mock testlar */}
+        {/* 4. Kunlik vazifalar + yaqin mock testlar */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
           <InView className="lg:col-span-7">
             <MissionsCard missions={missions} />
@@ -395,9 +380,10 @@ export default function DashboardPage() {
           </InView>
         )}
 
-        {/* 6. Tavsiyalar */}
-        <InView>
-          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
+        {/* 5. Bugungi marafon + hudud */}
+        <InView className="space-y-5 sm:space-y-6">
+          <MagneticLoopCard userName={firstName} userStreak={p.streak} />
+          <RegionPrompt />
         </InView>
       </div>
 

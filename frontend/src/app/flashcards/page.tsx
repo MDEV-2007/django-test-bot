@@ -183,7 +183,7 @@ export default function FlashcardsPage() {
                 <span className="ps-chip">
                   <Brain className="size-3.5 text-[var(--ps-purple)]" /> {t("Interaktiv xotira kartalari")}
                 </span>
-                <h1 className="ps-display mt-5 text-[46px] sm:text-[68px] xl:text-[80px]">
+                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
                   Flash
                   <span className="relative inline-block text-[var(--ps-purple)]">
                     cards
