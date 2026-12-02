@@ -265,7 +265,7 @@ export default function PromocodesPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => deletePromo(p.id, p.code)}
-                            className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-950/30"
+                            className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
                             title="O'chirish"
                           >
                             <Trash2 className="size-4" />

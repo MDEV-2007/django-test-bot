@@ -248,15 +248,15 @@ export default function FinancePage() {
               })}
 
               <div className="grid grid-cols-3 gap-2 pt-2">
-                <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-3 text-center">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
                   <p className="text-[12px] text-emerald-600 font-medium">Tasdiqlangan</p>
                   <p className="font-mono text-lg font-bold text-emerald-700 mt-0.5">{statusCounts?.approved || 0}</p>
                 </div>
-                <div className="rounded-xl border border-amber-900/40 bg-amber-950/20 p-3 text-center">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center">
                   <p className="text-[12px] text-amber-600 font-medium">Kutayotgan</p>
                   <p className="font-mono text-lg font-bold text-amber-700 mt-0.5">{statusCounts?.pending || 0}</p>
                 </div>
-                <div className="rounded-xl border border-rose-900/40 bg-rose-950/20 p-3 text-center">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-center">
                   <p className="text-[12px] text-rose-600 font-medium">Rad etilgan</p>
                   <p className="font-mono text-lg font-bold text-rose-700 mt-0.5">{statusCounts?.rejected || 0}</p>
                 </div>

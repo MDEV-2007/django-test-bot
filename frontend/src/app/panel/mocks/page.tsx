@@ -306,7 +306,7 @@ export default function PanelMocksPage() {
               variant="outline"
               size="sm"
               onClick={openLiveMonitor}
-              className="gap-2 border-emerald-500/40 bg-emerald-950/30 text-emerald-600 hover:bg-emerald-950/60 text-xs font-semibold shadow-xs"
+              className="gap-2 border-emerald-500/40 bg-emerald-50 text-emerald-600 hover:bg-emerald-50 text-xs font-semibold shadow-xs"
             >
               <span className="relative flex size-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
