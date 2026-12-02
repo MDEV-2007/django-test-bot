@@ -115,7 +115,7 @@ export function PastelHero({
   elo: number;
 }) {
   return (
-    <section className="ps-dash-hero relative isolate grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-4">
+    <section className="ps-dash-hero relative isolate grid items-center gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
       <HeritageBackdrop />
       {/* Matn */}
       <div className="relative z-10 min-w-0">
@@ -129,15 +129,20 @@ export function PastelHero({
             <span className="size-2 rounded-full bg-[var(--ps-orange)]" /> {level}-daraja
           </span>
           {isPremium && <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">Premium</span>}
+          {dtmScore != null && (
+            <Link href="/leaderboard?tab=otm_simulator" className="ps-chip text-[12px]" title="Taxminiy DTM bali">
+              <GraduationCap className="size-3.5 text-[var(--ps-coral)]" /> DTM ~{dtmScore.toFixed(1)}
+            </Link>
+          )}
         </motion.div>
 
         <motion.h1
-          className="ps-display mt-5 text-[52px] sm:text-[76px] xl:text-[92px]"
-          initial={{ opacity: 0, y: 24 }}
+          className="ps-display mt-3 text-[36px] sm:text-[48px] xl:text-[56px]"
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}
         >
-          <span className="block text-[var(--text-primary)]/80 text-[0.62em]">{greeting},</span>
+          <span className="text-[var(--text-primary)]/80 text-[0.68em]">{greeting}, </span>
           <span className="relative inline-block max-w-full break-words">
             {firstName}
             <span className="text-[var(--ps-coral)]">.</span>
@@ -146,7 +151,7 @@ export function PastelHero({
               aria-hidden
               viewBox="0 0 300 24"
               preserveAspectRatio="none"
-              className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4"
+              className="absolute -bottom-1 left-0 h-2.5 w-full text-[var(--ps-orange)] sm:-bottom-2 sm:h-3"
             >
               <path
                 className="ps-draw"
@@ -162,100 +167,69 @@ export function PastelHero({
         </motion.h1>
 
         <motion.p
-          className="mt-7 max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]"
+          className="mt-3 max-w-lg text-[14px] leading-relaxed text-[var(--text-secondary)]"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.12 }}
         >
           {heroLine}
         </motion.p>
 
         <motion.div
-          className="mt-6 sm:mt-7 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3"
+          className="mt-5 flex flex-wrap items-center gap-2.5"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.22 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.18 }}
         >
           <Link
             href={isNewUser ? '/onboarding?mode=blitz' : '/tests'}
-            className="ps-btn ps-btn-ink !w-full sm:!w-auto !min-h-[44px] sm:!min-h-[48px] !px-2.5 sm:!px-[22px] !text-[12px] sm:!text-[14px] !gap-1.5 sm:!gap-[10px] text-center justify-center whitespace-nowrap"
+            className="ps-btn ps-btn-ink !min-h-[42px] sm:!min-h-[46px] !px-5 !text-[13px] sm:!text-[14px] !gap-2 justify-center whitespace-nowrap"
           >
-            <span className="truncate">
-              {isNewUser ? (
-                <>
-                  <span className="sm:hidden">Ekspress test</span>
-                  <span className="hidden sm:inline">Ekspress testni boshlash</span>
-                </>
-              ) : (
-                'Test yechish'
-              )}
-            </span>
-            <span className="ps-btn-arrow !size-[24px] sm:!size-[30px] shrink-0 !mr-0 sm:!-mr-3">
-              <ArrowUpRight className="size-3.5 sm:size-4" />
+            {isNewUser ? 'Ekspress testni boshlash' : 'Test yechish'}
+            <span className="ps-btn-arrow !size-[24px] sm:!size-[28px] shrink-0">
+              <ArrowUpRight className="size-3.5" />
             </span>
           </Link>
           <Link
             href="/study"
-            className="ps-btn ps-btn-ghost !w-full sm:!w-auto !min-h-[44px] sm:!min-h-[48px] !px-2 sm:!px-[22px] !text-[12px] sm:!text-[14px] text-center justify-center whitespace-nowrap"
+            className="ps-btn ps-btn-ghost !min-h-[42px] sm:!min-h-[46px] !px-5 !text-[13px] sm:!text-[14px] justify-center whitespace-nowrap"
           >
-            <span className="truncate">O&apos;qishni davom ettirish</span>
+            O&apos;qishni davom ettirish
           </Link>
         </motion.div>
       </div>
 
-      {/* Vizual kompozitsiya: doira ichidagi maskot + geometrik shakllar */}
+      {/* Compact mascot — desktop only */}
       <motion.div
-        className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[460px]"
+        className="relative mx-auto hidden lg:block"
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
       >
-        {/* Orqada nozik girih gulchambar, ustida naqshli oltin halqa (landing bilan bir xil) */}
-        <div
-          aria-hidden
-          className="ps-girih absolute inset-0 rounded-full opacity-35 [mask-image:radial-gradient(closest-side,#000_60%,transparent_100%)]"
-        />
-        <div aria-hidden className="ps-heritage-ring absolute inset-[7%]" />
-
-        {/* Ildizbek maskoti — halqa ichida */}
-        <div className="absolute inset-[13%] overflow-hidden rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-sky)]">
-          <Image
-            src="/images/ildizbek/hero.webp"
-            alt="Ildizbek — IlmIldizi maskoti"
-            fill
-            sizes="(max-width: 640px) 260px, 360px"
-            className="object-contain object-bottom px-[8%] pt-[10%]"
+        <div className="relative size-[200px] xl:size-[240px]">
+          <div
+            aria-hidden
+            className="ps-girih absolute inset-0 rounded-full opacity-25 [mask-image:radial-gradient(closest-side,#000_60%,transparent_100%)]"
           />
-        </div>
-
-        {/* Sakkiz qirrali yulduz (xotam) — sekin aylanadi */}
-        <div aria-hidden className="ps-spin absolute left-[3%] top-[5%] size-[15%] text-[var(--ps-purple)]">
-          <svg viewBox="0 0 100 100" className="size-full">
-            <path
-              d="M50 4 L61 27 L85 15 L73 39 L96 50 L73 61 L85 85 L61 73 L50 96 L39 73 L15 85 L27 61 L4 50 L27 39 L15 15 L39 27 Z"
-              fill="currentColor"
+          <div aria-hidden className="ps-heritage-ring absolute inset-[8%]" />
+          <div className="absolute inset-[14%] overflow-hidden rounded-full border-[4px] border-[var(--ps-on-ink)] bg-[var(--ps-sky)]">
+            <Image
+              src="/images/ildizbek/hero.webp"
+              alt="Ildizbek"
+              fill
+              sizes="200px"
+              className="object-contain object-bottom px-[8%] pt-[10%]"
             />
-          </svg>
+          </div>
         </div>
-
-        {/* Suzuvchi chiplar — real ko'rsatkichlar */}
-        {dtmScore != null && (
-          <div className="ps-float absolute -left-2 top-[46%] sm:-left-8">
-            <Link href="/leaderboard?tab=otm_simulator" className="ps-chip text-[13px]" title="Javoblaringiz asosida taxmin">
-              <GraduationCap className="size-4 text-[var(--ps-coral)]" /> DTM ~{dtmScore.toFixed(1)} ball
-            </Link>
-          </div>
-        )}
-        {answeredToday != null && (
-          <div className="ps-float-slow absolute -right-1 top-[18%] sm:-right-6">
-            <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)] text-[13px]">
-              <Zap className="size-4 text-[var(--ps-orange)]" /> {answeredToday} ta savol bugun
+        <div className="mt-2 flex justify-center gap-2">
+          {answeredToday != null && (
+            <span className="ps-chip !text-[11px]">
+              <Zap className="size-3 text-[var(--ps-orange)]" /> {answeredToday} bugun
             </span>
-          </div>
-        )}
-        <div className="ps-float absolute bottom-[2%] right-[14%]">
-          <span className="ps-chip text-[13px]">
-            <Trophy className="size-4 text-[var(--ps-purple)]" /> ELO {elo}
+          )}
+          <span className="ps-chip !text-[11px]">
+            <Trophy className="size-3 text-[var(--ps-purple)]" /> ELO {elo}
           </span>
         </div>
       </motion.div>
