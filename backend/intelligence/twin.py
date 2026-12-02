@@ -153,24 +153,45 @@ LOW_CONFIDENCE = 0.4
 KNOWLEDGE_MAP_LIMIT = 8
 
 
+def _forgetting_params():
+    from .models_math import forgetting
+    row = ModelParameterSet.objects.filter(
+        name=forgetting.MODEL_NAME, version=forgetting.MODEL_VERSION).first()
+    defaults = {'base_rate': 0.25, 'spacing_gain': 0.8}
+    return {**defaults, **(row.params if row else {})}
+
+
 def knowledge_map(profile, subject=None, limit=KNOWLEDGE_MAP_LIMIT):
-    """Read path for the dashboard (None when the Twin is off). One indexed query."""
+    """Read path for the dashboard (None when the Twin is off). One indexed query.
+    Mastery is discounted by the forgetting model when last_practiced_at is set."""
     if not is_enabled():
         return None
+    from django.utils import timezone
+    from .models_math import forgetting
     qs = (LearnerSkillState.objects
           .filter(profile=profile, model_version=TWIN_VERSION)
           .select_related('topic'))
     if subject is not None:
         qs = qs.filter(topic__subject=subject)
-    items = [{
-        'topic_id': s.topic_id,
-        'title': s.topic.title,
-        'mastery': round(s.p_mastery * 100),
-        'confidence': round(s.confidence, 2),
-        'is_estimate': s.confidence < LOW_CONFIDENCE,
-        'attempts': s.attempts,
-        'last_practiced_at': s.last_practiced_at,
-    } for s in qs.order_by('-attempts', 'topic_id')[:limit]]
+    now = timezone.now()
+    fparams = _forgetting_params()
+    items = []
+    for s in qs.order_by('-attempts', 'topic_id')[:limit]:
+        p = s.p_mastery
+        if s.last_practiced_at is not None:
+            days = max(0.0, (now - s.last_practiced_at).total_seconds() / 86400)
+            rate = forgetting.decay_rate(fparams['base_rate'], s.correct, fparams['spacing_gain'])
+            p = forgetting.recall_probability(p, days, rate)
+        items.append({
+            'topic_id': s.topic_id,
+            'title': s.topic.title,
+            'mastery': round(p * 100),
+            'raw_mastery': round(s.p_mastery * 100),
+            'confidence': round(s.confidence, 2),
+            'is_estimate': s.confidence < LOW_CONFIDENCE,
+            'attempts': s.attempts,
+            'last_practiced_at': s.last_practiced_at,
+        })
     return {'model_version': TWIN_VERSION, 'low_confidence': LOW_CONFIDENCE, 'items': items}
 
 
