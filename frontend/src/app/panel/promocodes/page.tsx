@@ -192,17 +192,17 @@ export default function PromocodesPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[13px]">
                 <thead className="bg-card text-muted-foreground border-b border-border">
                   <tr>
-                    <th className="py-3 px-4 font-medium">KOD</th>
-                    <th className="py-3 px-4 font-medium">CHEGIRMA</th>
-                    <th className="py-3 px-4 font-medium">TARIF</th>
-                    <th className="py-3 px-4 font-medium">ISHLATILISHI</th>
-                    <th className="py-3 px-4 font-medium">TUSHUM</th>
-                    <th className="py-3 px-4 font-medium">MUDDATI</th>
-                    <th className="py-3 px-4 font-medium">HOLATI</th>
-                    <th className="py-3 px-4 font-medium text-right">AMALLAR</th>
+                    <th className="py-3 px-4 font-medium">Kod</th>
+                    <th className="py-3 px-4 font-medium">Chegirma</th>
+                    <th className="py-3 px-4 font-medium">Tarif</th>
+                    <th className="py-3 px-4 font-medium">Ishlatilishi</th>
+                    <th className="py-3 px-4 font-medium">Tushum</th>
+                    <th className="py-3 px-4 font-medium">Muddati</th>
+                    <th className="py-3 px-4 font-medium">Holati</th>
+                    <th className="py-3 px-4 font-medium text-right">Amallar</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -210,7 +210,7 @@ export default function PromocodesPage() {
                     <tr key={p.id} className="hover:bg-muted transition-colors">
                       <td className="py-3 px-4 font-medium">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-emerald-600 bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-800/40">
+                          <span className="text-[13px] font-semibold tracking-wide text-[#5B5BF6] bg-[#5B5BF6]/10 px-2.5 py-1 rounded-lg">
                             {p.code}
                           </span>
                           <button
@@ -224,7 +224,7 @@ export default function PromocodesPage() {
                         {p.description && <p className="text-[12px] text-muted-foreground mt-0.5">{p.description}</p>}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-semibold text-foreground">
+                        <span className="font-semibold text-rose-600">
                           {p.discount_type === 'percent' ? `-${p.discount_value}%` : `-${p.discount_value.toLocaleString()} so'm`}
                         </span>
                       </td>
@@ -232,20 +232,20 @@ export default function PromocodesPage() {
                         {p.plan_name}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-mono text-foreground">
+                        <span className="tabular-nums text-foreground">
                           {p.current_uses} / {p.max_uses === 0 ? '∞' : p.max_uses}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-foreground">
+                      <td className="py-3 px-4 tabular-nums font-medium text-foreground">
                         {p.total_revenue.toLocaleString()} so&apos;m
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground text-[12px]">
-                        {p.valid_until ? new Date(p.valid_until).toLocaleDateString('uz-UZ') : 'Muddatsiz'}
+                      <td className="py-3 px-4 text-muted-foreground tabular-nums">
+                        {p.valid_until ? new Date(p.valid_until).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Muddatsiz'}
                       </td>
                       <td className="py-3 px-4">
                         <Badge
                           variant="outline"
-                          className={p.is_active ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'border-border text-muted-foreground bg-slate-800/20'}
+                          className={p.is_active ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'border-border text-muted-foreground bg-muted'}
                         >
                           {p.is_active ? 'Faol' : 'To\'xtatilgan'}
                         </Badge>

@@ -64,7 +64,13 @@ export default function PanelUsersPage() {
       render: (u) => (
         <span className="inline-flex items-center gap-2.5 font-medium">
           <InitialsAvatar name={u.full_name} />
-          <span>{u.full_name}</span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate">{u.full_name}</span>
+            {/* tg_<raqam> is the internal name of Telegram sign-ups, not worth showing */}
+            <span className="truncate text-[12px] font-normal text-[var(--text-secondary)]">
+              {u.telegram_username ? `@${u.telegram_username}` : u.username.startsWith('tg_') ? 'Telegram' : u.username}
+            </span>
+          </span>
           {u.is_premium && (
             <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-sm bg-amber-500/15 text-amber-600 border border-amber-500/30">
               PRO
@@ -73,21 +79,9 @@ export default function PanelUsersPage() {
         </span>
       ),
     },
-    {
-      key: 'username',
-      label: 'Username',
-      // Telegram orqali kelgan hisobning Django ichki nomi `tg_<raqam>` bo'ladi — bu
-      // ustunda uni ko'rsatishdan foyda yo'q. @nom bo'lsa shuni, bo'lmasa (Telegram'da
-      // @nom qo'ymagan foydalanuvchilar) buni ochiq aytamiz.
-      render: (u) => (u.telegram_username
-        ? <span>@{u.telegram_username}</span>
-        : u.username.startsWith('tg_')
-          ? <span className="text-[var(--text-secondary)]">Telegram @nomi yo&apos;q</span>
-          : <span>{u.username}</span>),
-    },
     { key: 'role', label: 'Rol', render: (u) => <Badge text={u.role_display} tone={u.role_tone} /> },
     { key: 'status', label: 'Holat', render: (u) => <Badge text={u.is_active ? 'Faol' : 'Bloklangan'} tone={u.is_active ? 'green' : 'rose'} /> },
-    { key: 'date', label: "Ro'yxatdan o'tgan", sortKey: 'date_joined', render: (u) => new Date(u.date_joined).toLocaleDateString('uz-UZ') },
+    { key: 'date', label: "Ro'yxatdan o'tgan", sortKey: 'date_joined', render: (u) => <span className="tabular-nums text-[var(--text-secondary)]">{new Date(u.date_joined).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short', year: 'numeric' })}</span> },
   ];
 
   return (
