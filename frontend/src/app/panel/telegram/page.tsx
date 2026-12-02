@@ -297,17 +297,17 @@ export default function TelegramCenterPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-card text-muted-foreground border-b border-border">
                 <tr>
-                  <th className="py-3 px-4 font-medium">KANAL NOMI</th>
-                  <th className="py-3 px-4 font-medium">USERNAME / ID</th>
-                  <th className="py-3 px-4 font-medium">HAVOLA</th>
-                  <th className="py-3 px-4 font-medium">HOLATI</th>
-                  <th className="py-3 px-4 font-medium text-right">AMALLAR</th>
+                  <th className="py-3 px-4 font-medium">Kanal nomi</th>
+                  <th className="py-3 px-4 font-medium">Username / ID</th>
+                  <th className="py-3 px-4 font-medium">Havola</th>
+                  <th className="py-3 px-4 font-medium">Holati</th>
+                  <th className="py-3 px-4 font-medium text-right">Amallar</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {/* Standart tizim kanali */}
                 {statusData?.default_channel && (
-                  <tr className="bg-sky-950/10">
+                  <tr className="bg-sky-50">
                     <td className="py-3 px-4 font-medium text-foreground">
                       Asosiy Tizim Kanali (Sozlamalardan)
                     </td>
@@ -370,7 +370,7 @@ export default function TelegramCenterPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteChannel(c.id, c.title)}
-                        className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-950/30"
+                        className="size-8 p-0 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
                         title="O'chirish"
                       >
                         <Trash2 className="size-4" />

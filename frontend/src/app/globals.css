@@ -1289,3 +1289,10 @@ textarea::placeholder,
 a.ds-row:hover, button.ds-row:hover { border-color: var(--brand-border); background: var(--ds-subtle); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Panel jadvallari: raqamlar oddiy shriftda (monospace emas), lekin ustunda tekis */
+body:has([data-panel="superadmin"]) main table td.font-mono,
+body:has([data-panel="superadmin"]) main table td .font-mono {
+  font-family: inherit !important;
+  font-variant-numeric: tabular-nums;
+}
