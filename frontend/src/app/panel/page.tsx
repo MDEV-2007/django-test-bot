@@ -217,7 +217,7 @@ export default function PanelHomePage() {
                         <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${share * 100}%` }} />
                       </div>
                       <span className="w-24 text-right tabular-nums">
-                        {s.users}{signups > 0 && s.key !== 'signup' && <span className="text-muted-foreground"> / {signups}</span>}
+                        {s.users}{signups > 0 && s.key !== 'signup' && <span className="ml-1.5 text-muted-foreground">{Math.round(share * 100)}%</span>}
                       </span>
                     </div>
                   );

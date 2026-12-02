@@ -952,6 +952,8 @@ body:has([data-panel="superadmin"]) main table th {
 body:has([data-panel="superadmin"]) main table td {
   border-color: #EEF1F6 !important;
   color: #1B1F3B;
+  font-size: 13.5px;
+  vertical-align: middle;
 }
 body:has([data-panel="superadmin"]) main table tbody tr {
   border-color: #EEF1F6 !important;
