@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
+import SafeHtml from '@/components/SafeHtml';
 
 type Item = { question_id: number; body: string; options: string[]; correct: string; draft: string };
 type Data = { pending: number; remaining: number; items: Item[] };
@@ -32,7 +33,7 @@ function DraftCard({ item, onDone, onSkip }: { item: Item; onDone: () => void; o
 
   return (
     <article className="rounded-xl border border-border bg-card p-5">
-      <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+      <SafeHtml className="text-sm text-foreground [&_p]:m-0" html={item.body} />
       <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
         {item.options.map((o) => (
           <li key={o} className={o === item.correct ? 'font-semibold text-emerald-700' : ''}>

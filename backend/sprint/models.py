@@ -150,6 +150,7 @@ class QuizSessionAnswer(models.Model):
     is_correct = models.BooleanField(default=False)
     revenge_attempts = models.PositiveSmallIntegerField(default=0)
     revenge_correct = models.BooleanField(default=False)
+    time_spent_sec = models.PositiveIntegerField(null=True, blank=True)
     answered_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

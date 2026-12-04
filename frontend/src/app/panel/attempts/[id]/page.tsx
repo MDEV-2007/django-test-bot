@@ -8,6 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import BrandLoader from '@/components/BrandLoader';
 import CertificateModal from '@/components/student/CertificateModal';
+import SafeHtml from '@/components/SafeHtml';
 import { Button } from '@/components/ui/button';
 
 type AttemptDetail = {
@@ -60,7 +61,7 @@ export default function PanelAttemptDetailPage() {
         <div className="space-y-2">
           {data.answers.map((a, i) => (
             <div key={i} className={`rounded-lg border p-3 text-sm ${a.is_correct ? 'border-[var(--success-soft)] bg-[var(--success-soft)]/20' : 'border-[var(--danger-soft)] bg-[var(--danger-soft)]/20'}`}>
-              <p className="text-[var(--text-primary)]" dangerouslySetInnerHTML={{ __html: `${i + 1}. ${a.question_body}` }} />
+              <SafeHtml as="p" className="text-[var(--text-primary)]" html={`${i + 1}. ${a.question_body}`} />
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Javob: {a.selected_choice ?? '—'} · {a.is_correct ? "To'g'ri" : "Noto'g'ri"}
               </p>

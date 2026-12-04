@@ -45,3 +45,31 @@ def replay(policy, logged):
         total += reward
         matched += 1
     return (total / matched if matched else None), matched
+
+
+def evaluate_all(logged, seed=42):
+    """Run all policies on logged data. Returns {policy_name: (avg_reward, n_matched)}."""
+    import random as _random
+    rng = _random.Random(seed)
+    arms = sorted({a for a, _ in logged})
+    if len(arms) < 2:
+        return {}
+
+    def _eg(stats):
+        return epsilon_greedy(stats, rng, 0.1)
+
+    def _eg2(stats):
+        return epsilon_greedy(stats, rng, 0.2)
+
+    def _ucb(stats):
+        return ucb1(stats)
+
+    def _ts(stats):
+        return thompson(stats, rng)
+
+    return {
+        'epsilon_greedy_01': replay(_eg, logged),
+        'epsilon_greedy_02': replay(_eg2, logged),
+        'ucb1': replay(_ucb, logged),
+        'thompson': replay(_ts, logged),
+    }

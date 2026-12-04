@@ -8,6 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import TeacherShell from '@/components/teacher/TeacherShell';
 import PageHeader from '@/components/panel/PageHeader';
+import SafeHtml from '@/components/SafeHtml';
 import BrandLoader from '@/components/BrandLoader';
 import Reveal from '@/components/motion/Reveal';
 import { Card, CardContent } from '@/components/ui/card';
@@ -59,7 +60,7 @@ export default function TestPreviewPage() {
               <CardContent className="space-y-3 pt-6">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0 text-sm font-semibold">
-                    {i + 1}. <span dangerouslySetInnerHTML={{ __html: q.body }} />
+                    {i + 1}. <SafeHtml as="span" html={q.body} />
                   </p>
                   <Badge variant="secondary" className="shrink-0">{q.question_type}</Badge>
                 </div>

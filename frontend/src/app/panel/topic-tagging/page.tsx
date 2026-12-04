@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
+import SafeHtml from '@/components/SafeHtml';
 
 type SubjectRow = { id: number; name: string; topics: number; untagged: number; pending: number };
 type Topic = { id: number; title: string };
@@ -48,7 +49,7 @@ function SuggestionCard({ item, topics, onDone, onSkip }: { item: Item; topics: 
   return (
     <article className="rounded-xl border border-border bg-card p-5">
       {item.sets.length > 0 && <p className="mb-2 text-xs text-muted-foreground/75">{item.sets.join(' · ')}</p>}
-      <div className="text-sm text-foreground [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+      <SafeHtml className="text-sm text-foreground [&_p]:m-0" html={item.body} />
       {item.options.length > 0 && (
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
           {item.options.map((o) => (

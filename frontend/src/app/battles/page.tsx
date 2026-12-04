@@ -13,6 +13,7 @@ import { tgHaptic } from '@/lib/telegram';
 import { celebrate } from '@/lib/confetti';
 import { soundFX } from '@/lib/soundFX';
 import StatNumber from '@/components/motion/StatNumber';
+import SafeHtml from '@/components/SafeHtml';
 import { arenaRankTitle, getRankInfo } from '@/lib/rank';
 import AppShell from '@/components/AppShell';
 import ComingSoonFeature from '@/components/ui/coming-soon-feature';
@@ -957,10 +958,11 @@ export default function BattlesPage() {
                       ))}
                     </div>
                   </div>
-                  <h2
+                  <SafeHtml
                     key={roundIdx}
+                    as="h2"
                     className="mt-4 text-[20px] font-bold leading-snug text-[var(--text-primary)] sm:text-[24px] [&_p]:m-0"
-                    dangerouslySetInnerHTML={{ __html: formatRichText(currentQ.text) }}
+                    html={formatRichText(currentQ.text)}
                   />
                 </div>
 
@@ -999,7 +1001,7 @@ export default function BattlesPage() {
                           <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[14px] font-black', letter)}>
                             {label}
                           </span>
-                          <span className="flex-1" dangerouslySetInnerHTML={{ __html: formatRichText(body) }} />
+                          <SafeHtml as="span" className="flex-1" html={formatRichText(body)} />
                           {selectedChoice !== null && isCorrect && <CheckCircle2 className="size-5 shrink-0" />}
                           {selectedChoice !== null && isSelected && correctChoiceId !== null && !isCorrect && <XCircle className="size-5 shrink-0" />}
                         </button>

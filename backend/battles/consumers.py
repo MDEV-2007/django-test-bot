@@ -22,6 +22,11 @@ from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+
+
+def _ws_subprotocol(scope):
+    """Echo back the JWT subprotocol so the browser keeps the connection open."""
+    return scope.get('_ws_accepted_subprotocol')
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q, Value
 from django.db.models.functions import Greatest
@@ -141,7 +146,7 @@ class MatchmakingConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         self.profile = await database_sync_to_async(lambda: user.profile)()
-        await self.accept()
+        await self.accept(subprotocol=_ws_subprotocol(self.scope))
         await self._find_or_wait()
 
     async def disconnect(self, code):
@@ -224,7 +229,7 @@ class LobbyConsumer(AsyncWebsocketConsumer):
         self.group = lobby_group(self.profile.id)
         self._pending_challenger_id = None
         await self.channel_layer.group_add(self.group, self.channel_name)
-        await self.accept()
+        await self.accept(subprotocol=_ws_subprotocol(self.scope))
 
     async def disconnect(self, code):
         if hasattr(self, 'group'):
@@ -354,14 +359,11 @@ class BattleConsumer(AsyncWebsocketConsumer):
             return
         self.group = f'battle_{self.battle_id}'
         await self.channel_layer.group_add(self.group, self.channel_name)
-        await self.accept()
+        await self.accept(subprotocol=_ws_subprotocol(self.scope))
         if await database_sync_to_async(
             lambda: BattlePlayerAnswer.objects.filter(battle_round__battle_id=self.battle_id).exists()
         )():
             await self._handle_sync_state()
-        return
-        await self.channel_layer.group_add(self.group, self.channel_name)
-        await self.accept()
 
     async def disconnect(self, code):
         if hasattr(self, 'group'):

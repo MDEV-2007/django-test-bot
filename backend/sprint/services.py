@@ -86,7 +86,7 @@ def _resolve_sprint_mistake(user, question_id):
     )
 
 
-def submit_quiz_answer(user, mode, session_id, question_id, option_id, revenge=False):
+def submit_quiz_answer(user, mode, session_id, question_id, option_id, revenge=False, time_spent_sec=None):
     """Javobni tekshiradi va saqlaydi. Qaytaradi: natija dict. Xatoda QuizAnswerError."""
     session_pk = _as_positive_int(session_id)
     q_id = parse_question_id(question_id)
@@ -129,6 +129,7 @@ def submit_quiz_answer(user, mode, session_id, question_id, option_id, revenge=F
             with transaction.atomic():
                 answer = QuizSessionAnswer.objects.create(
                     session=session, question=question, selected_option=option, is_correct=is_correct,
+                    time_spent_sec=time_spent_sec,
                 )
         except IntegrityError:
             # Takroriy / parallel yuborish: birinchi saqlangan natija qaytadi, hech narsa qayta yozilmaydi.

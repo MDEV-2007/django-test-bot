@@ -8,6 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import TeacherShell from '@/components/teacher/TeacherShell';
 import PageHeader from '@/components/panel/PageHeader';
+import SafeHtml from '@/components/SafeHtml';
 import BrandLoader from '@/components/BrandLoader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -67,7 +68,7 @@ export default function AttemptGradePage() {
           return (
             <Card key={a.id}>
               <CardContent className="space-y-3 pt-6">
-                <p className="text-sm font-medium" dangerouslySetInnerHTML={{ __html: a.question_body }} />
+                <SafeHtml as="p" className="text-sm font-medium" html={a.question_body} />
 
                 {Object.keys(a.open_answers || {}).length > 0 ? (
                   <div className="space-y-1.5 rounded-xl border bg-[var(--surface-input)] p-3">

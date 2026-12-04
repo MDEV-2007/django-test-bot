@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from accounts.permissions import IsSuperAdmin
+from accounts.permissions import IsSuperAdmin, IsTeacher
 from core.background import submit
 from core.html_sanitize import sanitize_rich_html
 from learning.models import Topic
@@ -146,11 +146,25 @@ def intelligence_stats_api(request):
     experiments = []
     for exp in Experiment.objects.all():
         arms = []
+        control_n = control_x = 0
         for arm in exp.arms:
             pids = exp.assignments.filter(arm=arm).values_list('profile_id', flat=True)
             qs = RevisionAttempt.objects.filter(profile_id__in=pids, answered_at__gte=exp.started_at or now)
             n, x = qs.count(), qs.filter(is_correct=True).count()
-            arms.append({'arm': arm, 'learners': len(pids), 'reviews': n, 'correct_rate': round(x / n, 3) if n else None})
+            arm_data = {'arm': arm, 'learners': len(pids), 'reviews': n,
+                        'correct_rate': round(x / n, 3) if n else None}
+            if arm == exp.arms[0]:
+                control_n, control_x = n, x
+            elif n >= 10 and control_n >= 10:
+                z, p = stats.two_proportion_test(x, n, control_x, control_n)
+                h = stats.cohens_h(x / n, control_x / control_n) if n and control_n else 0
+                needed = stats.required_n_per_arm(h) if abs(h) > 0.01 else None
+                arm_data['significance'] = {
+                    'z': round(z, 2), 'p': round(p, 4), 'h': round(h, 3),
+                    'needed_per_arm': needed,
+                    'powered': len(pids) >= (needed or float('inf')),
+                }
+            arms.append(arm_data)
         experiments.append({'key': exp.key, 'status': exp.status, 'started_at': exp.started_at, 'arms': arms})
 
     tagging = [{'subject': s.name, 'tagged': s.tagged, 'total': s.total,
@@ -169,12 +183,131 @@ def intelligence_stats_api(request):
                                                                  'dina_topic_qmatrix', 'rasch', '2pl') if k in metrics}
         models.append({'name': m.name, 'version': m.version, 'trained_at': m.trained_at, 'metrics': test})
 
+    # Item quality from last calibration run
+    iq = ModelParameterSet.objects.filter(name='item_quality').order_by('-created_at').first()
+    irt_params = ModelParameterSet.objects.filter(name='irt').order_by('-created_at').first()
+    item_quality = None
+    if iq and iq.metrics:
+        m = iq.metrics
+        item_quality = {
+            'trained_at': iq.trained_at,
+            'items_analyzed': m.get('items_analyzed', 0),
+            'responses': m.get('responses', 0),
+            'misfit_count': m.get('misfit_count', 0),
+            'misfit_items': m.get('misfit_items', [])[:10],
+            'low_discrimination_count': m.get('low_discrimination_count', 0),
+            'low_discrimination_items': m.get('low_discrimination_items', [])[:10],
+            'difficulty_range': m.get('difficulty_range'),
+        }
+    calibration_freshness = None
+    if irt_params:
+        age_days = (now - irt_params.trained_at).days if irt_params.trained_at else None
+        calibration_freshness = {
+            'last_calibrated': irt_params.trained_at,
+            'age_days': age_days,
+            'stale': age_days is None or age_days > 14,
+            'version': irt_params.version,
+        }
+
+    # Twin health: stale learners and event rate trend
+    stale_cutoff = now - timedelta(days=30)
+    stale_learners = 0
+    if n_states:
+        active_profiles = set(states.filter(last_practiced_at__gte=stale_cutoff).values_list('profile', flat=True))
+        all_profiles = set(states.values_list('profile', flat=True).distinct())
+        stale_learners = len(all_profiles - active_profiles)
+    events_7d = dict(events.filter(created_at__gte=now - timedelta(days=7)).values_list('source').annotate(n=Count('id')))
+    events_prev_7d = dict(events.filter(
+        created_at__gte=now - timedelta(days=14), created_at__lt=now - timedelta(days=7),
+    ).values_list('source').annotate(n=Count('id')))
+
+    # Monitor baseline
+    monitor = ModelParameterSet.objects.filter(name='monitor_baseline').order_by('-created_at').first()
+    monitor_health = None
+    if monitor and monitor.metrics:
+        monitor_health = {
+            'last_check': monitor.trained_at,
+            'auc': monitor.metrics.get('auc'),
+            'log_loss': monitor.metrics.get('log_loss'),
+            'ece': monitor.metrics.get('ece'),
+            'n': monitor.metrics.get('n'),
+        }
+
+    # Recommendation effectiveness (Phase 3): mastery delta after accepted recommendations
+    accepted_recs = Recommendation.objects.filter(accepted_at__isnull=False).select_related('target_topic')
+    effectiveness = {}
+    for rec in accepted_recs:
+        if rec.target_topic_id is None:
+            continue
+        post_events = events.filter(
+            profile_id=rec.profile_id, topic_id=rec.target_topic_id,
+            created_at__gte=rec.accepted_at, created_at__lte=rec.accepted_at + timedelta(hours=24),
+        ).order_by('created_at')
+        if not post_events.exists():
+            continue
+        first_p = post_events.first().p_before
+        last_p = post_events.last().p_after
+        delta = last_p - first_p
+        atype = rec.action_type
+        if atype not in effectiveness:
+            effectiveness[atype] = {'deltas': [], 'count': 0}
+        effectiveness[atype]['deltas'].append(delta)
+        effectiveness[atype]['count'] += 1
+
+    rec_effectiveness = []
+    for atype, data in effectiveness.items():
+        d = data['deltas']
+        rec_effectiveness.append({
+            'action_type': atype,
+            'accepted_with_outcome': data['count'],
+            'mean_delta': round(sum(d) / len(d), 4) if d else None,
+            'positive_rate': round(sum(1 for x in d if x > 0) / len(d), 3) if d else None,
+        })
+
+    # Item exposure (Phase 2)
+    from datetime import date
+    from .models import ItemExposure
+    today = date.today()
+    week_ago = today - timedelta(days=7)
+    exposure_7d = ItemExposure.objects.filter(window_start__gte=week_ago)
+    total_exposures = sum(e.count for e in exposure_7d)
+    unique_items_exposed = exposure_7d.values('question').distinct().count()
+
+    # Phase 4: risk model + segmentation
+    risk_model_data = ModelParameterSet.objects.filter(name='risk_model').order_by('-created_at').first()
+    risk_summary = None
+    if risk_model_data and risk_model_data.metrics:
+        rm = risk_model_data.metrics
+        risk_summary = {
+            'trained_at': risk_model_data.trained_at,
+            'auc': rm.get('full', {}).get('auc'),
+            'avg_cv_auc': rm.get('avg_cv_auc'),
+            'n': rm.get('full', {}).get('n'),
+            'positives': rm.get('full', {}).get('positives'),
+        }
+
+    # Phase 5: evidence gates for advanced models
+    from .advanced_models import check_evidence_gates
+    evidence_gates = check_evidence_gates()
+
+    segments_data = ModelParameterSet.objects.filter(name='learner_segments').order_by('-created_at').first()
+    segments_summary = None
+    if segments_data and segments_data.metrics:
+        segments_summary = {
+            'trained_at': segments_data.trained_at,
+            'k': segments_data.metrics.get('k'),
+            'silhouette': segments_data.metrics.get('silhouette'),
+            'segments': segments_data.metrics.get('segments', []),
+        }
+
     return Response({
         'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
                  'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
                  if n_states else None,
-                 'events_7d': dict(events.filter(created_at__gte=now - timedelta(days=7)).values_list('source')
-                                   .annotate(n=Count('id')))},
+                 'events_7d': events_7d,
+                 'events_prev_7d': events_prev_7d,
+                 'stale_learners_30d': stale_learners,
+                 'monitor': monitor_health},
         'recommendations': recs,
         'learning_gain': {'topics': len(deltas),
                           'mean_delta': round(sum(deltas) / len(deltas), 4) if deltas else None},
@@ -182,4 +315,74 @@ def intelligence_stats_api(request):
         'experiments': experiments,
         'tagging': tagging,
         'models': models,
+        'item_quality': item_quality,
+        'calibration': calibration_freshness,
+        'item_exposure': {
+            'total_7d': total_exposures,
+            'unique_items_7d': unique_items_exposed,
+        },
+        'rec_effectiveness': rec_effectiveness,
+        'risk_model': risk_summary,
+        'segments': segments_summary,
+        'evidence_gates': {
+            k: {'ready': v['ready'], **{kk: vv for kk, vv in v.items() if kk not in ('details', 'ready')}}
+            for k, v in evidence_gates.items()
+        },
     })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsTeacher])
+def teacher_at_risk_api(request):
+    """Teacher dashboard: at-risk students with risk factors (Phase 4).
+    Behind predictive_intelligence feature flag. NEVER shows risk to students."""
+    from premium.entitlements import flag_enabled
+    if not flag_enabled('predictive_intelligence'):
+        return Response({'enabled': False, 'students': []})
+
+    from teacher.models import TeacherStudent
+    teacher_profile = request.user.profile
+    student_pids = TeacherStudent.objects.filter(
+        teacher=teacher_profile).values_list('student_id', flat=True)
+    if not student_pids:
+        return Response({'enabled': True, 'students': []})
+
+    from .models import ModelParameterSet
+    from .prediction import FEATURE_NAMES, predict_risk
+    model = ModelParameterSet.objects.filter(name='risk_model').order_by('-created_at').first()
+    if not model or not model.params:
+        return Response({'enabled': True, 'students': [], 'model_missing': True})
+
+    p = model.params
+    w, b, means, stds = p['weights'], p['bias'], p['means'], p['stds']
+
+    from accounts.models import Profile
+    from .prediction import extract_features
+
+    students = []
+    for profile in Profile.objects.filter(id__in=student_pids).select_related('user'):
+        feat = extract_features(profile)
+        if feat is None:
+            continue
+        risk = predict_risk(feat, w, b, means, stds)
+        factors = []
+        if feat['gap_days'] > 7:
+            factors.append(f"{feat['gap_days']} kun faoliyatsiz")
+        if feat['days_active_7'] < 2:
+            factors.append("Haftalik faollik past")
+        if feat['mastery_trend'] < -0.01:
+            factors.append("O'zlashtirish pasaymoqda")
+        if feat['revision_compliance'] < 0.3:
+            factors.append("Takrorlash past")
+        students.append({
+            'profile_id': profile.id,
+            'username': profile.user.username,
+            'risk_score': round(risk, 3),
+            'risk_level': 'high' if risk > 0.7 else 'medium' if risk > 0.4 else 'low',
+            'factors': factors,
+            'days_active_30': feat['days_active_30'],
+            'gap_days': feat['gap_days'],
+            'mastery_avg': round(feat['mastery_avg'], 3),
+        })
+    students.sort(key=lambda s: s['risk_score'], reverse=True)
+    return Response({'enabled': True, 'students': students})

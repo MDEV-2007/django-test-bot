@@ -55,6 +55,7 @@ urlpatterns = [
          name='topic_suggestion_review'),
     path('intelligence/rebuild/', intelligence_panel_api.twin_rebuild_api, name='intelligence_rebuild'),
     path('intelligence/stats/', intelligence_panel_api.intelligence_stats_api, name='intelligence_stats'),
+    path('intelligence/at-risk/', intelligence_panel_api.teacher_at_risk_api, name='intelligence_at_risk'),
     path('testsets/', api.testsets_api, name='testsets'),
     path('testsets/bulk/', api.testsets_bulk_api, name='testsets_bulk'),
     path('testsets/<int:pk>/', api.testset_detail_api, name='testset_detail'),

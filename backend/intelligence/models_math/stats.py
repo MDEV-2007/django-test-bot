@@ -30,7 +30,11 @@ def cohens_h(p1, p2):
     return 2 * math.asin(math.sqrt(p1)) - 2 * math.asin(math.sqrt(p2))
 
 
-def required_n_per_arm(p1, p2, z_alpha=1.96, z_beta=0.8416):
-    """Learners per arm for 80 % power at alpha 0.05 (two-sided) to detect p1 vs p2."""
-    h = abs(cohens_h(p1, p2))
+def required_n_per_arm(p1_or_h, p2=None, z_alpha=1.96, z_beta=0.8416):
+    """Learners per arm for 80% power at alpha 0.05 (two-sided).
+    Call with (p1, p2) to compute effect size, or (h) with pre-computed Cohen's h."""
+    if p2 is not None:
+        h = abs(cohens_h(p1_or_h, p2))
+    else:
+        h = abs(p1_or_h)
     return math.inf if h == 0 else math.ceil(((z_alpha + z_beta) / h) ** 2)

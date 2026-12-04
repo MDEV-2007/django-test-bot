@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import AppShell from '@/components/AppShell';
 import { Button } from '@/components/ui/button';
+import SafeHtml from '@/components/SafeHtml';
 
 type Base = { question_id: number; subject: string; body: string; options: string[]; correct: string };
 type TopicItem = Base & { id: number; subject_id: number; suggested_topic_id: number };
@@ -20,7 +21,7 @@ function QuestionView({ item }: { item: Base }) {
   return (
     <>
       <p className="text-xs text-[var(--text-muted)]">{item.subject} · savol #{item.question_id}</p>
-      <div className="mt-1 text-sm [&_p]:m-0" dangerouslySetInnerHTML={{ __html: item.body }} />
+      <SafeHtml className="mt-1 text-sm [&_p]:m-0" html={item.body} />
       {item.options.length > 0 && (
         <ul className="mt-2 space-y-0.5 text-xs">
           {item.options.map((o) => (

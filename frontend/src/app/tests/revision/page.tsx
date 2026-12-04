@@ -13,6 +13,7 @@ import AppShell from '@/components/AppShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import SafeHtml from '@/components/SafeHtml';
 import { Input } from '@/components/ui/input';
 import { cn, formatRichText } from '@/lib/utils';
 import { dur, easeOut, shake, springBouncy } from '@/lib/motion';
@@ -284,9 +285,10 @@ export default function RevisionPage() {
                 </span>
               </div>
 
-              <h2
+              <SafeHtml
+                as="h2"
                 className="text-[17px] sm:text-[19px] font-bold leading-relaxed text-[var(--text-primary)]"
-                dangerouslySetInnerHTML={{ __html: item.body }}
+                html={item.body}
               />
               {item.image && (
                 <img src={item.image} alt="" className="max-h-60 rounded-xl border border-[var(--border-card)] object-contain" />
@@ -354,9 +356,9 @@ export default function RevisionPage() {
                         To&apos;g&apos;ri javob: {result.correct_answer}
                       </p>
                     )}
-                    <div
+                    <SafeHtml
                       className="text-[13px] leading-relaxed text-[var(--text-secondary)] [&_p]:m-0"
-                      dangerouslySetInnerHTML={{ __html: formatRichText(result.explanation || item.explanation) }}
+                      html={formatRichText(result.explanation || item.explanation)}
                     />
                     {result.explanation_is_ai && <AiExplanationNote />}
                   </div>

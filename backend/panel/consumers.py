@@ -10,6 +10,10 @@ import json
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 
+
+def _ws_subprotocol(scope):
+    return scope.get('_ws_accepted_subprotocol')
+
 from .realtime import ADMIN_GROUP
 
 
@@ -24,7 +28,7 @@ class AdminNotificationsConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         await self.channel_layer.group_add(ADMIN_GROUP, self.channel_name)
-        await self.accept()
+        await self.accept(subprotocol=_ws_subprotocol(self.scope))
 
     async def disconnect(self, code):
         if self.scope.get('user') and self.scope['user'].is_authenticated:

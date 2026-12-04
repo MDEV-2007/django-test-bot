@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -43,6 +44,9 @@ export function formatRichText(content: string | null | undefined): string {
   str = str.replace(/\r?\n/g, '<br />');
   // 3 va undan ortiq ketma-ket <br /> larni ko'pi bilan 2 taga qisqartiramiz
   str = str.replace(/(<br\s*\/?>\s*){3,}/gi, '<br /><br />');
+  if (typeof window !== 'undefined') {
+    str = DOMPurify.sanitize(str, { ADD_TAGS: ['iframe'], ADD_ATTR: ['target', 'allow', 'allowfullscreen', 'frameborder'], FORBID_TAGS: ['script', 'style'] });
+  }
   return str;
 }
 

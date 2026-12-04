@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import PageHeader from '@/components/panel/PageHeader';
+import SafeHtml from '@/components/SafeHtml';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -184,9 +185,9 @@ export default function PanelTestDetailPage() {
                 {i > 0 && <Separator />}
                 <div className="flex items-start gap-3 py-2.5">
                   <span className="mt-0.5 w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">{i + 1}.</span>
-                  <div
+                  <SafeHtml
                     className="min-w-0 flex-1 text-sm text-[var(--text-secondary)] [&_p]:m-0"
-                    dangerouslySetInnerHTML={{ __html: q.body }}
+                    html={q.body}
                   />
                   <Badge variant="secondary" className="shrink-0">
                     {QUESTION_TYPE[q.question_type] ?? q.question_type}

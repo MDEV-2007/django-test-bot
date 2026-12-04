@@ -16,6 +16,7 @@ import {
   Flame,
   Check,
 } from 'lucide-react';
+import SafeHtml from '@/components/SafeHtml';
 import { apiFetch } from '@/lib/api-client';
 import { soundFX } from '@/lib/soundFX';
 import { tgHaptic } from '@/lib/telegram';
@@ -493,11 +494,10 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
 
           <div className="relative mt-6 space-y-6">
             {/* Savol matni HTML bo'lib keladi (<p>, <b>…) — oddiy test ekranidagidek chiziladi */}
-            <div
-              role="heading"
-              aria-level={2}
+            <SafeHtml
+              as="h2"
               className="reading-block font-bold [&_p]:m-0 [&_p+p]:mt-2"
-              dangerouslySetInnerHTML={{ __html: currentQ.body }}
+              html={currentQ.body}
             />
 
             <div className="space-y-3 pt-2">

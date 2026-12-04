@@ -37,21 +37,26 @@ def _difficulty(p_mastery):
 
 
 def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True):
-    """Pure decision (no writes). Returns the action dict. revision=False skips rule 1 —
-    for callers that need a topic (the Learning Loop runs its own mistake cleanup)."""
+    """Pure decision (no writes). Returns the action dict with structured explanation.
+    revision=False skips rule 1 — for callers that need a topic."""
     now = now or timezone.now()
     skipped = set(Recommendation.objects.filter(
         profile=profile, skipped_at__gte=now - SKIP_COOLDOWN, target_topic__isnull=False,
     ).values_list('target_topic_id', flat=True)) | set(exclude_topic_ids)
+
+    candidates = []
 
     due = RevisionItem.objects.filter(due_q(now), profile=profile, mastered=False)
     if subject is not None:
         due = due.filter(Q(subject=subject) | Q(question__subject=subject))
     due_count = due.count() if revision else 0
     if due_count:
-        return {'action_type': 'revision', 'target_topic': None, 'confidence': None, 'difficulty': '',
-                'reason': f"{due_count} ta xatoni takrorlash vaqti keldi",
-                'context': {'due_count': due_count}}
+        candidates.append({'action_type': 'revision', 'score': due_count, 'rule': 1})
+        return _action('revision', None, None, '',
+                       f"{due_count} ta xatoni takrorlash vaqti keldi",
+                       {'due_count': due_count},
+                       {'reason_key': 'revision_due', 'variables': {'due_count': due_count}},
+                       candidates)
 
     states = LearnerSkillState.objects.filter(profile=profile, model_version=TWIN_VERSION) \
         .exclude(topic_id__in=skipped).select_related('topic')
@@ -59,27 +64,36 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
         states = states.filter(topic__subject=subject)
 
     uncertain = states.filter(confidence__lt=LOW_CONFIDENCE).order_by('-last_practiced_at', 'topic_id').first()
-    # A topic with a repeated-error hypothesis is checked first (spec A §4.5).
     from .diagnosis import error_hypotheses
     flagged = [h['topic_id'] for h in error_hypotheses(profile, subject)
                if h['kind'] == 'repeated_topic_errors' and h['topic_id'] not in skipped]
     if flagged:
         uncertain = states.filter(topic_id=flagged[0]).first() or uncertain
     if uncertain:
-        return {'action_type': 'diagnostic', 'target_topic': uncertain.topic,
-                'confidence': uncertain.confidence, 'difficulty': _difficulty(uncertain.p_mastery),
-                'reason': f"Ma'lumot hali kam ({uncertain.attempts} ta javob) — bilimingizni aniqlaymiz",
-                'context': {'p_mastery': uncertain.p_mastery, 'confidence': uncertain.confidence,
-                            'attempts': uncertain.attempts}}
+        candidates.append({'action_type': 'diagnostic', 'topic_id': uncertain.topic_id,
+                           'score': 1 - uncertain.confidence, 'rule': 2})
+        return _action('diagnostic', uncertain.topic, uncertain.confidence,
+                       _difficulty(uncertain.p_mastery),
+                       f"Ma'lumot hali kam ({uncertain.attempts} ta javob) — bilimingizni aniqlaymiz",
+                       {'p_mastery': uncertain.p_mastery, 'confidence': uncertain.confidence,
+                        'attempts': uncertain.attempts},
+                       {'reason_key': 'low_confidence', 'variables': {
+                        'attempts': uncertain.attempts, 'confidence': round(uncertain.confidence, 2)}},
+                       candidates)
 
     from .adapters import adapter_for
     low_mastery = adapter_for(subject)['mastery'].get('low_mastery', LOW_MASTERY) if subject else LOW_MASTERY
     weak = states.filter(p_mastery__lt=low_mastery).order_by('p_mastery', 'topic_id').first()
     if weak:
-        return {'action_type': 'practice', 'target_topic': weak.topic,
-                'confidence': weak.confidence, 'difficulty': _difficulty(weak.p_mastery),
-                'reason': f"O'zlashtirish taxminan {round(weak.p_mastery * 100)}% — mustahkamlash kerak",
-                'context': {'p_mastery': weak.p_mastery, 'confidence': weak.confidence}}
+        candidates.append({'action_type': 'practice', 'topic_id': weak.topic_id,
+                           'score': 1 - weak.p_mastery, 'rule': 3})
+        return _action('practice', weak.topic, weak.confidence,
+                       _difficulty(weak.p_mastery),
+                       f"O'zlashtirish taxminan {round(weak.p_mastery * 100)}% — mustahkamlash kerak",
+                       {'p_mastery': weak.p_mastery, 'confidence': weak.confidence},
+                       {'reason_key': 'low_mastery', 'variables': {
+                        'p_mastery': round(weak.p_mastery, 2), 'threshold': low_mastery}},
+                       candidates)
 
     practised = LearnerSkillState.objects.filter(profile=profile, model_version=TWIN_VERSION) \
         .values_list('topic_id', flat=True)
@@ -89,11 +103,26 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
         topics = topics.filter(subject=subject)
     new = topics.order_by('order', 'id').first()
     if new:
-        return {'action_type': 'new_topic', 'target_topic': new, 'confidence': None, 'difficulty': '',
-                'reason': "Hali boshlanmagan keyingi mavzu", 'context': {}}
+        candidates.append({'action_type': 'new_topic', 'topic_id': new.id, 'rule': 4})
+        return _action('new_topic', new, None, '',
+                       "Hali boshlanmagan keyingi mavzu", {},
+                       {'reason_key': 'next_unpractised_topic', 'variables': {'topic_title': new.title}},
+                       candidates)
 
-    return {'action_type': 'mixed', 'target_topic': None, 'confidence': None, 'difficulty': '',
-            'reason': "Barcha mavzular yaxshi — aralash mashq bilimni mustahkamlaydi", 'context': {}}
+    candidates.append({'action_type': 'mixed', 'rule': 5})
+    return _action('mixed', None, None, '',
+                   "Barcha mavzular yaxshi — aralash mashq bilimni mustahkamlaydi", {},
+                   {'reason_key': 'all_topics_strong', 'variables': {}},
+                   candidates)
+
+
+def _action(action_type, topic, confidence, difficulty, reason, context, explanation, candidates):
+    return {
+        'action_type': action_type, 'target_topic': topic,
+        'confidence': confidence, 'difficulty': difficulty,
+        'reason': reason, 'context': context,
+        'explanation': {**explanation, 'candidates': candidates},
+    }
 
 
 def next_best_action(profile, subject=None):
@@ -111,7 +140,8 @@ def next_best_action(profile, subject=None):
             profile=profile, action_type=action['action_type'], target_topic=topic,
             subject_id_snapshot=getattr(subject, 'pk', None), reason=action['reason'],
             expected_duration_s=DURATION[action['action_type']], difficulty=action['difficulty'],
-            confidence=action['confidence'], context=action['context'], model_version=MODEL_VERSION,
+            confidence=action['confidence'], context=action['context'],
+            explanation=action.get('explanation', {}), model_version=MODEL_VERSION,
         )
         from analytics.tracking import track_once
         track_once(profile, 'recommendation_shown', rec.pk, recommendation_id=rec.pk,
@@ -127,7 +157,25 @@ def next_best_action(profile, subject=None):
         'question_count': {'diagnostic': DIAGNOSTIC_COUNT, 'practice': PRACTICE_COUNT,
                            'mixed': PRACTICE_COUNT}.get(rec.action_type),
         'model_version': rec.model_version,
+        'explanation': rec.explanation or {},
     }
+
+
+def cross_subject_action(profile):
+    """Cross-subject NBA: recommend the subject with the most urgent action (Phase 3).
+    Returns the best action across all subjects, or None."""
+    from tests_app.models import Subject
+    subjects = Subject.objects.all()
+    best = None
+    best_priority = 999
+    priority_map = {'revision': 1, 'diagnostic': 2, 'practice': 3, 'new_topic': 4, 'mixed': 5}
+    for subject in subjects:
+        action = decide(profile, subject)
+        p = priority_map.get(action['action_type'], 5)
+        if p < best_priority:
+            best_priority = p
+            best = {**action, 'subject': {'id': subject.id, 'name': subject.name}}
+    return best
 
 
 def record_feedback(profile, rec_id, outcome):

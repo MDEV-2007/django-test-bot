@@ -13,6 +13,7 @@ import { useAuthStore } from '@/lib/auth-store';
 import { soundFX } from '@/lib/soundFX';
 import type { QuestionData } from '@/lib/test-types';
 import AppShell from '@/components/AppShell';
+import SafeHtml from '@/components/SafeHtml';
 import SingleChoiceQuestion from '@/components/questions/SingleChoiceQuestion';
 import MatchingQuestion from '@/components/questions/MatchingQuestion';
 import GroupedItemQuestion from '@/components/questions/GroupedItemQuestion';
@@ -772,11 +773,10 @@ export default function TestScreenPage() {
               <div className="relative mt-6 space-y-6">
                 {/* reading-block: 70ch o'lchov + A-/A/A+ boshqaradigan --reading-size.
                     Teg <div>: PDF dan kelgan savol matnida <table> bo'lishi mumkin. */}
-                <div
-                  role="heading"
-                  aria-level={2}
+                <SafeHtml
+                  as="h2"
                   className="reading-block font-bold"
-                  dangerouslySetInnerHTML={{ __html: q.body }}
+                  html={q.body}
                 />
 
                 {q.image && (

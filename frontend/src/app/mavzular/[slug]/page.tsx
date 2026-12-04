@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LandingNav from '@/components/landing/LandingNav';
 import { loadPublicTopic, plainText, SITE_URL } from '@/lib/publicTopics';
+import SafeHtml from '@/components/SafeHtml';
 
 // Har so'rovda chiziladi; backend javobi lib/publicTopics da 1 soat keshlanadi. Build paytida
 // backend yo'q — sahifa bo'sh ro'yxat bilan keshlanib qolmasin.
@@ -90,7 +91,7 @@ export default async function TopicPage({ params }: Props) {
               <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
                 <div className="flex gap-2 font-medium">
                   <span>{i + 1}.</span>
-                  <div className="[&_p]:m-0" dangerouslySetInnerHTML={{ __html: q.body }} />
+                  <SafeHtml className="[&_p]:m-0" html={q.body} />
                 </div>
                 <ul className="mt-3 space-y-1 text-sm text-slate-700">
                   {q.options.map((o) => (
@@ -100,7 +101,7 @@ export default async function TopicPage({ params }: Props) {
                   ))}
                 </ul>
                 {q.explanation && (
-                  <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" dangerouslySetInnerHTML={{ __html: q.explanation }} />
+                  <SafeHtml className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" html={q.explanation} />
                 )}
                 {q.source && <p className="mt-2 text-xs text-slate-400">Manba: {q.source}</p>}
               </li>

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
 import { toast } from 'sonner';
 import SosAskButton from '@/components/common/SosAskButton';
+import SafeHtml from '@/components/SafeHtml';
 import { soundFX } from '@/lib/soundFX';
 import { HelpCircle, Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -403,9 +404,9 @@ export default function NeuralSprintView({
                     />
                   </div>
                 )}
-                <div
+                <SafeHtml
                   className="reading-block font-bold text-foreground max-w-none [&_p]:my-0"
-                  dangerouslySetInnerHTML={{ __html: currentQuestion.body }}
+                  html={currentQuestion.body}
                 />
               </div>
 
@@ -432,9 +433,10 @@ export default function NeuralSprintView({
                         <span className="ps-choice-letter flex shrink-0 items-center justify-center font-bold">
                           {OPTION_LABELS[idx] || (idx + 1)}
                         </span>
-                        <span
+                        <SafeHtml
+                          as="span"
                           className="leading-snug break-words"
-                          dangerouslySetInnerHTML={{ __html: opt.text }}
+                          html={opt.text}
                         />
                       </div>
 
@@ -491,18 +493,18 @@ export default function NeuralSprintView({
                   {/* Nega adashdingiz */}
                   <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300">
                     <p className="font-bold text-[12px] uppercase tracking-wider mb-0.5">❌ Nega adashdingiz:</p>
-                    <div
+                    <SafeHtml
                       className="leading-relaxed [&_p]:m-0"
-                      dangerouslySetInnerHTML={{ __html: formatRichText(activeExplanation.whyWrong) }}
+                      html={formatRichText(activeExplanation.whyWrong)}
                     />
                   </div>
 
                   {/* Eslab qolish kodi */}
                   <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300">
                     <p className="font-bold text-[12px] uppercase tracking-wider mb-0.5">🧠 Eslab qolish kodi:</p>
-                    <div
+                    <SafeHtml
                       className="font-semibold leading-relaxed [&_p]:m-0"
-                      dangerouslySetInnerHTML={{ __html: formatRichText(activeExplanation.memoryHack) }}
+                      html={formatRichText(activeExplanation.memoryHack)}
                     />
                   </div>
                   {activeExplanation.modelName !== 'limit' && <AiExplanationNote />}
