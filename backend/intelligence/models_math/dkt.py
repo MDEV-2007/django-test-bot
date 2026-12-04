@@ -122,15 +122,29 @@ def train_dkt(sequences, n_skills, hidden_size=32, epochs=20, lr=0.01, seed=42):
 
 
 def _compute_gradients(model, seq, results):
-    """Simplified gradient computation (numerical approximation for stability)."""
-    eps = 1e-4
+    """BPTT through the full Elman RNN (output + hidden layers)."""
     n_skills = model.n_skills
     hidden = model.hidden_size
+    input_dim = 2 * n_skills
+    T = len(seq) - 1
+    if T <= 0:
+        return {
+            'W_out': [[0.0] * hidden for _ in range(n_skills)],
+            'b_out': [0.0] * n_skills,
+            'W_ih': [[0.0] * input_dim for _ in range(hidden)],
+            'W_hh': [[0.0] * hidden for _ in range(hidden)],
+            'b_h': [0.0] * hidden,
+        }
 
     grad_W_out = [[0.0] * hidden for _ in range(n_skills)]
     grad_b_out = [0.0] * n_skills
+    grad_W_ih = [[0.0] * input_dim for _ in range(hidden)]
+    grad_W_hh = [[0.0] * hidden for _ in range(hidden)]
+    grad_b_h = [0.0] * hidden
 
-    for t in range(len(seq) - 1):
+    dh_next = [0.0] * hidden
+
+    for t in range(T - 1, -1, -1):
         skill_next, correct_next = seq[t + 1]
         p = results[t][0][skill_next]
         p = max(1e-12, min(1 - 1e-12, p))
@@ -143,15 +157,60 @@ def _compute_gradients(model, seq, results):
             grad_W_out[skill_next][j] += dl_dz * h[j]
         grad_b_out[skill_next] += dl_dz
 
-    return {'W_out': grad_W_out, 'b_out': grad_b_out}
+        dh = [0.0] * hidden
+        for j in range(hidden):
+            dh[j] = dl_dz * model.W_out[skill_next][j] + dh_next[j]
+
+        dtanh = [dh[i] * (1.0 - h[i] * h[i]) for i in range(hidden)]
+
+        x = model._encode(seq[t][0], seq[t][1])
+        for i in range(hidden):
+            for j in range(input_dim):
+                grad_W_ih[i][j] += dtanh[i] * x[j]
+            grad_b_h[i] += dtanh[i]
+
+        h_prev = results[t - 1][1] if t > 0 else [0.0] * hidden
+        for i in range(hidden):
+            for j in range(hidden):
+                grad_W_hh[i][j] += dtanh[i] * h_prev[j]
+
+        dh_next = [0.0] * hidden
+        for j in range(hidden):
+            for i in range(hidden):
+                dh_next[j] += dtanh[i] * model.W_hh[i][j]
+
+        max_norm = 5.0
+        norm = sum(d * d for d in dh_next) ** 0.5
+        if norm > max_norm:
+            scale = max_norm / norm
+            dh_next = [d * scale for d in dh_next]
+
+    return {
+        'W_out': grad_W_out, 'b_out': grad_b_out,
+        'W_ih': grad_W_ih, 'W_hh': grad_W_hh, 'b_h': grad_b_h,
+    }
 
 
 def _apply_gradients(model, grads, lr):
-    """Apply output layer gradients."""
+    """Apply gradients to all parameter matrices with gradient clipping."""
+    max_grad = 1.0
     for i in range(model.n_skills):
         for j in range(model.hidden_size):
-            model.W_out[i][j] -= lr * grads['W_out'][i][j]
-        model.b_out[i] -= lr * grads['b_out'][i]
+            g = max(-max_grad, min(max_grad, grads['W_out'][i][j]))
+            model.W_out[i][j] -= lr * g
+        g = max(-max_grad, min(max_grad, grads['b_out'][i]))
+        model.b_out[i] -= lr * g
+
+    input_dim = 2 * model.n_skills
+    for i in range(model.hidden_size):
+        for j in range(input_dim):
+            g = max(-max_grad, min(max_grad, grads['W_ih'][i][j]))
+            model.W_ih[i][j] -= lr * g
+        for j in range(model.hidden_size):
+            g = max(-max_grad, min(max_grad, grads['W_hh'][i][j]))
+            model.W_hh[i][j] -= lr * g
+        g = max(-max_grad, min(max_grad, grads['b_h'][i]))
+        model.b_h[i] -= lr * g
 
 
 def compare_dkt_bkt(sequences, n_skills, train_ratio=0.7, seed=42):

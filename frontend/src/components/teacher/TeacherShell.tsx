@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  LayoutDashboard, FileCheck2, BookOpen, Gamepad2, Users,
+  LayoutDashboard, FileCheck2, BookOpen, Gamepad2, Users, AlertTriangle,
   LogOut, ArrowLeft, Menu, X, ChevronRight, MessageSquareQuote, Sun, Moon, Swords,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
@@ -39,6 +39,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'Baholash va analitika',
     items: [
       { href: '/teacher/surveys', label: 'Sharh va baholar', icon: MessageSquareQuote, tone: 'emerald' },
+      { href: '/teacher/at-risk', label: 'Xavf tahlili', icon: AlertTriangle, tone: 'rose' },
     ],
   },
   {

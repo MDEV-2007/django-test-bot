@@ -287,8 +287,13 @@ def intelligence_stats_api(request):
         }
 
     # Phase 5: evidence gates for advanced models
+    from django.core.cache import cache as django_cache
     from .advanced_models import check_evidence_gates
-    evidence_gates = check_evidence_gates()
+    cache_key = 'intelligence:evidence_gates'
+    evidence_gates = django_cache.get(cache_key)
+    if evidence_gates is None:
+        evidence_gates = check_evidence_gates()
+        django_cache.set(cache_key, evidence_gates, 300)
 
     segments_data = ModelParameterSet.objects.filter(name='learner_segments').order_by('-created_at').first()
     segments_summary = None

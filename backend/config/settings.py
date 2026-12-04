@@ -543,6 +543,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'quiz_session': '30/min',
         'quiz_answer': '120/min',
+        'diagnostic': '10/min',
         # Auth endpoints (audit AUTH-008). Per client IP; schools share NAT addresses, so
         # these are generous — they stop scripts, not classrooms.
         'auth': os.environ.get('THROTTLE_AUTH', '60/min'),

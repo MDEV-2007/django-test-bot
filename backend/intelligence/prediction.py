@@ -470,8 +470,6 @@ def temporal_validation(dataset, n_folds=5):
         if result is None:
             continue
         w, b, means, stds, _ = result
-        normalized_test, _, _ = _normalize(test)
-        # re-normalize test with train stats
         norm_test = []
         for x, y in test:
             nx = [(x[j] - means[j]) / stds[j] for j in range(len(x))]

@@ -120,6 +120,8 @@ function nextActionHref(a: NextAction, subjectId?: number | null): string {
   switch (a.action_type) {
     case 'revision':
       return '/tests/revision';
+    case 'diagnostic':
+      return t ? `/dashboard/diagnostic?subject_id=${t.subject_id ?? subjectId ?? ''}` : '/dashboard/diagnostic';
     case 'new_topic':
       return '/study';
     case 'mixed':

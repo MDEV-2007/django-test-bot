@@ -1,8 +1,18 @@
 """Cold-start diagnostic sprint API (Phase 2). Behind feature flag 'diagnostic_sprint'."""
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
+
+
+class DiagnosticThrottle(SimpleRateThrottle):
+    scope = 'diagnostic'
+
+    def get_cache_key(self, request, view):
+        if request.user.is_authenticated:
+            return self.cache_format % {'scope': self.scope, 'ident': request.user.pk}
+        return None
 
 from tests_app.models import Question, Subject
 
@@ -32,6 +42,7 @@ def diagnostic_check_api(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@throttle_classes([DiagnosticThrottle])
 def diagnostic_start_api(request):
     """Build a diagnostic sprint for a subject. {subject_id: N}"""
     if not _flag_on():
@@ -51,6 +62,7 @@ def diagnostic_start_api(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@throttle_classes([DiagnosticThrottle])
 def diagnostic_score_api(request):
     """Score diagnostic answers and seed Twin. {question_ids: [...], answers: [{question_id, is_correct}, ...]}"""
     if not _flag_on():
