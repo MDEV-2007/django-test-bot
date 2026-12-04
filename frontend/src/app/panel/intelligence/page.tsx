@@ -17,6 +17,13 @@ type Stats = {
     arms: { arm: string; learners: number; reviews: number; correct_rate: number | null }[] }[];
   tagging: { subject: string; tagged: number; total: number; auto: number }[];
   models: { name: string; version: string; trained_at: string | null; metrics: Record<string, Record<string, number>> }[];
+  item_quality: {
+    trained_at: string | null; items_analyzed: number; responses: number;
+    misfit_count: number; misfit_items: { item_id: number; outfit: number }[];
+    low_discrimination_count: number; low_discrimination_items: { item_id: number; p_value: number; n: number; issue: string }[];
+    difficulty_range: { min: number; max: number; mean: number } | null;
+  } | null;
+  calibration: { last_calibrated: string | null; age_days: number | null; stale: boolean; version: string } | null;
 };
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -100,6 +107,51 @@ export default function IntelligencePanelPage() {
               <Table head={['Fan', 'Mavzuli', 'Jami', 'Avto']}
                 rows={data.tagging.map((t) => [t.subject, t.tagged, t.total, t.auto])} />
             </Box>
+            {data.calibration && (
+              <Box title="Kalibrlash holati">
+                <div className="flex items-center gap-2">
+                  <span className={`inline-block size-2.5 rounded-full ${data.calibration.stale ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                  <span>{data.calibration.stale ? 'Eskirgan' : 'Yangi'}</span>
+                  <span className="text-muted-foreground/75">· versiya {data.calibration.version}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground/75">
+                  Oxirgi kalibrlash: {data.calibration.last_calibrated
+                    ? new Date(data.calibration.last_calibrated).toLocaleDateString('uz')
+                    : '—'}
+                  {data.calibration.age_days != null && ` (${data.calibration.age_days} kun oldin)`}
+                </p>
+              </Box>
+            )}
+            {data.item_quality && (
+              <Box title={`Savol sifati (${data.item_quality.items_analyzed} savol)`}>
+                <div className="flex gap-4">
+                  <div>
+                    <span className="text-lg font-semibold">{data.item_quality.misfit_count}</span>
+                    <span className="ml-1 text-muted-foreground/75">misfit (outfit &gt; 1.3)</span>
+                  </div>
+                  <div>
+                    <span className="text-lg font-semibold">{data.item_quality.low_discrimination_count}</span>
+                    <span className="ml-1 text-muted-foreground/75">past diskriminatsiya</span>
+                  </div>
+                </div>
+                {data.item_quality.difficulty_range && (
+                  <p className="mt-1 text-xs text-muted-foreground/75">
+                    Qiyinlik diapazoni: {data.item_quality.difficulty_range.min} … {data.item_quality.difficulty_range.max}
+                    {' '}(o&apos;rtacha {data.item_quality.difficulty_range.mean})
+                  </p>
+                )}
+                {data.item_quality.misfit_items.length > 0 && (
+                  <Table head={['Savol ID', 'Outfit']}
+                    rows={data.item_quality.misfit_items.map((m) => [m.item_id, m.outfit])} />
+                )}
+                {data.item_quality.low_discrimination_items.length > 0 && (
+                  <div className="mt-2">
+                    <Table head={['Savol ID', 'p-value', 'n', 'Muammo']}
+                      rows={data.item_quality.low_discrimination_items.map((d) => [d.item_id, d.p_value, d.n, d.issue === 'too_easy' ? 'Juda oson' : 'Juda qiyin'])} />
+                  </div>
+                )}
+              </Box>
+            )}
             <div className="lg:col-span-2">
               <Box title="Modellar sifati (vaqt bo'yicha test qismi)">
                 {data.models.map((m) => (

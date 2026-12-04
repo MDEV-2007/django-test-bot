@@ -169,6 +169,32 @@ def intelligence_stats_api(request):
                                                                  'dina_topic_qmatrix', 'rasch', '2pl') if k in metrics}
         models.append({'name': m.name, 'version': m.version, 'trained_at': m.trained_at, 'metrics': test})
 
+    # Item quality from last calibration run
+    iq = ModelParameterSet.objects.filter(name='item_quality').order_by('-created_at').first()
+    irt_params = ModelParameterSet.objects.filter(name='irt').order_by('-created_at').first()
+    item_quality = None
+    if iq and iq.metrics:
+        m = iq.metrics
+        item_quality = {
+            'trained_at': iq.trained_at,
+            'items_analyzed': m.get('items_analyzed', 0),
+            'responses': m.get('responses', 0),
+            'misfit_count': m.get('misfit_count', 0),
+            'misfit_items': m.get('misfit_items', [])[:10],
+            'low_discrimination_count': m.get('low_discrimination_count', 0),
+            'low_discrimination_items': m.get('low_discrimination_items', [])[:10],
+            'difficulty_range': m.get('difficulty_range'),
+        }
+    calibration_freshness = None
+    if irt_params:
+        age_days = (now - irt_params.trained_at).days if irt_params.trained_at else None
+        calibration_freshness = {
+            'last_calibrated': irt_params.trained_at,
+            'age_days': age_days,
+            'stale': age_days is None or age_days > 14,
+            'version': irt_params.version,
+        }
+
     return Response({
         'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
                  'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
@@ -182,4 +208,6 @@ def intelligence_stats_api(request):
         'experiments': experiments,
         'tagging': tagging,
         'models': models,
+        'item_quality': item_quality,
+        'calibration': calibration_freshness,
     })

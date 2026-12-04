@@ -235,6 +235,8 @@ class BlitzAnswerAPIView(APIView):
     def post(self, request, *args, **kwargs):
         from sprint.models import QuizSession
         from sprint.services import QuizAnswerError, submit_quiz_answer
+        raw_time = request.data.get('time_spent_sec')
+        time_sec = max(0, min(int(raw_time), 3600)) if raw_time is not None else None
         try:
             result = submit_quiz_answer(
                 request.user,
@@ -242,6 +244,7 @@ class BlitzAnswerAPIView(APIView):
                 request.data.get('session_id'),
                 request.data.get('question_id'),
                 request.data.get('choice_id'),
+                time_spent_sec=time_sec,
             )
         except QuizAnswerError as exc:
             return Response({'ok': False, 'error': exc.message, 'code': exc.code}, status=exc.status_code)
