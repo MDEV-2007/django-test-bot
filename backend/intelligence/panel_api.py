@@ -286,6 +286,10 @@ def intelligence_stats_api(request):
             'positives': rm.get('full', {}).get('positives'),
         }
 
+    # Phase 5: evidence gates for advanced models
+    from .advanced_models import check_evidence_gates
+    evidence_gates = check_evidence_gates()
+
     segments_data = ModelParameterSet.objects.filter(name='learner_segments').order_by('-created_at').first()
     segments_summary = None
     if segments_data and segments_data.metrics:
@@ -320,6 +324,10 @@ def intelligence_stats_api(request):
         'rec_effectiveness': rec_effectiveness,
         'risk_model': risk_summary,
         'segments': segments_summary,
+        'evidence_gates': {
+            k: {'ready': v['ready'], **{kk: vv for kk, vv in v.items() if kk not in ('details', 'ready')}}
+            for k, v in evidence_gates.items()
+        },
     })
 
 

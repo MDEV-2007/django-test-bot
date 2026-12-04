@@ -40,6 +40,7 @@ type Stats = {
     trained_at: string | null; k: number | null; silhouette: number | null;
     segments: { segment_id: number; label: string; size: number; centroid_features: Record<string, number> }[];
   } | null;
+  evidence_gates: Record<string, { ready: boolean; [key: string]: unknown }>;
 };
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -252,6 +253,22 @@ export default function IntelligencePanelPage() {
                     s.centroid_features.mastery_avg?.toFixed(3) ?? '—',
                     s.centroid_features.gap_days?.toFixed(1) ?? '—',
                   ])} />
+              </Box>
+            )}
+            {data.evidence_gates && (
+              <Box title="Ilg'or modellar (Phase 5 evidence gates)">
+                {Object.entries(data.evidence_gates).map(([name, gate]) => (
+                  <div key={name} className="mb-2 flex items-center gap-2">
+                    <span className={`inline-block size-2.5 rounded-full ${gate.ready ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    <span className="font-medium uppercase">{name}</span>
+                    <span className="text-muted-foreground/75">
+                      {gate.ready ? 'tayyor' : 'tayyor emas'}
+                      {name === 'dkt' && ` · ${(gate as Record<string, unknown>).observations ?? 0} / ${(gate as Record<string, unknown>).threshold ?? '100K'} kuzatuv`}
+                      {name === '3pl' && ` · ${(gate as Record<string, unknown>).items_with_500_responses ?? 0} savol (500+ javob)`}
+                      {name === 'cdm' && ` · Q-matritsa: ${(gate as Record<string, unknown>).has_qmatrix ? 'bor' : "yo'q"}`}
+                    </span>
+                  </div>
+                ))}
               </Box>
             )}
             <div className="lg:col-span-2">

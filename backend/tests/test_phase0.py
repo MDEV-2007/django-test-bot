@@ -1,6 +1,6 @@
-"""Phase 0-4 tests: calibration, item quality, time_spent, monitor, forgetting, twin health, IRT theta,
+"""Phase 0-5 tests: calibration, item quality, time_spent, monitor, forgetting, twin health, IRT theta,
 exposure, diagnostic, recommendation effectiveness, bandit, experiment check, cross-subject NBA,
-dropout risk, clustering, feature extraction."""
+dropout risk, clustering, feature extraction, 3PL IRT, DKT, CDM production, evidence gates."""
 from io import StringIO
 from unittest import mock
 
@@ -380,3 +380,102 @@ class DescribeSegmentsTests(SimpleTestCase):
         self.assertEqual(_auto_label({'gap_days': 15, 'days_active_30': 5, 'mastery_avg': 0.5, 'mastery_trend': 0}), 'at_risk')
         self.assertEqual(_auto_label({'gap_days': 2, 'days_active_30': 25, 'mastery_avg': 0.8, 'mastery_trend': 0.01}), 'high_performer')
         self.assertEqual(_auto_label({'gap_days': 2, 'days_active_30': 3, 'mastery_avg': 0.5, 'mastery_trend': 0}), 'inactive')
+
+
+# --- Phase 5 tests ---
+
+class ThreePLTests(SimpleTestCase):
+    def test_prob_with_guessing(self):
+        from intelligence.models_math.irt import prob
+        p_no_guess = prob(0, 0, 1.0, 0.0)
+        p_with_guess = prob(0, 0, 1.0, 0.25)
+        self.assertAlmostEqual(p_no_guess, 0.5, places=3)
+        self.assertGreater(p_with_guess, 0.5)
+        self.assertAlmostEqual(p_with_guess, 0.625, places=3)
+
+    def test_3pl_fit_runs(self):
+        from intelligence.models_math.irt import fit_3pl
+        responses = []
+        for p in range(10):
+            for i in range(5):
+                responses.append((f'p{p}', f'i{i}', 1 if p > i else 0))
+        model = fit_3pl(responses, epochs=20)
+        self.assertIn('c', model)
+        for i in model['c']:
+            self.assertGreater(model['c'][i], 0)
+            self.assertLess(model['c'][i], 0.5)
+
+    def test_3pl_information(self):
+        from intelligence.models_math.irt import information
+        info_2pl = information(0, 0, 1.0, 0.0)
+        info_3pl = information(0, 0, 1.0, 0.25)
+        self.assertGreater(info_2pl, 0)
+        self.assertGreater(info_3pl, 0)
+
+    def test_compare_models(self):
+        from intelligence.models_math.irt import compare_models, fit, fit_3pl
+        responses = [(f'p{p}', f'i{i}', 1 if p > i else 0)
+                     for p in range(15) for i in range(8)]
+        model_2pl = fit(responses, two_pl=True, epochs=30)
+        model_3pl = fit_3pl(responses, epochs=30)
+        result = compare_models(responses, model_2pl, model_3pl)
+        self.assertIn('2pl', result)
+        self.assertIn('3pl', result)
+
+
+class DKTTests(SimpleTestCase):
+    def test_dkt_forward(self):
+        from intelligence.models_math.dkt import DKTModel
+        model = DKTModel(n_skills=3, hidden_size=8)
+        seq = [(0, 1), (1, 0), (2, 1), (0, 1)]
+        results = model.forward_sequence(seq)
+        self.assertEqual(len(results), 4)
+        for probs, hidden in results:
+            self.assertEqual(len(probs), 3)
+            for p in probs:
+                self.assertGreaterEqual(p, 0)
+                self.assertLessEqual(p, 1)
+
+    def test_train_dkt(self):
+        from intelligence.models_math.dkt import train_dkt
+        sequences = [
+            [(0, 1), (0, 1), (1, 0), (1, 1)],
+            [(1, 0), (1, 0), (0, 1), (0, 1)],
+            [(0, 1), (1, 1), (0, 0), (1, 0)],
+        ] * 5
+        model, metrics = train_dkt(sequences, n_skills=2, hidden_size=8, epochs=5)
+        self.assertIn('log_loss', metrics)
+        self.assertEqual(metrics['n_sequences'], 15)
+
+    def test_predict_next(self):
+        from intelligence.models_math.dkt import DKTModel
+        model = DKTModel(n_skills=2, hidden_size=4)
+        probs = model.predict_next([(0, 1), (0, 1)])
+        self.assertEqual(len(probs), 2)
+
+
+class EvidenceGatesTests(TestCase):
+    def setUp(self):
+        self.admin_user, _ = make_user(username='boss5', role='superadmin')
+        self.client = APIClient()
+        self.client.force_authenticate(self.admin_user)
+
+    def test_evidence_gates_in_response(self):
+        resp = self.client.get('/api/panel/intelligence/stats/')
+        data = resp.json()
+        self.assertIn('evidence_gates', data)
+        gates = data['evidence_gates']
+        self.assertIn('cdm', gates)
+        self.assertIn('dkt', gates)
+        self.assertIn('3pl', gates)
+        for name, gate in gates.items():
+            self.assertIn('ready', gate)
+            self.assertFalse(gate['ready'])
+
+    def test_check_evidence_gates_function(self):
+        from intelligence.advanced_models import check_evidence_gates
+        gates = check_evidence_gates()
+        self.assertEqual(len(gates), 3)
+        for name in ('cdm', 'dkt', '3pl'):
+            self.assertIn(name, gates)
+            self.assertFalse(gates[name]['ready'])
