@@ -45,12 +45,41 @@ type Stats = {
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
 
+// Uzbek strings with apostrophe (U+2019) extracted to avoid Turbopack JSX parser issues
+const UZ = {
+  yoq: 'Yo’q',
+  oqvchi: 'O’quvchi',
+  togri: 'To’g’ri',
+  korsatildi: 'Ko’rsatildi',
+  otkazildi: 'O’tkazildi',
+  ortacha: 'O’rtacha mastery delta',
+};
+
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-border bg-card p-5">
       <h2 className="mb-3 text-sm font-semibold text-foreground">{title}</h2>
       <div className="text-sm text-foreground/85">{children}</div>
     </section>
+  );
+}
+
+function formatSig(a: Stats['experiments'][number]['arms'][number]): string {
+  if (!a.significance) return '—';
+  const s = a.significance;
+  const power = s.powered ? '✓ powered' : 'need ' + s.needed_per_arm + '/arm';
+  return 'p=' + s.p + ' h=' + s.h + ' ' + power;
+}
+
+function ExperimentCard({ e }: { e: Stats['experiments'][number] }) {
+  return (
+    <div className="mb-2">
+      <p className="font-medium">{e.key} &middot; {e.status}</p>
+      <Table
+        head={["Guruh", UZ.oqvchi, "Takrorlash", UZ.togri, "Statistika"]}
+        rows={e.arms.map((a) => [a.arm, a.learners, a.reviews, pct(a.correct_rate), formatSig(a)])}
+      />
+    </div>
   );
 }
 
@@ -74,7 +103,7 @@ export default function IntelligencePanelPage() {
   const load = () => {
     apiFetch<Stats>('/api/panel/intelligence/stats/')
       .then(setData)
-      .catch((e) => toast.error(e instanceof Error ? e.message : "Yuklab bo'lmadi"));
+      .catch((e) => toast.error(e instanceof Error ? e.message : "Yuklab bolmadi"));
   };
   useEffect(load, []);
 
@@ -83,7 +112,7 @@ export default function IntelligencePanelPage() {
       <div className="space-y-6">
         <PageHeader
           title="Learning Intelligence"
-          description="Bilim modeli qamrovi, tavsiyalar, o'sish, takrorlash, tajribalar, mavzu biriktirish va modellar sifati. Raqamlar o'lchov — ta'sir isboti emas."
+          description="Bilim modeli qamrovi, tavsiyalar, o&apos;sish, takrorlash, tajribalar, mavzu biriktirish va modellar sifati. Raqamlar o&apos;lchov — ta&apos;sir isboti emas."
           actions={<Button variant="outline" size="sm" onClick={load}><RefreshCw className="mr-1.5 size-4" /> Yangilash</Button>}
         />
         {data === null ? (
@@ -119,33 +148,25 @@ export default function IntelligencePanelPage() {
                 </div>
               )}
             </Box>
-            <Box title="Bilim o'sishi (taxminiy)">
+            <Box title="Bilim o&apos;sishi (taxminiy)">
               {data.learning_gain.topics} ta o&apos;quvchi-mavzu (2+ javob) · o&apos;rtacha mastery o&apos;zgarishi:{' '}
               {data.learning_gain.mean_delta == null ? '—' : `${(data.learning_gain.mean_delta * 100).toFixed(1)} pp`}
             </Box>
             <Box title="Tavsiyalar (Next Best Action)">
-              <Table head={['Tur', "Ko'rsatildi", 'Qabul', "O'tkazildi", 'Qabul ulushi (95% CI)']}
+              <Table head={["Tur", UZ.korsatildi, "Qabul", UZ.otkazildi, "Qabul ulushi (95% CI)"]}
                 rows={data.recommendations.map((r) => [r.action_type, r.shown, r.accepted, r.skipped,
                   `${pct(r.acceptance)} [${pct(r.ci[0])}–${pct(r.ci[1])}]`])} />
             </Box>
             <Box title="Takrorlash (30 kun)">
               {data.revision.reviews_30d} javob · to&apos;g&apos;ri {data.revision.reviews_30d
                 ? pct(data.revision.correct_30d / data.revision.reviews_30d) : '—'}
-              <Table head={['Quti', 'Javob', "To'g'ri"]}
+              <Table head={["Quti", "Javob", UZ.togri]}
                 rows={data.revision.by_box.map((b) => [b.box_before, b.n, b.correct])} />
             </Box>
             <Box title="Tajribalar">
-              {data.experiments.length === 0 ? "Yo’q" : data.experiments.map((e) => (
-                <div key={e.key} className="mb-2">
-                  <p className="font-medium">{e.key} · {e.status}</p>
-                  <Table head={[‘Guruh’, "O’quvchi", ‘Takrorlash’, "To’g’ri", ‘Statistika’]}
-                    rows={e.arms.map((a) => [a.arm, a.learners, a.reviews, pct(a.correct_rate),
-                      a.significance
-                        ? `p=${a.significance.p} h=${a.significance.h} ${a.significance.powered ? ‘✓ powered’ : `need ${a.significance.needed_per_arm}/arm`}`
-                        : ‘—‘
-                    ])} />
-                </div>
-              ))}
+              {data.experiments.length === 0
+                ? UZ.yoq
+                : data.experiments.map((e) => <ExperimentCard key={e.key} e={e} />)}
             </Box>
             <Box title="Mavzu biriktirish">
               <Table head={['Fan', 'Mavzuli', 'Jami', 'Avto']}
@@ -198,7 +219,7 @@ export default function IntelligencePanelPage() {
             )}
             {data.rec_effectiveness.length > 0 && (
               <Box title="Tavsiya samaradorligi">
-                <Table head={['Tur', 'Qabul + natija', "O'rtacha mastery delta", 'Ijobiy ulush']}
+                <Table head={["Tur", "Qabul + natija", UZ.ortacha, "Ijobiy ulush"]}
                   rows={data.rec_effectiveness.map((r) => [
                     r.action_type, r.accepted_with_outcome,
                     r.mean_delta != null ? `${(r.mean_delta * 100).toFixed(1)} pp` : '—',
@@ -241,7 +262,7 @@ export default function IntelligencePanelPage() {
               </Box>
             )}
             {data.segments && (
-              <Box title={`O'quvchi segmentlari (k=${data.segments.k})`}>
+              <Box title={`O’quvchi segmentlari (k=${data.segments.k})`}>
                 <p className="mb-2 text-xs text-muted-foreground/75">
                   Silhouette: {data.segments.silhouette} · O&apos;qitilgan:{' '}
                   {data.segments.trained_at ? new Date(data.segments.trained_at).toLocaleDateString('uz') : '—'}
@@ -256,7 +277,7 @@ export default function IntelligencePanelPage() {
               </Box>
             )}
             {data.evidence_gates && (
-              <Box title="Ilg'or modellar (Phase 5 evidence gates)">
+              <Box title="Ilg’or modellar (Phase 5 evidence gates)">
                 {Object.entries(data.evidence_gates).map(([name, gate]) => (
                   <div key={name} className="mb-2 flex items-center gap-2">
                     <span className={`inline-block size-2.5 rounded-full ${gate.ready ? 'bg-emerald-500' : 'bg-amber-500'}`} />
@@ -265,14 +286,14 @@ export default function IntelligencePanelPage() {
                       {gate.ready ? 'tayyor' : 'tayyor emas'}
                       {name === 'dkt' && ` · ${(gate as Record<string, unknown>).observations ?? 0} / ${(gate as Record<string, unknown>).threshold ?? '100K'} kuzatuv`}
                       {name === '3pl' && ` · ${(gate as Record<string, unknown>).items_with_500_responses ?? 0} savol (500+ javob)`}
-                      {name === 'cdm' && ` · Q-matritsa: ${(gate as Record<string, unknown>).has_qmatrix ? 'bor' : "yo'q"}`}
+                      {name === 'cdm' && ` · Q-matritsa: ${(gate as Record<string, unknown>).has_qmatrix ? 'bor' : UZ.yoq}`}
                     </span>
                   </div>
                 ))}
               </Box>
             )}
             <div className="lg:col-span-2">
-              <Box title="Modellar sifati (vaqt bo'yicha test qismi)">
+              <Box title="Modellar sifati (vaqt bo’yicha test qismi)">
                 {data.models.map((m) => (
                   <div key={m.name} className="mb-3">
                     <p className="font-medium">{m.name} · {m.version}</p>
