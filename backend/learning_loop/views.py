@@ -109,6 +109,14 @@ def _pick_sprint_questions(topic, subject, count, rng, user=None):
         if remaining_ids:
             picked += rng.sample(remaining_ids, min(count - len(picked), len(remaining_ids)))
 
+    # Track item exposure (Phase 2)
+    if picked:
+        try:
+            from intelligence.selection import record_exposure
+            record_exposure(picked)
+        except Exception:
+            pass
+
     by_id = Question.objects.prefetch_related('choices').in_bulk(picked)
     return [by_id[i] for i in picked if i in by_id]
 

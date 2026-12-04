@@ -233,6 +233,15 @@ def intelligence_stats_api(request):
             'n': monitor.metrics.get('n'),
         }
 
+    # Item exposure (Phase 2)
+    from datetime import date
+    from .models import ItemExposure
+    today = date.today()
+    week_ago = today - timedelta(days=7)
+    exposure_7d = ItemExposure.objects.filter(window_start__gte=week_ago)
+    total_exposures = sum(e.count for e in exposure_7d)
+    unique_items_exposed = exposure_7d.values('question').distinct().count()
+
     return Response({
         'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
                  'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
@@ -250,4 +259,8 @@ def intelligence_stats_api(request):
         'models': models,
         'item_quality': item_quality,
         'calibration': calibration_freshness,
+        'item_exposure': {
+            'total_7d': total_exposures,
+            'unique_items_7d': unique_items_exposed,
+        },
     })

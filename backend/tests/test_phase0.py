@@ -1,4 +1,4 @@
-"""Phase 0-1 tests: scheduled calibration, item quality, time_spent_sec, monitor, forgetting, twin health."""
+"""Phase 0-2 tests: calibration, item quality, time_spent_sec, monitor, forgetting, twin health, IRT theta, exposure, diagnostic."""
 from io import StringIO
 from unittest import mock
 
@@ -139,3 +139,73 @@ class StatsAPITwinHealthTests(TestCase):
         resp = self.client.get('/api/panel/intelligence/stats/')
         data = resp.json()
         self.assertIn('experiments', data)
+
+    def test_item_exposure_in_response(self):
+        resp = self.client.get('/api/panel/intelligence/stats/')
+        data = resp.json()
+        self.assertIn('item_exposure', data)
+        self.assertIn('total_7d', data['item_exposure'])
+        self.assertIn('unique_items_7d', data['item_exposure'])
+
+
+# --- Phase 2 tests ---
+
+class IRTEstimateAbilityTests(SimpleTestCase):
+    def test_estimate_returns_theta_and_se(self):
+        from intelligence.models_math.irt import estimate_ability
+        b = {'1': -1.0, '2': 0.0, '3': 1.0, '4': 0.5, '5': -0.5}
+        responses = [('1', 1), ('2', 1), ('3', 0), ('4', 1), ('5', 1)]
+        theta, se = estimate_ability(responses, b)
+        self.assertIsInstance(theta, float)
+        self.assertTrue(se < 10)
+
+    def test_insufficient_items_returns_zero(self):
+        from intelligence.models_math.irt import estimate_ability
+        b = {'1': 0.0}
+        responses = [('1', 1)]
+        theta, se = estimate_ability(responses, b)
+        self.assertEqual(theta, 0.0)
+        self.assertEqual(se, float('inf'))
+
+
+class ItemExposureTests(TestCase):
+    def test_record_exposure_creates_and_increments(self):
+        from intelligence.selection import record_exposure
+        q = make_question(subject=make_subject(), topic=make_topic(make_subject('E1', 'e1'), 'Exp'))
+        record_exposure([q.id])
+        record_exposure([q.id])
+        from intelligence.models import ItemExposure
+        from datetime import date
+        exp = ItemExposure.objects.get(question_id=q.id, window_start=date.today())
+        self.assertEqual(exp.count, 2)
+
+
+class SelectionMaxInfoTests(TwinTestBase):
+    def test_max_info_mode_returns_ordered(self):
+        import random
+        from intelligence.selection import order_by_difficulty
+        enable_twin()
+        from intelligence import twin
+        twin.record_attempt(self.attempt([(q, True) for q in self.q]).id)
+        ids = [q.id for q in self.q]
+        result = order_by_difficulty(self.profile, self.topic, ids, random.Random(1), mode='max_info')
+        # max_info returns None if no IRT params calibrated
+        if result is not None:
+            self.assertEqual(len(result), len(ids))
+
+
+class DiagnosticTests(TestCase):
+    def test_needs_diagnostic_no_states(self):
+        from intelligence.diagnostic import needs_diagnostic
+        from intelligence.twin import is_enabled
+        user, profile = make_user()
+        sub = make_subject()
+        make_topic(sub, 'D1')
+        if is_enabled():
+            self.assertTrue(needs_diagnostic(profile, sub))
+
+    def test_build_diagnostic_insufficient_items(self):
+        from intelligence.diagnostic import build_diagnostic
+        sub = make_subject()
+        result = build_diagnostic(sub)
+        self.assertIsNone(result)

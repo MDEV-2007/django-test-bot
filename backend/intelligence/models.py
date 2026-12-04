@@ -157,6 +157,20 @@ class ExperimentAssignment(models.Model):
         constraints = [models.UniqueConstraint(fields=['experiment', 'profile'], name='intel_one_arm_per_learner')]
 
 
+class ItemExposure(models.Model):
+    """Per-item exposure counter per time window (Phase 2: prevent overexposure)."""
+    question = models.ForeignKey('tests_app.Question', on_delete=models.CASCADE, related_name='exposures')
+    window_start = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['question', 'window_start'], name='intel_exposure_per_window')]
+        indexes = [models.Index(fields=['question', 'window_start'])]
+
+    def __str__(self):
+        return f'q{self.question_id} {self.window_start} x{self.count}'
+
+
 class SubjectReviewer(models.Model):
     """A subject expert allowed to review AI topic suggestions and explanation drafts of one
     subject (no other admin rights)."""

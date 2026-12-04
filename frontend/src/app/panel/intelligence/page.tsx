@@ -30,6 +30,7 @@ type Stats = {
     difficulty_range: { min: number; max: number; mean: number } | null;
   } | null;
   calibration: { last_calibrated: string | null; age_days: number | null; stale: boolean; version: string } | null;
+  item_exposure: { total_7d: number; unique_items_7d: number };
 };
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -185,6 +186,18 @@ export default function IntelligencePanelPage() {
                 )}
               </Box>
             )}
+            <Box title="Savol ekspozitsiyasi (7 kun)">
+              <div className="flex gap-4">
+                <div>
+                  <span className="text-lg font-semibold">{data.item_exposure.total_7d}</span>
+                  <span className="ml-1 text-muted-foreground/75">jami ko&apos;rsatildi</span>
+                </div>
+                <div>
+                  <span className="text-lg font-semibold">{data.item_exposure.unique_items_7d}</span>
+                  <span className="ml-1 text-muted-foreground/75">noyob savol</span>
+                </div>
+              </div>
+            </Box>
             <div className="lg:col-span-2">
               <Box title="Modellar sifati (vaqt bo'yicha test qismi)">
                 {data.models.map((m) => (

@@ -57,6 +57,25 @@ def ability_se(theta, items):
     return math.inf if info == 0 else 1 / math.sqrt(info)
 
 
+def estimate_ability(responses_for_person, b_dict, a_dict=None, epochs=30, lr=0.3):
+    """MLE theta for one learner from their response history and calibrated item params.
+    responses_for_person: [(item_id, is_correct)] — item_id as str keys into b_dict.
+    Falls back to 0.0 when fewer than 2 calibrated items answered."""
+    calibrated = [(i, y) for i, y in responses_for_person if i in b_dict]
+    if len(calibrated) < 2:
+        return 0.0, math.inf
+    theta = 0.0
+    for _ in range(epochs):
+        grad = -theta  # N(0,1) prior
+        for i, y in calibrated:
+            a = a_dict[i] if a_dict else 1.0
+            grad += a * (y - prob(theta, b_dict[i], a))
+        theta += lr * grad
+    items = [(b_dict[i], a_dict[i] if a_dict else 1.0) for i, _ in calibrated]
+    se = ability_se(theta, items)
+    return theta, se
+
+
 def outfit(responses, model):
     """Item outfit mean-square (expected ~1; > 1.3 misfit) per item."""
     sums, counts = {}, {}
