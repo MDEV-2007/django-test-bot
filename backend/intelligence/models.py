@@ -95,6 +95,8 @@ class Recommendation(models.Model):
     confidence = models.FloatField(null=True, blank=True)
     # Rule inputs at decision time (mastery, confidence, due count...) for diagnostics.
     context = models.JSONField(default=dict, blank=True)
+    # Structured explanation (Phase 3): {reason_key, variables, candidates}
+    explanation = models.JSONField(default=dict, blank=True)
     model_version = models.CharField(max_length=40)
     shown_at = models.DateTimeField(auto_now_add=True, db_index=True)
     accepted_at = models.DateTimeField(null=True, blank=True)

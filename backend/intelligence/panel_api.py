@@ -233,6 +233,37 @@ def intelligence_stats_api(request):
             'n': monitor.metrics.get('n'),
         }
 
+    # Recommendation effectiveness (Phase 3): mastery delta after accepted recommendations
+    accepted_recs = Recommendation.objects.filter(accepted_at__isnull=False).select_related('target_topic')
+    effectiveness = {}
+    for rec in accepted_recs:
+        if rec.target_topic_id is None:
+            continue
+        post_events = events.filter(
+            profile_id=rec.profile_id, topic_id=rec.target_topic_id,
+            created_at__gte=rec.accepted_at, created_at__lte=rec.accepted_at + timedelta(hours=24),
+        ).order_by('created_at')
+        if not post_events.exists():
+            continue
+        first_p = post_events.first().p_before
+        last_p = post_events.last().p_after
+        delta = last_p - first_p
+        atype = rec.action_type
+        if atype not in effectiveness:
+            effectiveness[atype] = {'deltas': [], 'count': 0}
+        effectiveness[atype]['deltas'].append(delta)
+        effectiveness[atype]['count'] += 1
+
+    rec_effectiveness = []
+    for atype, data in effectiveness.items():
+        d = data['deltas']
+        rec_effectiveness.append({
+            'action_type': atype,
+            'accepted_with_outcome': data['count'],
+            'mean_delta': round(sum(d) / len(d), 4) if d else None,
+            'positive_rate': round(sum(1 for x in d if x > 0) / len(d), 3) if d else None,
+        })
+
     # Item exposure (Phase 2)
     from datetime import date
     from .models import ItemExposure
@@ -263,4 +294,5 @@ def intelligence_stats_api(request):
             'total_7d': total_exposures,
             'unique_items_7d': unique_items_exposed,
         },
+        'rec_effectiveness': rec_effectiveness,
     })

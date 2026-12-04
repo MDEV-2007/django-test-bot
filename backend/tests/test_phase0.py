@@ -1,4 +1,5 @@
-"""Phase 0-2 tests: calibration, item quality, time_spent_sec, monitor, forgetting, twin health, IRT theta, exposure, diagnostic."""
+"""Phase 0-3 tests: calibration, item quality, time_spent, monitor, forgetting, twin health, IRT theta,
+exposure, diagnostic, recommendation effectiveness, bandit, experiment check, cross-subject NBA."""
 from io import StringIO
 from unittest import mock
 
@@ -209,3 +210,69 @@ class DiagnosticTests(TestCase):
         sub = make_subject()
         result = build_diagnostic(sub)
         self.assertIsNone(result)
+
+
+# --- Phase 3 tests ---
+
+class RecommendationEffectivenessTests(TestCase):
+    def setUp(self):
+        self.admin_user, _ = make_user(username='boss3', role='superadmin')
+        self.client = APIClient()
+        self.client.force_authenticate(self.admin_user)
+
+    def test_rec_effectiveness_in_response(self):
+        resp = self.client.get('/api/panel/intelligence/stats/')
+        data = resp.json()
+        self.assertIn('rec_effectiveness', data)
+        self.assertIsInstance(data['rec_effectiveness'], list)
+
+
+class BanditEvaluateTests(SimpleTestCase):
+    def test_evaluate_all_on_synthetic(self):
+        from intelligence.models_math.bandit import evaluate_all
+        logged = [('revision', 0.8), ('practice', 0.3), ('revision', 0.6),
+                  ('practice', 0.5), ('revision', 0.7), ('practice', 0.4)] * 5
+        results = evaluate_all(logged)
+        self.assertIn('ucb1', results)
+        self.assertIn('thompson', results)
+        for name, (avg, n) in results.items():
+            if avg is not None:
+                self.assertGreaterEqual(avg, 0)
+
+    def test_too_few_arms(self):
+        from intelligence.models_math.bandit import evaluate_all
+        logged = [('revision', 0.5)] * 10
+        results = evaluate_all(logged)
+        self.assertEqual(results, {})
+
+
+class NBAStructuredExplanationTests(TwinTestBase):
+    def test_decide_returns_explanation(self):
+        enable_twin()
+        from intelligence.nba import decide
+        action = decide(self.profile)
+        self.assertIn('explanation', action)
+        self.assertIn('reason_key', action['explanation'])
+        self.assertIn('candidates', action['explanation'])
+
+    def test_cross_subject_action(self):
+        enable_twin()
+        from intelligence.nba import cross_subject_action
+        result = cross_subject_action(self.profile)
+        if result is not None:
+            self.assertIn('action_type', result)
+            self.assertIn('subject', result)
+
+
+class RequiredNPerArmTests(SimpleTestCase):
+    def test_accepts_h_directly(self):
+        from intelligence.models_math.stats import required_n_per_arm
+        n = required_n_per_arm(0.5)
+        self.assertIsInstance(n, int)
+        self.assertGreater(n, 0)
+
+    def test_accepts_p1_p2(self):
+        from intelligence.models_math.stats import required_n_per_arm
+        n = required_n_per_arm(0.6, 0.5)
+        self.assertIsInstance(n, int)
+        self.assertGreater(n, 0)

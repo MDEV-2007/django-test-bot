@@ -31,6 +31,7 @@ type Stats = {
   } | null;
   calibration: { last_calibrated: string | null; age_days: number | null; stale: boolean; version: string } | null;
   item_exposure: { total_7d: number; unique_items_7d: number };
+  rec_effectiveness: { action_type: string; accepted_with_outcome: number; mean_delta: number | null; positive_rate: number | null }[];
 };
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -184,6 +185,16 @@ export default function IntelligencePanelPage() {
                       rows={data.item_quality.low_discrimination_items.map((d) => [d.item_id, d.p_value, d.n, d.issue === 'too_easy' ? 'Juda oson' : 'Juda qiyin'])} />
                   </div>
                 )}
+              </Box>
+            )}
+            {data.rec_effectiveness.length > 0 && (
+              <Box title="Tavsiya samaradorligi">
+                <Table head={['Tur', 'Qabul + natija', "O'rtacha mastery delta", 'Ijobiy ulush']}
+                  rows={data.rec_effectiveness.map((r) => [
+                    r.action_type, r.accepted_with_outcome,
+                    r.mean_delta != null ? `${(r.mean_delta * 100).toFixed(1)} pp` : '—',
+                    pct(r.positive_rate),
+                  ])} />
               </Box>
             )}
             <Box title="Savol ekspozitsiyasi (7 kun)">
