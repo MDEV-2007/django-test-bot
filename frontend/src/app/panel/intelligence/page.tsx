@@ -135,7 +135,7 @@ export default function IntelligencePanelPage() {
                 rows={data.revision.by_box.map((b) => [b.box_before, b.n, b.correct])} />
             </Box>
             <Box title="Tajribalar">
-              {data.experiments.length === 0 ? ‘Yo’q’ : data.experiments.map((e) => (
+              {data.experiments.length === 0 ? "Yo’q" : data.experiments.map((e) => (
                 <div key={e.key} className="mb-2">
                   <p className="font-medium">{e.key} · {e.status}</p>
                   <Table head={[‘Guruh’, "O’quvchi", ‘Takrorlash’, "To’g’ri", ‘Statistika’]}
