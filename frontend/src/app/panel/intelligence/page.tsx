@@ -8,13 +8,19 @@ import PageHeader from '@/components/panel/PageHeader';
 import { Button } from '@/components/ui/button';
 
 type Stats = {
-  twin: { learners: number; states: number; estimate_share: number | null; events_7d: Record<string, number> };
+  twin: {
+    learners: number; states: number; estimate_share: number | null;
+    events_7d: Record<string, number>; events_prev_7d: Record<string, number>;
+    stale_learners_30d: number;
+    monitor: { last_check: string | null; auc: number | null; log_loss: number | null; ece: number | null; n: number | null } | null;
+  };
   recommendations: { action_type: string; shown: number; accepted: number; skipped: number;
     acceptance: number | null; ci: [number, number] }[];
   learning_gain: { topics: number; mean_delta: number | null };
   revision: { reviews_30d: number; correct_30d: number; by_box: { box_before: number; n: number; correct: number }[] };
   experiments: { key: string; status: string; started_at: string | null;
-    arms: { arm: string; learners: number; reviews: number; correct_rate: number | null }[] }[];
+    arms: { arm: string; learners: number; reviews: number; correct_rate: number | null;
+      significance?: { z: number; p: number; h: number; needed_per_arm: number | null; powered: boolean } }[] }[];
   tagging: { subject: string; tagged: number; total: number; auto: number }[];
   models: { name: string; version: string; trained_at: string | null; metrics: Record<string, Record<string, number>> }[];
   item_quality: {
@@ -73,11 +79,34 @@ export default function IntelligencePanelPage() {
           <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
-            <Box title="Twin qamrovi">
+            <Box title="Twin qamrovi va salomatligi">
               {data.twin.learners} o&apos;quvchi · {data.twin.states} mavzu holati · taxminiy: {pct(data.twin.estimate_share)}
+              {data.twin.stale_learners_30d > 0 && (
+                <p className="mt-1 text-amber-600 text-xs">⚠ {data.twin.stale_learners_30d} o&apos;quvchi 30+ kun faoliyatsiz</p>
+              )}
               <p className="mt-1 text-xs text-muted-foreground/75">
-                So&apos;nggi 7 kun dalillari: {Object.entries(data.twin.events_7d).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}
+                7 kun dalillari: {Object.entries(data.twin.events_7d).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}
               </p>
+              {Object.keys(data.twin.events_prev_7d).length > 0 && (
+                <p className="text-xs text-muted-foreground/75">
+                  Oldingi 7 kun: {Object.entries(data.twin.events_prev_7d).map(([k, v]) => `${k} ${v}`).join(', ')}
+                  {' '}({(() => {
+                    const curr = Object.values(data.twin.events_7d).reduce((a, b) => a + b, 0);
+                    const prev = Object.values(data.twin.events_prev_7d).reduce((a, b) => a + b, 0);
+                    if (!prev) return 'yangi';
+                    const change = Math.round((curr / prev - 1) * 100);
+                    return change >= 0 ? `+${change}%` : `${change}%`;
+                  })()})
+                </p>
+              )}
+              {data.twin.monitor && (
+                <div className="mt-2 rounded-lg bg-muted/50 p-2 text-xs">
+                  <span className="font-medium">Monitor:</span>{' '}
+                  AUC {data.twin.monitor.auc ?? '—'} · Log-loss {data.twin.monitor.log_loss ?? '—'} · ECE {data.twin.monitor.ece ?? '—'}
+                  <span className="text-muted-foreground/75"> · {data.twin.monitor.n} event · {data.twin.monitor.last_check
+                    ? new Date(data.twin.monitor.last_check).toLocaleDateString('uz') : '—'}</span>
+                </div>
+              )}
             </Box>
             <Box title="Bilim o'sishi (taxminiy)">
               {data.learning_gain.topics} ta o&apos;quvchi-mavzu (2+ javob) · o&apos;rtacha mastery o&apos;zgarishi:{' '}
@@ -95,11 +124,15 @@ export default function IntelligencePanelPage() {
                 rows={data.revision.by_box.map((b) => [b.box_before, b.n, b.correct])} />
             </Box>
             <Box title="Tajribalar">
-              {data.experiments.length === 0 ? 'Yo‘q' : data.experiments.map((e) => (
+              {data.experiments.length === 0 ? ‘Yo’q’ : data.experiments.map((e) => (
                 <div key={e.key} className="mb-2">
                   <p className="font-medium">{e.key} · {e.status}</p>
-                  <Table head={['Guruh', "O'quvchi", 'Takrorlash', "To'g'ri"]}
-                    rows={e.arms.map((a) => [a.arm, a.learners, a.reviews, pct(a.correct_rate)])} />
+                  <Table head={[‘Guruh’, "O’quvchi", ‘Takrorlash’, "To’g’ri", ‘Statistika’]}
+                    rows={e.arms.map((a) => [a.arm, a.learners, a.reviews, pct(a.correct_rate),
+                      a.significance
+                        ? `p=${a.significance.p} h=${a.significance.h} ${a.significance.powered ? ‘✓ powered’ : `need ${a.significance.needed_per_arm}/arm`}`
+                        : ‘—‘
+                    ])} />
                 </div>
               ))}
             </Box>

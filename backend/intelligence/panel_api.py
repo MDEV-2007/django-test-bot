@@ -146,11 +146,25 @@ def intelligence_stats_api(request):
     experiments = []
     for exp in Experiment.objects.all():
         arms = []
+        control_n = control_x = 0
         for arm in exp.arms:
             pids = exp.assignments.filter(arm=arm).values_list('profile_id', flat=True)
             qs = RevisionAttempt.objects.filter(profile_id__in=pids, answered_at__gte=exp.started_at or now)
             n, x = qs.count(), qs.filter(is_correct=True).count()
-            arms.append({'arm': arm, 'learners': len(pids), 'reviews': n, 'correct_rate': round(x / n, 3) if n else None})
+            arm_data = {'arm': arm, 'learners': len(pids), 'reviews': n,
+                        'correct_rate': round(x / n, 3) if n else None}
+            if arm == exp.arms[0]:
+                control_n, control_x = n, x
+            elif n >= 10 and control_n >= 10:
+                z, p = stats.two_proportion_test(x, n, control_x, control_n)
+                h = stats.cohens_h(x / n, control_x / control_n) if n and control_n else 0
+                needed = stats.required_n_per_arm(h) if abs(h) > 0.01 else None
+                arm_data['significance'] = {
+                    'z': round(z, 2), 'p': round(p, 4), 'h': round(h, 3),
+                    'needed_per_arm': needed,
+                    'powered': len(pids) >= (needed or float('inf')),
+                }
+            arms.append(arm_data)
         experiments.append({'key': exp.key, 'status': exp.status, 'started_at': exp.started_at, 'arms': arms})
 
     tagging = [{'subject': s.name, 'tagged': s.tagged, 'total': s.total,
@@ -195,12 +209,38 @@ def intelligence_stats_api(request):
             'version': irt_params.version,
         }
 
+    # Twin health: stale learners and event rate trend
+    stale_cutoff = now - timedelta(days=30)
+    stale_learners = 0
+    if n_states:
+        active_profiles = set(states.filter(last_practiced_at__gte=stale_cutoff).values_list('profile', flat=True))
+        all_profiles = set(states.values_list('profile', flat=True).distinct())
+        stale_learners = len(all_profiles - active_profiles)
+    events_7d = dict(events.filter(created_at__gte=now - timedelta(days=7)).values_list('source').annotate(n=Count('id')))
+    events_prev_7d = dict(events.filter(
+        created_at__gte=now - timedelta(days=14), created_at__lt=now - timedelta(days=7),
+    ).values_list('source').annotate(n=Count('id')))
+
+    # Monitor baseline
+    monitor = ModelParameterSet.objects.filter(name='monitor_baseline').order_by('-created_at').first()
+    monitor_health = None
+    if monitor and monitor.metrics:
+        monitor_health = {
+            'last_check': monitor.trained_at,
+            'auc': monitor.metrics.get('auc'),
+            'log_loss': monitor.metrics.get('log_loss'),
+            'ece': monitor.metrics.get('ece'),
+            'n': monitor.metrics.get('n'),
+        }
+
     return Response({
         'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
                  'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
                  if n_states else None,
-                 'events_7d': dict(events.filter(created_at__gte=now - timedelta(days=7)).values_list('source')
-                                   .annotate(n=Count('id')))},
+                 'events_7d': events_7d,
+                 'events_prev_7d': events_prev_7d,
+                 'stale_learners_30d': stale_learners,
+                 'monitor': monitor_health},
         'recommendations': recs,
         'learning_gain': {'topics': len(deltas),
                           'mean_delta': round(sum(deltas) / len(deltas), 4) if deltas else None},
