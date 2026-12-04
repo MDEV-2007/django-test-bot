@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from accounts.permissions import IsSuperAdmin
+from accounts.permissions import IsSuperAdmin, IsTeacher
 from core.background import submit
 from core.html_sanitize import sanitize_rich_html
 from learning.models import Topic
@@ -273,6 +273,29 @@ def intelligence_stats_api(request):
     total_exposures = sum(e.count for e in exposure_7d)
     unique_items_exposed = exposure_7d.values('question').distinct().count()
 
+    # Phase 4: risk model + segmentation
+    risk_model_data = ModelParameterSet.objects.filter(name='risk_model').order_by('-created_at').first()
+    risk_summary = None
+    if risk_model_data and risk_model_data.metrics:
+        rm = risk_model_data.metrics
+        risk_summary = {
+            'trained_at': risk_model_data.trained_at,
+            'auc': rm.get('full', {}).get('auc'),
+            'avg_cv_auc': rm.get('avg_cv_auc'),
+            'n': rm.get('full', {}).get('n'),
+            'positives': rm.get('full', {}).get('positives'),
+        }
+
+    segments_data = ModelParameterSet.objects.filter(name='learner_segments').order_by('-created_at').first()
+    segments_summary = None
+    if segments_data and segments_data.metrics:
+        segments_summary = {
+            'trained_at': segments_data.trained_at,
+            'k': segments_data.metrics.get('k'),
+            'silhouette': segments_data.metrics.get('silhouette'),
+            'segments': segments_data.metrics.get('segments', []),
+        }
+
     return Response({
         'twin': {'learners': states.values('profile').distinct().count(), 'states': n_states,
                  'estimate_share': round(states.filter(confidence__lt=LOW_CONFIDENCE).count() / n_states, 3)
@@ -295,4 +318,63 @@ def intelligence_stats_api(request):
             'unique_items_7d': unique_items_exposed,
         },
         'rec_effectiveness': rec_effectiveness,
+        'risk_model': risk_summary,
+        'segments': segments_summary,
     })
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsTeacher])
+def teacher_at_risk_api(request):
+    """Teacher dashboard: at-risk students with risk factors (Phase 4).
+    Behind predictive_intelligence feature flag. NEVER shows risk to students."""
+    from premium.entitlements import flag_enabled
+    if not flag_enabled('predictive_intelligence'):
+        return Response({'enabled': False, 'students': []})
+
+    from teacher.models import TeacherStudent
+    teacher_profile = request.user.profile
+    student_pids = TeacherStudent.objects.filter(
+        teacher=teacher_profile).values_list('student_id', flat=True)
+    if not student_pids:
+        return Response({'enabled': True, 'students': []})
+
+    from .models import ModelParameterSet
+    from .prediction import FEATURE_NAMES, predict_risk
+    model = ModelParameterSet.objects.filter(name='risk_model').order_by('-created_at').first()
+    if not model or not model.params:
+        return Response({'enabled': True, 'students': [], 'model_missing': True})
+
+    p = model.params
+    w, b, means, stds = p['weights'], p['bias'], p['means'], p['stds']
+
+    from accounts.models import Profile
+    from .prediction import extract_features
+
+    students = []
+    for profile in Profile.objects.filter(id__in=student_pids).select_related('user'):
+        feat = extract_features(profile)
+        if feat is None:
+            continue
+        risk = predict_risk(feat, w, b, means, stds)
+        factors = []
+        if feat['gap_days'] > 7:
+            factors.append(f"{feat['gap_days']} kun faoliyatsiz")
+        if feat['days_active_7'] < 2:
+            factors.append("Haftalik faollik past")
+        if feat['mastery_trend'] < -0.01:
+            factors.append("O'zlashtirish pasaymoqda")
+        if feat['revision_compliance'] < 0.3:
+            factors.append("Takrorlash past")
+        students.append({
+            'profile_id': profile.id,
+            'username': profile.user.username,
+            'risk_score': round(risk, 3),
+            'risk_level': 'high' if risk > 0.7 else 'medium' if risk > 0.4 else 'low',
+            'factors': factors,
+            'days_active_30': feat['days_active_30'],
+            'gap_days': feat['gap_days'],
+            'mastery_avg': round(feat['mastery_avg'], 3),
+        })
+    students.sort(key=lambda s: s['risk_score'], reverse=True)
+    return Response({'enabled': True, 'students': students})

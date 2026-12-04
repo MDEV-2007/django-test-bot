@@ -32,6 +32,14 @@ type Stats = {
   calibration: { last_calibrated: string | null; age_days: number | null; stale: boolean; version: string } | null;
   item_exposure: { total_7d: number; unique_items_7d: number };
   rec_effectiveness: { action_type: string; accepted_with_outcome: number; mean_delta: number | null; positive_rate: number | null }[];
+  risk_model: {
+    trained_at: string | null; auc: number | null; avg_cv_auc: number | null;
+    n: number | null; positives: number | null;
+  } | null;
+  segments: {
+    trained_at: string | null; k: number | null; silhouette: number | null;
+    segments: { segment_id: number; label: string; size: number; centroid_features: Record<string, number> }[];
+  } | null;
 };
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -209,6 +217,43 @@ export default function IntelligencePanelPage() {
                 </div>
               </div>
             </Box>
+            {data.risk_model && (
+              <Box title="Dropout risk modeli (Phase 4)">
+                <div className="flex gap-4">
+                  <div>
+                    <span className="text-lg font-semibold">{data.risk_model.auc ?? '—'}</span>
+                    <span className="ml-1 text-muted-foreground/75">AUC</span>
+                  </div>
+                  <div>
+                    <span className="text-lg font-semibold">{data.risk_model.avg_cv_auc ?? '—'}</span>
+                    <span className="ml-1 text-muted-foreground/75">CV AUC</span>
+                  </div>
+                  <div>
+                    <span className="text-lg font-semibold">{data.risk_model.n ?? '—'}</span>
+                    <span className="ml-1 text-muted-foreground/75">namuna</span>
+                  </div>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground/75">
+                  {data.risk_model.positives ?? 0} ta disengaged · O&apos;qitilgan:{' '}
+                  {data.risk_model.trained_at ? new Date(data.risk_model.trained_at).toLocaleDateString('uz') : '—'}
+                </p>
+              </Box>
+            )}
+            {data.segments && (
+              <Box title={`O'quvchi segmentlari (k=${data.segments.k})`}>
+                <p className="mb-2 text-xs text-muted-foreground/75">
+                  Silhouette: {data.segments.silhouette} · O&apos;qitilgan:{' '}
+                  {data.segments.trained_at ? new Date(data.segments.trained_at).toLocaleDateString('uz') : '—'}
+                </p>
+                <Table head={['Segment', 'Hajm', 'Faollik (30k)', 'Mastery', 'Gap']}
+                  rows={data.segments.segments.map((s) => [
+                    s.label, s.size,
+                    s.centroid_features.days_active_30?.toFixed(1) ?? '—',
+                    s.centroid_features.mastery_avg?.toFixed(3) ?? '—',
+                    s.centroid_features.gap_days?.toFixed(1) ?? '—',
+                  ])} />
+              </Box>
+            )}
             <div className="lg:col-span-2">
               <Box title="Modellar sifati (vaqt bo'yicha test qismi)">
                 {data.models.map((m) => (

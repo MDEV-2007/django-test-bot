@@ -1,5 +1,6 @@
-"""Phase 0-3 tests: calibration, item quality, time_spent, monitor, forgetting, twin health, IRT theta,
-exposure, diagnostic, recommendation effectiveness, bandit, experiment check, cross-subject NBA."""
+"""Phase 0-4 tests: calibration, item quality, time_spent, monitor, forgetting, twin health, IRT theta,
+exposure, diagnostic, recommendation effectiveness, bandit, experiment check, cross-subject NBA,
+dropout risk, clustering, feature extraction."""
 from io import StringIO
 from unittest import mock
 
@@ -276,3 +277,106 @@ class RequiredNPerArmTests(SimpleTestCase):
         n = required_n_per_arm(0.6, 0.5)
         self.assertIsInstance(n, int)
         self.assertGreater(n, 0)
+
+
+# --- Phase 4 tests ---
+
+class LogisticRegressionTests(SimpleTestCase):
+    def test_train_on_synthetic_data(self):
+        from intelligence.prediction import train_logistic
+        dataset = []
+        for i in range(60):
+            x = [i / 60, 1 - i / 60, 0.5] + [0.0] * 11
+            y = 1 if i > 40 else 0
+            dataset.append((x, y))
+        result = train_logistic(dataset)
+        self.assertIsNotNone(result)
+        w, b, means, stds, metrics = result
+        self.assertEqual(len(w), 14)
+        self.assertGreaterEqual(metrics['auc'], 0.5)
+
+    def test_predict_risk_returns_probability(self):
+        from intelligence.prediction import FEATURE_NAMES, predict_risk
+        w = [0.1] * 14
+        b = -0.5
+        means = [0.0] * 14
+        stds = [1.0] * 14
+        feat = {k: 0.5 for k in FEATURE_NAMES}
+        p = predict_risk(feat, w, b, means, stds)
+        self.assertGreaterEqual(p, 0.0)
+        self.assertLessEqual(p, 1.0)
+
+
+class KMeansTests(SimpleTestCase):
+    def test_kmeans_basic(self):
+        from intelligence.prediction import kmeans
+        data = [[0, 0], [0, 1], [10, 10], [10, 11]]
+        assignments, centroids = kmeans(data, k=2)
+        self.assertEqual(len(assignments), 4)
+        self.assertEqual(assignments[0], assignments[1])
+        self.assertEqual(assignments[2], assignments[3])
+        self.assertNotEqual(assignments[0], assignments[2])
+
+    def test_silhouette_positive(self):
+        from intelligence.prediction import kmeans, silhouette_score
+        data = [[0, 0], [0, 1], [10, 10], [10, 11], [0, 0.5], [10, 10.5]]
+        assignments, _ = kmeans(data, k=2)
+        score = silhouette_score(data, assignments, 2)
+        self.assertGreater(score, 0)
+
+    def test_find_best_k(self):
+        from intelligence.prediction import find_best_k
+        data = [[0, 0], [0, 1], [10, 10], [10, 11], [5, 5], [5, 6]] * 3
+        best_k, results = find_best_k(data, k_range=range(2, 5))
+        self.assertIn(best_k, [2, 3, 4])
+        self.assertGreater(len(results), 0)
+
+
+class TemporalValidationTests(SimpleTestCase):
+    def test_cv_on_synthetic(self):
+        from intelligence.prediction import temporal_validation
+        dataset = []
+        for i in range(100):
+            x = [i / 100, 1 - i / 100, 0.3] + [0.0] * 11
+            y = 1 if i > 60 else 0
+            dataset.append((x, y))
+        results = temporal_validation(dataset, n_folds=4)
+        self.assertGreater(len(results), 0)
+        for fold in results:
+            self.assertIn('auc', fold)
+
+
+class StatsAPIPhase4Tests(TestCase):
+    def setUp(self):
+        self.admin_user, _ = make_user(username='boss4', role='superadmin')
+        self.client = APIClient()
+        self.client.force_authenticate(self.admin_user)
+
+    def test_risk_model_in_response(self):
+        resp = self.client.get('/api/panel/intelligence/stats/')
+        data = resp.json()
+        self.assertIn('risk_model', data)
+        self.assertIn('segments', data)
+
+    def test_risk_model_with_saved_params(self):
+        ModelParameterSet.objects.create(
+            name='risk_model', version='risk-logreg-1.0.0',
+            params={'weights': [0.1] * 14, 'bias': -0.5,
+                    'means': [0.0] * 14, 'stds': [1.0] * 14,
+                    'feature_names': ['a'] * 14},
+            metrics={'full': {'auc': 0.75, 'n': 100, 'positives': 30},
+                     'avg_cv_auc': 0.72},
+            trained_at=timezone.now(),
+        )
+        resp = self.client.get('/api/panel/intelligence/stats/')
+        data = resp.json()
+        self.assertIsNotNone(data['risk_model'])
+        self.assertEqual(data['risk_model']['auc'], 0.75)
+
+
+class DescribeSegmentsTests(SimpleTestCase):
+    def test_auto_label(self):
+        from intelligence.prediction import _auto_label
+        self.assertEqual(_auto_label({'gap_days': 15, 'days_active_30': 5, 'mastery_avg': 0.5, 'mastery_trend': 0}), 'at_risk')
+        self.assertEqual(_auto_label({'gap_days': 2, 'days_active_30': 25, 'mastery_avg': 0.8, 'mastery_trend': 0.01}), 'high_performer')
+        self.assertEqual(_auto_label({'gap_days': 2, 'days_active_30': 3, 'mastery_avg': 0.5, 'mastery_trend': 0}), 'inactive')
