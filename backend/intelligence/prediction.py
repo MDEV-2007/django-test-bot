@@ -119,7 +119,8 @@ def features_to_vector(feat_dict):
 
 
 def build_dataset(as_of=None):
-    """Build labeled dataset from historical data.
+    """Build labeled dataset from historical data, ordered by account creation date
+    (earliest first) for temporal validation splits.
     Label: 1 if learner was inactive for DISENGAGEMENT_DAYS after as_of, 0 otherwise.
     Returns list of (features_vector, label) tuples."""
     from accounts.models import Profile
@@ -130,7 +131,7 @@ def build_dataset(as_of=None):
 
     profiles = Profile.objects.filter(
         daily_activity__date__lte=as_of,
-    ).distinct()
+    ).distinct().order_by('user__date_joined')
 
     dataset = []
     for profile in profiles.iterator():
@@ -165,7 +166,7 @@ def _normalize(dataset):
         return [], [], []
     n_features = len(dataset[0][0])
     means = [0.0] * n_features
-    stds = [1.0] * n_features
+    stds = [0.0] * n_features
     n = len(dataset)
     for x, _ in dataset:
         for j in range(n_features):
