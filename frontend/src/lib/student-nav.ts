@@ -1,11 +1,11 @@
-import { Brain, Crown, Flame, Landmark, LayoutDashboard, Swords, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Brain, Crown, Flame, Landmark, LayoutDashboard, Swords, User, type LucideIcon } from 'lucide-react';
 import type { PremiumIconTone } from '@/components/ui/premium-icon';
 
 /* Student navigatsiyasining yagona manbai. Sidebar (desktop) va MobileTabBar shu ro'yxatdan
    o'qiydi — ilgari har biri o'z nusxasini yuritar va "qaysi bo'lim faol" qoidalari
    bir-biridan farq qilib qolardi. */
 
-export type StudentSectionId = 'dashboard' | 'tests' | 'study' | 'feed' | 'battles' | 'profile' | 'premium';
+export type StudentSectionId = 'dashboard' | 'progress' | 'tests' | 'study' | 'feed' | 'battles' | 'profile' | 'premium';
 
 export type StudentSection = {
   id: StudentSectionId;
@@ -27,6 +27,10 @@ export const STUDENT_SECTIONS: StudentSection[] = [
     prefixes: ['/dashboard'], api: '/api/dashboard/home/',
   },
   {
+    id: 'progress', href: '/progress', label: 'Statistika', icon: BarChart3, tone: 'purple',
+    prefixes: ['/progress', '/analytics'], api: '/api/analytics/',
+  },
+  {
     id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
     prefixes: ['/tests', '/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'], featureKey: 'tests',
   },
@@ -46,7 +50,7 @@ export const STUDENT_SECTIONS: StudentSection[] = [
   },
   {
     id: 'profile', href: '/profile', label: 'Profil', icon: User, tone: 'sky',
-    prefixes: ['/profile', '/analytics', '/shop'],
+    prefixes: ['/profile', '/shop'],
   },
   {
     id: 'premium', href: '/premium', label: 'VIP Obuna', icon: Crown, tone: 'gold',

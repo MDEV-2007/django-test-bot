@@ -273,3 +273,65 @@ class SelfTrafficAndDisputeTests(TestCase):
         row = next(r for r in data['campaigns'] if r['campaign_id'] == c.id)
         self.assertEqual(row['invalid_clicks'], 3)
         self.assertIn('clicks_without_impression', row['flags'])
+
+
+class DeliverableBalanceCheckTests(TestCase):
+    """P0 regression: deliverable_q() must require balance >= unit_charge, not just > 0."""
+    setUp = AdsBillingTests.setUp
+    _campaign = AdsBillingTests._campaign
+    _fund = AdsBillingTests._fund
+
+    def test_insufficient_balance_hides_campaign(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '5000')
+        self._fund(1)  # 1 UZS — CPC unit_price=500, yetarli emas
+        self.assertFalse(live_campaigns().filter(pk=c.pk).exists())
+
+    def test_exact_balance_shows_campaign(self):
+        _enable('ads_cpc_enabled')
+        c = self._campaign('cpc', '5000')
+        self._fund(500)  # CPC unit_price=500, aynan yetadi
+        self.assertTrue(live_campaigns().filter(pk=c.pk).exists())
+
+    def test_cpm_needs_per_impression_price(self):
+        _enable('ads_cpm_enabled')
+        c = self._campaign('cpm', '5000')
+        self._fund(1)  # CPM unit_price=2000, bitta impression=2 UZS, 1 < 2
+        self.assertFalse(live_campaigns().filter(pk=c.pk).exists())
+        self._fund(1)  # endi 2 UZS, bitta impression=2 UZS, yetadi
+        self.assertTrue(live_campaigns().filter(pk=c.pk).exists())
+
+    def test_no_billing_model_always_deliverable(self):
+        c = EduCenterCampaign.objects.create(
+            center=self.center, center_name='Free', title='Bepul', review_status='approved')
+        self.assertTrue(live_campaigns().filter(pk=c.pk).exists())
+
+
+class DuplicateLeadNoRewardTests(TestCase):
+    """P1 regression: duplicate phone lead must not earn coins."""
+    setUp = AdsBillingTests.setUp
+    _campaign = AdsBillingTests._campaign
+    _fund = AdsBillingTests._fund
+
+    def test_duplicate_phone_lead_earns_zero_coins(self):
+        _enable('ads_cpl_enabled')
+        c1 = self._campaign('cpl', '10000')
+        c2 = self._campaign('cpl', '10000')
+        self._fund(20000)
+        p0 = self.students[0].profile
+        p1 = self.students[1].profile
+        kw = dict(full_name='Ali', phone_number='+998901234567', consent=True, guardian_confirmed=True)
+
+        r1 = submit_lead(p0, c1.id, **kw)
+        self.assertEqual(r1['coins_earned'], 50)
+        p0.refresh_from_db()
+        coins_after_first = p0.coins
+
+        r2 = submit_lead(p1, c2.id, **kw)  # shu markaz, shu telefon
+        self.assertEqual(r2['coins_earned'], 0)
+        p1.refresh_from_db()
+        self.assertEqual(p1.coins, 0)  # hech tanga qo'shilmagan
+
+        lead2 = c2.leads.get(student_profile=p1)
+        self.assertEqual(lead2.status, 'DUPLICATE')
+        self.assertEqual(lead2.coins_rewarded, 0)

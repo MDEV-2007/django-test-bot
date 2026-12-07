@@ -291,10 +291,20 @@ def wallet_summary(center):
 
 def deliverable_q():
     """live_campaigns() uchun: billing kampaniyasi budjeti va balansi bor bo'lsagina."""
-    from django.db.models import F
+    from django.db.models import Case, DecimalField, F, Value, When
     today = timezone.localdate()
+    # Haqiqiy hodisa narxi: CPM — unit_price/1000, boshqalari — unit_price to'liq.
+    # Balans shu narxdan kam bo'lsa kampaniya ko'rsatilmaydi (avval balance>0 edi —
+    # 1 UZS balans bilan 5000 UZS'lik reklama bepul ko'rsatilardi).
+    min_charge = Case(
+        When(billing_model='cpm', unit_price__isnull=False,
+             then=F('unit_price') / Value(1000)),
+        When(unit_price__isnull=False, then=F('unit_price')),
+        default=Value(0),
+        output_field=DecimalField(),
+    )
     return (Q(billing_model='') | (
-        Q(center__ad_wallet__balance__gt=0)
+        Q(center__ad_wallet__balance__gte=min_charge)
         & (Q(budget_total__isnull=True) | Q(budget_spent__lt=F('budget_total')))
         & (Q(daily_budget__isnull=True) | ~Q(spent_day=today) | Q(spent_today__lt=F('daily_budget')))
     ))
