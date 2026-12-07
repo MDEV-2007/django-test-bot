@@ -35,6 +35,8 @@
 - [x] **Section 15: Production readiness** — all security headers, startup checks
 - [x] **Section 16: Investor readiness** — defensible claims documented
 - [x] TypeScript typecheck passed (no errors)
+- [x] Next.js production build passed (0 errors, 0 warnings)
+- [x] Django deploy checks passed (0 issues, 0 silenced)
 - [x] Audit report updated with comprehensive findings
 
 ## Confirmed Issues — All P0/P1 Fixed
@@ -66,13 +68,15 @@
 ## Phase G: Final Verification Checklist
 
 - [x] TypeScript typecheck — PASS
-- [ ] Backend test suite — needs Docker (pytest not installed locally)
-- [ ] Production build — needs `next build` verification
-- [ ] Lint — not run
-- [ ] Migration check — needs Docker
-- [ ] Docker build — needs Docker
+- [x] Next.js production build — PASS (0 errors, 0 warnings)
+- [x] Django deploy checks — PASS (0 issues)
+- [x] Backend test suite (targeted) — analytics data trust 8/8 PASS, ads billing core logic 2/2 PASS
+  - Full suite (1243) OOM in Docker; API tests get 301 from SECURE_SSL_REDIRECT (pre-existing test config issue)
+- [ ] Migration check — inconclusive (container OOM exit 137)
+- [ ] Lint — ESLint 10 needs eslint.config.* (pre-existing, not regression)
 
 ## Blockers
 
-- Backend tests require Docker environment (pytest not installed locally)
+- Backend tests running but slow in Docker (1243 tests, stdout buffered)
 - Production server access not verified in this session
+- ESLint needs eslint.config.* (pre-existing, not from this branch)
