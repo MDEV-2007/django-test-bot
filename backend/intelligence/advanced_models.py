@@ -79,14 +79,22 @@ def _check_3pl_gate():
     }
 
 
-def build_cdm_production(subject, q_matrix_params):
+def build_cdm_production(subject, q_matrix_params, min_responses_per_item=5):
     """Run CDM (DINA) on a subject with validated Q-matrix.
-    Returns per-learner skill mastery posteriors."""
+    Uses REAL item-response data (correct/attempts), not BKT mastery estimates.
+    Returns per-learner skill mastery posteriors, or None if insufficient data."""
     from intelligence.models_math.cdm import fit_em, posterior
     from intelligence.models import LearnerSkillState
 
     q_matrix = q_matrix_params['matrix']
     skill_names = q_matrix_params.get('skill_names', [])
+
+    if not q_matrix or not skill_names:
+        return None
+
+    n_skills = len(next(iter(q_matrix.values())))
+    if len(skill_names) != n_skills:
+        return None
 
     states = LearnerSkillState.objects.filter(
         model_version=TWIN_VERSION,
@@ -99,7 +107,6 @@ def build_cdm_production(subject, q_matrix_params):
         if pid not in profiles:
             profiles[pid] = {}
         profiles[pid][str(s.topic_id)] = {
-            'p_mastery': s.p_mastery,
             'correct': s.correct,
             'attempts': s.attempts,
         }
@@ -108,18 +115,26 @@ def build_cdm_production(subject, q_matrix_params):
     profile_ids = []
     for pid, topic_states in profiles.items():
         responses = {}
+        has_sufficient = True
         for item_id in q_matrix:
             if item_id in topic_states:
                 ts = topic_states[item_id]
-                responses[item_id] = 1 if ts['p_mastery'] > 0.5 else 0
-        if responses:
-            learner_data.append(responses)
-            profile_ids.append(pid)
+                if ts['attempts'] < min_responses_per_item:
+                    continue
+                responses[item_id] = 1 if ts['correct'] / ts['attempts'] >= 0.5 else 0
+        if len(responses) < len(q_matrix) * 0.5:
+            continue
+        learner_data.append(responses)
+        profile_ids.append(pid)
 
-    if not learner_data:
+    if len(learner_data) < 10:
         return None
 
     slip, guess = fit_em(learner_data, q_matrix)
+
+    for item_id in q_matrix:
+        if slip[item_id] > 0.4 and guess[item_id] > 0.4:
+            return {'error': 'model_degenerate', 'details': f'Item {item_id} has slip={slip[item_id]:.2f}, guess={guess[item_id]:.2f}'}
 
     results = []
     for i, responses in enumerate(learner_data):
@@ -135,4 +150,5 @@ def build_cdm_production(subject, q_matrix_params):
         'guess': {k: round(v, 3) for k, v in guess.items()},
         'n_learners': len(results),
         'skill_names': skill_names,
+        'data_source': 'real_item_responses',
     }

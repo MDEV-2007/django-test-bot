@@ -214,10 +214,14 @@ def _apply_gradients(model, grads, lr):
 
 
 def compare_dkt_bkt(sequences, n_skills, train_ratio=0.7, seed=42):
-    """Compare DKT vs BKT on held-out sequences.
+    """Compare DKT vs real BKT on held-out sequences.
+    Both models trained on the same train split, evaluated on the same test split.
     Returns comparison metrics."""
     from . import evaluation
-    from .bkt import predict as bkt_predict, fit_single as bkt_fit
+    from .bkt import BKTParams, predict_correct, update, fit_grid
+
+    if len(sequences) < 10:
+        return {'error': 'insufficient_data', 'n_sequences': len(sequences)}
 
     rng = random.Random(seed)
     indices = list(range(len(sequences)))
@@ -231,6 +235,18 @@ def compare_dkt_bkt(sequences, n_skills, train_ratio=0.7, seed=42):
 
     model, train_metrics = train_dkt(train_seqs, n_skills, seed=seed)
 
+    bkt_train_by_skill = {}
+    for seq in train_seqs:
+        for skill, correct in seq:
+            bkt_train_by_skill.setdefault(skill, []).append([(correct, 1.0)])
+    bkt_params = {}
+    for skill in range(n_skills):
+        skill_seqs = bkt_train_by_skill.get(skill, [])
+        if len(skill_seqs) >= 5:
+            bkt_params[skill] = fit_grid(skill_seqs)
+        else:
+            bkt_params[skill] = BKTParams()
+
     dkt_y, dkt_p, bkt_y, bkt_p = [], [], [], []
     for seq in test_seqs:
         if len(seq) < 2:
@@ -241,11 +257,14 @@ def compare_dkt_bkt(sequences, n_skills, train_ratio=0.7, seed=42):
             dkt_y.append(correct)
             dkt_p.append(max(1e-12, min(1 - 1e-12, results[t][0][skill])))
 
+        bkt_mastery = {}
         for t in range(1, len(seq)):
             skill, correct = seq[t]
-            history = [c for s, c in seq[:t] if s == skill]
+            params = bkt_params.get(skill, BKTParams())
+            p_m = bkt_mastery.get(skill, params.p_init)
             bkt_y.append(correct)
-            bkt_p.append(0.5 if not history else sum(history) / len(history))
+            bkt_p.append(max(1e-12, min(1 - 1e-12, predict_correct(p_m, params))))
+            bkt_mastery[skill] = update(p_m, correct, params)
 
     result = {}
     if dkt_y:

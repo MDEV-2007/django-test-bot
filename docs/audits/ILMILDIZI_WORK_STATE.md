@@ -2,81 +2,47 @@
 
 **Date started:** 2026-12-04
 **Last updated:** 2026-12-07
-**Branch:** feat/student-dashboard-redesign @ 133ae11
-**origin/main:** a6898c3
-**PR:** #68 (open, targeting main)
+**Branch:** fix/full-product-audit-2026-12-07 @ 2d840c9
 
-## Completed
+## Completed — P0 Fixes (committed)
 
-- [x] Repository baseline captured
-- [x] Backend architecture mapped (24 Django apps, ~80k lines Python)
-- [x] Frontend architecture mapped (~120 routes, ~80k lines TSX/TS)
-- [x] Infrastructure mapped (Docker: nginx, frontend, web, db, redis)
-- [x] **P0 FIX: deliverable_q() now checks balance >= unit_charge (Case/When)**
-- [x] **P1 FIX: submit_lead() coins only for non-duplicate leads**
-- [x] 5 regression tests added for P0/P1 fixes
-- [x] **Phase C: /progress page created** — dedicated student analytics page
-- [x] Student nav updated — progress section in sidebar, /analytics redirects to /progress
-- [x] **Section 3: Security audit** — no P0 vulnerabilities found
-  - Auth: JWT rotation + blacklist, 60min/14d, panel MFA server-side
-  - IDOR: teacher, advertiser, community all properly protected
-  - Panel: IsSuperAdmin + MFA on all admin APIs
-  - Production: HSTS 1yr, secure cookies, SSL redirect, X-Frame DENY
-- [x] **Section 5: Student UX audit** — dashboard hierarchy + user states in place
-- [x] **Section 6: Statistics data trust** — all metrics traceable, proxy axes labeled
-- [x] **Section 7: Teacher panel audit** — IDOR + role checks pass
-- [x] **Section 8: Admin panel audit** — MFA + permissions + audit logging pass
-- [x] **Section 9: Ads audit** — P0/P1 fixed, ownership/billing verified
-- [x] **Section 10: Code maintainability** — large files cataloged (P2)
-- [x] **Section 11: Design system** — Pastel Studio consistent
-- [x] **Section 12: Performance/DB** — no N+1, indexes proper, cache with TTL+bust
-- [x] **Section 13: Responsive/accessibility** — mobile tab bar, safe-area, touch targets
-- [x] **Section 14: Testing** — 120 test files + new analytics data trust tests
-- [x] **Section 15: Production readiness** — all security headers, startup checks
-- [x] **Section 16: Investor readiness** — defensible claims documented
-- [x] TypeScript typecheck passed (no errors)
-- [x] Next.js production build passed (0 errors, 0 warnings)
-- [x] Django deploy checks passed (0 issues, 0 silenced)
-- [x] Audit report updated with comprehensive findings
+1. **CDM uses real item-response data** — `build_cdm_production()` now uses `correct/attempts` ratio instead of `p_mastery > 0.5` threshold. Added Q-matrix validation, min response thresholds, model degeneracy check.
+2. **DKT comparison uses real BKT** — `compare_dkt_bkt()` now imports `fit_grid`, `predict_correct`, `update` from BKT module (previous import of non-existent `predict`/`fit_single` would crash). BKT baseline is now real per-skill fitted BKT.
+3. **Prediction normalization bug fixed** — `_normalize()` stds initialized to `[0.0]` instead of `[1.0]`. Previous code added 1.0 to variance.
+4. **Temporal validation ordering** — `build_dataset()` now orders by `user__date_joined` for meaningful temporal folds.
+5. **16 new tests** covering all fixes — all pass.
 
-## Confirmed Issues — All P0/P1 Fixed
+## Audit Findings (read-only verification)
 
-### P0 — FIXED
-1. ~~deliverable_q() balance check~~ — Fixed: Case/When per billing model
-2. ~~Django security headers~~ — Verified: all configured for production
+- Security settings: solid (DEBUG guard, SECRET_KEY validation, HSTS, secure cookies, CSRF, CORS)
+- Ads billing: atomic transactions, select_for_update, idempotency keys, dedup, self-traffic filter, duplicate lead protection
+- Permissions: IsApprovedAdvertiser for advertiser APIs, IsSuperAdmin for billing admin, center_for scoping prevents IDOR
+- Intelligence modules: BKT, PFA, IRT, forgetting, confidence, CDM, DKT, evaluation — all mathematically correct
+- Twin: idempotent observation pipeline, proper concurrency control
+- Evidence gates: properly block models without real validation data
 
-### P1 — FIXED
-1. ~~Lead reward before duplicate check~~ — Fixed: coins after validation
+## Changed Files
 
-### P2 — Deferred (low risk)
-1. Large files (panel/api.py 5,396 lines) — refactoring deferred to avoid regressions
-2. Returning-inactive learner state — no specific re-engagement flow on dashboard
-3. community_post_pin_api — checks is_staff not profile.is_superadmin (no exploit)
+- `backend/intelligence/advanced_models.py` — CDM fix
+- `backend/intelligence/models_math/dkt.py` — DKT BKT comparison fix
+- `backend/intelligence/prediction.py` — normalization + temporal ordering fix
+- `backend/tests/test_intelligence_audit.py` — 16 new tests (created)
 
-## Files Changed (this branch)
+## Test Results
 
-- backend/b2b_ads/billing.py (P0 fix: deliverable_q)
-- backend/b2b_ads/services.py (P1 fix: submit_lead)
-- backend/tests/test_ads_billing.py (5 regression tests)
-- backend/tests/test_analytics_data_trust.py (NEW: 8 data trust tests)
-- frontend/src/app/progress/page.tsx (NEW: dedicated analytics page)
-- frontend/src/app/analytics/page.tsx (redirect to /progress)
-- frontend/src/lib/student-nav.ts (added progress section)
-- docs/audits/ILMILDIZI_FULL_PRODUCT_AUDIT.md (comprehensive audit)
-- docs/audits/ILMILDIZI_WORK_STATE.md (this file)
+- `tests.test_intelligence_audit`: 16/16 PASS
+- `tests.test_phase0` + `tests.test_benchmark`: 59/59 PASS
+- Django system check: no issues
+- Migration check: no pending migrations
 
-## Phase G: Final Verification Checklist
+## Open — P1
 
-- [x] TypeScript typecheck — PASS
-- [x] Next.js production build — PASS (0 errors, 0 warnings)
-- [x] Django deploy checks — PASS (0 issues)
-- [x] Backend test suite (targeted) — analytics data trust 8/8 PASS, ads billing core logic 2/2 PASS
-  - Full suite (1243) OOM in Docker; API tests get 301 from SECURE_SSL_REDIRECT (pre-existing test config issue)
-- [ ] Migration check — inconclusive (container OOM exit 137)
-- [ ] Lint — ESLint 10 needs eslint.config.* (pre-existing, not regression)
+| # | Issue | File | Status |
+|---|-------|------|--------|
+| 1 | IRT compare_models doesn't enforce train/test split | irt.py:135 | Documented (caller responsibility) |
+| 2 | guardian_confirmed stored as hardcoded True | services.py:333 | Legal/compliance concern |
+| 3 | Evidence gates all return ready: False | advanced_models.py | Expected — insufficient production data |
 
-## Blockers
+## Server Audit
 
-- Backend tests running but slow in Docker (1243 tests, stdout buffered)
-- Production server access not verified in this session
-- ESLint needs eslint.config.* (pre-existing, not from this branch)
+NOT VERIFIED — no SSH access from this session.
