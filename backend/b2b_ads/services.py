@@ -327,22 +327,27 @@ def submit_lead(
             telegram_username=(telegram_username or locked.telegram_username or '').lstrip('@')[:100],
             predicted_dtm_score=(predicted_dtm_score or '')[:50],
             weakest_topics=(weakest_topics or '')[:1000],
-            coins_rewarded=LEAD_REWARD_COINS,
+            coins_rewarded=0,
             consent_at=timezone.now(),
             guardian_confirmed=True,
         )
-        Profile.objects.filter(pk=locked.pk).update(coins=F('coins') + LEAD_REWARD_COINS)
-        locked.refresh_from_db(fields=['coins'])
 
-        # Shu markazga shu telefon bilan avval lid kelgan bo'lsa — takroriy, pul yechilmaydi.
+        # Shu markazga shu telefon bilan avval lid kelgan bo'lsa — takroriy, pul va tanga yechilmaydi.
         is_duplicate = bool(campaign.center_id) and StudentLeadSubmission.objects.filter(
             campaign__center_id=campaign.center_id, phone_number=phone).exclude(pk=lead.pk).exists()
         if is_duplicate:
             StudentLeadSubmission.objects.filter(pk=lead.pk).update(status='DUPLICATE')
+            coins_earned = 0
         else:
+            # Faqat haqiqiy (takroriy bo'lmagan) lid uchun tanga beriladi va billing yechiladi.
+            StudentLeadSubmission.objects.filter(pk=lead.pk).update(coins_rewarded=LEAD_REWARD_COINS)
+            Profile.objects.filter(pk=locked.pk).update(coins=F('coins') + LEAD_REWARD_COINS)
+            coins_earned = LEAD_REWARD_COINS
             from b2b_ads.billing import charge, is_self_traffic
             if not is_self_traffic(campaign, locked.user_id):
                 charge(campaign, 'lead', f'lead:{lead.pk}')
+
+        locked.refresh_from_db(fields=['coins'])
 
         from core import background
         lead_id = lead.id
@@ -351,8 +356,9 @@ def submit_lead(
     return {
         'success': True,
         'already_submitted': False,
-        'coins_earned': LEAD_REWARD_COINS,
+        'coins_earned': coins_earned,
         'total_coins': locked.coins,
         'lead_id': lead.id,
-        'message': f"✅ Arizangiz qabul qilindi! +{LEAD_REWARD_COINS} 🪙 hisobingizga qo'shildi",
+        'message': (f"✅ Arizangiz qabul qilindi! +{coins_earned} 🪙 hisobingizga qo'shildi"
+                    if coins_earned else "✅ Arizangiz qabul qilindi."),
     }

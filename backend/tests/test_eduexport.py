@@ -2,12 +2,17 @@
 
 Faqat sintetik test ma'lumotlari ishlatiladi.
 """
+import csv
+import io
 import json
+import os
+import tempfile
 import time
 from datetime import timedelta
 from unittest import mock
 
 from django.core.cache import cache
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -401,3 +406,26 @@ class AttemptRefTests(TestCase):
         with override_settings(EDUEXPORT_PSEUDONYM_SECRET='b' * 48):
             second = attempt_ref(7)
         self.assertNotEqual(first, second)
+
+
+@ENABLED
+class LearnerReportTests(TestCase):
+    def test_report_lists_students_and_neutralises_formulas(self):
+        user, student = make_user('ali', telegram_username='tg_ali')
+        user.first_name = '=1+1'
+        user.save()
+        subject = make_subject('Matematika', 'matematika')
+        attempt = Attempt.objects.create(profile=student, test=make_test_set(subject, []))
+        complete(attempt, 2, 1, 0, score=66.7)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'r.csv')
+            call_command('eduexport_learner_report', out=path, stdout=io.StringIO())
+            with open(path, encoding='utf-8-sig', newline='') as f:
+                row, = list(csv.DictReader(f))
+
+        self.assertEqual(row['username'], 'ali')
+        self.assertEqual(row['telegram_username'], 'tg_ali')
+        self.assertEqual(row['pseudonym'], pseudonym(student.id))
+        self.assertEqual(row['full_name'], "'=1+1")
+        self.assertEqual(row['weakest_subject'], 'Matematika')
