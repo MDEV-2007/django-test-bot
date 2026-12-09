@@ -313,7 +313,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <main className="page-shell flex-1 min-w-0 space-y-5 p-3.5 py-4 pb-32 sm:space-y-6 sm:p-6 sm:pb-28 md:pb-12 lg:p-8">
+    <main data-alphabet-surface="ilm" className="page-shell flex-1 min-w-0 space-y-5 p-3.5 py-4 pb-32 sm:space-y-6 sm:p-6 sm:pb-28 md:pb-12 lg:p-8">
       <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
 
       <div className="mx-auto w-full max-w-[1180px] space-y-5 sm:space-y-6 overflow-x-clip">

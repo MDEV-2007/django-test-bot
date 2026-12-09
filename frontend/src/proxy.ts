@@ -13,6 +13,15 @@ import type { NextRequest } from 'next/server';
  * Lokal sinov: http://ads.localhost:3000 */
 const ADS_PREFIX = '/ads-manager';
 
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/tests': '/learn?section=tests',
+  '/study': '/learn?section=study',
+  '/feed': '/community?section=feed',
+  '/reels': '/community?section=reels',
+  '/battles': '/community?section=arena',
+  '/leaderboard': '/community?section=leaderboard',
+};
+
 function requestHost(req: NextRequest): string {
   const raw = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
   return raw.split(',')[0].trim().toLowerCase();
@@ -44,6 +53,18 @@ export function proxy(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.pathname = '/__ads_not_found';
     return NextResponse.rewrite(url);
+  }
+  // Eski index sahifalar hublarga yo'naltiriladi (/learn, /community). Chuqur yo'llar va
+  // so'rov parametrlari (?tab=, ?subject=, ?post=) saqlanadi. 307: vaqtinchalik, qaytarib olish oson.
+  const legacy = LEGACY_REDIRECTS[pathname];
+  if (legacy) {
+    const [destPath, destQuery] = legacy.split('?');
+    const target = req.nextUrl.clone();
+    target.pathname = destPath;
+    target.search = '';
+    new URLSearchParams(destQuery).forEach((v, k) => target.searchParams.set(k, v));
+    req.nextUrl.searchParams.forEach((v, k) => target.searchParams.set(k, v));
+    return NextResponse.redirect(target, 307);
   }
   return NextResponse.next();
 }

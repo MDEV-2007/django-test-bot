@@ -144,7 +144,7 @@ export default async function LandingPage() {
   const plans = await loadPlans();
 
   return (
-    <div className="theme-pastel ps-landing relative min-h-screen font-sans antialiased selection:bg-[var(--ps-lavender)]/50">
+    <div data-alphabet-surface="ilm" className="theme-pastel ps-landing relative min-h-screen font-sans antialiased selection:bg-[var(--ps-lavender)]/50">
       <AuthRedirect />
       <LandingForceLight />
       <script

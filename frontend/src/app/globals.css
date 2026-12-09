@@ -476,6 +476,13 @@ aside.ilm-sidebar .ilm-rail-only { display: none !important; }
 }
 html[data-zen='on'] .ilm-hub-offset { padding-left: 0; }
 
+/* Hub ichida sahifalarning o'z Lenta/Reels tablari yashiriladi: segment tabi shu vazifani bajaradi. */
+.ilm-hub-embed [aria-label="Hamjamiyat ko'rinishi"] { display: none !important; }
+
+/* Hub ichidagi reels: sarlavha va segmentlar uchun joy qoldirib, to'liq balandlikni kamaytiradi. */
+.ilm-hub-reels > main { height: calc(100dvh - 15rem) !important; min-height: 0; }
+@media (min-width: 1024px) { .ilm-hub-reels > main { height: calc(100dvh - 15rem) !important; } }
+
 /* --- Zen Mode --------------------------------------------------------------------- */
 html[data-zen='on'] aside.ilm-sidebar,
 html[data-zen='on'] header.ilm-topbar,

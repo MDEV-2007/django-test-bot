@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/auth-store';
 import { apiFetch, fetchMe } from '@/lib/api-client';
@@ -75,10 +75,12 @@ export default function AppShell({
     <>
       <CosmeticTheme />
 
-      <Sidebar
-        mobileOpen={mobileMenuOpen}
-        onMobileClose={() => setMobileMenuOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <Sidebar
+          mobileOpen={mobileMenuOpen}
+          onMobileClose={() => setMobileMenuOpen(false)}
+        />
+      </Suspense>
 
       <ModernTopbar
         className={cn(
@@ -106,7 +108,11 @@ export default function AppShell({
         }
       />
 
-      {!mobileMenuOpen && <MobileTabBar />}
+      {!mobileMenuOpen && (
+        <Suspense fallback={null}>
+          <MobileTabBar />
+        </Suspense>
+      )}
       {user && <CommandPalette />}
       {user && (
         <StreakModal

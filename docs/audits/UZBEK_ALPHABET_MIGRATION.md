@@ -346,3 +346,20 @@ For system-generated strings in backend (error messages, etc.): separate migrati
 - [ ] No English words accidentally converted
 - [ ] Feature flag controls rollout
 - [ ] All existing transliteration tests still pass
+
+
+---
+
+## 11. IMPLEMENTATION STATUS (2026-12-09)
+
+Qaror: maxsus IlmIldizi standarti (rasmiy Lotin emas). Alifbo: A a, B b, Ç ç, D d, E e, F f, G g, Ğ ğ, H h, I i, J j, K k, L l, M m, N n, O o, Ö ö, P p, Q q, R r, S s, Ş ş, T t, U u, V v, X x, Y y, Z z, ʼ.
+
+- Engine: `src/lib/ilm-alphabet.ts` (`ilmAlphabetConvert`). Faqat taqdim qatlami; ma'lumotlar bazasi va manba matn o'zgarmaydi.
+- Himoya: URL, e-pochta, @username, qisqartmalar (XP, DTM), IlmIldizi brendi, CamelCase, inglizcha ildizlar (dashboard, flashcard, push, cache, chat, ...).
+- Tests: `node --test tests/unit/ilm-alphabet.test.mjs` (9 test, o'tdi).
+- Feature flag: `NEXT_PUBLIC_ILM_ALPHABET=1` (build vaqtida). Default: o'chiq. Rollback: o'zgaruvchini olib tashlab qayta build/deploy.
+- Sirtlar: `data-alphabet-surface="ilm"` — hozir landing (`app/page.tsx`) va talaba dashboard (`(student)/dashboard/page.tsx` main). Boshqa sahifalar o'zgarmaydi.
+- Sinxronizatsiya: `src/components/IlmAlphabetSync.tsx` (root layoutda). Faqat Lotin rejimida ishlaydi; Kirill rejimi `ScriptDomSync` orqali o'zgarmagan.
+- Tekshirildi: flag yoqilgan — dashboard va landing to'g'ri; flag o'chiq — eski Lotin; Kirill rejimi — yangi harf yo'q.
+
+Qolgan (alohida tasdiq kerak): Phase 4b (boshqa sahifalar va komponentlar matnini manbada konvertatsiya qilish — ma'lumotlar bazasiga tegmasdan), 4c (admin-only -> 10% -> 50% -> 100% bosqichli rollout), ScriptToggle yorlig'i ("Yangi lotin"), 4d (eski funksiyalarni o'chirish). Ma'lum xavf: `mishap`-kabi noma'lum inglizcha so'zlar ro'yxatga qo'shilmaguncha konvertatsiya bo'ladi.

@@ -37,8 +37,10 @@ function CommunityHub() {
 
         <HubSegments segments={segments} active={active} ariaLabel="Hamjamiyat bo'limlari" />
 
-        {active === 'feed' && <CommunityFeedPage />}
-        {active === 'reels' && <ReelsPage />}
+        <div className="ilm-hub-embed">
+          {active === 'feed' && <CommunityFeedPage />}
+          {active === 'reels' && <div className="ilm-hub-reels"><ReelsPage /></div>}
+        </div>
         {active === 'arena' && <BattlesPage />}
         {active === 'leaderboard' && <LeaderboardPage />}
       </div>

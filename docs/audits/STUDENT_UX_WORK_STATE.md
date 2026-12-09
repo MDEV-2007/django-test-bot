@@ -80,3 +80,22 @@
 ### Next step
 - Phase 2 review and approval
 - Then Phase 3: implementation begins with unified shell + 4-tab navigation
+
+
+---
+
+## Phase 3-5 status (2026-12-09)
+
+| Ish | Holat | Dalil |
+|---|---|---|
+| Unified (student) shell, ModernAppLayout o'chirildi | Done | commit b896af2 |
+| 4-tab mobil nav, dark-mode kontrast | Done | MobileTabBar.tsx |
+| /learn va /community hublari | Done | (student)/learn, (student)/community, components/hub |
+| Guruhlangan sidebar + planshet rail (768–1023px) | Done | Sidebar.tsx, globals.css .ilm-rail-* |
+| Legacy redirectlar (307, query saqlanadi) | Done | src/proxy.ts LEGACY_REDIRECTS |
+| Topbar sarlavha xaritasi, mobil til tugmasi | Done | ModernTopbar.tsx |
+| Space Grotesk olib tashlandi | Done | layout.tsx, font-grotesk -> font-sans |
+| Token konsolidatsiyasi — variant (a) | Scoped, CSS o'zgarmadi | pastel-theme.css ichidagi html/body va [data-panel=teacher] qoidalari teacher/landing vizualini ushlab turadi; ularni o'zgartirish taqiqlangan |
+| IlmIldizi alifbosi (taqdim qatlami, flag, landing + dashboard) | Done (flag default off) | ilm-alphabet.ts, IlmAlphabetSync.tsx, tests/unit |
+| Exam/feedback vizual tekshiruvi | Blocked | lokal bazada bu fan uchun testlar yo'q |
+| Push / PR | Not done | — |

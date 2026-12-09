@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useFeatureFlags } from '@/lib/features';
 import { prefetchApi } from '@/lib/api-cache';
@@ -55,6 +55,7 @@ interface MobileTabBarProps {
 
 export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const { isDark: systemIsDark } = useTheme();
   const isDark = propTheme !== undefined ? propTheme === 'dark' : systemIsDark;
   const { isEnabled, refresh } = useFeatureFlags();
@@ -76,7 +77,7 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
     return [{ ...tab, icon: section.icon, tone: section.tone, api: studentSection(enabled[0]).api }];
   });
 
-  const current = activeStudentSection(pathname);
+  const current = activeStudentSection(pathname, search);
   const activeKey = MOBILE_TABS.find((tab) => current !== null && tab.sections.includes(current))?.key;
 
   return (

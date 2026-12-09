@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Crown, LogOut, X, GraduationCap, ShieldCheck, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
@@ -34,6 +34,7 @@ export default function Sidebar({
   onLogout: propLogout,
 }: SidebarProps) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const router = useRouter();
   const { user: storeUser, logout } = useAuthStore();
   const user = propUser || storeUser;
@@ -50,7 +51,7 @@ export default function Sidebar({
 
   if (isTeacher || isAdmin) return null;
 
-  const activeId = activeStudentSection(pathname);
+  const activeId = activeStudentSection(pathname, search);
   const groups = SIDEBAR_GROUPS
     .map((g) => ({
       label: g.label,

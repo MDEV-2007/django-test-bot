@@ -14,6 +14,9 @@ export type StudentSectionId =
   | 'community' | 'battles' | 'leaderboard'
   | 'profile' | 'shop' | 'premium';
 
+/** Hub segmenti: /learn?section=... yoki /community?section=... */
+export type HubRef = { path: string; section: string };
+
 export type StudentSection = {
   id: StudentSectionId;
   href: string;
@@ -22,6 +25,8 @@ export type StudentSection = {
   tone: PremiumIconTone;
   /** Shu yo'llar (va ularning ichki sahifalari) ochiq bo'lganda bo'lim faol. */
   prefixes: string[];
+  /** Hub segmentlari; ?section= shu qiymatga teng bo'lganda bo'lim faol bo'ladi. */
+  hubs?: HubRef[];
   featureKey?: string;
   /** Havola ustiga kelganda oldindan yuklanadigan GET so'rov. */
   api?: string;
@@ -38,31 +43,32 @@ export const STUDENT_SECTIONS: StudentSection[] = [
     prefixes: ['/progress', '/analytics'], api: '/api/analytics/',
   },
   {
-    id: 'learn', href: '/learn', label: "O'rganish", icon: Brain, tone: 'amber',
+    id: 'learn', href: '/learn?section=study', label: "O'rganish", icon: Brain, tone: 'amber',
+    hubs: [{ path: '/learn', section: 'study' }],
     // Hub + hub ichidagi chuqurroq sahifalar (fokus, flashcards, kutubxona, mentor, o'yinlar ...).
     prefixes: ['/learn', '/study', '/learning', '/library', '/mentor', '/flashcards', '/games', '/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'],
     featureKey: 'learning',
   },
   {
-    id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
-    prefixes: ['/tests'], featureKey: 'tests',
+    id: 'tests', href: '/learn?section=tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
+    prefixes: ['/tests'], hubs: [{ path: '/learn', section: 'tests' }], featureKey: 'tests',
   },
   {
     // Xatolar daftari /tests/* ostida, lekin takrorlash bo'limiga tegishli.
     id: 'revision', href: '/tests/revision', label: 'Takrorlash', icon: RotateCcw, tone: 'amber',
-    prefixes: ['/tests/revision', '/tests/mistakes', '/review'], featureKey: 'learning',
+    prefixes: ['/tests/revision', '/tests/mistakes', '/review'], hubs: [{ path: '/learn', section: 'revision' }], featureKey: 'learning',
   },
   {
     id: 'community', href: '/community', label: 'Hamjamiyat', icon: Users, tone: 'rose',
-    prefixes: ['/community', '/feed', '/reels'], api: '/api/learning/feed/',
+    prefixes: ['/community', '/feed', '/reels'], hubs: [{ path: '/community', section: 'feed' }], api: '/api/learning/feed/',
   },
   {
-    id: 'battles', href: '/battles', label: 'Arena', icon: Swords, tone: 'rose', badge: 'Live',
-    prefixes: ['/battles'], featureKey: 'battles',
+    id: 'battles', href: '/community?section=arena', label: 'Arena', icon: Swords, tone: 'rose', badge: 'Live',
+    prefixes: ['/battles'], hubs: [{ path: '/community', section: 'arena' }], featureKey: 'battles',
   },
   {
-    id: 'leaderboard', href: '/leaderboard', label: 'Reyting', icon: Trophy, tone: 'gold',
-    prefixes: ['/leaderboard'],
+    id: 'leaderboard', href: '/community?section=leaderboard', label: 'Reyting', icon: Trophy, tone: 'gold',
+    prefixes: ['/leaderboard'], hubs: [{ path: '/community', section: 'leaderboard' }],
   },
   {
     id: 'profile', href: '/profile', label: 'Profil', icon: User, tone: 'sky',
@@ -94,7 +100,16 @@ export const SIDEBAR_GROUPS: { label: string; items: StudentSectionId[] }[] = [
 
 /** Joriy yo'l qaysi bo'limga tegishli. Eng uzun mos prefiks yutadi, shuning uchun
  *  `/tests/revision` Sinovlar emas, Takrorlash bo'limini yoqadi. */
-export function activeStudentSection(pathname: string): StudentSectionId | null {
+/** Hub yo'llari va ularning standart segmenti (?section= yo'q bo'lganda). */
+const HUB_DEFAULTS: Record<string, string> = { '/learn': 'tests', '/community': 'feed' };
+
+export function activeStudentSection(pathname: string, search = ''): StudentSectionId | null {
+  const defaultSeg = HUB_DEFAULTS[pathname];
+  if (defaultSeg) {
+    const seg = new URLSearchParams(search).get('section') || defaultSeg;
+    const hit = STUDENT_SECTIONS.find((s) => s.hubs?.some((h) => h.path === pathname && h.section === seg));
+    if (hit) return hit.id;
+  }
   let best: { id: StudentSectionId; length: number } | null = null;
   for (const section of STUDENT_SECTIONS) {
     for (const prefix of section.prefixes) {
