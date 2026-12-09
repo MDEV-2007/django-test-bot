@@ -210,7 +210,7 @@ export default function WeeklyLeaderboardSection() {
               <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-white text-[var(--ps-purple)]">
                 <Trophy className="size-6" />
               </span>
-              <h3 className="relative mt-5 font-[family-name:var(--font-sans)] text-[30px] font-bold leading-[1.05] tracking-[-0.03em]">
+              <h3 className="relative mt-5 font-[family-name:var(--font-grotesk)] text-[30px] font-bold leading-[1.05] tracking-[-0.03em]">
                 Keyingi hafta jadvalda siz bo&apos;ling
               </h3>
               <p className="relative mt-3 text-[14px] leading-relaxed text-white/85">

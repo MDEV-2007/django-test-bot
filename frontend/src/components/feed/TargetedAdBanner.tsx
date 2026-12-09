@@ -138,7 +138,7 @@ export default function TargetedAdBanner({
 
           {/* Sarlavha va tavsif */}
           <div className="space-y-2">
-            <h3 className="text-[24px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px] [font-family:var(--font-sans),var(--font-sans),sans-serif]">
+            <h3 className="text-[24px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
               {offer.title}
             </h3>
             <p className="max-w-2xl text-[13px] leading-relaxed text-[#2A1A00]/75 sm:text-sm">

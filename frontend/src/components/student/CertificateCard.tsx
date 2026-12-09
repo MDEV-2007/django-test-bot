@@ -101,7 +101,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
               <img src="/icon-192.png" alt="IlmIldizi" className="size-full rounded-full object-contain" />
             </span>
             <div className="min-w-0">
-              <p className="font-[family-name:var(--font-sans)] text-[16px] font-bold leading-none sm:text-[18px]">
+              <p className="font-[family-name:var(--font-grotesk)] text-[16px] font-bold leading-none sm:text-[18px]">
                 <span data-no-translit>IlmIldizi</span>
               </p>
               <p className="mt-1 truncate text-[9.5px] font-bold uppercase tracking-wider text-white/75 sm:text-[10.5px]">Onlayn mashq platformasi</p>
@@ -109,7 +109,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
           </div>
           <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-1 font-mono text-[9.5px] font-bold sm:px-3 sm:text-[11px]">{c.certNumber}</span>
         </div>
-        <p className={cn('relative font-[family-name:var(--font-sans)] font-bold leading-[0.95] tracking-[-0.03em]', compact ? 'mt-4 text-[24px] sm:text-[30px]' : 'mt-5 text-[28px] sm:text-[38px]')}>
+        <p className={cn('relative font-[family-name:var(--font-grotesk)] font-bold leading-[0.95] tracking-[-0.03em]', compact ? 'mt-4 text-[24px] sm:text-[30px]' : 'mt-5 text-[28px] sm:text-[38px]')}>
           Mashq testi<br />natija kartasi
         </p>
       </div>
@@ -119,16 +119,16 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
         <div className="flex min-w-0 items-end gap-2.5 sm:gap-3">
           <span className="grid size-20 shrink-0 place-items-center rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] shadow-lg sm:size-24 sm:border-[6px]">
             <span className="text-center leading-none">
-              <span className="block font-[family-name:var(--font-sans)] text-[24px] font-bold sm:text-[30px]">{c.scaledStr}</span>
+              <span className="block font-[family-name:var(--font-grotesk)] text-[24px] font-bold sm:text-[30px]">{c.scaledStr}</span>
               <span className="mt-0.5 block text-[9px] font-black uppercase sm:text-[10px]">ball</span>
             </span>
           </span>
           <div className="min-w-0 pb-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A8494] sm:text-[11px]">Talabgor</p>
-            <p className="truncate font-[family-name:var(--font-sans)] text-[16px] font-bold tracking-[-0.02em] sm:text-[20px]">{name}</p>
+            <p className="truncate font-[family-name:var(--font-grotesk)] text-[16px] font-bold tracking-[-0.02em] sm:text-[20px]">{name}</p>
           </div>
         </div>
-        <span className="mb-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-sans)] text-[16px] font-bold text-[var(--ps-orange)] sm:mb-2 sm:size-14 sm:text-[20px]">
+        <span className="mb-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[16px] font-bold text-[var(--ps-orange)] sm:mb-2 sm:size-14 sm:text-[20px]">
           {c.grade}
         </span>
       </div>

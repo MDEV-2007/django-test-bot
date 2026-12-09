@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/auth-store';
 import { apiFetch, fetchMe } from '@/lib/api-client';
@@ -13,9 +13,6 @@ import Sidebar from './Sidebar';
 import MobileTabBar from './MobileTabBar';
 import CommandPalette from './CommandPalette';
 import ModernTopbar from './layout/ModernTopbar';
-import NotificationsPanel from './NotificationsPanel';
-import BuddyStreakModal from './gamification/BuddyStreakModal';
-import { useStudentUi } from '@/lib/student-ui';
 
 let cachedUnreadCount = 0;
 let lastNotifsFetch = 0;
@@ -33,7 +30,6 @@ export default function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(cachedUnreadCount);
-  const { buddyOpen, buddyCode, notificationsOpen, openBuddy, setBuddyOpen, setNotificationsOpen } = useStudentUi();
 
   const impersonating = access ? decodeJwtPayload(access)?.impersonator_id : null;
 
@@ -75,23 +71,20 @@ export default function AppShell({
     <>
       <CosmeticTheme />
 
-      <Suspense fallback={null}>
-        <Sidebar
-          mobileOpen={mobileMenuOpen}
-          onMobileClose={() => setMobileMenuOpen(false)}
-        />
-      </Suspense>
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
+      />
 
       <ModernTopbar
         className={cn(
           // Header to'liq kenglikda, sidebar (z-40) uning ustida turadi; kontent sidebar'dan keyin boshlanadi.
-          'ilm-topbar md:pl-[calc(4rem+1.25rem)] lg:pl-[calc(16rem+1.75rem)]!',
+          'ilm-topbar lg:pl-[calc(16rem+1.75rem)]!',
           isImmersiveMobile ? 'hidden lg:flex' : 'flex'
         )}
         onMenuClick={() => setMobileMenuOpen(true)}
         user={user}
         unreadCount={unreadCount}
-        onNotificationsClick={() => setNotificationsOpen(true)}
         onStreakClick={() => {
           soundFX.click();
           setStreakModalOpen(true);
@@ -108,34 +101,15 @@ export default function AppShell({
         }
       />
 
-      {!mobileMenuOpen && (
-        <Suspense fallback={null}>
-          <MobileTabBar />
-        </Suspense>
-      )}
+      {!mobileMenuOpen && <MobileTabBar />}
       {user && <CommandPalette />}
       {user && (
         <StreakModal
           open={streakModalOpen}
           onOpenChange={setStreakModalOpen}
           user={user}
-          onOpenBuddy={() => {
-            setStreakModalOpen(false);
-            openBuddy();
-          }}
         />
       )}
-      <NotificationsPanel
-        open={notificationsOpen}
-        onClose={() => setNotificationsOpen(false)}
-        onUnreadChange={setUnreadCount}
-      />
-      <BuddyStreakModal
-        open={buddyOpen}
-        onOpenChange={setBuddyOpen}
-        initialJoinCode={buddyCode}
-      />
-
     </>
   );
 }

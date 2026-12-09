@@ -142,7 +142,7 @@ export default function TopicCheatSheetView({
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--ps-orange,#FFB82E)]">Anti-darslik</span>
                 <span className="rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-bold text-white/80">60 soniyalik mikro-xarita</span>
               </div>
-              <h3 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-sans),var(--font-sans),sans-serif] sm:text-[26px]">
+              <h3 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif] sm:text-[26px]">
                 {data.topic_title || topicTitle}
               </h3>
               {/* shortcut: every saved cheat sheet is AI-generated today; drop when sheets get a verified flag */}
@@ -153,7 +153,7 @@ export default function TopicCheatSheetView({
           <div className={cn('relative flex items-center gap-2 rounded-full px-3.5 py-2', lowTime ? 'animate-pulse bg-[var(--ps-coral,#F0523D)] text-white' : 'bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)]')}>
             <Clock className="size-4" />
             <span className="text-[12px] font-semibold opacity-70">O&apos;qish vaqti</span>
-            <span className="text-[20px] font-bold leading-none tabular-nums [font-family:var(--font-sans),var(--font-sans),sans-serif]">{secondsRemaining}s</span>
+            <span className="text-[20px] font-bold leading-none tabular-nums [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">{secondsRemaining}s</span>
           </div>
         </div>
       </section>
@@ -248,7 +248,7 @@ export default function TopicCheatSheetView({
         <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h4 className="text-[20px] font-bold tracking-[-0.03em] [font-family:var(--font-sans),var(--font-sans),sans-serif]">Mantiqiy xronologiya</h4>
+              <h4 className="text-[20px] font-bold tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">Mantiqiy xronologiya</h4>
               <p className="text-[12px] text-[var(--text-muted)]">Voqea va hodisalarning ketma-ket bog&apos;liqlik xaritasi</p>
             </div>
             <span className="rounded-full bg-[var(--ps-purple,#7659C7)] px-3 py-1 text-[11px] font-bold text-white">{data.visual_chain.length} ta bosqich</span>
@@ -298,7 +298,7 @@ export default function TopicCheatSheetView({
               <span className="rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-0.5 text-[11px] font-bold text-white">3 daqiqalik fokus sprint</span>
               <span className="text-[11px] font-bold text-black/60">10 ta savol • +50 XP</span>
             </div>
-            <p className="mt-1.5 text-[16px] font-bold leading-snug tracking-[-0.02em] [font-family:var(--font-sans),var(--font-sans),sans-serif]">
+            <p className="mt-1.5 text-[16px] font-bold leading-snug tracking-[-0.02em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
               Faktlar va qopqonlarni hoziroq sprintda mustahkamlang
             </p>
           </div>

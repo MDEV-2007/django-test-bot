@@ -246,7 +246,7 @@ export default function SmartB2BSuggestionCard() {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 space-y-1.5">
-            <h3 className="line-clamp-2 text-[19px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-sans),var(--font-sans),sans-serif]">
+            <h3 className="line-clamp-2 text-[19px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
               {campaign.center_name}
             </h3>
             <div className="flex flex-wrap items-center gap-1.5">

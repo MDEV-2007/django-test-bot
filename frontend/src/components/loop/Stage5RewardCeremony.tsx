@@ -179,7 +179,7 @@ export default function Stage5RewardCeremony({
                   <span className="text-[12px] font-bold text-white/80">Ilm Ildizi daraxti</span>
                   <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-black uppercase">{stageName}</span>
                 </div>
-                <p className="mt-0.5 font-[family-name:var(--font-sans)] text-[22px] font-bold leading-tight">
+                <p className="mt-0.5 font-[family-name:var(--font-grotesk)] text-[22px] font-bold leading-tight">
                   +35% suv · jami {waterLevel}%
                 </p>
               </div>
@@ -284,7 +284,7 @@ export default function Stage5RewardCeremony({
                   <Trophy className="size-5" />
                 </span>
                 <div>
-                  <p className="font-[family-name:var(--font-sans)] text-[17px] font-bold leading-tight">Daraxt 100% sug&apos;orildi va chinorga aylandi!</p>
+                  <p className="font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-tight">Daraxt 100% sug&apos;orildi va chinorga aylandi!</p>
                   <p className="mt-0.5 text-[12.5px] text-white/80">Bugungi 60 daqiqalik marafonning 3 ta raundini to&apos;liq yopdingiz.</p>
                 </div>
               </div>

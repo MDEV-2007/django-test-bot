@@ -180,7 +180,7 @@ export default function LandingAiChatWidget() {
                   </span>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h4 className="font-[family-name:var(--font-sans)] text-[18px] font-bold tracking-[-0.02em]">
+                      <h4 className="font-[family-name:var(--font-grotesk)] text-[18px] font-bold tracking-[-0.02em]">
                         Ildizbek
                       </h4>
                       <span className="rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black uppercase text-[var(--ps-ink)]">Beta</span>

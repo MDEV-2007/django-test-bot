@@ -25,7 +25,7 @@ export default function SocialProofAndStats() {
           return (
             <div key={stat.label} className={`relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-card p-5 sm:p-6 ${tone}`}>
               <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
-              <span className="relative font-[family-name:var(--font-sans)] text-[28px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[36px]">
+              <span className="relative font-[family-name:var(--font-grotesk)] text-[28px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[36px]">
                 {stat.value}
               </span>
               <div className="relative mt-4">
