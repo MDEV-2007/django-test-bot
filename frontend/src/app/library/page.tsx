@@ -180,7 +180,7 @@ export default function LibraryPage() {
     <>
       <AppShell />
       <main className="page-shell flex-1 space-y-6 bg-[#F2F2F7] dark:bg-[#000000] p-4 pb-20 sm:p-6">
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-7xl xl:max-w-none mx-auto space-y-6">
         
         {/* ── 1. APPLE BOOKS HERO CARD ──────────────────────────────────────── */}
         <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
@@ -363,7 +363,7 @@ export default function LibraryPage() {
 
         {/* ── 3. APPLE BOOKS GRID ───────────────────────────────────────────── */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 py-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-5 py-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
                 key={i}
@@ -396,7 +396,7 @@ export default function LibraryPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-5">
             {books.map((book) => (
               <motion.div
                 key={book.id}
@@ -445,7 +445,7 @@ export default function LibraryPage() {
                       {book.title}
                     </div>
                     {book.author && (
-                      <div className="text-white/75 text-[12px] mt-1 font-medium line-clamp-1">
+                      <div data-no-translit className="text-white/75 text-[12px] mt-1 font-medium line-clamp-1">
                         {book.author}
                       </div>
                     )}
@@ -608,7 +608,7 @@ export default function LibraryPage() {
                         <div className="text-[12px] text-[#8E8E93] font-bold uppercase tracking-wider">
                           Muallif(lar)
                         </div>
-                        <div className="text-[15px] font-bold mt-0.5 text-slate-900 dark:text-white">
+                        <div data-no-translit className="text-[15px] font-bold mt-0.5 text-slate-900 dark:text-white">
                           {activeBook.author || "Rasmiy nashr"}
                         </div>
                       </div>

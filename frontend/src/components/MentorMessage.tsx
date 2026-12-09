@@ -10,21 +10,28 @@ import { Fragment } from 'react';
  * hammasi bitta <p> ichida xom holda chiqar edi — `**Amir Temur**` shundoq yulduzchalari
  * bilan ko'rinardi.
  *
- * Ataylab to'liq markdown ishlovchisi emas: chatga faqat shu uch shakl keladi, kutubxona
+ * Jadvallar (`| a | b |`), sarlavhalar (`#`), iqtiboslar (`>`), `kod` va *kursiv* ham chiziladi.
+ *
+ * Ataylab to'liq markdown ishlovchisi emas: chatga faqat shu shakllar keladi, kutubxona
  * qo'shish esa bundle'ni oshiradi va HTML kiritilishiga yo'l ochadi. Bu yerda hech qachon
  * HTML yaratilmaydi — hamma narsa React tugunlari, ya'ni model matni bilan sahifaga
  * skript kirita olmaydi.
  */
 
-const BOLD = /\*\*(.+?)\*\*/g;
+// **qalin**, `kod`, *kursiv* / _kursiv_ — bitta o'tishda.
+const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|(?<![\w*])\*(?!\s)([^*]+?)\*(?![\w*])|(?<!\w)_(?!\s)([^_]+?)_(?!\w)/g;
 
 function withBold(text: string, keyPrefix: string) {
   const parts: React.ReactNode[] = [];
   let last = 0;
-  for (const match of text.matchAll(BOLD)) {
+  for (const match of text.matchAll(INLINE)) {
     const at = match.index ?? 0;
     if (at > last) parts.push(text.slice(last, at));
-    parts.push(<strong key={`${keyPrefix}-b${at}`} className="font-semibold">{match[1]}</strong>);
+    const key = `${keyPrefix}-i${at}`;
+    if (match[1] !== undefined) parts.push(<strong key={key} className="font-semibold">{match[1]}</strong>);
+    else if (match[2] !== undefined)
+      parts.push(<code key={key} className="rounded-md bg-black/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/10">{match[2]}</code>);
+    else parts.push(<em key={key}>{match[3] ?? match[4]}</em>);
     last = at + match[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));
@@ -34,7 +41,13 @@ function withBold(text: string, keyPrefix: string) {
 type Block =
   | { kind: 'p'; lines: string[] }
   | { kind: 'ul'; items: string[] }
-  | { kind: 'ol'; items: string[] };
+  | { kind: 'ol'; items: string[] }
+  | { kind: 'h'; level: number; text: string }
+  | { kind: 'quote'; lines: string[] }
+  | { kind: 'table'; rows: string[][] };
+
+const cells = (line: string) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+const isTableSeparator = (line: string) => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(line);
 
 function toBlocks(text: string): Block[] {
   const blocks: Block[] = [];
@@ -45,11 +58,25 @@ function toBlocks(text: string): Block[] {
       if (blocks.length && blocks[blocks.length - 1].kind === 'p') blocks.push({ kind: 'p', lines: [] });
       continue;
     }
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    const quote = line.match(/^>\s?(.*)$/);
+    const tableRow = line.startsWith('|') && line.endsWith('|') && line.length > 2;
     const bullet = line.match(/^[-*•]\s+(.*)$/);
     const numbered = line.match(/^\d+[.)]\s+(.*)$/);
     const last = blocks[blocks.length - 1];
 
-    if (bullet) {
+    if (tableRow) {
+      if (isTableSeparator(line)) continue;
+      if (last?.kind === 'table') last.rows.push(cells(line));
+      else blocks.push({ kind: 'table', rows: [cells(line)] });
+    } else if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+      blocks.push({ kind: 'p', lines: [] });
+    } else if (heading) {
+      blocks.push({ kind: 'h', level: heading[1].length, text: heading[2].replace(/#+$/, '').trim() });
+    } else if (quote) {
+      if (last?.kind === 'quote') last.lines.push(quote[1]);
+      else blocks.push({ kind: 'quote', lines: [quote[1]] });
+    } else if (bullet) {
       if (last?.kind === 'ul') last.items.push(bullet[1]);
       else blocks.push({ kind: 'ul', items: [bullet[1]] });
     } else if (numbered) {
@@ -61,7 +88,12 @@ function toBlocks(text: string): Block[] {
       blocks.push({ kind: 'p', lines: [line] });
     }
   }
-  return blocks.filter((b) => (b.kind === 'p' ? b.lines.length : b.items.length));
+  return blocks.filter((b) => {
+    if (b.kind === 'p' || b.kind === 'quote') return b.lines.length > 0;
+    if (b.kind === 'ul' || b.kind === 'ol') return b.items.length > 0;
+    if (b.kind === 'table') return b.rows.length > 0;
+    return b.text.length > 0;
+  });
 }
 
 export function MentorMessage({ text }: { text: string }) {
@@ -71,6 +103,56 @@ export function MentorMessage({ text }: { text: string }) {
   return (
     <div className="space-y-2.5">
       {blocks.map((block, i) => {
+        if (block.kind === 'table') {
+          const [head, ...body] = block.rows;
+          const width = Math.max(...block.rows.map((row) => row.length));
+          return (
+            <div key={i} className="-mx-1 overflow-x-auto rounded-xl border border-black/[0.08] bg-white/70 dark:border-white/10 dark:bg-white/[0.04]">
+              <table className="w-full border-collapse text-left text-[0.92em]">
+                <thead>
+                  <tr className="bg-[var(--ps-purple)]/10">
+                    {Array.from({ length: width }, (_, j) => (
+                      <th key={j} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold">
+                        {withBold(head[j] ?? '', `${i}-h${j}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {body.map((row, r) => (
+                    <tr key={r} className="border-t border-black/[0.06] align-top even:bg-black/[0.02] dark:border-white/10 dark:even:bg-white/[0.03]">
+                      {Array.from({ length: width }, (_, j) => (
+                        <td key={j} className={j === 0 ? 'px-3 py-2 font-medium' : 'px-3 py-2'}>
+                          {withBold(row[j] ?? '', `${i}-${r}-${j}`)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        if (block.kind === 'h') {
+          const size = block.level <= 2 ? 'text-[1.12em]' : 'text-[1.02em]';
+          return (
+            <p key={i} role="heading" aria-level={Math.min(block.level + 2, 6)} className={`${size} pt-1 font-bold`}>
+              {withBold(block.text, `${i}-h`)}
+            </p>
+          );
+        }
+        if (block.kind === 'quote') {
+          return (
+            <blockquote key={i} className="rounded-xl bg-[var(--ps-green)]/12 px-3.5 py-2.5 italic">
+              {block.lines.map((line, j) => (
+                <Fragment key={j}>
+                  {j > 0 && ' '}
+                  {withBold(line, `${i}-q${j}`)}
+                </Fragment>
+              ))}
+            </blockquote>
+          );
+        }
         if (block.kind === 'ul') {
           return (
             <ul key={i} className="ml-1 space-y-1.5">

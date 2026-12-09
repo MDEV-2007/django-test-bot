@@ -1,0 +1,406 @@
+"""Ildiz AI API (/api/tutor/). Every view is scoped to request.user's own profile; object
+ids from the URL are always looked up together with that profile (no IDOR)."""
+from datetime import timedelta
+
+from django.core.cache import cache
+from django.db.models import Avg, Count, Q, Sum
+from django.http import HttpResponse, HttpResponseBadRequest, StreamingHttpResponse
+from django.utils import timezone
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.models import ensure_profile_for_user
+from accounts.permissions import IsChannelSubscribed, IsSuperAdmin
+
+from . import chat
+from .context import build_context, bust, tutor_settings
+from .flags import tutor_enabled
+from .models import LearningPlan, LearningPlanTask, TutorConversation, TutorMemory, TutorMessage, TutorProfile
+from .plans import (PlanConflict, PlanError, accept_plan, archive_plan, delete_task, generate_plan,
+                    serialize_plan, serialize_task, today_tasks, update_task, weekly_progress)
+
+PLAN_GENERATIONS_PER_DAY = 15
+HISTORY_PAGE = 50
+PLANS_PAGE = 20
+
+
+class TutorEnabled(BasePermission):
+    message = "Ildizbek hozircha yoqilmagan."
+
+    def has_permission(self, request, view):
+        return tutor_enabled(request.user)
+
+
+TUTOR = [IsAuthenticated, TutorEnabled]
+
+
+def _profile(request):
+    return ensure_profile_for_user(request.user)
+
+
+def _is_pro(request, profile):
+    u = request.user
+    return bool(profile.has_active_premium_lessons or u.is_staff or u.is_superuser
+                or getattr(profile, 'is_superadmin', False))
+
+
+def _over_daily(key, limit):
+    full = f'{key}:{timezone.localdate().isoformat()}'
+    try:
+        n = cache.incr(full)
+    except ValueError:
+        cache.set(full, 1, 60 * 60 * 26)
+        n = 1
+    return n > limit
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def status_api(request):
+    return Response({'enabled': tutor_enabled(request.user)})
+
+
+class ChatStreamAPI(APIView):
+    permission_classes = [*TUTOR, IsChannelSubscribed]
+
+    def post(self, request):
+        from learning.services import _mentor_ai_allowed, _mentor_rate_limited
+        from tests_app.models import Subject
+        if _mentor_rate_limited(request.user.id):
+            return HttpResponse("Juda ko'p so'rov yubordingiz, biroz kuting.", status=429, content_type='text/plain')
+        message = (request.data.get('message') or '').strip() if isinstance(request.data.get('message'), str) else ''
+        if not message:
+            return HttpResponseBadRequest('empty message')
+        if len(message) > chat.MAX_MESSAGE_CHARS:
+            return HttpResponseBadRequest('message too long')
+        profile = _profile(request)
+        slug = request.data.get('subject')
+        subject = (Subject.objects.filter(slug=slug).first() if isinstance(slug, str) and slug else None) \
+            or profile.target_subject
+        conversation = None
+        conv_id = request.data.get('conversation')
+        if conv_id is not None:
+            # Scoped to the caller: another learner's thread id is a 404, never a write.
+            conversation = TutorConversation.objects.filter(pk=conv_id, profile=profile).first()                 if isinstance(conv_id, int) else None
+            if conversation is None:
+                return HttpResponse('conversation not found', status=404, content_type='text/plain')
+        allow_ai = _mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile))
+        response = StreamingHttpResponse(chat.stream_reply(profile, subject, message, allow_ai,
+                                                           conversation=conversation),
+                                         content_type='text/event-stream')
+        response['Cache-Control'] = 'no-cache'
+        response['X-Accel-Buffering'] = 'no'
+        return response
+
+
+@api_view(['GET', 'DELETE'])
+@permission_classes(TUTOR)
+def history_api(request):
+    """GET ?conversation=<id>: one thread's messages. DELETE: every thread of the caller."""
+    profile = _profile(request)
+    if request.method == 'DELETE':
+        TutorConversation.objects.filter(profile=profile).delete()
+        TutorMessage.objects.filter(profile=profile).delete()
+        return Response({'ok': True})
+    qs = TutorMessage.objects.filter(profile=profile)
+    conv_id = request.query_params.get('conversation')
+    if conv_id is not None:
+        if not conv_id.isdigit() or not TutorConversation.objects.filter(pk=conv_id, profile=profile).exists():
+            return Response({'detail': 'not found'}, status=404)
+        qs = qs.filter(conversation_id=conv_id)
+    rows = list(qs.select_related('plan').order_by('-created_at', '-id')[:HISTORY_PAGE])
+    return Response({'messages': [{
+        'id': m.id, 'role': m.role, 'text': m.text, 'created_at': m.created_at,
+        'plan_id': m.plan_id, 'plan_status': m.plan.status if m.plan_id else None,
+    } for m in reversed(rows)]})
+
+
+@api_view(['GET'])
+@permission_classes(TUTOR)
+def conversations_api(request):
+    profile = _profile(request)
+    # Explicit order: Meta.ordering is dropped in GROUP BY queries.
+    rows = (TutorConversation.objects.filter(profile=profile).annotate(n=Count('messages'))
+            .order_by('-updated_at', '-id')[:chat.MAX_CONVERSATIONS])
+    return Response({'conversations': [
+        {'id': c.id, 'title': c.title, 'updated_at': c.updated_at, 'message_count': c.n} for c in rows]})
+
+
+@api_view(['DELETE'])
+@permission_classes(TUTOR)
+def conversation_delete_api(request, conversation_id):
+    deleted, _ = TutorConversation.objects.filter(pk=conversation_id, profile=_profile(request)).delete()
+    if not deleted:
+        return Response({'detail': 'not found'}, status=404)
+    return Response({'ok': True})
+
+
+SETTINGS_FIELDS = ('goal', 'daily_minutes', 'exam_target', 'exam_date', 'explanation_style', 'reminders_enabled')
+
+
+def _settings_payload(tp):
+    return {f: getattr(tp, f) for f in SETTINGS_FIELDS}
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes(TUTOR)
+def settings_api(request):
+    profile = _profile(request)
+    tp = tutor_settings(profile)
+    if request.method == 'PATCH':
+        data, errors = request.data, {}
+        # Explicit whitelist: no other field can be set from the request (mass assignment).
+        if 'goal' in data:
+            tp.goal = str(data['goal'] or '').strip()[:200]
+        if 'exam_target' in data:
+            tp.exam_target = str(data['exam_target'] or '').strip()[:60]
+        if 'daily_minutes' in data:
+            m = data['daily_minutes']
+            if type(m) is not int or not 10 <= m <= 240:
+                errors['daily_minutes'] = "10-240 daqiqa"
+            else:
+                tp.daily_minutes = m
+        if 'exam_date' in data:
+            from datetime import datetime
+            v = data['exam_date']
+            try:
+                tp.exam_date = datetime.strptime(v, '%Y-%m-%d').date() if v else None
+            except (TypeError, ValueError):
+                errors['exam_date'] = 'YYYY-MM-DD'
+        if 'explanation_style' in data:
+            if data['explanation_style'] not in dict(TutorProfile.STYLE_CHOICES):
+                errors['explanation_style'] = "noto'g'ri qiymat"
+            else:
+                tp.explanation_style = data['explanation_style']
+        if 'reminders_enabled' in data:
+            tp.reminders_enabled = data['reminders_enabled'] is True
+        if errors:
+            return Response({'errors': errors}, status=400)
+        tp.save()
+        bust(profile.pk)
+    return Response(_settings_payload(tp))
+
+
+@api_view(['GET', 'POST'])
+@permission_classes(TUTOR)
+def memory_api(request):
+    profile = _profile(request)
+    if request.method == 'POST':
+        text = str(request.data.get('text') or '').strip()[:300]
+        if not text:
+            return Response({'error': "Matn bo'sh"}, status=400)
+        if not chat.remember(profile, text):
+            return Response({'error': 'Eslatmalar chegarasi'}, status=400)
+    return Response({'memories': [{'id': m.id, 'kind': m.kind, 'source': m.source, 'text': m.text,
+                                   'created_at': m.created_at} for m in profile.tutor_memories.all()]})
+
+
+@api_view(['DELETE'])
+@permission_classes(TUTOR)
+def memory_delete_api(request, memory_id):
+    profile = _profile(request)
+    deleted, _ = TutorMemory.objects.filter(pk=memory_id, profile=profile).delete()
+    if not deleted:
+        return Response({'error': 'Topilmadi'}, status=404)
+    bust(profile.pk)
+    return Response({'ok': True})
+
+
+@api_view(['GET'])
+@permission_classes(TUTOR)
+def context_api(request):
+    """Transparency: exactly what the tutor knows about the student, labelled by kind."""
+    profile = _profile(request)
+    return Response({'sections': [{k: s[k] for k in ('key', 'kind', 'source', 'text', 'as_of')}
+                                  for s in build_context(profile, profile.target_subject)]})
+
+
+@api_view(['GET'])
+@permission_classes(TUTOR)
+def today_api(request):
+    profile = _profile(request)
+    today = timezone.localdate()
+    tasks = today_tasks(profile, today)
+    plan = tasks[0].plan if tasks else None
+    done = sum(t.status == 'completed' for t in tasks)
+    proposed = LearningPlan.objects.filter(profile=profile, status='proposed', period_start__lte=today,
+                                           period_end__gte=today).order_by('-created_at').first()
+    return Response({
+        'date': today.isoformat(),
+        'plan': {'id': plan.id, 'title': plan.title, 'objective': plan.objective, 'plan_type': plan.plan_type,
+                 'generated_by': plan.generated_by} if plan else None,
+        'tasks': [serialize_task(profile, t, with_evidence=True) for t in tasks],
+        'progress': {'completed': done, 'total': len(tasks),
+                     'minutes_total': sum(t.duration_minutes for t in tasks),
+                     'minutes_done': sum(t.duration_minutes for t in tasks if t.status == 'completed')},
+        'proposed_plan_id': proposed.id if proposed else None,
+        'week': weekly_progress(profile, today),
+    })
+
+
+@api_view(['GET'])
+@permission_classes(TUTOR)
+def plans_api(request):
+    profile = _profile(request)
+    qs = LearningPlan.objects.filter(profile=profile)
+    status = request.query_params.get('status')
+    if status in dict(LearningPlan.STATUS_CHOICES):
+        qs = qs.filter(status=status)
+    plan_type = request.query_params.get('type')
+    if plan_type in dict(LearningPlan.TYPE_CHOICES):
+        qs = qs.filter(plan_type=plan_type)
+    try:
+        page = max(1, int(request.query_params.get('page', 1)))
+    except ValueError:
+        page = 1
+    qs = qs.annotate(n=Count('tasks'), done=Count('tasks', filter=Q(tasks__status='completed')),
+                     minutes=Sum('tasks__duration_minutes'))
+    rows = list(qs[(page - 1) * PLANS_PAGE: page * PLANS_PAGE + 1])
+    return Response({
+        'results': [{'id': p.id, 'plan_type': p.plan_type, 'status': p.status, 'title': p.title,
+                     'period_start': p.period_start, 'period_end': p.period_end, 'created_at': p.created_at,
+                     'progress': {'completed': p.done, 'total': p.n}, 'estimated_minutes': p.minutes or 0}
+                    for p in rows[:PLANS_PAGE]],
+        'page': page, 'has_next': len(rows) > PLANS_PAGE,
+    })
+
+
+@api_view(['POST'])
+@permission_classes(TUTOR)
+def generate_api(request):
+    profile = _profile(request)
+    plan_type = request.data.get('plan_type', 'daily')
+    if _over_daily(f'tutor_plan_gen:{request.user.id}', PLAN_GENERATIONS_PER_DAY):
+        return Response({'error': "Bugun juda ko'p reja tuzildi, ertaga urinib ko'ring."}, status=429)
+    exam_date = None
+    if request.data.get('exam_date'):
+        from datetime import datetime
+        try:
+            exam_date = datetime.strptime(str(request.data['exam_date']), '%Y-%m-%d').date()
+        except ValueError:
+            return Response({'error': "Sana noto'g'ri"}, status=400)
+    day = timezone.localdate() + timedelta(days=1 if request.data.get('for_tomorrow') is True else 0)
+    from learning.services import _mentor_ai_allowed
+    try:
+        plan = generate_plan(profile, plan_type, today=day,
+                             exam_target=str(request.data.get('exam_target') or '')[:60], exam_date=exam_date,
+                             use_ai=_mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile)))
+    except PlanError as exc:
+        return Response({'error': str(exc)}, status=400)
+    return Response(serialize_plan(profile, plan), status=201)
+
+
+def _plan_or_404(profile, plan_id):
+    return LearningPlan.objects.filter(pk=plan_id, profile=profile).first()
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes(TUTOR)
+def plan_detail_api(request, plan_id):
+    profile = _profile(request)
+    plan = _plan_or_404(profile, plan_id)
+    if plan is None:
+        return Response({'error': 'Topilmadi'}, status=404)
+    if request.method == 'PATCH':
+        if plan.status not in ('proposed', 'active'):
+            return Response({'error': "Arxivdagi rejani o'zgartirib bo'lmaydi"}, status=400)
+        if 'title' in request.data:
+            plan.title = str(request.data['title'] or '').strip()[:120] or plan.title
+        if 'objective' in request.data:
+            plan.objective = str(request.data['objective'] or '').strip()[:300]
+        plan.save(update_fields=['title', 'objective'])
+        bust(profile.pk)
+    return Response(serialize_plan(profile, plan, with_evidence=True))
+
+
+@api_view(['POST'])
+@permission_classes(TUTOR)
+def plan_accept_api(request, plan_id):
+    profile = _profile(request)
+    try:
+        plan = accept_plan(profile, plan_id, replace=request.data.get('replace') is True)
+    except LearningPlan.DoesNotExist:
+        return Response({'error': 'Topilmadi'}, status=404)
+    except PlanConflict as exc:
+        return Response({'error': str(exc), 'code': 'active_plan_exists'}, status=409)
+    except PlanError as exc:
+        return Response({'error': str(exc)}, status=400)
+    return Response(serialize_plan(profile, plan))
+
+
+@api_view(['POST'])
+@permission_classes(TUTOR)
+def plan_archive_api(request, plan_id):
+    profile = _profile(request)
+    try:
+        plan = archive_plan(profile, plan_id)
+    except LearningPlan.DoesNotExist:
+        return Response({'error': 'Topilmadi'}, status=404)
+    return Response({'ok': True, 'status': plan.status})
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes(TUTOR)
+def task_api(request, task_id):
+    profile = _profile(request)
+    try:
+        if request.method == 'DELETE':
+            delete_task(profile, task_id)
+            return Response({'ok': True})
+        data = {k: request.data[k] for k in ('status', 'duration_minutes', 'priority', 'scheduled_date')
+                if k in request.data}
+        task = update_task(profile, task_id, data)
+    except LearningPlanTask.DoesNotExist:
+        return Response({'error': 'Topilmadi'}, status=404)
+    except PlanError as exc:
+        return Response({'error': str(exc)}, status=400)
+    task = LearningPlanTask.objects.select_related('plan', 'subject', 'topic').get(pk=task.pk)
+    return Response(serialize_task(profile, task, with_evidence=True))
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsSuperAdmin])
+def admin_stats_api(request):
+    """Aggregated operational metrics only — no conversation text, no per-student rows."""
+    from panel.models import AIUsageLog
+    try:
+        days = min(365, max(1, int(request.query_params.get('days', 7))))
+    except ValueError:
+        days = 7
+    since = timezone.now() - timedelta(days=days)
+    msgs = TutorMessage.objects.filter(created_at__gte=since)
+    users = msgs.filter(role='user').values('profile').distinct().count()
+    user_msgs = msgs.filter(role='user').count()
+    plans = LearningPlan.objects.filter(created_at__gte=since)
+    generated = plans.count()
+    accepted = plans.filter(accepted_at__isnull=False).count()
+    tasks = LearningPlanTask.objects.filter(plan__status='active', plan__accepted_at__gte=since,
+                                            scheduled_date__lte=timezone.localdate())
+    t_total = tasks.count()
+    t_done = tasks.filter(status='completed').count()
+    usage = AIUsageLog.objects.filter(endpoint='tutor_chat', created_at__gte=since).aggregate(
+        n=Count('id'), failed=Count('id', filter=Q(success=False)),
+        latency=Avg('response_time_ms'), tokens=Avg('total_tokens'), total_tokens=Sum('total_tokens'))
+    return Response({
+        'since': since,
+        'engagement': {
+            'active_tutor_users': users,
+            'messages_per_user': round(user_msgs / users, 1) if users else 0,
+            'plans_generated': generated,
+            'plans_by_type': dict(plans.values_list('plan_type').annotate(n=Count('id'))),
+            'plans_ai_phrased': plans.filter(generated_by='ai').count(),
+            'plan_acceptance_rate': round(accepted / generated, 3) if generated else None,
+            'task_completion_rate': round(t_done / t_total, 3) if t_total else None,
+            'plans_cancelled': plans.filter(status='cancelled').count(),
+        },
+        'ai': {
+            'chat_requests': usage['n'], 'failed': usage['failed'],
+            'error_rate': round(usage['failed'] / usage['n'], 3) if usage['n'] else None,
+            'avg_latency_ms': round(usage['latency'] or 0),
+            'avg_tokens_estimated': round(usage['tokens'] or 0),
+            'tokens_estimated_per_active_user': round((usage['total_tokens'] or 0) / users) if users else 0,
+        },
+        'note': "Engagement (reja/vazifa) o'quv natijasi emas; o'quv natijasini Learner Twin ko'rsatadi.",
+    })

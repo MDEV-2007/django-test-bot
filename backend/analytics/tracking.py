@@ -18,7 +18,9 @@ CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view'}
 LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit', 'loop_completed'}
 # Learning Intelligence (spec A §11): once per object, schema-versioned props.
 INTELLIGENCE_EVENTS = {'recommendation_shown', 'recommendation_accepted', 'recommendation_skipped',
-                       'mastery_rewarded'}
+                       'mastery_rewarded',
+                       # Ildiz AI tutor (engagement only, not learning outcomes).
+                       'tutor_plan_generated', 'tutor_plan_accepted', 'tutor_task_completed'}
 EVENT_SCHEMA_VERSION = 1
 SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | INTELLIGENCE_EVENTS | {'parent_invoice_sent'}
 ALLOWED_PROP_KEYS = {'feature', 'plan_id', 'source'}

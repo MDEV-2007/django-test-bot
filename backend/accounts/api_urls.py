@@ -15,6 +15,7 @@ urlpatterns = [
     path('me/', api.me_api, name='me'),
     path('delete-account/', api.delete_account_api, name='delete_account'),
     path('profile/', api.profile_api, name='profile'),
+    path('users/<int:pk>/', api.public_profile_api, name='public_profile'),
     path('subscription/', api.subscription_api, name='subscription'),
     path('subscription/check/', api.subscription_check_api, name='subscription_check'),
     path('onboarding-complete/', api.onboarding_complete_api, name='onboarding_complete'),

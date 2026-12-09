@@ -200,7 +200,7 @@ export default function BuddyStreakModal({
         <AvatarImage src={p?.avatar_url} />
         <AvatarFallback className="font-bold">{p?.name?.[0] || fallback}</AvatarFallback>
       </Avatar>
-      <p className="mt-2 max-w-full truncate text-[13.5px] font-bold">{p?.name || 'Siz'}</p>
+      <p data-no-translit className="mt-2 max-w-full truncate text-[13.5px] font-bold">{p?.name || 'Siz'}</p>
       {statusPill(p?.is_active_today)}
     </div>
   );

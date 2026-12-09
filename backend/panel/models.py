@@ -387,6 +387,18 @@ class FeatureFlag(models.Model):
                 'target_route': '/tests',
                 'icon_name': 'FileCheck2',
             },
+            {
+                # Ildiz AI: off by default; admin_only = superadmin beta. Server gate: tutor.flags.
+                'key': 'ildiz_ai_tutor',
+                'name': 'Ildizbek — shaxsiy AI repetitor',
+                'description': "Shaxsiy kontekstli AI suhbat, kunlik/haftalik o'quv reja va bosh sahifadagi reja kartasi.",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/mentor',
+                'icon_name': 'Bot',
+            },
         ] + cls.monetization_flag_items()
 
     # Monetizatsiya bayroqlari (bizness.md 16-bo'lim). Ular faqat YANGI xaridlarni

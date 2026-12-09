@@ -193,7 +193,7 @@ export default function FeedStoriesBar({ examTrack = 'DTM_SERTIFIKAT', onOpenTar
                 </div>
               </div>
 
-              <span className="text-[12px] font-medium text-zinc-300 max-w-[68px] truncate text-center">
+              <span data-no-translit className="text-[12px] font-medium text-zinc-300 max-w-[68px] truncate text-center">
                 {s.author_name.split(' ')[0]}
               </span>
             </button>
@@ -238,7 +238,7 @@ export default function FeedStoriesBar({ examTrack = 'DTM_SERTIFIKAT', onOpenTar
                     <AvatarFallback>{currentStory.author_name.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h4 className="text-sm font-bold text-white leading-tight">
+                    <h4 data-no-translit className="text-sm font-bold text-white leading-tight">
                       {currentStory.author_name}
                     </h4>
                     <span className="text-[12px] text-zinc-400">{currentStory.created_at}</span>

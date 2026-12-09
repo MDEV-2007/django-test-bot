@@ -40,7 +40,7 @@ export function GameHero({
 }) {
   const t = TONE[tone];
   return (
-    <section className="relative grid items-center gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <section className="relative grid items-center gap-6 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
       <div>
         <span className="ps-chip">
           <Icon className={cn('size-3.5', t.soft)} /> {eyebrow}

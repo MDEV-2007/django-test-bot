@@ -54,6 +54,12 @@ def delete_account(user, password='', confirm=''):
                 full_name=ANON, phone_number='', telegram_username='', weakest_topics='',
                 predicted_dtm_score='', note='')
             MockRegistration.objects.filter(profile=profile).update(full_name=ANON, phone='', region='')
+            # Ildiz AI free text (chat, notes, goals) is personal; plans hold only task rows.
+            from tutor.models import TutorConversation, TutorMemory, TutorMessage, TutorProfile
+            TutorConversation.objects.filter(profile=profile).delete()
+            TutorMessage.objects.filter(profile=profile).delete()
+            TutorMemory.objects.filter(profile=profile).delete()
+            TutorProfile.objects.filter(profile=profile).delete()
         AdTeamMember.objects.filter(user=user).delete()
         if profile:
             # EduIntelligence ham bu o'quvchining analitik qatorlarini o'chirishi uchun.

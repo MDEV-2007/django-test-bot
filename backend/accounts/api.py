@@ -580,3 +580,56 @@ def delete_account_api(request):
     except DeletionError as e:
         return Response({'error': str(e)}, status=400)
     return Response({'ok': True})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def public_profile_api(request, pk):
+    """Boshqa o'quvchining ochiq profili: daraja, liga, natijalar, yutuqlar.
+    Email, telefon, tanga, maktab va tuman bu yerda qaytarilmaydi."""
+    from django.db.models import Avg, Count, Max, Q as _Q
+    from battles.models import Battle
+    from shop.services import display_avatar_url, get_equipped
+
+    # ?by=user: lenta postlari muallifning user id'sini beradi, reyting esa profil id'sini.
+    lookup = {'user_id': pk} if request.GET.get('by') == 'user' else {'pk': pk}
+    profile = (Profile.objects.select_related('user', 'target_subject')
+               .filter(user__is_active=True, **lookup).first())
+    if profile is None:
+        return Response({'error': 'Foydalanuvchi topilmadi'}, status=404)
+
+    stats = profile.attempts.filter(is_completed=True).aggregate(
+        total=Count('id'), avg=Avg('score'), best=Max('score'))
+    battles = Battle.objects.filter(_Q(player1=profile) | _Q(player2=profile))
+    badges = profile.badges.select_related('badge').order_by('-id')
+    cosmetics = get_equipped(profile)
+    user = profile.user
+    return Response({
+        'id': profile.id,
+        'username': user.username,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'avatar_url': display_avatar_url(profile.avatar_url, cosmetics),
+        'cosmetics': cosmetics,
+        'is_me': request.user.id == user.id,
+        'is_premium': profile.is_premium,
+        'level': profile.level,
+        'xp': profile.xp,
+        'next_level_xp': profile.next_level_xp,
+        'streak': profile.streak,
+        'elo_rating': profile.elo_rating,
+        'league_info': profile.league_info,
+        'region': profile.region,
+        'exam_track': profile.exam_track,
+        'target_university': profile.target_university,
+        'target_subject': profile.target_subject.name if profile.target_subject else None,
+        'tree_stage': profile.tree_stage,
+        'joined_at': user.date_joined,
+        'tests_total': stats['total'] or 0,
+        'tests_avg': round(stats['avg'] or 0, 1),
+        'tests_best': round(stats['best'] or 0, 1),
+        'battles_total': battles.count(),
+        'battles_won': battles.filter(winner=profile).count(),
+        'badges': [{'name': pb.badge.name, 'description': pb.badge.description,
+                    'icon_name': pb.badge.icon_name, 'rarity': pb.badge.rarity} for pb in badges],
+    })

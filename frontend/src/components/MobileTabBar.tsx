@@ -15,7 +15,7 @@ import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon'
 
 /* Mobil tartib: Sinovlar o'rtada. Bo'limlarning o'zi (yo'l, ikonka, rang, faollik qoidasi)
    `lib/student-nav` dan keladi — Sidebar bilan bir manba. */
-const TAB_ORDER: StudentSectionId[] = ['dashboard', 'study', 'tests', 'feed', 'battles', 'profile'];
+const TAB_ORDER: StudentSectionId[] = ['dashboard', 'study', 'tests', 'feed', 'profile'];
 
 /* Faol tab chizig'i va halosi uchun ikonka toniga mos rang. */
 const TONE_HEX: Partial<Record<PremiumIconTone, string>> = {
@@ -52,6 +52,7 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
   return (
     <div className="ilm-mobile-tabbar pointer-events-none fixed inset-x-0 bottom-2.5 z-40 flex select-none justify-center px-2.5 pb-[env(safe-area-inset-bottom,0px)] sm:px-5 lg:hidden">
       <nav
+        data-tour="nav-menu"
         aria-label="Mobil navigatsiya"
         className={cn(
           'ilm-mobile-tabbar pointer-events-auto flex w-full max-w-[400px] items-center justify-between gap-1 rounded-full p-1.5 backdrop-blur-xl',

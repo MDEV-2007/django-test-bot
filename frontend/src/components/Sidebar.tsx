@@ -8,6 +8,7 @@ import { Crown, LogOut, X, GraduationCap, ShieldCheck, ChevronRight } from 'luci
 import { useAuthStore } from '@/lib/auth-store';
 import { useFeatureFlags } from '@/lib/features';
 import { prefetchApi } from '@/lib/api-cache';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { STUDENT_SECTIONS, activeStudentSection, studentSection } from '@/lib/student-nav';
 import CosmeticAvatar from '@/components/student/CosmeticAvatar';
 import VerifiedBadge from '@/components/ui/verified-badge';
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils';
 import PremiumIcon from '@/components/ui/premium-icon';
 import { useTransliterate } from '@/lib/transliterate';
 import ScriptToggle from '@/components/ScriptToggle';
+import ProfileRail from '@/components/ProfileRail';
 
 interface SidebarProps {
   mobileOpen?: boolean;
@@ -25,6 +27,16 @@ interface SidebarProps {
 }
 
 // VIP obuna ro'yxatda emas — pastda, profil kartasi ustida alohida karta bo'lib turadi.
+const SIDEBAR_TIPS = [
+  "Kuniga 20 daqiqa — imtihongacha katta farq.",
+  "Xato qilgan savollaringizni Takrorlash bo'limida qayta yeching.",
+  "Tezkor test 3 daqiqa: darajangizni hozir tekshiring.",
+  "Seriyani uzmang: har kuni bitta test ham yetarli.",
+  "Zaif mavzuni topish uchun Statistika sahifasiga qarang.",
+];
+// Maslahat kuniga bir marta almashadi.
+const dayIndex = Math.floor(Date.now() / 86_400_000);
+
 const NAV_ITEMS = STUDENT_SECTIONS.filter((s) => s.id !== 'premium');
 const VIP = studentSection('premium');
 
@@ -84,7 +96,7 @@ export default function Sidebar({
   );
 
   const sidebarContent = (
-    <div className="ps-sb-inner flex h-full flex-col justify-between overflow-y-auto scrollbar-none px-3.5 py-5 select-none bg-card/85 ios-glass text-card-foreground">
+    <div className="ps-sb-inner relative flex h-full flex-col overflow-y-auto scrollbar-none px-3.5 py-5 select-none bg-card/85 ios-glass text-card-foreground">
       {/* 1. iPadOS BRAND HEADER */}
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-2 px-1.5">
@@ -155,7 +167,7 @@ export default function Sidebar({
       </div>
 
       {/* 2. Navigatsiya — desktopda logo va profil kartasi orasida, o'rtada */}
-      <nav className="ps-sb-nav mt-5 space-y-1.5 lg:my-auto lg:py-6">
+      <nav data-tour="nav-menu" className="ps-sb-nav mt-5 space-y-1.5 lg:mt-16">
         <span className="ps-sb-group px-3 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
           {t('Asosiy')}
         </span>
@@ -172,14 +184,16 @@ export default function Sidebar({
                 data-active={active ? 'true' : undefined}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'ilm-nav-item ios-spring group relative flex min-h-[42px] items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition-all',
+                  'ilm-nav-item ios-spring group relative flex min-h-[50px] items-center justify-between rounded-xl px-2.5 py-1.5 text-[13px] transition-all',
+                  // Desktopda (xl+) profil o'ng ustunda — alohida sahifa kerak emas
+                  item.id === 'profile' && 'xl:hidden',
                   active
                     ? 'bg-primary text-white font-semibold shadow-[0_4px_14px_rgba(45,106,79,0.30)]'
                     : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground font-medium'
                 )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <PremiumIcon icon={item.icon} tone={item.tone} size="xs" solid />
+                  <PremiumIcon icon={item.icon} tone={item.tone} size="md" solid className="!rounded-full" />
                   <span className="truncate tracking-[-0.01em]">{t(item.label)}</span>
                 </div>
 
@@ -200,7 +214,15 @@ export default function Sidebar({
       </nav>
 
       {/* 3. APPLE ID / ICLOUD STYLE USER PROFILE FOOTER */}
-      <div className="pt-3 border-t border-border mt-4 space-y-2.5">
+      {/* Menyu va VIP orasidagi bo'sh joy: Ildizbekning kunlik maslahati (faqat desktop) */}
+      <div className="mt-auto hidden flex-col items-center px-2 pt-6 text-center lg:flex">
+        <Ildizbek mood="reading" size={120} />
+        <p className="mt-2 rounded-2xl bg-[var(--ps-neutral,var(--muted))] px-3.5 py-2.5 text-[12.5px] font-semibold leading-snug text-muted-foreground">
+          {t(SIDEBAR_TIPS[dayIndex % SIDEBAR_TIPS.length])}
+        </p>
+      </div>
+
+      <div className="mt-4 space-y-2.5 border-t border-border pt-3 max-lg:mt-auto">
       {onMobileClose && (
         <div className="lg:hidden flex items-center justify-between px-2">
           <span className="text-[12px] font-semibold text-muted-foreground">{t('Yozuv')}</span>
@@ -215,7 +237,7 @@ export default function Sidebar({
           router.push('/profile');
         };
         return (
-          <div className="ps-sb-user relative overflow-hidden rounded-xl border border-border bg-background/60 p-3.5 shadow-2xs">
+          <div className="ps-sb-user relative overflow-hidden xl:hidden rounded-xl border border-border bg-background/60 p-3.5 shadow-2xs">
             <span aria-hidden className="ps-sb-user-ring" />
             <div className="relative flex items-center gap-3">
               <button type="button" onClick={openProfile} className="ps-sb-avatar relative shrink-0 cursor-pointer rounded-full" aria-label="Profil">
@@ -235,7 +257,7 @@ export default function Sidebar({
 
               <button type="button" onClick={openProfile} className="min-w-0 flex-1 cursor-pointer text-left">
                 <span className="flex items-center gap-1 pr-7">
-                  <span className="ps-sb-uname truncate text-sm font-bold text-foreground">
+                  <span data-no-translit className="ps-sb-uname truncate text-sm font-bold text-foreground">
                     {user.first_name || user.username}
                   </span>
                   <VerifiedBadge role={user.role} isSuperadmin={user.is_superadmin} isTeacher={user.is_teacher} size="xs" />
@@ -282,9 +304,12 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Fixed iPadOS Sidebar */}
-      <aside className="ps-shell ilm-sidebar fixed left-0 top-0 z-40 hidden h-screen w-64 select-none flex-col border-r border-border bg-card/85 ios-glass text-card-foreground lg:flex">
+      <aside className="ps-shell ilm-sidebar fixed left-0 top-0 z-40 hidden h-screen w-72 select-none flex-col border-r border-border bg-card/85 ios-glass text-card-foreground lg:flex">
         {sidebarContent}
       </aside>
+
+      {/* Desktop o'ng profil ustuni (xl+) */}
+      <ProfileRail />
 
       {/* Mobile Drawer with Spring Physics */}
       <AnimatePresence>

@@ -178,7 +178,7 @@ export default function FlashcardsPage() {
         {!activeDeck && (
           <>
             {/* ── Hero ── */}
-            <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.3fr_0.7fr]">
+            <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.3fr_0.7fr] xl:grid-cols-1 2xl:grid-cols-[1.3fr_0.7fr]">
               <div className="min-w-0">
                 <span className="ps-chip">
                   <Brain className="size-3.5 text-[var(--ps-purple)]" /> {t("Interaktiv xotira kartalari")}

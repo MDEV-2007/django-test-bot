@@ -20,6 +20,7 @@ import {
 import { useApiQuery } from '@/lib/api-cache';
 import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
+import CommunityTabs from '@/components/feed/CommunityTabs';
 import Reveal from '@/components/motion/Reveal';
 import StatNumber from '@/components/motion/StatNumber';
 import CosmeticAvatar from '@/components/student/CosmeticAvatar';
@@ -210,7 +211,8 @@ export default function LeaderboardPage() {
   ];
 
   const renderRow = (r: Row, rank: number, isMe: boolean) => (
-    <div
+    <Link
+      href={`/u/${r.profile_id}`}
       key={r.profile_id}
       className={cn(
         'flex items-center justify-between gap-3 rounded-tile p-2.5 pr-4 transition-transform',
@@ -254,7 +256,7 @@ export default function LeaderboardPage() {
         <StatNumber value={r.xp} />
         <span className="text-[0.6em] opacity-60">XP</span>
       </span>
-    </div>
+    </Link>
   );
 
   return (
@@ -262,15 +264,16 @@ export default function LeaderboardPage() {
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-28 sm:p-6">
         <div className="mx-auto max-w-5xl space-y-6">
+          <CommunityTabs active="leaderboard" className="w-full sm:w-auto" />
 
           {/* 1. Asosiy Bo'limlar Tab Boshqaruvi */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[var(--ps-paper)] p-1.5 shadow-[var(--ds-panel-shadow)]">
+            <div className="grid w-full grid-cols-2 gap-1 rounded-[1.6rem] bg-[var(--ps-paper)] p-1.5 shadow-[var(--ds-panel-shadow)] sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center sm:rounded-full">
               <button
                 type="button"
                 onClick={() => setActiveTab('republic')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
+                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
                   activeTab === 'republic'
                     ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -284,57 +287,55 @@ export default function LeaderboardPage() {
                 type="button"
                 onClick={() => setActiveTab('micro_league')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
+                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
                   activeTab === 'micro_league'
                     ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 <Crown className="size-4 text-amber-400" />
-                Haftalik Ligalar (30)
+                <span className="sm:hidden">Haftalik liga</span>
+                <span className="hidden sm:inline">Haftalik Ligalar (30)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('otm_simulator')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
+                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
                   activeTab === 'otm_simulator'
                     ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 <GraduationCap className="size-4 text-[var(--ps-purple)]" />
-                OTM Mandat Simulyatori
+                <span className="sm:hidden">OTM simulyator</span>
+                <span className="hidden sm:inline">OTM Mandat Simulyatori</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('clans')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-bold transition-all',
+                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
                   activeTab === 'clans'
                     ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 <Swords className="size-4 text-[var(--ps-coral)]" />
-                Maktablar & Hududlar
+                <span className="sm:hidden">Maktablar</span>
+                <span className="hidden sm:inline">Maktablar & Hududlar</span>
               </button>
             </div>
 
-            <Link href="/battles" className="ps-btn ps-btn-ink !min-h-11">
-              <Swords className="size-4 text-[var(--ps-orange)]" />
-              1v1 Duel Arena
-              <span className="ps-btn-arrow"><ArrowUpRight className="size-4" /></span>
-            </Link>
           </div>
 
           {/* TAB 1: RESPUBLIKA REYTINGI */}
           {activeTab === 'republic' && (
             <div className="space-y-6">
               {/* Hero */}
-              <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+              <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
                 <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                   <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
                   <span className="ps-chip relative">
@@ -528,7 +529,7 @@ export default function LeaderboardPage() {
             return (
               <div className="space-y-6">
                 {/* Hero */}
-                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
                   <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-green)] opacity-15" />
                     <div className="relative flex flex-wrap items-center gap-2">
@@ -646,7 +647,8 @@ export default function LeaderboardPage() {
                         <React.Fragment key={r.profile_id}>
                           {showPromoLine && <ZoneDivider tone="green" label="Ko'tarilish chegarasi" />}
                           {showDemoLine && <ZoneDivider tone="coral" label="Tushish chegarasi" />}
-                          <div
+                          <Link
+                            href={`/u/${r.profile_id}`}
                             className={cn(
                               'flex items-center justify-between gap-3 rounded-tile p-2 pr-4 transition-all',
                               r.is_me
@@ -671,7 +673,7 @@ export default function LeaderboardPage() {
                               </span>
                               <div className="min-w-0">
                                 <p className="flex items-center gap-1.5 text-[14.5px] font-bold">
-                                  <span className="truncate">{r.name}</span>
+                                  <span data-no-translit className="truncate">{r.name}</span>
                                   {r.has_gold_border && <Crown className="size-3.5 shrink-0 fill-[var(--ps-orange)] text-[var(--ps-orange)]" aria-label="Oltin hoshiya" />}
                                   {r.is_me && (
                                     <span className="shrink-0 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-black text-[var(--ps-ink-solid)]">Siz</span>
@@ -701,7 +703,7 @@ export default function LeaderboardPage() {
                                 <span className="text-[10.5px] font-bold opacity-55">XP / hafta</span>
                               </span>
                             </div>
-                          </div>
+                          </Link>
                         </React.Fragment>
                       );
                     })}
@@ -748,7 +750,7 @@ export default function LeaderboardPage() {
             return (
               <div className="space-y-6">
                 {/* Hero */}
-                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
                   <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
                     <span className="ps-chip relative">
@@ -929,7 +931,7 @@ export default function LeaderboardPage() {
             return (
               <div className="space-y-6">
                 {/* Hero */}
-                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
                   <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
                     <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-coral)] opacity-15" />
                     <span className="ps-chip relative">

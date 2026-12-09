@@ -225,14 +225,18 @@ def dashboard_data(profile, use_cache=True):
         r['day']: r for r in
         attempts.filter(completed_at__date__gte=since_14)
         .annotate(day=TruncDate('completed_at')).values('day')
-        .annotate(count=Count('id'), avg=Avg('score'))
+        .annotate(count=Count('id'), avg=Avg('score'),
+                  correct=Sum('correct_answers'), wrong=Sum('wrong_answers'))
     }
     daily = []
     for i in range(14):
         d = since_14 + timedelta(days=i)
         row = daily_rows.get(d)
+        graded_day = ((row['correct'] or 0) + (row['wrong'] or 0)) if row else 0
         daily.append({'date': d.strftime('%d.%m'), 'count': row['count'] if row else 0,
-                      'avg': round(row['avg']) if row and row['avg'] else 0})
+                      'avg': round(row['avg']) if row and row['avg'] else 0,
+                      # Kunlik "topilgan savollar foizi": to'g'ri / (to'g'ri + noto'g'ri); kun bo'sh bo'lsa None.
+                      'accuracy': round((row['correct'] or 0) / graded_day * 100) if graded_day else None})
 
     # --- Monthly progress, last 6 months (area: tests + avg score + cumulative XP) ---
     # Ilgari bu blok HAFTALIK edi: 1-2 ustunli grafik hech qanday tendensiyani

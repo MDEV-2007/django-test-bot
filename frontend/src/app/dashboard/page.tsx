@@ -6,13 +6,28 @@ import { Trophy, BookOpen, Brain, RotateCcw, Gauge, Target, Sparkles, Shuffle, t
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
 import { useApiQuery } from '@/lib/api-cache';
+import ScoreTrendCard, { type RecentTest } from '@/components/dashboard/ScoreTrendCard';
 import { apiFetch } from '@/lib/api-client';
 import Celebration from '@/components/student/Celebration';
 import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChestModal';
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
-import RegionPrompt from '@/components/dashboard/RegionPrompt';
+import { HomeTabs } from '@/components/feed/CommunityTabs';
+import GuidedTour, { type TourStep } from '@/components/tour/GuidedTour';
+
+const HOME_TOUR: TourStep[] = [
+  { target: 'home-hero', title: 'IlmIldizi ga xush kelibsiz!', body: "Bu — bosh sahifa. Bu yerda darajangiz, kunlik seriyangiz va asosiy harakatlar bir joyda ko'rinadi. Keling, tez aylanib chiqamiz." },
+  { target: 'nav-menu', title: 'Asosiy menyu', body: "Sayt bo'limlari shu yerda: Sinovlar (testlar), O'rganish va Hamjamiyat (Arena va reyting ham shu yerda). Istalgan paytda shu yerdan o'tasiz." },
+  { target: 'home-tests', title: 'Test turini tanlang', body: "Boshlash uchun shu yerdan test turini tanlang: to'liq imtihon, 3 daqiqalik tezkor test, imtihon mashqi yoki kunlik musobaqa." },
+  { target: 'home-trend', title: 'Natijalaringiz grafigi', body: "Oxirgi 10 ta testingiz balli chiziq bo'lib chiziladi. O'sayotganingizni shu yerdan kuzatasiz." },
+  { target: 'profile-rail', title: 'Sizning profilingiz', body: "Ism, daraja va XP shu yerda. Pastroqda seriya, kunlik marafon, postlaringiz va buyumlaringiz bor. Profilni tahrirlash ham shu yerda." },
+  { target: 'home-tasks', title: 'Kunlik vazifalar', body: "Har kuni 3 ta vazifa beriladi. Bajarsangiz qo'shimcha XP olasiz va seriyangiz uzilmaydi." },
+  { target: 'home-upcoming', title: 'Kelayotgan mock testlar', body: "Respublika miqyosidagi jonli mock testlar jadvali. Ro'yxatdan o'ting va barcha o'quvchilar bilan birga topshiring." },
+];
 import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
+import DailyPlanCard from '@/components/dashboard/DailyPlanCard';
+import { useFeatureFlags } from '@/lib/features';
+import { TUTOR_FLAG } from '@/lib/tutor';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -24,7 +39,7 @@ import {
   StatBento,
   MissionsCard,
   UpcomingCard,
-  NextSteps,
+  TestModes,
   ChestReadyBanner,
   type Recommendation,
 } from '@/components/dashboard/pastel/PastelSections';
@@ -133,7 +148,7 @@ function nextActionHref(a: NextAction, subjectId?: number | null): string {
   }
 }
 
-type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number };
+type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number; recent?: RecentTest[] };
 
 type LeaderboardData = { my_rank: number };
 
@@ -144,7 +159,7 @@ const ONE_SHOT_PARAMS = ['buddy', 'open_buddy', 'open_chest', 'notifications'];
 function DashboardSkeleton() {
   return (
     <div className="theme-pastel min-h-screen p-4 sm:p-8 lg:pl-72">
-      <div className="mx-auto max-w-[1180px] space-y-5">
+      <div className="mx-auto max-w-[1180px] xl:max-w-none space-y-5">
         <div className="space-y-3">
           <Skeleton className="h-7 w-40 rounded-full bg-white/40" />
           <Skeleton className="h-14 w-3/5 rounded-3xl bg-white/40" />
@@ -164,6 +179,7 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { isEnabled: isFeatureEnabled } = useFeatureFlags();
   const { access, authReady } = useAuthStore();
 
   const { data, error, refresh } = useApiQuery<DashboardData>('/api/dashboard/home/');
@@ -269,6 +285,7 @@ export default function DashboardPage() {
       : 'Bugungi barcha vazifalar bajarildi — ajoyib!';
 
   const nextAction = data.next_action;
+  const tutorEnabled = isFeatureEnabled(TUTOR_FLAG);
   const sendFeedback = (outcome: 'accepted' | 'skipped') => {
     if (!nextAction || feedbackSent.current === nextAction.id) return;
     feedbackSent.current = nextAction.id;
@@ -328,8 +345,10 @@ export default function DashboardPage() {
       buddyRequest={buddyRequest}
     >
       <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
+      <GuidedTour id="home" steps={HOME_TOUR} />
 
-      <div className="mx-auto w-full max-w-[1180px] space-y-5 sm:space-y-6 overflow-x-clip">
+      <div className="mx-auto w-full max-w-[1180px] xl:max-w-none space-y-5 sm:space-y-6 overflow-x-clip">
+        <HomeTabs active="dashboard" className="w-full sm:w-auto" />
         {/* 1. Compact greeting + CTA */}
         <PastelHero
           greeting={greeting()}
@@ -349,11 +368,20 @@ export default function DashboardPage() {
           </InView>
         )}
 
-        {/* 2. Tavsiyalar — eng muhim harakat yuqorida */}
+        {/* 2. Barcha test turlari */}
         <InView>
-          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
+          <TestModes />
         </InView>
 
+        {/* Ildiz AI: bugungi shaxsiy reja (feature flag bilan) */}
+        {tutorEnabled && (
+          <InView>
+            <DailyPlanCard />
+          </InView>
+        )}
+
+        {/* Desktopda (xl+) bular o'ng profil ustunida */}
+        <div className="space-y-5 sm:space-y-6 xl:hidden">
         {/* 3. Ko'rsatkichlar */}
         <StatBento
           streak={p.streak}
@@ -367,7 +395,7 @@ export default function DashboardPage() {
         />
 
         {/* 4. Kunlik vazifalar + yaqin mock testlar */}
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 xl:hidden">
           <InView className="lg:col-span-7">
             <MissionsCard missions={missions} />
           </InView>
@@ -375,18 +403,26 @@ export default function DashboardPage() {
             <UpcomingCard mocks={data.upcoming_mocks || []} />
           </InView>
         </div>
+        </div>
 
-        {data.knowledge_map && (
-          <InView>
-            <KnowledgeMapCard map={data.knowledge_map} subjectName={data.selected_subject?.name} />
-          </InView>
-        )}
+        <InView>
+          <ScoreTrendCard recent={stats?.recent} />
+        </InView>
 
         {/* 5. Bugungi marafon + hudud */}
-        <InView className="space-y-5 sm:space-y-6">
+        <InView className="space-y-5 sm:space-y-6 xl:hidden">
           <MagneticLoopCard userName={firstName} userStreak={p.streak} />
-          <RegionPrompt />
         </InView>
+
+        {/* Desktopda (xl+) vazifalar va mock testlar eng pastda */}
+        <div className="hidden grid-cols-12 gap-5 xl:grid">
+          <InView className="col-span-7">
+            <MissionsCard missions={missions} />
+          </InView>
+          <InView className="col-span-5" delay={0.08}>
+            <UpcomingCard mocks={data.upcoming_mocks || []} />
+          </InView>
+        </div>
       </div>
 
       <NotificationsPanel open={showNotifications} onClose={closeNotifications} onUnreadChange={setUnreadCount} />

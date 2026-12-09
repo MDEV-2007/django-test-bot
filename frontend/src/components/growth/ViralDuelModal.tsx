@@ -213,7 +213,7 @@ export default function ViralDuelModal({
                       className="size-8 rounded-full border border-blue-400 object-cover"
                     />
                     <div>
-                      <p className="text-xs font-bold text-white truncate max-w-[90px]">
+                      <p data-no-translit className="text-xs font-bold text-white truncate max-w-[90px]">
                         {user?.first_name || user?.username || 'Murodulla'}
                       </p>
                       <p className="text-[12px] font-mono font-bold text-blue-400">

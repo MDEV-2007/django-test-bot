@@ -79,7 +79,7 @@ export default function AppShell({
       <ModernTopbar
         className={cn(
           // Header to'liq kenglikda, sidebar (z-40) uning ustida turadi; kontent sidebar'dan keyin boshlanadi.
-          'ilm-topbar lg:pl-[calc(16rem+1.75rem)]!',
+          'ilm-topbar lg:pl-[calc(18rem+1.75rem)]!',
           isImmersiveMobile ? 'hidden lg:flex' : 'flex'
         )}
         onMenuClick={() => setMobileMenuOpen(true)}
@@ -95,7 +95,7 @@ export default function AppShell({
               onClick={stopImpersonation}
               className="rounded-full bg-destructive/12 border border-destructive/20 px-3 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20 transition"
             >
-              {user?.username} sifatida ko&apos;ryapsiz — chiqish
+              <span data-no-translit>{user?.username}</span> sifatida ko&apos;ryapsiz — chiqish
             </button>
           ) : null
         }

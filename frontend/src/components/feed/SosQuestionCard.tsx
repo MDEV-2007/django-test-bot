@@ -126,7 +126,7 @@ export default function SosQuestionCard({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-[14.5px] font-bold leading-tight">{author.name}</p>
+            <p data-no-translit className="truncate text-[14.5px] font-bold leading-tight">{author.name}</p>
             <p className="truncate text-[12px] font-semibold text-[var(--text-muted)]">@{author.username} · yordam so&apos;ramoqda</p>
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function SosQuestionCard({
         <div className="relative mt-4 overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
           <span className="relative text-[11px] font-black uppercase tracking-wider text-[var(--ps-orange)]">Savol</span>
-          <p className="relative mt-1.5 whitespace-pre-wrap text-[15px] font-semibold leading-relaxed sm:text-[16px]">
+          <p data-no-translit className="relative mt-1.5 whitespace-pre-wrap text-[15px] font-semibold leading-relaxed sm:text-[16px]">
             {poll.question_text || 'Savol matni yuklanmoqda...'}
           </p>
           {poll.image_url && (
@@ -168,7 +168,10 @@ export default function SosQuestionCard({
                 onClick={() => handleVote(letter)}
                 disabled={hasVoted || voting}
                 className={cn(
-                  'group relative w-full overflow-hidden rounded-full p-2 pr-5 text-left transition-all',
+                  'group relative w-full overflow-hidden rounded-2xl p-2 pr-3 text-left transition-all sm:pr-4',
+                  hasVoted && (isCorrect || isSelected) && 'ring-2 ring-inset',
+                  hasVoted && isCorrect && 'ring-[var(--ps-green)]',
+                  hasVoted && !isCorrect && isSelected && 'ring-[var(--ps-coral)]',
                   hasVoted
                     ? 'cursor-default bg-[var(--ps-neutral)]'
                     : 'cursor-pointer bg-[var(--ps-neutral)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] active:scale-[0.99]'
@@ -177,20 +180,20 @@ export default function SosQuestionCard({
                 {hasVoted && (
                   <span
                     aria-hidden
-                    className={cn('absolute inset-y-0 left-0 rounded-full transition-[width] duration-700', fill, isCorrect || isSelected ? 'opacity-90' : 'opacity-35')}
-                    style={{ width: `${Math.max(percentage, isCorrect || isSelected ? 12 : 0)}%` }}
+                    className={cn('absolute inset-y-0 left-0 transition-[width] duration-700', fill, isCorrect || isSelected ? 'opacity-25' : 'opacity-15')}
+                    style={{ width: `${percentage}%` }}
                   />
                 )}
                 <span className="relative z-10 flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-3">
                     <span
                       className={cn(
-                        'inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[14px] font-black transition-colors',
+                        'inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[14px] font-black transition-colors sm:size-10',
                         hasVoted
                           ? isCorrect
-                            ? 'bg-white text-[var(--ps-green)]'
+                            ? 'bg-[var(--ps-green)] text-white'
                             : isSelected
-                              ? 'bg-white text-[var(--ps-coral)]'
+                              ? 'bg-[var(--ps-coral)] text-white'
                               : 'bg-[var(--ps-paper)] text-[var(--text-muted)]'
                           : 'bg-[var(--ps-paper)] text-[var(--text-primary)] group-hover:bg-[var(--ps-ink-solid)] group-hover:text-[var(--ps-orange)]'
                       )}
@@ -199,12 +202,13 @@ export default function SosQuestionCard({
                     </span>
                     <span
                       className={cn(
-                        'text-[14.5px] font-semibold',
-                        hasVoted && (isCorrect || isSelected) && percentage >= 40 ? 'text-white' : 'text-[var(--text-primary)]',
+                        'text-[14px] font-semibold leading-snug sm:text-[14.5px]',
+                        'text-[var(--text-primary)]',
                         hasVoted && !isCorrect && !isSelected && 'text-[var(--text-muted)]'
                       )}
                     >
-                      {optText}
+                      {/* Matnda takror kelgan "A)" prefiksini olib tashlaymiz — harf chapdagi doirada bor. */}
+                      {optText.replace(/^\s*[A-Da-d]\s*[).:-]\s*/, '')}
                     </span>
                   </span>
                   {hasVoted && (

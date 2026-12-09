@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
+import { startTour } from '@/components/tour/GuidedTour';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -42,7 +43,7 @@ export function TestsHero({
 }) {
   const fmt = (n?: number) => (n == null ? '—' : n.toLocaleString('uz-UZ'));
   return (
-    <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+    <section data-tour="tests-hero" className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] xl:grid-cols-1 2xl:grid-cols-[1.25fr_0.75fr]">
       <HeritageBackdrop src="/images/tests/tests-hero.webp" />
       <div className="relative z-10 min-w-0">
         <motion.div
@@ -55,6 +56,9 @@ export function TestsHero({
             <span className="size-2 rounded-full bg-[var(--ps-coral)]" /> {eyebrow}
           </span>
           {attempts != null && attempts > 0 && <span className="ps-chip">{fmt(attempts)} ta urinish</span>}
+          <button type="button" onClick={() => startTour('tests')} className="ps-chip cursor-pointer">
+            ? Qo&apos;llanma
+          </button>
         </motion.div>
 
         <motion.h1
@@ -153,6 +157,7 @@ export function ModeBento({
         return (
           <motion.article
             key={m.key}
+            data-tour={`mode-${m.key}`}
             className={cn('min-w-0', look.span)}
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}

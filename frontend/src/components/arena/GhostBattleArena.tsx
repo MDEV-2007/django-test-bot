@@ -432,7 +432,7 @@ export default function GhostBattleArena({
                   <img src={opponent?.avatar_url || "https://api.dicebear.com/7.x/adventurer/svg?seed=fighter"} alt={opponent?.name || "Raqib"} className="size-24 rounded-full border-[5px] border-white/85 bg-white object-cover" />
                   <span className="absolute bottom-1 right-1 size-5 rounded-full border-[3px] border-[var(--ps-coral)] bg-[var(--ps-green)]" />
                 </div>
-                <p className="relative mt-4 max-w-full truncate text-[18px] font-bold">{opponent?.name || "Raqib"}</p>
+                <p data-no-translit className="relative mt-4 max-w-full truncate text-[18px] font-bold">{opponent?.name || "Raqib"}</p>
                 {opponent.region && <p className="relative max-w-full truncate text-[12px] font-semibold text-white/80">{opponent.region}</p>}
                 <span className="relative mt-2 rounded-full bg-black/20 px-3 py-1 font-mono text-[12.5px] font-bold">{opponent?.elo_rating || 1000} ELO</span>
               </motion.div>
@@ -497,7 +497,7 @@ export default function GhostBattleArena({
                       <img src={opponent?.avatar_url} alt={opponent?.name} className="size-8 rounded-full border-2 border-[var(--ps-coral)] bg-white object-cover" />
                       <span className="absolute -right-0.5 -top-0.5 size-2.5 animate-ping rounded-full bg-[var(--ps-green)]" />
                     </div>
-                    <span className="truncate text-[13.5px] font-bold">{opponent?.name}</span>
+                    <span data-no-translit className="truncate text-[13.5px] font-bold">{opponent?.name}</span>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--ps-ink-solid)]">
                       <span className="size-1.5 rounded-full bg-[var(--ps-ink-solid)]" /> {opponent?.is_ghost !== false ? 'Ghost yozuvi' : 'Jonli'}
                     </span>
@@ -551,7 +551,7 @@ export default function GhostBattleArena({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="mt-4 text-[20px] font-bold leading-snug text-[var(--text-primary)] sm:text-[24px] [&_p]:m-0"
+                  className="mt-4 font-sans text-[16px] font-semibold leading-relaxed text-[var(--text-primary)] sm:text-[18px] [&_p]:m-0"
                 >
                   <SafeHtml html={formatRichText(currentQ.body)} />
                 </motion.div>
@@ -636,7 +636,7 @@ export default function GhostBattleArena({
               <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[12px] font-black italic text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
               <div className="text-center">
                 <p className="ps-num text-[44px] leading-none text-[var(--ps-coral)]">{opponentScore}</p>
-                <p className="mt-1 max-w-[110px] truncate text-[11.5px] font-semibold text-[var(--text-muted)]">{opponent?.name || 'Raqib'}</p>
+                <p data-no-translit className="mt-1 max-w-[110px] truncate text-[11.5px] font-semibold text-[var(--text-muted)]">{opponent?.name || 'Raqib'}</p>
               </div>
             </div>
 

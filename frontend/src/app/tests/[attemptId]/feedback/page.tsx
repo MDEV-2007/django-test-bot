@@ -458,7 +458,7 @@ export default function FeedbackPage() {
               </div>
 
               {/* 4 Ta Asosiy Taqqoslash Ko'rsatkichi */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-3 sm:gap-4">
                 <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1">
                   <p className="text-xs text-slate-400 font-medium">BMB Kutilayotgan Ball</p>
                   <p className="text-2xl font-black text-amber-400 font-mono">

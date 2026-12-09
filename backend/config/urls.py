@@ -63,6 +63,7 @@ urlpatterns = [
     path('api/mock-events/', include('mockevents.api_urls')),
     path('api/classroom/', include('classroom.api_urls')),
     path('api/learning/', include('learning.api_urls')),
+    path('api/tutor/', include('tutor.urls')),
     path('api/teacher/', include('teacher.api_urls')),
     path('api/panel/', include('panel.api_urls')),
     path('api/games/', include('games.api_urls')),
