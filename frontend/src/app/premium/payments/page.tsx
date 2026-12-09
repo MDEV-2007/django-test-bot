@@ -45,7 +45,7 @@ export default function MyPaymentsPage() {
       <main className="page-shell flex-1 p-4 pb-16 sm:p-6">
         <div className="mx-auto max-w-5xl space-y-6">
           {/* 1. Hero */}
-          <section className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <section className="grid gap-4 lg:grid-cols-[1.3fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.3fr_1fr]">
             <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
               <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-purple)] opacity-15" />
               <span className="ps-chip relative">

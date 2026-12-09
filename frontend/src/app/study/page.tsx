@@ -33,6 +33,7 @@ import { useTransliterate } from '@/lib/transliterate';
 import { useApiQuery } from '@/lib/api-cache';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
+import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 
 // Ambient Sound Presets
 type AmbientSound = {
@@ -146,7 +147,7 @@ function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loadi
 
   if (loading && !data) {
     return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="ds-panel h-28 animate-pulse" />
         ))}
@@ -157,7 +158,7 @@ function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loadi
   return (
     <div className="space-y-4">
       {subjects.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
           {subjects.map((s, i) => (
             <Link key={s.id} href={`/learning`} className="ds-panel ds-panel-interactive p-3.5">
               <IconTile icon={SUBJECT_TILE_ICONS[i % SUBJECT_TILE_ICONS.length]} tone={SUBJECT_TILE_TONES[i % SUBJECT_TILE_TONES.length]} size="sm" />
@@ -213,6 +214,17 @@ function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loadi
   );
 }
 
+const STUDY_TOUR: TourStep[] = [
+  { target: 'study-hero', title: "O'qish maydoni", body: "Bu yerda testdan oldin bilim o'rganasiz: 60 soniyalik shpargalkalar, flashcards va xatolar ustida ishlash — hammasi bir joyda." },
+  { target: 'study-nav-focus', title: 'Studiya', body: "Hozir turgan joyingiz: 60 soniyalik shpargalkalar va chalg'imasdan o'qish uchun fokus taymer." },
+  { target: 'study-nav-cards', title: 'Flashcards', body: "Yodlash kartochkalari: bir tomonida savol, ikkinchisida javob. Sanalar, formulalar va ta'riflarni tez yodlash uchun qulay." },
+  { target: 'study-nav-review', title: 'Takrorlash', body: "Testlarda xato qilgan savollaringiz shu yerga yig'iladi. Ularni qayta yechib, zaif joylarni mustahkamlaysiz." },
+  { target: 'study-nav-library', title: 'Kutubxona', body: "DTM va BMB darsliklari PDF shaklida." },
+  { target: 'study-overview', title: "O'zlashtirish holati", body: "Qaysi fan va mavzularni qanchalik bilishingiz. Test yechgan sari bu yer to'lib boradi." },
+  { target: 'study-tabs', title: "2 ta o'rganish usuli", body: "60 soniyalik shpargalkalar yoki fokus taymer (Pomodoro). Birini bosing — pastda ochiladi." },
+  { target: 'study-session', title: "Bugungi o'quv sessiyasi", body: "Taymer, bugungi vazifalar va fokus seriyangiz. Seriyani uzmaslik uchun har kuni oz bo'lsa ham o'qing." },
+];
+
 export default function StudyRoomPage() {
   const { user } = useAuthStore();
   const { t } = useTransliterate();
@@ -236,7 +248,7 @@ export default function StudyRoomPage() {
 
   // Fullscreen / Zen Rejimi
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'cheatsheets' | 'games' | 'library' | 'focus'>('cheatsheets');
+  const [activeTab, setActiveTab] = useState<'cheatsheets' | 'focus'>('cheatsheets');
   const [selectedCheatTopic, setSelectedCheatTopic] = useState<{ id: number; title: string } | null>(null);
   const [studySubject, setStudySubject] = useState<string>('Tarix');
 
@@ -244,7 +256,7 @@ export default function StudyRoomPage() {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search);
       const tabParam = p.get('tab');
-      if (tabParam === 'games' || tabParam === 'library' || tabParam === 'focus' || tabParam === 'cheatsheets') {
+      if (tabParam === 'focus' || tabParam === 'cheatsheets') {
         setActiveTab(tabParam);
       }
       const topId = p.get('topic_id');
@@ -510,6 +522,7 @@ export default function StudyRoomPage() {
   return (
     <div className="theme-pastel min-h-screen text-foreground flex flex-col">
       {!isFullscreen && <AppShell />}
+      <GuidedTour id="study" steps={STUDY_TOUR} enabled={!isFullscreen} />
 
       <main className={cn(
         "ps-scope flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-8 pb-24 overflow-x-clip",
@@ -692,13 +705,16 @@ export default function StudyRoomPage() {
           /* ============================================================ */
           <>
             {/* ── Hero ── */}
-            <section className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+            <section data-tour="study-hero" className="ps-dash-hero relative isolate">
               <HeritageBackdrop src="/images/study/study-room.webp" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="ps-chip">
                     <span className="size-2 rounded-full bg-[var(--ps-green)]" /> Shaxsiy o&apos;quv studiyasi
                   </span>
+                  <button type="button" onClick={() => startTour('study')} className="ps-chip cursor-pointer">
+                    ? Qo&apos;llanma
+                  </button>
                   {currentStreak > 0 && (
                     <span className="ps-chip">
                       <Flame className="size-3.5 text-[var(--ps-coral)]" /> {currentStreak} kunlik seriya
@@ -716,49 +732,30 @@ export default function StudyRoomPage() {
                   <span className="text-[var(--ps-coral)]">.</span>
                 </h1>
                 <p className="mt-7 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                  Darslar, 60 soniyalik shpargalkalar, flashcards va xatolar ustida ishlash — barchasi bir joyda.
+                  60 soniyalik shpargalkalar, flashcards va xatolar ustida ishlash — barchasi bir joyda.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button type="button" onClick={() => setIsFullscreen(true)} className="ps-btn ps-btn-ink">
                     <Maximize2 className="size-4" /> Zen rejim
                     <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
                   </button>
-                  <Link href="/learning" className="ps-btn ps-btn-ghost">
-                    Darslarga o&apos;tish
-                  </Link>
                 </div>
               </div>
 
-              {/* Taymer kompozitsiyasi — joriy pomodoro uzunligi */}
-              <div className="relative mx-auto aspect-square w-full max-w-[230px] sm:max-w-[320px]">
-                <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-green)]" />
-                <div aria-hidden className="absolute -right-2 bottom-[4%] size-[34%] rounded-tl-full bg-[var(--ps-orange)]" />
-                <div aria-hidden className="ps-dots absolute left-0 top-0 size-[28%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-                <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
-                  <span className="ps-eyebrow text-white/60">Fokus</span>
-                  <span className="ps-num mt-1 text-[44px] sm:text-[56px]">{formatTime(timeLeft)}</span>
-                  <span className="mt-1 text-[11px] font-semibold text-[var(--ps-orange)]">{isRunning ? 'Davom etmoqda' : 'Tayyor'}</span>
-                </div>
-                {/* Ildizbek: taymer ishlayotganda kitob o'qiydi */}
-                <Ildizbek
-                  mood={isRunning ? 'reading' : 'happy'}
-                  size={150}
-                  className="pointer-events-none absolute -bottom-[6%] -left-[10%] !size-[48%]"
-                />
-              </div>
             </section>
 
             {/* ── O'quv bo'limlari ── */}
-            <nav className="ds-seg flex w-full gap-1 overflow-x-auto no-scrollbar sm:w-fit">
+            <nav data-tour="study-nav" className="ds-seg flex w-full gap-1 overflow-x-auto no-scrollbar sm:w-fit">
               {[
-                { href: '/learning', label: 'Darslar', icon: BookOpen },
-                { href: '/study', label: 'Fokus xonasi', icon: Target, active: true },
-                { href: '/flashcards', label: 'Flashcards', icon: Layers },
-                { href: '/tests/revision', label: 'Takrorlash', icon: RotateCcw },
+                { href: '/study', label: 'Studiya', icon: Target, active: true, tour: 'study-nav-focus' },
+                { href: '/flashcards', label: 'Flashcards', icon: Layers, tour: 'study-nav-cards' },
+                { href: '/tests/revision', label: 'Takrorlash', icon: RotateCcw, tour: 'study-nav-review' },
+                { href: '/library', label: 'Kutubxona', icon: BookOpen, tour: 'study-nav-library' },
               ].map((tab) => (
                 <Link
                   key={tab.href}
                   href={tab.href}
+                  data-tour={tab.tour}
                   data-active={tab.active ? 'true' : undefined}
                   className="ds-seg-item inline-flex shrink-0 items-center gap-1.5 font-semibold"
                 >
@@ -768,15 +765,15 @@ export default function StudyRoomPage() {
               ))}
             </nav>
 
-            <StudyOverview data={masteryData} loading={masteryLoading} />
+            <div data-tour="study-overview">
+              <StudyOverview data={masteryData} loading={masteryLoading} />
+            </div>
 
             {/* ── 4 ta o'rganish bo'limi ── */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div data-tour="study-tabs" className="grid grid-cols-2 gap-3 sm:gap-4">
               {[
                 { id: 'cheatsheets', label: '60s shpargalkalar', badge: '60s', icon: Zap, tone: 'bg-[var(--ps-purple)] text-white' },
-                { id: 'games', label: "Fan o'yinlari & Arena", badge: 'XP', icon: Gamepad2, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
-                { id: 'library', label: 'Audio & kitoblar', badge: 'PDF', icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
-                { id: 'focus', label: 'Fokus xonasi (Zen)', badge: 'Zen', icon: Headphones, tone: 'bg-[var(--ps-green)] text-white' },
+                { id: 'focus', label: 'Fokus taymer', badge: 'Zen', icon: Headphones, tone: 'bg-[var(--ps-green)] text-white' },
               ].map((tab) => {
                 const active = activeTab === tab.id;
                 return (
@@ -785,7 +782,7 @@ export default function StudyRoomPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => {
-                      setActiveTab(tab.id as 'cheatsheets' | 'games' | 'library' | 'focus');
+                      setActiveTab(tab.id as 'cheatsheets' | 'focus');
                       soundFX.click();
                     }}
                     className={cn(
@@ -887,80 +884,6 @@ export default function StudyRoomPage() {
               </div>
             )}
 
-            {/* ── 2-TAB: Fan o'yinlari va arena ── */}
-            {activeTab === 'games' && (
-              <div className="space-y-5">
-                <div>
-                  <p className="ps-eyebrow text-[var(--text-muted)]">O&apos;ynab o&apos;rganing</p>
-                  <h2 className="ps-display mt-2 text-[28px] sm:text-[36px]">Fan o&apos;yinlari va <span className="text-[var(--ps-orange)]">arena</span></h2>
-                  <p className="mt-1 text-sm text-[var(--text-muted)]">O&apos;yin o&apos;ynab bilimni mustahkamlang, reytingda ko&apos;tariling va bonus XP yutib oling</p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { title: 'Tarixiy xronologiya', desc: "Voqealarni to'g'ri vaqt tartibida terish", xp: '+50 XP', coins: '+20 🪙', href: '/games/timeline', icon: Clock, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dark: false },
-                    { title: 'Tarixiy shaxslar', desc: 'Hukmdorlar va kashfiyotlar mosligi', xp: '+60 XP', coins: '+25 🪙', href: '/games/character', icon: Gamepad2, tone: 'bg-[var(--ps-purple)] text-white', dark: true },
-                    { title: 'Xaritalar & hududlar', desc: 'Davlatlar chegaralari va geografiya', xp: '+45 XP', coins: '+15 🪙', href: '/games/map', icon: MapPin, tone: 'bg-[var(--ps-green)] text-white', dark: true },
-                    { title: '1v1 Ghost Battle', desc: '60 soniyada tengdoshlaringiz bilan duel', xp: '+100 XP', coins: '+50 🪙', href: '/battles', icon: Swords, tone: 'bg-[var(--ps-coral)] text-white', dark: true },
-                  ].map((game) => (
-                    <Link
-                      key={game.title}
-                      href={game.href}
-                      className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1 sm:p-6', game.tone)}
-                    >
-                      <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
-                      <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-black/15">
-                        <game.icon className="size-6" />
-                      </span>
-                      <span className="relative">
-                        <span className="ps-display block text-[22px]">{game.title}</span>
-                        <span className={cn('mt-1.5 block text-[12px] leading-relaxed', game.dark ? 'text-white/75' : 'text-black/65')}>{game.desc}</span>
-                      </span>
-                      <span className="relative flex items-center justify-between gap-2">
-                        <span className="flex gap-1.5">
-                          <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-bold">{game.xp}</span>
-                          <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-bold">{game.coins}</span>
-                        </span>
-                        <span className="flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45">
-                          <ArrowRight className="size-4" />
-                        </span>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ── 3-TAB: Audio, video va kitoblar ── */}
-            {activeTab === 'library' && (
-              <div className="space-y-5">
-                <div>
-                  <p className="ps-eyebrow text-[var(--text-muted)]">Kutubxona</p>
-                  <h2 className="ps-display mt-2 text-[28px] sm:text-[36px]">Audio konspektlar va <span className="text-[var(--ps-blue)]">darsliklar</span></h2>
-                  <p className="mt-1 text-sm text-[var(--text-muted)]">Kutubxona darsliklari, ekspert audio konspektlar va rasmiy BMB qo&apos;llanmalari</p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {[
-                    { title: 'DTM & BMB rasmiy darsliklar', desc: "Maktab darsliklari va test savollariga asos bo'lgan barcha kitoblar PDF shaklida", href: '/library', cta: "Kutubxonaga o'tish", icon: BookOpen, tone: 'ps-ink', accent: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
-                    { title: '5 daqiqalik audio konspektlar', desc: "Yo'lda yoki dam olayotganda mavzuni tezda takrorlash uchun audio darsliklar", href: '/study?tab=cheatsheets', cta: 'Audio darslarni tinglash', icon: Headphones, tone: '', accent: 'bg-[var(--ps-purple)] text-white' },
-                    { title: 'Bilim Reels: 60s video darslar', desc: "Eng qiyin savollarning 60 soniyalik qisqa video tahlillari va sirlari", href: '/reels', cta: 'Reels tomosha qilish', icon: Flame, tone: '', accent: 'bg-[var(--ps-coral)] text-white' },
-                  ].map((it) => (
-                    <div key={it.title} className={cn('ps-card ps-lift relative flex flex-col overflow-hidden p-6', it.tone && `${it.tone} !border-0`)}>
-                      <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-25', it.accent)} />
-                      <span className={cn('relative inline-flex size-12 items-center justify-center rounded-2xl', it.accent)}>
-                        <it.icon className="size-6" />
-                      </span>
-                      <h3 className="ps-display relative mt-5 text-[22px]">{it.title}</h3>
-                      <p className={cn('relative mt-2 text-[13px] leading-relaxed', it.tone ? 'text-white/65' : 'text-[var(--text-muted)]')}>{it.desc}</p>
-                      <Link href={it.href} className={cn('ps-btn relative mt-auto w-full justify-between', it.tone ? 'ps-btn-light' : 'ps-btn-ink', 'mt-6')}>
-                        {it.cta}
-                        <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* ── 4-TAB: FOKUS XONASI (Faqat 'focus' tab tanlanganda ko'rinadi) ── */}
             {activeTab === 'focus' && (
               <div className="space-y-6">
@@ -1045,7 +968,7 @@ export default function StudyRoomPage() {
             {/* ============================================================ */}
             {/* 🎯 BIRLASHTIRILGAN STUDY SESSION & 🔥 FOCUS STREAK           */}
             {/* ============================================================ */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div data-tour="study-session" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* ASOSIY STUDY SESSION KARTASI (Col 8) */}
               <div className="lg:col-span-8 space-y-6">
                 <Card className="ps-card !border-0 !rounded-hero p-6 sm:p-8">
@@ -1412,72 +1335,6 @@ export default function StudyRoomPage() {
                   </div>
                 </Card>
 
-                {/* Tezkor navigatsiya kartalari with Pulsing Notification Badges */}
-                <Card className="rounded-3xl border border-[var(--border-card)] bg-[var(--surface-card)] p-5 shadow-sm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <PremiumIcon icon={BookOpen} tone="indigo" size="sm" glow />
-                      <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                        O&apos;quv Qurollari
-                      </h4>
-                    </div>
-                    <span className="flex items-center gap-1 text-[12px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-900/40">
-                      <span className="size-1.5 rounded-full bg-rose-500 animate-ping" />
-                      <span>Yangiliklar</span>
-                    </span>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Link
-                      href="/tests"
-                      className="p-3 rounded-2xl bg-[var(--surface-input)] border border-[var(--border-card)] hover:border-teal-500/40 hover:bg-[var(--surface-hover)] transition-colors flex items-center justify-between text-xs font-bold group"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <PremiumIcon icon={Brain} tone="emerald" size="xs" />
-                        <span>Amaliy Mashqlar Banki</span>
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[12px] font-mono font-bold">
-                          +15 yangi
-                        </span>
-                        <ArrowRight className="size-3.5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </Link>
-
-                    <Link
-                      href="/flashcards"
-                      className="p-3 rounded-2xl bg-[var(--surface-input)] border border-[var(--border-card)] hover:border-amber-500/40 hover:bg-[var(--surface-hover)] transition-colors flex items-center justify-between text-xs font-bold group"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <PremiumIcon icon={Layers} tone="amber" size="xs" />
-                        <span>Quick Learn Flashcards</span>
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[12px] font-mono font-bold">
-                          8 ta takrorlash
-                        </span>
-                        <ArrowRight className="size-3.5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </Link>
-
-                    <Link
-                      href="/reels"
-                      className="p-3 rounded-2xl bg-[var(--surface-input)] border border-[var(--border-card)] hover:border-rose-500/40 hover:bg-[var(--surface-hover)] transition-colors flex items-center justify-between text-xs font-bold group"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <PremiumIcon icon={Sparkles} tone="rose" size="xs" />
-                        <span>Bilim Reels Videolari</span>
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[12px] font-mono font-bold flex items-center gap-1">
-                          <span className="size-1.5 rounded-full bg-rose-500 animate-ping" />
-                          <span>Yangi 🔥</span>
-                        </span>
-                        <ArrowRight className="size-3.5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </Link>
-                  </div>
-                </Card>
               </div>
             </div>
               </div>

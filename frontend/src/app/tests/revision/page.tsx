@@ -381,19 +381,6 @@ export default function RevisionPage() {
           </motion.div>
         )}
 
-        {item && (
-          <div className="flex flex-col items-center gap-2 pt-2 text-center">
-            <p className="text-[12px] text-[var(--text-muted)]">
-              Kunlik Marafon: 2/3-Qadam · Qolgan xatolar: {data.deck.length - idx} ta
-            </p>
-            <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal rounded-full px-5 py-2.5 font-semibold">
-              <Link href="/battles">
-                <span>⚔️ Yakuniy 3-Qadam: 1v1 Arena Dueliga Kirish (🎁 Sirli Sandiqni ochish)</span>
-                <ArrowRight className="size-4 shrink-0" />
-              </Link>
-            </Button>
-          </div>
-        )}
       </main>
     </div>
   );

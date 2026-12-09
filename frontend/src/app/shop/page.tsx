@@ -100,7 +100,7 @@ export default function ShopPage() {
     items.length === 1 ? 'max-w-xs'
     : items.length === 2 ? 'sm:grid-cols-2 max-w-2xl'
     : items.length === 3 ? 'sm:grid-cols-2 lg:grid-cols-3'
-    : 'sm:grid-cols-2 lg:grid-cols-4';
+    : 'sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4';
 
   return (
     <div className="theme-pastel min-h-screen w-full">
@@ -108,7 +108,7 @@ export default function ShopPage() {
       <main className="page-shell flex-1 p-4 pb-28 sm:p-6">
         <div className="mx-auto max-w-6xl space-y-6">
           {/* 1. Hero + balans */}
-          <section className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
+          <section className="grid gap-4 lg:grid-cols-[1.45fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.45fr_1fr]">
             <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
               <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
               <span aria-hidden className="ps-dots pointer-events-none absolute bottom-5 right-6 hidden h-16 w-28 opacity-30 xl:block" />
@@ -150,7 +150,7 @@ export default function ShopPage() {
           </section>
 
           {!data && (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-card" />)}
             </div>
           )}

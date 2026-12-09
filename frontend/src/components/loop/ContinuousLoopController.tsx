@@ -771,7 +771,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                   </div>
                   <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
                     <div className="min-w-0">
-                      <p className="truncate text-[11.5px] font-bold text-[var(--text-muted)]">{stageData.arena.opponent.name}</p>
+                      <p data-no-translit className="truncate text-[11.5px] font-bold text-[var(--text-muted)]">{stageData.arena.opponent.name}</p>
                       <p className="ps-num text-[26px] leading-none text-[var(--ps-coral)]">{ghostScore}</p>
                     </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}

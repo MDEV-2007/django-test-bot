@@ -26,6 +26,15 @@ import {
 import { toast } from 'sonner';
 
 import AppShell from '@/components/AppShell';
+import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
+
+const FEED_TOUR: TourStep[] = [
+  { target: 'feed-tabs', title: 'Hamjamiyat', body: "Bu yerda boshqa o'quvchilar bilan natija, sertifikat va fikr almashasiz. Lenta — postlar, Reels — qisqa video darslar." },
+  { target: 'feed-stories', title: 'Storislar', body: "O'quv markazlar va do'stlaringizning qisqa yangiliklari. Bosib ko'ring." },
+  { target: 'feed-composer', title: 'Post joylash', body: "Natijangiz, sertifikatingiz yoki savolingizni shu yerdan joylang. Har bir foydali post uchun +15 XP beriladi." },
+  { target: 'feed-filters', title: "Fan bo'yicha saralash", body: "Faqat kerakli fan yoki sertifikat postlarini ko'rish uchun shu yerdan tanlang." },
+  { target: 'feed-post', title: 'Postlar', body: "Yoqqan postga reaksiya bildiring, izoh qoldiring. Nojo'ya postni bayroqcha orqali shikoyat qilishingiz mumkin." },
+];
 import SmartB2BSuggestionCard from '@/components/dashboard/SmartB2BSuggestionCard';
 import { Panel, PanelLabel, PanelLink, Initials } from '@/components/design/kit';
 import { useApiQuery } from '@/lib/api-cache';
@@ -144,7 +153,7 @@ function FeedSidebar({ posts }: { posts: PostItem[] }) {
   }, [posts]);
 
   return (
-    <aside className="hidden xl:block space-y-4 xl:sticky xl:top-20 self-start">
+    <aside className="hidden min-[1792px]:block space-y-4 min-[1792px]:sticky min-[1792px]:top-20 self-start">
       <Panel>
         <PanelLabel icon={TrendingUp}>Trendda</PanelLabel>
         {trending.length === 0 ? (
@@ -173,7 +182,7 @@ function FeedSidebar({ posts }: { posts: PostItem[] }) {
               <li key={r.profile_id} className="flex items-center gap-2.5">
                 <Initials name={`${r.first_name || r.username} ${r.last_name || ''}`} src={r.avatar_url} size={30} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-foreground truncate">
+                  <p data-no-translit className="text-xs font-semibold text-foreground truncate">
                     {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.username}
                   </p>
                   <p className="text-[10px] text-muted-foreground">#{i + 1} · {r.xp.toLocaleString('uz-UZ')} XP</p>
@@ -602,20 +611,21 @@ export default function CommunityFeedPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
+      <GuidedTour id="feed" steps={FEED_TOUR} />
       <main className="page-shell flex-1 w-full max-w-full min-w-0 overflow-x-hidden p-4 sm:p-6 pb-28">
-        <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="mx-auto max-w-2xl space-y-5 w-full min-w-0">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:max-w-none min-[1792px]:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mx-auto max-w-2xl space-y-5 w-full min-w-0 xl:max-w-none">
           {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
-          <CommunityTabs active="feed" className="w-full sm:w-auto" />
+          <div data-tour="feed-tabs"><CommunityTabs active="feed" className="w-full sm:w-auto" /></div>
 
           {/* 0. Kunlik Streak & O'quv Markaz Stories */}
-          <FeedStoriesBar examTrack={examTrack} />
+          <div data-tour="feed-stories"><FeedStoriesBar examTrack={examTrack} /></div>
 
 
           {/* 1. Sarlavha */}
           <section className="pt-2">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h1 className="ps-display text-[38px] sm:text-[52px]">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="ps-display min-w-0 text-[34px] sm:text-[52px]">
                 Nima{' '}
                 <span className="relative inline-block text-[var(--ps-purple)]">
                   gap
@@ -626,19 +636,12 @@ export default function CommunityFeedPage() {
                 <span className="text-[var(--ps-coral)]">?</span>
               </h1>
               <div className="flex items-center gap-2">
-                <Link href="/tests/history" className="ps-chip hidden sm:inline-flex">
+                <button type="button" onClick={() => startTour('feed')} className="ps-chip cursor-pointer" aria-label="Qo'llanma">
+                  ?<span className="hidden sm:inline"> Qo&apos;llanma</span>
+                </button>
+                <Link href="/tests/history" className="ps-chip hidden md:inline-flex">
                   <Award className="size-3.5 text-[var(--ps-orange)]" /> Natijalarim
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveModalTab('result');
-                    setIsCreateModalOpen(true);
-                  }}
-                  className="ps-btn ps-btn-ink !min-h-11"
-                >
-                  <Plus className="size-4 stroke-[2.5]" /> Yangi post
-                </button>
               </div>
             </div>
           </section>
@@ -649,7 +652,8 @@ export default function CommunityFeedPage() {
               setActiveModalTab('result');
               setIsCreateModalOpen(true);
             }}
-            className="ps-card ps-lift flex cursor-pointer items-center justify-between gap-3 !rounded-full p-2.5 pl-3 sm:p-3 sm:pl-3.5"
+            data-tour="feed-composer"
+            className="ps-card ps-lift flex cursor-pointer items-center justify-between gap-3 !rounded-[1.75rem] p-3 sm:!rounded-full sm:p-3 sm:pl-3.5"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <Avatar className="size-10 border border-border shrink-0">
@@ -664,8 +668,8 @@ export default function CommunityFeedPage() {
                 <p className="text-xs sm:text-sm font-semibold text-muted-foreground truncate">
                   Natijangiz, sertifikatingiz yoki fikringizni ulashing...
                 </p>
-                <p className="text-[12px] font-medium text-primary mt-0.5">
-                  Har bir foydali post uchun +15 XP bonus ✨
+                <p className="text-[12px] font-medium text-primary mt-0.5 truncate">
+                  Har bir foydali post uchun +15 XP ✨
                 </p>
               </div>
             </div>
@@ -681,7 +685,7 @@ export default function CommunityFeedPage() {
                 className="ios-spring inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)]/14 border border-[var(--ps-orange)]/25 px-3 py-1.5 text-[12px] font-bold text-[#8A5A00] dark:text-[var(--ps-orange)] cursor-pointer"
               >
                 <PremiumIcon icon={Award} tone="amber" size="2xs" />
-                <span>Natija</span>
+                <span className="hidden min-[420px]:inline">Natija</span>
               </button>
               <button
                 type="button"
@@ -711,7 +715,7 @@ export default function CommunityFeedPage() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <div data-tour="feed-filters" className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
               {[
                 { slug: 'all', label: 'Barchasi' },
                 ...(userAttemptedSlugs.length > 0
@@ -977,7 +981,7 @@ export default function CommunityFeedPage() {
                         <TargetedAdBanner offer={targetedOffer} weakTopics="Qadimgi Rim, Ochiq savollar" />
                       </div>
                     )}
-                    <article className="ios-card overflow-hidden rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+                    <article data-tour="feed-post" className="ios-card overflow-hidden rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
                       {/* 1. Author Header */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -991,9 +995,9 @@ export default function CommunityFeedPage() {
                           </Avatar>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-bold text-foreground text-sm leading-tight truncate">
+                              <Link data-no-translit href={`/u/${post.author.id}?by=user`} className="font-bold text-foreground text-sm leading-tight truncate hover:underline">
                                 {post.author.name}
-                              </span>
+                              </Link>
                               <VerifiedBadge
                                 role={post.author.role}
                                 isSuperadmin={post.author.is_superadmin}

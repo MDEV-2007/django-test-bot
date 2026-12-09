@@ -752,7 +752,7 @@ function ReelsInner() {
                       {reel.author && (
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--ps-purple)]/10 border border-[var(--ps-purple)]/20 text-[var(--ps-purple)] text-[12px] font-bold w-fit">
                           <PremiumIcon icon={Sparkles} tone="sky" size="2xs" />
-                          <span>Muallif: @{reel.author.username || reel.author.name}</span>
+                          <span data-no-translit>Muallif: @{reel.author.username || reel.author.name}</span>
                           <span className="text-[12px] bg-[var(--ps-purple)]/15 px-1.5 py-0.5 rounded-full font-bold">
                             Hamjamiyat
                           </span>

@@ -198,15 +198,15 @@ export default function ModernTopbar({
           </>
         )}
 
-        {/* Mobilda til va tungi rejim profil sahifasida turadi */}
-        <div className="hidden sm:block">
+        {/* Mobilda va xl+ da til va tungi rejim profil (o'ng ustun) sozlamalarida turadi */}
+        <div className="hidden sm:block xl:hidden">
           <ScriptToggle />
         </div>
 
         <button
           type="button"
           onClick={toggleTheme}
-          className="ps-tb-icon hidden sm:flex tap-44 size-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--ds-subtle)] cursor-pointer"
+          className="ps-tb-icon hidden sm:flex xl:hidden tap-44 size-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--ds-subtle)] cursor-pointer"
           aria-label={isDark ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
         >
           {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -215,11 +215,11 @@ export default function ModernTopbar({
         {user && (
           <Link
             href="/profile"
-            className="ps-tb-user flex items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 hover:bg-[var(--ds-subtle)] transition-colors"
+            className="ps-tb-user flex xl:hidden items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 hover:bg-[var(--ds-subtle)] transition-colors"
           >
             <Initials name={`${user.first_name || user.username} ${user.last_name || ''}`} src={user.avatar_url} size={30} />
             <span className="hidden lg:flex flex-col leading-tight min-w-0">
-              <span className="text-xs font-bold text-foreground truncate max-w-[110px]">{displayName}</span>
+              <span data-no-translit className="text-xs font-bold text-foreground truncate max-w-[110px]">{displayName}</span>
               <span className="text-[10px] text-muted-foreground">{greeting()}</span>
             </span>
           </Link>

@@ -435,16 +435,31 @@ body {
 .animate-scaleIn { animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
 @media (min-width: 1024px) {
-  aside.ilm-sidebar ~ main { padding-left: 16.5rem; }
-  aside.ilm-sidebar ~ main.page-shell { max-width: calc(1180px + 16.5rem); }
-  aside.ilm-sidebar ~ main.page-shell-wide { max-width: calc(1360px + 16.5rem); }
-  aside.ilm-sidebar ~ main.page-shell-focus { max-width: calc(900px + 16.5rem); }
-  aside.ilm-sidebar ~ main.page-shell-narrow { max-width: calc(640px + 16.5rem); }
+  aside.ilm-sidebar ~ main { padding-left: 18.5rem; }
+  aside.ilm-sidebar ~ main.page-shell { max-width: calc(1180px + 18.5rem); }
+  aside.ilm-sidebar ~ main.page-shell-wide { max-width: calc(1360px + 18.5rem); }
+  aside.ilm-sidebar ~ main.page-shell-focus { max-width: calc(900px + 18.5rem); }
+  aside.ilm-sidebar ~ main.page-shell-narrow { max-width: calc(640px + 18.5rem); }
+}
+/* O'ng profil ustuni (xl+): kontent ustun oldida tugaydi, oraliq ~20px */
+@media (min-width: 1280px) {
+  aside.ilm-sidebar ~ main { padding-right: 27rem; max-width: none; }
+  aside.ilm-sidebar ~ main.page-shell,
+  aside.ilm-sidebar ~ main.page-shell-wide { max-width: none; }
+  aside.ilm-sidebar ~ main.page-shell-focus { max-width: calc(900px + 45.5rem); }
+  aside.ilm-sidebar ~ main.page-shell-narrow { max-width: calc(640px + 45.5rem); }
+  html[data-zen='on'] aside.ilm-rail { display: none; }
+  html[data-zen='on'] aside.ilm-sidebar ~ main { padding-right: 0; }
 }
 @media (max-width: 1023px) {
   nav.ilm-mobile-tabbar ~ main {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+@media (min-width: 1536px) {
+  aside.ilm-sidebar ~ main { padding-right: 31rem; }
+  html[data-zen='on'] aside.ilm-sidebar ~ main { padding-right: 0; }
 }
 
 /* --- Zen Mode --------------------------------------------------------------------- */

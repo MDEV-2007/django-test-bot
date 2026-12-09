@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import AppShell from '@/components/AppShell';
 import { cn } from '@/lib/utils';
 import Reveal from '@/components/motion/Reveal';
+import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 import { TestsHero, ModeBento, CatalogTitle, type PastelMode } from '@/components/tests/TestsPastelHero';
 import { FeatureStrip, SectionHead, CountChip, SubjectCard, PromoBand, InViewItem, TONE, TONE_CYCLE } from '@/components/tests/PastelCatalog';
 import { Panel, PanelLabel, PanelLink, Pill } from '@/components/design/kit';
@@ -453,8 +454,8 @@ const MODE_CARDS: ModeCard[] = [
     key: 'standard',
     icon: Target,
     tone: 'brand',
-    title: 'Standart test',
-    subtitle: "To'liq baholash",
+    title: "To'liq test",
+    subtitle: 'DTM va Milliy sertifikat',
     accent: 'text-[var(--brand-text)]',
     description: "Rasmiy formatdagi to'liq imtihon: DTM va Milliy sertifikat vaqt me'yori, batafsil tahlil va xatolar ustida ishlash.",
     stats: [],
@@ -465,8 +466,8 @@ const MODE_CARDS: ModeCard[] = [
     key: 'blitz',
     icon: Zap,
     tone: 'gold',
-    title: 'Blits',
-    subtitle: 'Tezkor sinov',
+    title: 'Tezkor test',
+    subtitle: '3 daqiqa · bepul',
     accent: 'text-[var(--reward-text)]',
     description: '7 ta adaptiv savol orqali bir necha daqiqada darajangiz va zaif mavzularingizni aniqlang.',
     stats: [
@@ -481,8 +482,8 @@ const MODE_CARDS: ModeCard[] = [
     key: 'stress',
     icon: Gauge,
     tone: 'danger',
-    title: 'Stress zali',
-    subtitle: 'Real imtihon bosimi',
+    title: 'Imtihon mashqi',
+    subtitle: 'Haqiqiy imtihondek',
     accent: 'text-[var(--danger-text)]',
     description: "Real BMB zali muhiti: umumiy taymer, titul varaqasi va zal shovqini. Imtihon kunidagi hayajonga oldindan tayyorlaning.",
     stats: [],
@@ -493,8 +494,8 @@ const MODE_CARDS: ModeCard[] = [
     key: 'sprint',
     icon: Brain,
     tone: 'dark',
-    title: 'Fokus sprint',
-    subtitle: 'Kundalik musobaqa',
+    title: 'Kunlik musobaqa',
+    subtitle: 'Har kuni 20:30',
     accent: 'text-[var(--brand-text)]',
     description: "Ketma-ket savollar bilan tezlik va aniqlikni oshiring. Har kuni 20:30 da respublika sprinti jonli o'tadi.",
     stats: [
@@ -507,6 +508,23 @@ const MODE_CARDS: ModeCard[] = [
   },
 ];
 
+const TESTS_TOUR: TourStep[] = [
+  { target: 'tests-hero', title: "Sinovlar — testlar bo'limi", body: "Bu yerda barcha testlarni topasiz. Avval test turini tanlaysiz, keyin fanni. Keling, turlarni ko'rib chiqamiz." },
+  { target: 'mode-blitz', title: "Tezkor test — shundan boshlang", body: "Atigi 7 ta savol, ~3 daqiqa, bepul. Darajangiz va zaif mavzularingizni aniqlaydi. Yangi bo'lsangiz — avval shuni yeching." },
+  { target: 'mode-standard', title: "To'liq test", body: "Haqiqiy DTM va Milliy sertifikat formatida, vaqt bilan. Oxirida har bir savol bo'yicha batafsil tahlil olasiz." },
+  { target: 'mode-stress', title: 'Imtihon mashqi', body: "BMB zalidagidek: umumiy taymer, titul varaqasi, zal ovozlari. Imtihon kunidagi hayajonga oldindan tayyorlanasiz." },
+  { target: 'mode-sprint', title: 'Kunlik musobaqa', body: "Har kuni 20:30 da jonli sprint: 20 ta savol, hamma bilan bir vaqtda, natija reytingda ko'rinadi." },
+  { target: 'tests-pinned', title: 'Katta mock imtihon', body: "Yaqinlashayotgan respublika mock imtihoni shu yerda. \"Menga eslatish\" ni bossangiz, boshlanishidan oldin xabar beramiz." },
+  { target: 'tests-history', title: "So'nggi testlaringiz", body: "Oxirgi yechgan testlaringiz. Bosib natija va xatolar tahliliga qaytishingiz mumkin." },
+];
+
+const CATALOG_TOUR: TourStep[] = [
+  { target: 'tests-back', title: 'Orqaga qaytish', body: "Boshqa test turini tanlamoqchi bo'lsangiz, shu yerdan barcha rejimlarga qaytasiz." },
+  { target: 'tests-features', title: 'Bu rejim haqida', body: "Savollar soni, vaqt va nima beradi — qisqacha shu yerda." },
+  { target: 'tests-section', title: 'Fanni tanlang', body: "Pastda fanlar ro'yxati. Qaysi fandan test yechmoqchi bo'lsangiz, o'shani tanlang." },
+  { target: 'tests-subject', title: 'Boshlash', body: "Fan kartasidagi tugmani bossangiz, test darhol boshlanadi. Natija va xatolar tahlili oxirida chiqadi." },
+];
+
 type RecentRow = { id: number; test__title: string | null; score: number | null; completed_at: string };
 
 function RecentTestHistory() {
@@ -514,6 +532,7 @@ function RecentTestHistory() {
   const rows = (data?.recent || []).slice(0, 4);
   if (!data || rows.length === 0) return null;
   return (
+    <div data-tour="tests-history">
     <Panel>
       <PanelLabel icon={History} right={<PanelLink href="/tests/history">Hammasi</PanelLink>}>
         So&apos;nggi testlar tarixi
@@ -546,6 +565,7 @@ function RecentTestHistory() {
         })}
       </div>
     </Panel>
+    </div>
   );
 }
 
@@ -773,6 +793,8 @@ export default function TestsPage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 space-y-6 sm:space-y-8 text-foreground p-3.5 sm:p-6 lg:p-8 pb-32 sm:pb-28 max-w-7xl mx-auto w-full overflow-x-clip">
+        <GuidedTour id="tests" steps={TESTS_TOUR} enabled={!isCatalog} />
+        <GuidedTour id="tests-catalog" steps={CATALOG_TOUR} enabled={isCatalog} />
         {!isCatalog && (
           <>
         <TestsHero
@@ -823,9 +845,14 @@ export default function TestsPage() {
 
         {isCatalog && (
           <div id="test-catalog" className="space-y-4 pt-2">
-            <Link href="/tests" className="ps-chip w-fit transition-transform hover:-translate-x-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+            <Link data-tour="tests-back" href="/tests" className="ps-chip w-fit transition-transform hover:-translate-x-0.5">
               <ArrowLeft className="size-4" /> Barcha rejimlar
             </Link>
+            <button type="button" onClick={() => startTour('tests-catalog')} className="ps-chip cursor-pointer">
+              ? Qo&apos;llanma
+            </button>
+            </div>
             <CatalogTitle>
               {heroMode === 'blitz' ? 'Blits testlari' : heroMode === 'stress' ? 'Stress zallari' : 'Standart testlar'}
             </CatalogTitle>
@@ -838,7 +865,7 @@ export default function TestsPage() {
           const isReminded = pinnedReminded ?? data.pinned_mock.is_reminded;
           return (
             <Reveal>
-              <div className="relative overflow-hidden rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-xs">
+              <div data-tour="tests-pinned" className="relative overflow-hidden rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex min-w-0 items-start sm:items-center gap-4">
                     <div className={cn("flex size-12 shrink-0 items-center justify-center rounded-lg text-white shadow-xs", theme.squircle)}>
@@ -869,7 +896,7 @@ export default function TestsPage() {
                         <span>{data.pinned_mock.questions_count || 45} ta savol · {data.pinned_mock.duration_minutes || 90} daqiqa · Milliy Sertifikat Formati</span>
                         {data.pinned_mock.author && (
                           <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                            <span>· {data.pinned_mock.author.name}</span>
+                            <span data-no-translit>· {data.pinned_mock.author.name}</span>
                             <VerifiedBadge role={data.pinned_mock.author.role} isSuperadmin={data.pinned_mock.author.is_superadmin} isTeacher={data.pinned_mock.author.is_teacher} size="xs" />
                           </span>
                         )}
@@ -1351,7 +1378,7 @@ export default function TestsPage() {
                               {t.author.name[0] || 'O'}
                             </span>
                           )}
-                          <span className="max-w-[190px] truncate font-bold">{t.author.name}</span>
+                          <span data-no-translit className="max-w-[190px] truncate font-bold">{t.author.name}</span>
                           <VerifiedBadge role={t.author.role} isSuperadmin={t.author.is_superadmin} isTeacher={t.author.is_teacher} size="xs" />
                         </div>
                       )}

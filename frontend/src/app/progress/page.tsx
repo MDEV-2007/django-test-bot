@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -15,12 +16,28 @@ import {
   Trophy,
   Zap,
   AlertTriangle,
+  ChevronRight,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
 import { useApiQuery } from '@/lib/api-cache';
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import { PageHeader, Panel, PanelLabel, formatMinutes } from '@/components/design/kit';
 import StudentSpiderRadar, { type SkillRadar } from '@/components/student/StudentSpiderRadar';
+import DailyResultsCard from '@/components/dashboard/DailyResultsCard';
+import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
+import { AnswerBalanceCard, StrongWeakCards, SubjectsGrowthCard } from '@/components/progress/ProgressBlocks';
+import { HomeTabs } from '@/components/feed/CommunityTabs';
+import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
+
+const PROGRESS_TOUR: TourStep[] = [
+  { target: 'progress-header', title: "Statistika — sizning o'sishingiz", body: "Bu sahifada barcha natijalaringiz, kuchli va zaif tomonlaringiz bir joyda. Test yechgan sari u to'lib boradi." },
+  { target: 'progress-daily', title: 'Kunlik natijalar', body: "Oxirgi 14 kun: ustunlar — har kuni nechta test yechganingiz, chiziq — to'g'ri topgan savollaringiz foizi. Chiziq yuqoriga ketsa, o'sayapsiz." },
+  { target: 'progress-stats', title: "Asosiy ko'rsatkichlar", body: "Aniqlik (to'g'ri javoblar ulushi), testlar soni, umumiy vaqt, seriya, o'rtacha ball va tayyorlik bahosi." },
+  { target: 'progress-monthly', title: 'Oylik progress', body: "So'nggi 6 oy: har oyda nechta test yechdingiz va o'rtacha balingiz qancha bo'ldi." },
+  { target: 'progress-subjects', title: "Fanlar va ko'nikmalar", body: "Har bir fan bo'yicha o'zlashtirish foizi va yechilgan savollar, pastda ko'nikmalar radari. Qaysi fan zaif ekanini shu yerdan bilasiz." },
+  { target: 'progress-weak', title: 'Zaif va kuchli mavzular', body: "Yashil — yaxshi bilganlaringiz, qizil — takrorlash kerak bo'lganlar. «Qasos» ni bosib, zaif mavzuni darhol mashq qiling." },
+  { target: 'progress-recent', title: "So'nggi testlar", body: "Oxirgi testlaringiz natijasi: nechta to'g'ri, xato va o'tkazilgan savol bo'lgani." },
+];
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -35,7 +52,7 @@ type AnalyticsDashboard = {
   coins: number;
   streak: number;
   level: number;
-  daily: { date: string; count: number; avg: number }[];
+  daily: { date: string; count: number; avg: number; accuracy?: number | null }[];
   monthly: { label: string; tests: number; avg: number; cum_xp: number }[];
   subject_dist: { name: string; value: number; color: string }[];
   cefr?: {
@@ -162,40 +179,92 @@ function DailyChart({ daily }: { daily: AnalyticsDashboard['daily'] }) {
   );
 }
 
-function MonthlyChart({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
+function MonthlyCard({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
   const maxTests = Math.max(...monthly.map((m) => m.tests), 1);
+  const total = monthly.reduce((n, m) => n + m.tests, 0);
+  const best = monthly.reduce((b, m) => (m.tests > b.tests ? m : b), monthly[0] || { label: '', tests: 0, avg: 0, cum_xp: 0 });
   return (
-    <div className="flex items-end gap-3 h-32">
-      {monthly.map((m, i) => {
-        const h = Math.max(8, (m.tests / maxTests) * 100);
-        return (
-          <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-            <div className="w-full flex flex-col items-center justify-end" style={{ height: '100%' }}>
-              <span className="text-[10px] font-semibold tabular-nums text-foreground">{m.avg}%</span>
+    <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-orange)] opacity-15" />
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="ps-eyebrow text-[var(--text-muted)]">Oylik progress</p>
+          <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
+            So&apos;nggi <span className="text-[var(--ps-orange)]">6 oy</span>
+          </h3>
+        </div>
+        <div className="text-right">
+          <p className="ps-num text-[40px] leading-none sm:text-[48px]">{total}</p>
+          <p className="text-[11px] font-semibold text-[var(--text-muted)]">ta test</p>
+        </div>
+      </div>
+
+      <div className="relative mt-6 flex h-48 items-end gap-2 sm:gap-4">
+        {monthly.map((m) => {
+          const h = m.tests ? Math.max(10, (m.tests / maxTests) * 100) : 4;
+          const top = m.tests > 0 && m === best;
+          return (
+            <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2" title={`${m.label}: ${m.tests} test, o'rtacha ${m.avg}%`}>
+              <span className="text-[11px] font-bold tabular-nums text-[var(--text-secondary)]">{m.tests > 0 ? `${m.avg}%` : ''}</span>
               <div
-                className="w-full rounded-t-lg bg-gradient-to-t from-[var(--brand)] to-[var(--brand)]/60 mt-1"
+                className={cn('relative w-full max-w-16 rounded-2xl transition-[height] duration-700', top ? 'bg-[var(--ps-orange)]' : m.tests ? 'bg-[var(--ps-green)]' : 'bg-[var(--ds-track)]')}
                 style={{ height: `${h}%` }}
-                title={`${m.label}: ${m.tests} test, o'rtacha ${m.avg}%`}
-              />
+              >
+                {m.tests > 0 && (
+                  <span className={cn('absolute inset-x-0 top-1.5 text-center text-[12px] font-black', top ? 'text-[var(--ps-ink-solid)]' : 'text-white')}>{m.tests}</span>
+                )}
+              </div>
+              <span className="text-[11px] font-semibold text-[var(--text-muted)]">{m.label}</span>
             </div>
-            <span className="text-[10px] font-medium text-muted-foreground">{m.label}</span>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+      <p className="relative mt-4 text-[12px] text-[var(--text-muted)]">Ustun — oydagi testlar soni, tepasida — o&apos;rtacha ball.</p>
+    </section>
   );
 }
 
-function SubjectBar({ name, mastery, color, answered }: { name: string; mastery: number; color: string; answered?: number }) {
+function RecentCard({ recent }: { recent: AnalyticsDashboard['recent'] }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-foreground truncate">{name}</span>
-        <span className="text-xs font-semibold tabular-nums text-muted-foreground">{mastery}%</span>
+    <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="ps-eyebrow text-[var(--text-muted)]">Tarix</p>
+          <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
+            So&apos;nggi <span className="text-[var(--ps-purple)]">testlar</span>
+          </h3>
+        </div>
+        <Link href="/tests/history" className="ps-chip">Hammasi</Link>
       </div>
-      <MiniBar value={mastery} max={100} color={color} />
-      {answered != null && <p className="text-[10px] text-muted-foreground">{answered} ta javob</p>}
-    </div>
+      <div className="relative mt-5 space-y-2">
+        {recent.map((r) => {
+          const score = Math.round(r.score ?? 0);
+          const tone = score >= 80 ? 'bg-[var(--ps-green)] text-white' : score >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
+          return (
+            <Link
+              key={r.id}
+              href={`/tests/${r.id}/feedback`}
+              className="group flex items-center gap-3 rounded-2xl bg-[var(--ps-neutral)] p-3 transition-transform hover:-translate-y-0.5"
+            >
+              <span className={cn('ps-num inline-flex size-12 shrink-0 items-center justify-center rounded-full text-[15px]', tone)}>{score}%</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-bold">{r.test__title || 'Test'}</span>
+                <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] font-semibold">
+                  <span className="text-[var(--ps-green)]">{r.correct_answers} to&apos;g&apos;ri</span>
+                  <span className="text-[var(--ps-coral)]">{r.wrong_answers} xato</span>
+                  <span className="text-[var(--text-muted)]">{r.skipped_answers} o&apos;tkazilgan</span>
+                </span>
+              </span>
+              <span className="hidden shrink-0 text-[11px] text-[var(--text-muted)] sm:block">
+                {new Date(r.completed_at).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit' })}
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -215,6 +284,7 @@ export default function ProgressPage() {
 
   const { data, error } = useApiQuery<AnalyticsDashboard>(access ? '/api/analytics/' : null);
   const { data: prediction } = useApiQuery<PredictionData>(access ? '/api/analytics/predicted-score/' : null);
+  const { data: knowledge } = useApiQuery<{ enabled: boolean } & Partial<KnowledgeMap>>(access ? '/api/dashboard/knowledge/' : null);
   const { data: historyData } = useApiQuery<{ history: ScoreHistoryItem[] }>(access ? '/api/analytics/score-history/' : null);
 
   useEffect(() => {
@@ -224,29 +294,34 @@ export default function ProgressPage() {
   if (!data) return <ProgressSkeleton />;
 
   const hasData = data.total_tests > 0;
-  const subjects = data.mastery?.subjects || [];
   const topics = data.mastery?.topics || [];
-  const weak = data.mastery?.weak || [];
-  const strong = data.mastery?.strong || [];
 
   return (
-    <ModernAppLayout>
-      <div className="mx-auto w-full max-w-[1180px] space-y-6 px-4 py-4 sm:px-6 sm:py-6">
+    <ModernAppLayout variant="pastel">
+      <GuidedTour id="progress" steps={PROGRESS_TOUR} />
+      <div className="mx-auto w-full max-w-[1180px] space-y-6 px-4 py-4 sm:px-6 sm:py-6 xl:max-w-none xl:px-0">
+        <HomeTabs active="progress" className="w-full sm:w-auto" />
+        <div data-tour="progress-header" className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader
           icon={BarChart3}
           eyebrow="STATISTIKA"
           title="O'quv progressi"
           subtitle="Barcha natijalar, kuchli va zaif tomonlaringiz bir joyda"
         />
+        <button type="button" onClick={() => startTour('progress')} className="ps-chip cursor-pointer">
+          ? Qo&apos;llanma
+        </button>
+        </div>
+
+        <DailyResultsCard daily={data.daily || []} />
 
         {!hasData ? (
-          <Panel>
-            <EmptyState message="Hali birorta test yechilmagan. Birinchi testingizni yeching — natijalar shu yerda paydo bo'ladi." />
-          </Panel>
+          // Bo'sh holat xabari DailyResultsCard ichida ("Test yechish" tugmasi bilan).
+          null
         ) : (
           <>
             {/* Overview stats */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <div data-tour="progress-stats" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               <StatTile icon={Target} value={`${data.accuracy}%`} label="Aniqlik" tone="brand" />
               <StatTile icon={CheckCircle2} value={data.total_tests} label="Testlar soni" tone="sky" />
               <StatTile icon={Clock} value={formatMinutes(data.time_minutes)} label="Umumiy vaqt" tone="gold" />
@@ -303,48 +378,25 @@ export default function ProgressPage() {
               </Panel>
             )}
 
-            {/* Daily activity */}
-            <Panel>
-              <PanelLabel icon={BarChart3}>KUNLIK FAOLLIK (14 KUN)</PanelLabel>
-              <DailyChart daily={data.daily} />
-            </Panel>
-
             {/* Monthly progress */}
-            <Panel>
-              <PanelLabel icon={TrendingUp}>OYLIK PROGRESS (6 OY)</PanelLabel>
-              <MonthlyChart monthly={data.monthly} />
-            </Panel>
+            <div data-tour="progress-monthly">
+              <MonthlyCard monthly={data.monthly} />
+            </div>
 
-            {/* Subject mastery + radar side-by-side on desktop */}
-            <div className="grid gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <Panel className="h-full">
-                  <PanelLabel icon={BookOpen}>FANLAR BO&apos;YICHA O&apos;ZLASHTIRISH</PanelLabel>
-                  {subjects.length === 0 ? (
-                    <EmptyState message="Hali fan bo'yicha ma'lumot yo'q" />
-                  ) : (
-                    <div className="space-y-4">
-                      {subjects.map((s) => (
-                        <SubjectBar key={s.name} name={s.name} mastery={s.mastery} color={s.color} answered={s.answered} />
-                      ))}
-                    </div>
-                  )}
-                </Panel>
-              </div>
-              <div className="lg:col-span-5">
-                <Panel className="h-full">
+            <div data-tour="progress-subjects" className="space-y-4">
+              <SubjectsGrowthCard data={data} />
+              {data.skill_radar?.has_data && (
+                <Panel>
                   <PanelLabel icon={Brain}>KO&apos;NIKMA RADARI</PanelLabel>
-                  {data.skill_radar?.has_data ? (
-                    <StudentSpiderRadar radar={data.skill_radar} />
-                  ) : (
-                    <EmptyState message="Radar uchun yetarli ma'lumot yo'q" />
-                  )}
+                  <StudentSpiderRadar radar={data.skill_radar} />
                 </Panel>
-              </div>
+              )}
             </div>
 
             {/* Topic mastery chips */}
-            {topics.length > 0 && (
+            {knowledge?.enabled && knowledge.items ? (
+              <KnowledgeMapCard map={knowledge as KnowledgeMap} />
+            ) : topics.length > 0 && (
               <Panel>
                 <PanelLabel icon={Target}>MAVZULAR BO&apos;YICHA O&apos;ZLASHTIRISH</PanelLabel>
                 <div className="flex flex-wrap gap-2">
@@ -355,37 +407,9 @@ export default function ProgressPage() {
               </Panel>
             )}
 
-            {/* Weak / Strong */}
-            {(weak.length > 0 || strong.length > 0) && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {weak.length > 0 && (
-                  <Panel>
-                    <PanelLabel icon={AlertTriangle}>ZAIF MAVZULAR</PanelLabel>
-                    <ul className="space-y-1.5">
-                      {weak.map((w) => (
-                        <li key={w} className="flex items-center gap-2 text-sm text-rose-700">
-                          <span className="size-1.5 rounded-full bg-rose-400" />
-                          {w}
-                        </li>
-                      ))}
-                    </ul>
-                  </Panel>
-                )}
-                {strong.length > 0 && (
-                  <Panel>
-                    <PanelLabel icon={CheckCircle2}>KUCHLI MAVZULAR</PanelLabel>
-                    <ul className="space-y-1.5">
-                      {strong.map((s) => (
-                        <li key={s} className="flex items-center gap-2 text-sm text-emerald-700">
-                          <span className="size-1.5 rounded-full bg-emerald-400" />
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-                  </Panel>
-                )}
-              </div>
-            )}
+            <div data-tour="progress-weak">
+              <StrongWeakCards data={data} />
+            </div>
 
             {/* CEFR skills */}
             {data.cefr?.has_data && (
@@ -417,48 +441,13 @@ export default function ProgressPage() {
               </Panel>
             )}
 
-            {/* Accuracy breakdown */}
-            <Panel>
-              <PanelLabel icon={Target}>ANIQLIK TAFSILOTLARI</PanelLabel>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-extrabold text-emerald-600 tabular-nums">{data.accuracy_breakdown.correct}</p>
-                  <p className="text-xs text-muted-foreground">To&apos;g&apos;ri</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-rose-600 tabular-nums">{data.accuracy_breakdown.wrong}</p>
-                  <p className="text-xs text-muted-foreground">Noto&apos;g&apos;ri</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-muted-foreground tabular-nums">{data.accuracy_breakdown.skipped}</p>
-                  <p className="text-xs text-muted-foreground">O&apos;tkazilgan</p>
-                </div>
-              </div>
-            </Panel>
+            {data.total_tests > 0 && <AnswerBalanceCard data={data} />}
 
             {/* Recent tests */}
             {data.recent.length > 0 && (
-              <Panel>
-                <PanelLabel icon={Clock}>SO&apos;NGGI TESTLAR</PanelLabel>
-                <div className="space-y-2">
-                  {data.recent.map((r) => (
-                    <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg bg-[var(--ds-subtle)] px-3 py-2.5">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-foreground truncate">{r.test__title || 'Test'}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {r.correct_answers} to&apos;g&apos;ri · {r.wrong_answers} xato · {r.skipped_answers} o&apos;tkazilgan
-                        </p>
-                      </div>
-                      <span className={cn(
-                        'text-sm font-bold tabular-nums',
-                        (r.score ?? 0) >= 80 ? 'text-emerald-600' : (r.score ?? 0) >= 50 ? 'text-amber-600' : 'text-rose-600',
-                      )}>
-                        {r.score ?? 0}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </Panel>
+              <div data-tour="progress-recent">
+                <RecentCard recent={data.recent} />
+              </div>
             )}
           </>
         )}

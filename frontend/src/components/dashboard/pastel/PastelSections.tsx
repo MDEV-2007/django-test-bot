@@ -12,7 +12,9 @@ import {
   Circle,
   CircleCheck,
   Clock,
+  Brain,
   Flame,
+  Gauge,
   Gift,
   GraduationCap,
   History,
@@ -25,6 +27,7 @@ import {
 import { cn, formatCompact } from '@/lib/utils';
 import { formatMinutes } from '@/components/design/kit';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
+import { startTour } from '@/components/tour/GuidedTour';
 import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 
 /* ── Umumiy yordamchilar ─────────────────────────────────────────────── */
@@ -115,7 +118,7 @@ export function PastelHero({
   elo: number;
 }) {
   return (
-    <section className="ps-dash-hero relative isolate grid items-center gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
+    <section data-tour="home-hero" className="ps-dash-hero relative isolate grid items-center gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
       <HeritageBackdrop />
       {/* Matn */}
       <div className="relative z-10 min-w-0">
@@ -129,6 +132,9 @@ export function PastelHero({
             <span className="size-2 rounded-full bg-[var(--ps-orange)]" /> {level}-daraja
           </span>
           {isPremium && <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">Premium</span>}
+          <button type="button" onClick={() => startTour('home')} className="ps-chip cursor-pointer">
+            ? Qo&apos;llanma
+          </button>
           {dtmScore != null && (
             <Link href="/leaderboard?tab=otm_simulator" className="ps-chip text-[12px]" title="Taxminiy DTM bali">
               <GraduationCap className="size-3.5 text-[var(--ps-coral)]" /> DTM ~{dtmScore.toFixed(1)}
@@ -174,29 +180,6 @@ export function PastelHero({
         >
           {heroLine}
         </motion.p>
-
-        <motion.div
-          className="mt-5 flex flex-wrap items-center gap-2.5"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.18 }}
-        >
-          <Link
-            href={isNewUser ? '/onboarding?mode=blitz' : '/tests'}
-            className="ps-btn ps-btn-ink !min-h-[42px] sm:!min-h-[46px] !px-5 !text-[13px] sm:!text-[14px] !gap-2 justify-center whitespace-nowrap"
-          >
-            {isNewUser ? 'Ekspress testni boshlash' : 'Test yechish'}
-            <span className="ps-btn-arrow !size-[24px] sm:!size-[28px] shrink-0">
-              <ArrowUpRight className="size-3.5" />
-            </span>
-          </Link>
-          <Link
-            href="/study"
-            className="ps-btn ps-btn-ghost !min-h-[42px] sm:!min-h-[46px] !px-5 !text-[13px] sm:!text-[14px] justify-center whitespace-nowrap"
-          >
-            O&apos;qishni davom ettirish
-          </Link>
-        </motion.div>
       </div>
 
       {/* Compact mascot — desktop only */}
@@ -248,7 +231,9 @@ export function StatBento({
   totalTests,
   avgScore,
   rank,
+  compact = false,
 }: {
+  compact?: boolean;
   streak: number;
   freezeCount: number;
   xp: number;
@@ -259,10 +244,10 @@ export function StatBento({
   rank?: number;
 }) {
   return (
-    <section aria-label="Asosiy ko'rsatkichlar" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+    <section aria-label="Asosiy ko'rsatkichlar" className={cn('grid grid-cols-2 gap-3', !compact && 'sm:gap-4 lg:grid-cols-12')}>
       {/* Seriya — eng katta, apelsin */}
-      <InView className="col-span-2 lg:col-span-4">
-        <div className="ps-card ps-orange ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-6">
+      <InView className={cn('col-span-2', !compact && 'lg:col-span-4')}>
+        <div className={cn('ps-card ps-orange ps-lift relative h-full overflow-hidden !border-0 p-6', compact ? 'min-h-[150px]' : 'min-h-[190px]')}>
           <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-on-ink)]/35" />
           <div aria-hidden className="absolute -bottom-14 right-16 size-28 rounded-full border-[14px] border-[var(--ps-ink-solid)]/10" />
           <div className="relative flex h-full flex-col justify-between gap-6">
@@ -271,7 +256,7 @@ export function StatBento({
               <Flame className="size-6" strokeWidth={2.4} />
             </div>
             <div className="flex items-end justify-between gap-3">
-              <p className="ps-num text-[88px] sm:text-[104px]">{streak}</p>
+              <p className={cn('ps-num', compact ? 'text-[64px]' : 'text-[88px] sm:text-[104px]')}>{streak}</p>
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1.5 text-xs font-bold text-[var(--ps-on-ink)]">
                 <Snowflake className="size-3.5" /> {freezeCount} muzlatish
               </span>
@@ -281,13 +266,13 @@ export function StatBento({
       </InView>
 
       {/* XP — qora */}
-      <InView className="col-span-1 lg:col-span-3" delay={0.06}>
-        <div className="ps-card ps-ink ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-5 sm:p-6">
+      <InView className={cn('col-span-1', !compact && 'lg:col-span-3')} delay={0.06}>
+        <div className={cn('ps-card ps-ink ps-lift relative h-full overflow-hidden !border-0 p-5', compact ? 'min-h-[150px]' : 'min-h-[190px] sm:p-6')}>
           <div aria-hidden className="ps-stripes absolute -right-6 -top-6 size-28 rounded-full text-[var(--ps-purple)]/60" />
           <div className="relative flex h-full flex-col justify-between gap-6">
             <p className="ps-eyebrow text-[var(--ps-on-ink)]/60">Jami XP</p>
             <div>
-              <p className="ps-num text-[38px] sm:text-[52px]" title={fmt(xp)}>{formatCompact(xp)}</p>
+              <p className={cn('ps-num', compact ? 'text-[34px]' : 'text-[38px] sm:text-[52px]')} title={fmt(xp)}>{formatCompact(xp)}</p>
               <p className="mt-2 text-xs text-[var(--ps-on-ink)]/60">{formatCompact(coins)} tanga hamyonda</p>
             </div>
           </div>
@@ -295,19 +280,19 @@ export function StatBento({
       </InView>
 
       {/* Aniqlik — qog'oz + halqa */}
-      <InView className="col-span-1 lg:col-span-3" delay={0.12}>
-        <div className="ps-card ps-lift h-full min-h-[190px] p-5 sm:p-6">
+      <InView className={cn('col-span-1', !compact && 'lg:col-span-3')} delay={0.12}>
+        <div className={cn('ps-card ps-lift h-full p-5', compact ? 'min-h-[150px]' : 'min-h-[190px] sm:p-6')}>
           <div className="flex h-full flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <p className="ps-eyebrow text-[var(--text-muted)]">Aniqlik</p>
               <Target className="size-5 text-[var(--ps-green)]" />
             </div>
             <div className="flex items-end justify-between gap-2">
-              <p className="ps-num text-[38px] sm:text-[52px]">
+              <p className={cn('ps-num', compact ? 'text-[34px]' : 'text-[38px] sm:text-[52px]')}>
                 {accuracy != null ? accuracy : '—'}
                 <span className="text-[0.5em] text-[var(--text-muted)]">%</span>
               </p>
-              <Donut value={accuracy ?? 0} />
+              <Donut value={accuracy ?? 0} size={compact ? 40 : 54} />
             </div>
             <p className="text-xs text-[var(--text-muted)]">
               {totalTests != null ? `${totalTests} ta test · o'rtacha ${avgScore ?? 0}%` : 'Yuklanmoqda…'}
@@ -317,10 +302,10 @@ export function StatBento({
       </InView>
 
       {/* Reyting — binafsha */}
-      <InView className="col-span-2 lg:col-span-2" delay={0.18}>
+      <InView className={cn('col-span-2', !compact && 'lg:col-span-2')} delay={0.18}>
         <Link
           href="/leaderboard"
-          className="ps-card ps-purple ps-lift ps-arrow-host relative flex h-full min-h-[120px] flex-row items-center justify-between overflow-hidden !border-0 p-5 sm:p-6 lg:min-h-[190px] lg:flex-col lg:items-start"
+          className={cn('ps-card ps-purple ps-lift ps-arrow-host relative flex h-full min-h-[96px] flex-row items-center justify-between overflow-hidden !border-0 p-5', !compact && 'min-h-[120px] sm:p-6 lg:min-h-[190px] lg:flex-col lg:items-start')}
         >
           <div aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-lilac)]/40" />
           <p className="ps-eyebrow relative text-white/70">Reyting</p>
@@ -423,20 +408,20 @@ type Mission = {
   is_completed: boolean;
 };
 
-export function MissionsCard({ missions }: { missions: Mission[] }) {
+export function MissionsCard({ missions, compact = false }: { missions: Mission[]; compact?: boolean }) {
   const safeMissions = missions || [];
   const done = safeMissions.filter((m) => m?.is_completed).length;
   const total = safeMissions.length;
   return (
-    <div className="ps-card ps-ink relative h-full overflow-hidden !border-0 p-6 sm:p-7">
+    <div data-tour="home-tasks" className={cn('ps-card ps-ink relative h-full overflow-hidden !border-0 p-5', !compact && 'p-6 sm:p-7')}>
       <div aria-hidden className="absolute -right-12 -bottom-16 size-52 rounded-full bg-[var(--ps-purple)]/35 blur-2xl" />
       <div className="relative">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="ps-eyebrow text-[var(--ps-on-ink)]/55">Bugungi reja</p>
-            <h2 className="ps-display mt-2 text-[32px] sm:text-[40px]">Kunlik vazifalar</h2>
+            <h2 className={cn('ps-display mt-2', compact ? 'text-[26px]' : 'text-[32px] sm:text-[40px]')}>Kunlik vazifalar</h2>
           </div>
-          <p className="ps-num shrink-0 text-[44px] sm:text-[56px]">
+          <p className={cn('ps-num shrink-0', compact ? 'text-[36px]' : 'text-[44px] sm:text-[56px]')}>
             {done}
             <span className="text-[var(--ps-on-ink)]/35">/{total}</span>
           </p>
@@ -457,7 +442,7 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
             Bugungi vazifalar hali tayyorlanmagan.
           </p>
         ) : (
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+          <ul className={cn('mt-5 grid gap-2', !compact && 'sm:grid-cols-2')}>
             {safeMissions.slice(0, 4).map((m) => (
               <li
                 key={m.title}
@@ -600,7 +585,9 @@ const DATE_TONES = ['ps-coral', 'ps-orange', 'ps-purple', 'ps-green'];
 
 export function UpcomingCard({
   mocks,
+  compact = false,
 }: {
+  compact?: boolean;
   mocks: {
     id: number;
     title: string;
@@ -621,11 +608,11 @@ export function UpcomingCard({
   }[];
 }) {
   return (
-    <div className="ps-card ps-card-cream h-full p-6 sm:p-7">
+    <div data-tour="home-upcoming" className={cn('ps-card ps-card-cream h-full p-5', !compact && 'p-6 sm:p-7')}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <Eyebrow>Respublika Mock</Eyebrow>
-          <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">Kelayotgan testlar</h2>
+          <h2 className={cn('ps-display mt-2', compact ? 'text-[24px]' : 'text-[28px] sm:text-[34px]')}>Kelayotgan testlar</h2>
         </div>
         <CircleLink href="/tests" label="Barcha testlar" />
       </div>
@@ -718,7 +705,7 @@ export function SubjectsSection({
   const empty = subjects.length === 0 || subjects.every((s) => s.answered === 0);
   return (
     <div className="ps-card overflow-hidden p-6 sm:p-8">
-      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] xl:grid-cols-1 2xl:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <div className="relative flex flex-col justify-between gap-6">
           <div>
             <Eyebrow>O&apos;zlashtirish</Eyebrow>
@@ -831,6 +818,49 @@ export function NextSteps({
           <span className="ps-btn-arrow !m-0"><ArrowUpRight className="size-4" /></span>
         </Link>
       )}
+    </div>
+  );
+}
+
+/* ── Testlar: barcha asosiy test turlari, 4 ustunda ───────────────────── */
+
+const TEST_MODES: { href: string; icon: LucideIcon; tone: string; title: string; sub: string; text: string }[] = [
+  { href: '/tests?mode=standard', icon: Target, tone: 'ps-coral', title: "To'liq test", sub: 'DTM va Milliy sertifikat', text: "Haqiqiy imtihon formatida, vaqt bilan. Oxirida batafsil tahlil." },
+  { href: '/tests?mode=blitz', icon: Zap, tone: 'ps-card-cream', title: 'Tezkor test', sub: '3 daqiqa · bepul', text: '7 ta savol. Darajangiz va zaif mavzularingizni bilib oling.' },
+  { href: '/tests?mode=stress', icon: Gauge, tone: 'ps-purple', title: 'Imtihon mashqi', sub: 'Haqiqiy imtihondek', text: 'BMB zalidagidek: umumiy vaqt va titul varaqasi bilan mashq.' },
+  { href: '/sprint', icon: Brain, tone: 'ps-green', title: 'Kunlik musobaqa', sub: 'Har kuni 20:30', text: "20 ta savol. Boshqalar bilan jonli reytingda bellashing." },
+];
+
+export function TestModes() {
+  return (
+    <div data-tour="home-tests">
+      <SectionTitle eyebrow="Testlar" title="Test turini tanlang" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
+        {TEST_MODES.map((m) => {
+          const Icon = m.icon;
+          const cream = m.tone === 'ps-card-cream';
+          return (
+            <Link
+              key={m.href}
+              href={m.href}
+              className={cn(m.tone, 'ps-arrow-host relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1')}
+            >
+              <div aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
+              <span className={cn('relative inline-flex size-12 items-center justify-center rounded-full', cream ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]' : 'bg-white/20')}>
+                <Icon className="size-6" />
+              </span>
+              <div className="relative">
+                <p className={cn('text-[11px] font-bold uppercase tracking-wide', cream ? 'text-[var(--text-muted)]' : 'opacity-75')}>{m.sub}</p>
+                <p className="ps-display mt-1 text-[24px] leading-tight">{m.title}</p>
+                <p className={cn('mt-2 text-[12.5px] leading-snug', cream ? 'text-[var(--text-muted)]' : 'opacity-80')}>{m.text}</p>
+              </div>
+              <span className="ps-btn-arrow !m-0 absolute bottom-4 right-4 !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
+                <ArrowUpRight className="size-4" />
+              </span>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }

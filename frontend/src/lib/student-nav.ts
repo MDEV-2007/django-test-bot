@@ -1,11 +1,11 @@
-import { BarChart3, Brain, Crown, Flame, Landmark, LayoutDashboard, Swords, User, type LucideIcon } from 'lucide-react';
+import { Brain, Crown, Flame, Landmark, LayoutDashboard, User, type LucideIcon } from 'lucide-react';
 import type { PremiumIconTone } from '@/components/ui/premium-icon';
 
 /* Student navigatsiyasining yagona manbai. Sidebar (desktop) va MobileTabBar shu ro'yxatdan
    o'qiydi — ilgari har biri o'z nusxasini yuritar va "qaysi bo'lim faol" qoidalari
    bir-biridan farq qilib qolardi. */
 
-export type StudentSectionId = 'dashboard' | 'progress' | 'tests' | 'study' | 'feed' | 'battles' | 'profile' | 'premium';
+export type StudentSectionId = 'dashboard' | 'tests' | 'study' | 'feed' | 'profile' | 'premium';
 
 export type StudentSection = {
   id: StudentSectionId;
@@ -24,11 +24,8 @@ export type StudentSection = {
 export const STUDENT_SECTIONS: StudentSection[] = [
   {
     id: 'dashboard', href: '/dashboard', label: 'Bosh sahifa', icon: LayoutDashboard, tone: 'sky',
-    prefixes: ['/dashboard'], api: '/api/dashboard/home/',
-  },
-  {
-    id: 'progress', href: '/progress', label: 'Statistika', icon: BarChart3, tone: 'purple',
-    prefixes: ['/progress', '/analytics'], api: '/api/analytics/',
+    // Statistika Bosh sahifa bo'limi ichida (sahifa tepasidagi tab'lar orqali).
+    prefixes: ['/dashboard', '/progress', '/analytics'], api: '/api/dashboard/home/',
   },
   {
     id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
@@ -42,11 +39,8 @@ export const STUDENT_SECTIONS: StudentSection[] = [
   },
   {
     id: 'feed', href: '/feed', label: 'Hamjamiyat', icon: Flame, tone: 'rose',
-    prefixes: ['/feed', '/reels'], api: '/api/learning/feed/',
-  },
-  {
-    id: 'battles', href: '/battles', label: 'Arena', icon: Swords, tone: 'rose', badge: 'Live',
-    prefixes: ['/battles', '/leaderboard'], featureKey: 'battles',
+    // Arena va reyting Hamjamiyat bo'limi ichida (CommunityTabs).
+    prefixes: ['/feed', '/reels', '/battles', '/leaderboard'], api: '/api/learning/feed/',
   },
   {
     id: 'profile', href: '/profile', label: 'Profil', icon: User, tone: 'sky',

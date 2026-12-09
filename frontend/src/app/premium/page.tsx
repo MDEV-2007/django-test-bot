@@ -120,7 +120,7 @@ export default function PremiumPage() {
       ? 'sm:grid-cols-2 max-w-3xl mx-auto'
       : planCount === 3
       ? 'sm:grid-cols-2 lg:grid-cols-3'
-      : 'sm:grid-cols-2 xl:grid-cols-4';
+      : 'sm:grid-cols-2 min-[1792px]:grid-cols-4';
 
   return (
     <div className="theme-pastel min-h-screen w-full">
@@ -128,14 +128,14 @@ export default function PremiumPage() {
       <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
         <div className="mx-auto max-w-6xl space-y-6">
           {/* 2. Hero */}
-          <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          <section className="grid gap-4 min-[1792px]:grid-cols-[1.35fr_1fr]">
             <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
               <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-orange)] opacity-20" />
               {/* Ildizbek: PRO bilan "uddalaysan" */}
               <Ildizbek
                 mood="proud"
                 size={170}
-                className="pointer-events-none absolute -bottom-2 right-4 hidden md:block lg:hidden xl:block xl:right-6"
+                className="pointer-events-none absolute -bottom-2 right-6 hidden md:block min-[1792px]:hidden"
               />
               <span className="ps-chip relative">
                 <Crown className="size-3.5 text-[var(--ps-orange)]" />
@@ -151,7 +151,7 @@ export default function PremiumPage() {
                 </span>{' '}
                 ekotizim<span className="text-[var(--ps-coral)]">.</span>
               </h1>
-              <p className="relative mt-5 max-w-lg text-[14.5px] md:pr-40 lg:pr-0 xl:pr-36 leading-relaxed text-[var(--text-secondary)]">
+              <p className="relative mt-5 max-w-lg text-[14.5px] md:pr-40 min-[1792px]:pr-0 leading-relaxed text-[var(--text-secondary)]">
                 PRO — kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvi.{proMaxPlan ? ` ${proMaxPlan.name.split(' — ')[0]} — shularga qo'shimcha har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihon.` : ' Mock imtihonlar alohida sotib olinadi.'}
               </p>
               <div className="relative mt-6 flex flex-wrap items-center gap-3">
@@ -166,7 +166,7 @@ export default function PremiumPage() {
             </div>
 
             {/* Ishonch plitkalari */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1792px]:grid-cols-2">
               {[
                 { icon: ShieldCheck, title: '100% rasmiy format', sub: 'Milliy Sertifikat va BBA', tone: 'bg-[var(--ps-green)] text-white' },
                 { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
@@ -252,7 +252,7 @@ export default function PremiumPage() {
             </div>
 
             {!data && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1792px]:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
                   <Skeleton key={i} className="h-[440px] w-full rounded-hero" />
                 ))}
@@ -442,7 +442,7 @@ export default function PremiumPage() {
           )}
 
           {/* 6. FAQ */}
-          <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+          <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr] xl:grid-cols-1 2xl:grid-cols-[1fr_1.6fr]">
             <div className="relative overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[var(--ps-ink-solid)] sm:p-8">
               <span aria-hidden className="absolute -bottom-10 -right-10 size-40 rounded-full bg-white/25" />
               <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">

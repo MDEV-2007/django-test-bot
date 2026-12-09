@@ -5,6 +5,7 @@ import { useLanguageStore } from '@/lib/transliterate';
 import { tgHaptic } from '@/lib/telegram';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useIlmAlphabetEnabled } from '@/components/IlmAlphabetSync';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ScriptToggleProps {
@@ -13,6 +14,9 @@ interface ScriptToggleProps {
 
 export default function ScriptToggle({ className }: ScriptToggleProps) {
   const { script, toggleScript } = useLanguageStore();
+  const ilm = useIlmAlphabetEnabled();
+  const latinName = ilm ? 'Yangi lotin' : 'Lotin';
+  const latinHint = `${latinName} yozuviga o'tish`;
 
   const handleToggle = () => {
     tgHaptic('light');
@@ -21,7 +25,7 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
     toast.success(
       nextScript === 'cyrillic'
         ? 'Кирилл ёзувига ўтилди'
-        : "Lotin yozuviga o'tildi",
+        : `${latinName} yozuviga o'tildi`,
       { duration: 1500 }
     );
   };
@@ -39,7 +43,7 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
               : 'text-muted-foreground hover:text-foreground',
             className
           )}
-          aria-label={script === 'latin' ? "Кирилл ёзувига ўтиш" : "Lotin yozuviga o'tish"}
+          aria-label={script === 'latin' ? "Кирилл ёзувига ўтиш" : latinHint}
         >
           <span
             className={cn(
@@ -55,13 +59,14 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
               'text-[12px] tracking-tight transition-colors',
               script === 'latin' ? 'text-foreground font-bold' : 'text-muted-foreground font-semibold'
             )}
+            data-no-translit
           >
-            Oʻz
+            {ilm ? 'Öz' : 'Oʻz'}
           </span>
         </button>
       </TooltipTrigger>
       <TooltipContent className="text-xs font-medium">
-        {script === 'latin' ? "Кирилл ёзувига ўтиш" : "Lotin yozuviga o'tish"}
+        {script === 'latin' ? "Кирилл ёзувига ўтиш" : latinHint}
       </TooltipContent>
     </Tooltip>
   );

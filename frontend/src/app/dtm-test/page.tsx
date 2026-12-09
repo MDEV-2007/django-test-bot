@@ -260,7 +260,7 @@ export default function DtmTestLandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <span className="text-3xl">🏛️</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">Tarix Fani va Interaktiv Xaritalar</h3>

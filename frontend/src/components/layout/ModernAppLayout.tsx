@@ -62,11 +62,11 @@ export default function ModernAppLayout({
 
       <div className="relative flex min-h-[var(--tg-viewport,100dvh)]">
         {/* Main Content Column with safe-area bottom spacing for MobileTabBar */}
-        <div className="flex flex-1 flex-col min-w-0 lg:pl-64 pb-32 sm:pb-28 md:pb-12">
+        <div className="flex flex-1 flex-col min-w-0 lg:pl-72 xl:pr-[26rem] 2xl:pr-[30rem] pb-32 sm:pb-28 md:pb-12">
           {/* Topbar */}
           <ModernTopbar
             // Header to'liq kenglikda (sidebar ostidan o'tadi), kontent esa sidebar'dan keyin boshlanadi.
-            className="lg:-ml-64 lg:w-[calc(100%+16rem)] lg:pl-[calc(16rem+1.75rem)]!"
+            className="lg:-ml-72 lg:w-[calc(100%+18rem)] xl:-mr-[26rem] xl:w-[calc(100%+44rem)] 2xl:-mr-[30rem] 2xl:w-[calc(100%+48rem)] lg:pl-[calc(18rem+1.75rem)]!"
             onMenuClick={() => setMobileMenuOpen(true)}
             user={user}
             unreadCount={unreadCount}
@@ -78,7 +78,7 @@ export default function ModernAppLayout({
           />
 
           {/* Page Main Content Area */}
-          <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 py-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 min-w-0">
+          <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 py-4 sm:p-6 lg:p-8 xl:max-w-none xl:px-5 space-y-5 sm:space-y-6 min-w-0">
             {children}
           </main>
         </div>

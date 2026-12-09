@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Zap, Flame, Trophy, Gift, ArrowRight, Play,
@@ -14,6 +15,8 @@ import { useTransliterate } from '@/lib/transliterate';
 interface MagneticLoopCardProps {
   userName?: string;
   userStreak?: number;
+  /** O'ng profil ustuni uchun tor variant. */
+  compact?: boolean;
 }
 
 // Brand illustrations for the eco-tree stage shown in the loop card.
@@ -22,6 +25,7 @@ const TREE_ART = ['tree-2-nihol.svg', 'tree-3-kochat.svg', 'tree-4-daraxt.svg', 
 export default function MagneticLoopCard({
   userName = "Abituriyent",
   userStreak = 7,
+  compact = false,
 }: MagneticLoopCardProps) {
   const [controllerOpen, setControllerOpen] = useState(false);
   const [subjectDropdownOpen, setSubjectDropdownOpen] = useState(false);
@@ -155,9 +159,22 @@ export default function MagneticLoopCard({
     { label: '100% 👑', done: drop3Done, current: cycleNumber >= 3 && !drop3Done, icon: Sparkles },
   ];
 
+  // Profil ustunida faqat katta daraxt ko'rsatiladi.
+  if (compact) {
+    return (
+      <section className="ps-card relative flex flex-col items-center overflow-hidden !rounded-hero px-5 pb-5 pt-6 text-center">
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[var(--ps-green)] opacity-15" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/brand/gamification/${TREE_ART[Math.min(completedRounds, 3)]}`} alt={t(displayStageName)} className="relative h-56 w-auto max-w-full object-contain drop-shadow-xl 2xl:h-64" />
+        <p className="relative mt-3 text-[12px] font-bold uppercase tracking-wide text-[var(--text-muted)]">{t('Ilm Ildizi')} · {t(displayStageName)}</p>
+        <p className="relative font-[family-name:var(--font-grotesk)] text-[28px] font-bold leading-none text-[var(--ps-green)]">{displayWater}%<span className="ml-1 text-[13px] font-semibold text-[var(--text-muted)]">suv</span></p>
+      </section>
+    );
+  }
+
   return (
     <>
-      <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
+      <section className={`ps-card relative overflow-hidden !rounded-hero p-5 ${compact ? '' : 'sm:p-8'}`}>
         <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-purple)] opacity-10" />
         <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-44 rounded-full bg-[var(--ps-orange)] opacity-10" />
 
@@ -181,7 +198,7 @@ export default function MagneticLoopCard({
         )}
 
         {/* ── YUQORI BLOK ── */}
-        <div className="relative grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className={`relative grid gap-5 ${compact ? '' : 'lg:grid-cols-[1.4fr_1fr] lg:items-center'}`}>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-coral)] px-3 py-1 text-[11.5px] font-black uppercase text-white">
@@ -250,11 +267,7 @@ export default function MagneticLoopCard({
               )}
             </div>
 
-            <h2 className="ps-display mt-4 text-[32px] sm:text-[42px]">
-              {t('Xayrli kun')}, <span className="text-[var(--ps-purple)]">{userName}</span>
-              <span className="text-[var(--ps-coral)]">!</span>
-            </h2>
-            <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-[var(--text-secondary)]">
               {t("3 raundlik uzluksiz marafonni yoping, Sirli Sandiq oching va Chinor darajasiga yetib Boss sinovini oching!")}
             </p>
           </div>
@@ -304,7 +317,7 @@ export default function MagneticLoopCard({
         </div>
 
         {/* ── 4 BOSQICH ── */}
-        <div className="relative mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className={`relative mt-6 grid grid-cols-2 gap-3 ${compact ? '' : 'md:grid-cols-4'}`}>
           {PIPELINE_STEPS.map((step, idx) => {
             const StepIcon = step.icon;
             return (
@@ -370,14 +383,18 @@ export default function MagneticLoopCard({
       </section>
 
       {/* Avtopilot Konveyerining to'liq ekranni qamrovchi fokus oynasi */}
-      <AnimatePresence>
-        {controllerOpen && (
-          <ContinuousLoopController
-            key={`${loop?.id ?? 0}-${loop?.cycle_number ?? 1}`}
-            onClose={() => setControllerOpen(false)}
-          />
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {controllerOpen && (
+              <ContinuousLoopController
+                key={`${loop?.id ?? 0}-${loop?.cycle_number ?? 1}`}
+                onClose={() => setControllerOpen(false)}
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }

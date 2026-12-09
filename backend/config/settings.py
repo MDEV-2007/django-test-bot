@@ -217,6 +217,7 @@ INSTALLED_APPS = [
     'learning_loop.apps.LearningLoopConfig',
     'eduexport.apps.EduExportConfig',
     'intelligence.apps.IntelligenceConfig',
+    'tutor.apps.TutorConfig',
 ]
 
 MIDDLEWARE = [

@@ -157,7 +157,7 @@ export default function WeeklyLeaderboardSection() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-bold text-[var(--ps-ink)] text-xs sm:text-sm truncate group-hover:text-[var(--ps-purple)] transition-colors">
+                      <span data-no-translit className="font-bold text-[var(--ps-ink)] text-xs sm:text-sm truncate group-hover:text-[var(--ps-purple)] transition-colors">
                         {row.name}
                       </span>
                       {row.gradeBadge && (
@@ -255,7 +255,7 @@ export default function WeeklyLeaderboardSection() {
                   {review.avatarLetter}
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-[var(--ps-ink)] text-xs sm:text-sm">
+                  <h4 data-no-translit className="font-bold text-[var(--ps-ink)] text-xs sm:text-sm">
                     {review.author}
                   </h4>
                   <p className="text-[12px] sm:text-xs text-[var(--text-muted)] truncate">

@@ -48,7 +48,7 @@ export function FeatureStrip({
   items: { icon: LucideIcon; title: string; text: React.ReactNode; tone: PsTone }[];
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <div data-tour="tests-features" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
       {items.map((it, i) => {
         const Icon = it.icon;
         const tone = TONE[it.tone];
@@ -80,7 +80,7 @@ export function FeatureStrip({
 
 export function SectionHead({ eyebrow, title, right }: { eyebrow: string; title: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
+    <div data-tour="tests-section" className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <p className="ps-eyebrow text-[var(--text-muted)]">{eyebrow}</p>
         <h2 className="ps-display mt-2 text-[28px] sm:text-[36px]">{title}</h2>
@@ -129,6 +129,7 @@ export function SubjectCard({
   return (
     <InViewItem index={index} className="h-full">
       <div
+        data-tour={index === 0 ? 'tests-subject' : undefined}
         onClick={wholeCardClick && !disabled ? onClick : undefined}
         className={cn(
           'ps-card ps-lift group relative flex h-full flex-col overflow-hidden p-5 sm:p-6',

@@ -13,6 +13,7 @@ import TelegramProvider from "@/components/TelegramProvider";
 import SubscriptionGate from "@/components/SubscriptionGate";
 import CosmeticTheme from "@/components/student/CosmeticTheme";
 import ScriptDomSync from "@/components/ScriptDomSync";
+import IlmAlphabetSync from "@/components/IlmAlphabetSync";
 import { FeatureFlagProvider } from "@/context/FeatureFlagContext";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
@@ -209,6 +210,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <FeatureFlagProvider>
                 <CosmeticTheme />
                 <ScriptDomSync />
+                <IlmAlphabetSync />
                 {children}
                 <SubscriptionGate />
               </FeatureFlagProvider>

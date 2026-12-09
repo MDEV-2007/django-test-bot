@@ -5,6 +5,7 @@ import { useAuthStore, TG_MANUAL_LOGOUT_KEY, REFRESH_KEY } from '@/lib/auth-stor
 import { fetchMe, loginWithTelegram, refreshAccessToken } from '@/lib/api-client';
 import { isTelegramEnv, loadTelegramSdk } from '@/lib/telegram';
 import { useFeaturesStore } from '@/lib/features';
+import RegionPrompt from '@/components/dashboard/RegionPrompt';
 
 /** Runs once on app load: pulls access & refresh tokens from localStorage, hydrates store,
  * and validates the session in the background without blocking the UI.
@@ -103,6 +104,11 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <RegionPrompt />
+    </>
+  );
 }
 
