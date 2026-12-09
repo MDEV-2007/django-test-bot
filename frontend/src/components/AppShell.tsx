@@ -13,6 +13,9 @@ import Sidebar from './Sidebar';
 import MobileTabBar from './MobileTabBar';
 import CommandPalette from './CommandPalette';
 import ModernTopbar from './layout/ModernTopbar';
+import NotificationsPanel from './NotificationsPanel';
+import BuddyStreakModal from './gamification/BuddyStreakModal';
+import { useStudentUi } from '@/lib/student-ui';
 
 let cachedUnreadCount = 0;
 let lastNotifsFetch = 0;
@@ -30,6 +33,7 @@ export default function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(cachedUnreadCount);
+  const { buddyOpen, buddyCode, notificationsOpen, openBuddy, setBuddyOpen, setNotificationsOpen } = useStudentUi();
 
   const impersonating = access ? decodeJwtPayload(access)?.impersonator_id : null;
 
@@ -85,6 +89,7 @@ export default function AppShell({
         onMenuClick={() => setMobileMenuOpen(true)}
         user={user}
         unreadCount={unreadCount}
+        onNotificationsClick={() => setNotificationsOpen(true)}
         onStreakClick={() => {
           soundFX.click();
           setStreakModalOpen(true);
@@ -108,8 +113,23 @@ export default function AppShell({
           open={streakModalOpen}
           onOpenChange={setStreakModalOpen}
           user={user}
+          onOpenBuddy={() => {
+            setStreakModalOpen(false);
+            openBuddy();
+          }}
         />
       )}
+      <NotificationsPanel
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        onUnreadChange={setUnreadCount}
+      />
+      <BuddyStreakModal
+        open={buddyOpen}
+        onOpenChange={setBuddyOpen}
+        initialJoinCode={buddyCode}
+      />
+
     </>
   );
 }

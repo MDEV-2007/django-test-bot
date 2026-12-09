@@ -13,9 +13,22 @@ import { useTransliterate } from '@/lib/transliterate';
 import { activeStudentSection, studentSection, type StudentSectionId } from '@/lib/student-nav';
 import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon';
 
-/* Mobil tartib: Sinovlar o'rtada. Bo'limlarning o'zi (yo'l, ikonka, rang, faollik qoidasi)
-   `lib/student-nav` dan keladi — Sidebar bilan bir manba. */
-const TAB_ORDER: StudentSectionId[] = ['dashboard', 'study', 'tests', 'feed', 'battles', 'profile'];
+/* Mobil 4 ta tab. Har tab bir yoki bir necha `lib/student-nav` bo'limini birlashtiradi
+   (Sidebar bilan bir manba). Tab ko'rinadi, agar uning bo'limlaridan kamida bittasi yoqilgan bo'lsa. */
+type MobileTab = {
+  key: string;
+  label: string;
+  sections: StudentSectionId[];
+  /** Tab ikonkasi va yo'nalishi shu bo'limdan olinadi. */
+  primary: StudentSectionId;
+};
+
+const MOBILE_TABS: MobileTab[] = [
+  { key: 'home', label: 'Bosh sahifa', sections: ['dashboard', 'progress'], primary: 'dashboard' },
+  { key: 'learn', label: "O'rganish", sections: ['tests', 'study'], primary: 'study' },
+  { key: 'community', label: 'Hamjamiyat', sections: ['feed', 'battles'], primary: 'feed' },
+  { key: 'profile', label: 'Profil', sections: ['profile', 'premium'], primary: 'profile' },
+];
 
 /* Faol tab chizig'i va halosi uchun ikonka toniga mos rang. */
 const TONE_HEX: Partial<Record<PremiumIconTone, string>> = {
@@ -43,11 +56,18 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
 
   if (pathname.startsWith('/teacher') || pathname.startsWith('/panel')) return null;
 
-  const tabs = TAB_ORDER.map(studentSection).filter((s) => !s.featureKey || isEnabled(s.featureKey));
+  const tabs = MOBILE_TABS.flatMap((tab) => {
+    const enabled = tab.sections.filter((id) => {
+      const key = studentSection(id).featureKey;
+      return !key || isEnabled(key);
+    });
+    if (enabled.length === 0) return [];
+    const section = studentSection(tab.primary);
+    return [{ ...tab, icon: section.icon, tone: section.tone, api: studentSection(enabled[0]).api }];
+  });
 
-  // Mobil panelda VIP uchun alohida tab yo'q — /premium Profil tabi ostida ko'rinadi.
   const current = activeStudentSection(pathname);
-  const activeId = current === 'premium' ? 'profile' : current;
+  const activeKey = MOBILE_TABS.find((tab) => current !== null && tab.sections.includes(current))?.key;
 
   return (
     <div className="ilm-mobile-tabbar pointer-events-none fixed inset-x-0 bottom-2.5 z-40 flex select-none justify-center px-2.5 pb-[env(safe-area-inset-bottom,0px)] sm:px-5 lg:hidden">
@@ -61,31 +81,22 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
         )}
       >
         {tabs.map((tab) => {
-          const active = tab.id === activeId;
+          const active = tab.key === activeKey;
           const hex = TONE_HEX[tab.tone] || FALLBACK_HEX;
           const label = t(tab.label);
+          const href = studentSection(tab.primary).href;
 
           return (
             <Link
-              key={tab.id}
-              href={tab.href}
+              key={tab.key}
+              href={href}
               onClick={() => tgHaptic('select')}
               onTouchStart={() => tab.api && prefetchApi(tab.api)}
               aria-label={label}
               title={label}
               aria-current={active ? 'page' : undefined}
-              className="group relative flex h-14 min-w-0 flex-1 items-center justify-center rounded-full transition-transform active:scale-90"
+              className="group relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-full transition-transform active:scale-90"
             >
-              {/* Faol tab: pastda ikonka rangidagi chiziq (tablar orasida sirpanadi) */}
-              {active && (
-                <motion.span
-                  layoutId="ps-mobile-tab-dot"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  aria-hidden
-                  className="pointer-events-none absolute -bottom-[4px] left-1/2 z-10 -ml-[8px] h-[3px] w-[16px] rounded-full"
-                  style={{ backgroundColor: hex }}
-                />
-              )}
               <span
                 className={cn(
                   'relative z-10 flex transition-all duration-300',
@@ -106,6 +117,12 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
                   />
                 )}
                 <PremiumIcon icon={tab.icon} tone={tab.tone} size="md" solid />
+              </span>
+              <span
+                className="relative z-10 max-w-full truncate text-[10px] font-semibold leading-none"
+                style={{ color: active ? hex : undefined }}
+              >
+                {label}
               </span>
             </Link>
           );

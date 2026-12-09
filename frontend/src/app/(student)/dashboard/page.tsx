@@ -1,0 +1,389 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Trophy, BookOpen, Brain, RotateCcw, Gauge, Target, Sparkles, Shuffle, type LucideIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuthStore } from '@/lib/auth-store';
+import { useApiQuery } from '@/lib/api-cache';
+import { apiFetch } from '@/lib/api-client';
+import Celebration from '@/components/student/Celebration';
+import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChestModal';
+import { useStudentUi } from '@/lib/student-ui';
+import MagneticLoopCard from '@/components/dashboard/MagneticLoopCard';
+import RegionPrompt from '@/components/dashboard/RegionPrompt';
+import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { greeting } from '@/components/design/kit';
+import {
+  InView,
+  PastelHero,
+  StatBento,
+  MissionsCard,
+  UpcomingCard,
+  NextSteps,
+  ChestReadyBanner,
+  type Recommendation,
+} from '@/components/dashboard/pastel/PastelSections';
+
+type DashboardData = {
+  profile: {
+    username: string;
+    first_name: string;
+    last_name: string;
+    avatar_url: string;
+    xp: number;
+    level: number;
+    coins: number;
+    streak: number;
+    last_active_date?: string | null;
+    elo_rating: number;
+    next_level_xp: number;
+    is_premium: boolean;
+    estimated_dtm_score?: number | null;
+  };
+  xp_progress: number;
+  freeze_count: number;
+  /** Shu o'quvchi bugun javob bergan savollar soni. */
+  answered_today?: number;
+  my_rank?: number;
+  weak_review: { topic_title: string; times_wrong: number; days_ago: number } | null;
+  missions: {
+    title: string;
+    description: string;
+    xp_reward: number;
+    coin_reward: number;
+    current_count: number;
+    target_count: number;
+    is_completed: boolean;
+    action_type?: string;
+  }[];
+  recent_attempts: {
+    id: number;
+    test_title: string;
+    score: number | null;
+    completed_at: string | null;
+    time_spent_display: string;
+  }[];
+  suggested_topic: { id: number; title: string; description: string; reason?: string; subject_name?: string; priority?: string } | null;
+  selected_subject: { id: number; name: string } | null;
+  upcoming_mocks?: {
+    id: number;
+    title: string;
+    subject?: string;
+    subject_name?: string;
+    scheduled_at: string | null;
+    duration_minutes: number;
+    question_count?: number;
+    participants_count?: number;
+    is_premium?: boolean;
+    price?: number;
+    prize_description?: string;
+    is_unlocked?: boolean;
+    registration_id?: string | null;
+    registration_status?: string;
+    lifecycle_state?: string;
+    is_live?: boolean;
+  }[];
+  unread_notifications_count?: number;
+  daily_chest?: DailyChestStatus;
+  /** Learning Intelligence; faqat funksiya yoqilganda keladi. */
+  knowledge_map?: KnowledgeMap;
+  next_action?: NextAction;
+};
+
+/** Next Best Action (backend: intelligence/nba.py). */
+type NextAction = {
+  id: number;
+  action_type: 'revision' | 'diagnostic' | 'practice' | 'new_topic' | 'mixed';
+  target_topic: { id: number; title: string; subject_id: number | null } | null;
+  reason: string;
+  expected_duration_s: number;
+  question_count: number | null;
+  model_version: string;
+};
+
+const NEXT_ACTION_UI: Record<NextAction['action_type'], { icon: LucideIcon; tag: string; title: string }> = {
+  revision: { icon: RotateCcw, tag: 'Takrorlash', title: 'Xatolarni takrorlash' },
+  diagnostic: { icon: Gauge, tag: 'Diagnostika', title: 'Qisqa diagnostika' },
+  practice: { icon: Target, tag: 'Mustahkamlash', title: 'Maqsadli mashq' },
+  new_topic: { icon: Sparkles, tag: 'Yangi mavzu', title: 'Yangi mavzu' },
+  mixed: { icon: Shuffle, tag: 'Aralash', title: 'Aralash mashq' },
+};
+
+function nextActionHref(a: NextAction, subjectId?: number | null): string {
+  const t = a.target_topic;
+  const count = a.question_count ?? 10;
+  switch (a.action_type) {
+    case 'revision':
+      return '/tests/revision';
+    case 'diagnostic':
+      return t ? `/dashboard/diagnostic?subject_id=${t.subject_id ?? subjectId ?? ''}` : '/dashboard/diagnostic';
+    case 'new_topic':
+      return '/study';
+    case 'mixed':
+      return `/sprint?autostart=true&subject=${subjectId ?? 'all'}&count=${count}`;
+    default:
+      return t
+        ? `/sprint?autostart=true&subject=${t.subject_id ?? subjectId ?? 'all'}&topic_id=${t.id}&count=${count}`
+        : '/sprint';
+  }
+}
+
+type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number };
+
+type LeaderboardData = { my_rank: number };
+
+/* Bir martalik havola parametrlari: o'qilgach URL'dan olib tashlanadi, aks holda sahifa
+   ma'lumoti fonda yangilanganda yopilgan modal qayta ochilib qolardi. */
+const ONE_SHOT_PARAMS = ['buddy', 'open_buddy', 'open_chest', 'notifications'];
+
+function DashboardSkeleton() {
+  return (
+    <div className="theme-pastel min-h-screen p-4 sm:p-8 lg:pl-72">
+      <div className="mx-auto max-w-[1180px] space-y-5">
+        <div className="space-y-3">
+          <Skeleton className="h-7 w-40 rounded-full bg-white/40" />
+          <Skeleton className="h-14 w-3/5 rounded-3xl bg-white/40" />
+          <Skeleton className="h-11 w-64 rounded-full bg-white/40" />
+        </div>
+        <Skeleton className="h-64 rounded-card bg-white/40" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-12">
+          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-4" />
+          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
+          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
+          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-2" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const { access, authReady } = useAuthStore();
+
+  const { data, error, refresh } = useApiQuery<DashboardData>('/api/dashboard/home/');
+  const { data: stats } = useApiQuery<AnalyticsData>(access ? '/api/analytics/' : null);
+  // O'rin endi /api/dashboard/home/ ichida keladi. Leaderboard so'rovi faqat eski
+  // (hali yangilanmagan) backend uchun zaxira.
+  const needsRankFallback = Boolean(access && data && data.my_rank === undefined);
+  const { data: lbData } = useApiQuery<LeaderboardData>(needsRankFallback ? '/api/leaderboard/' : null);
+
+  const [chestModalOpen, setChestModalOpen] = useState(false);
+  const [chestStatus, setChestStatus] = useState<DailyChestStatus | null>(null);
+  const [startingMistakesTest, setStartingMistakesTest] = useState(false);
+  // Tavsiya natijasi bir marta yuboriladi (backend ham faqat birinchisini saqlaydi).
+  const feedbackSent = useRef<number | null>(null);
+
+  // Havola parametrlari bir marta o'qiladi:
+  //   ?buddy=<KOD>      — do'stning taklif havolasi (t.me/<bot>?startapp=buddy_<KOD>)
+  //   ?open_buddy=1     — Do'stlik Zanjiri modalini ochish
+  //   ?open_chest=1     — kunlik sandiq modali
+  //   ?notifications=1  — bildirishnomalar paneli
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!ONE_SHOT_PARAMS.some((k) => params.has(k))) return;
+
+    const code = params.get('buddy')?.trim();
+    const ui = useStudentUi.getState();
+    if (code) ui.openBuddy(code);
+    else if (params.get('open_buddy') === '1') ui.openBuddy();
+    if (params.get('open_chest') === '1') setChestModalOpen(true);
+    if (params.get('notifications') === '1') useStudentUi.getState().setNotificationsOpen(true);
+
+    ONE_SHOT_PARAMS.forEach((k) => params.delete(k));
+    const rest = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+  }, []);
+
+  useEffect(() => {
+    if (!data) return;
+    if (data.daily_chest) setChestStatus(data.daily_chest);
+    if (data.profile) {
+      const current = useAuthStore.getState().user;
+      if (current) useAuthStore.getState().setUser({ ...current, ...data.profile });
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (authReady && !access) router.push('/login');
+  }, [authReady, access, router]);
+
+  const handleStartMistakesTest = async () => {
+    if (startingMistakesTest) return;
+    setStartingMistakesTest(true);
+    try {
+      const res = await apiFetch<{ attempt_id?: number; error?: string }>('/api/tests/start-mistakes/', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      if (res?.attempt_id) {
+        toast.success('Xatolar ustida ishlash testi boshlandi!');
+        router.push(`/tests/${res.attempt_id}`);
+      } else if (res?.error) {
+        toast.info(res.error);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Xatolar ustida ishlash testini boshlab bo'lmadi");
+    } finally {
+      setStartingMistakesTest(false);
+    }
+  };
+
+  if (error && !data) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-page)] p-6 flex items-center justify-center">
+        <Card className="max-w-md space-y-4 rounded-2xl border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive">
+          <p>{error}</p>
+          <Button variant="outline" onClick={() => refresh()}>
+            Qayta urinish
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!data) return <DashboardSkeleton />;
+
+  const p = data.profile;
+  const firstName = p.first_name || p.username;
+  const missions = data.missions || [];
+  const remainingMissions = missions.filter((m) => !m?.is_completed).length;
+  const recentAttempts = data.recent_attempts || [];
+  const isNewUser = recentAttempts.length === 0;
+
+  const heroLine = isNewUser
+    ? "Birinchi testingizni yeching — darajangiz, zaif mavzularingiz va ilk seriyangiz shu yerda paydo bo'ladi."
+    : remainingMissions > 0
+      ? `Bugun yana ${remainingMissions} ta vazifa qoldi. Bajarib, seriyani saqlang.`
+      : 'Bugungi barcha vazifalar bajarildi — ajoyib!';
+
+  const nextAction = data.next_action;
+  const sendFeedback = (outcome: 'accepted' | 'skipped') => {
+    if (!nextAction || feedbackSent.current === nextAction.id) return;
+    feedbackSent.current = nextAction.id;
+    apiFetch(`/api/dashboard/recommendations/${nextAction.id}/feedback/`, {
+      method: 'POST',
+      body: JSON.stringify({ outcome }),
+    }).catch(() => {});
+  };
+  const skipNextAction = nextAction ? () => sendFeedback('skipped') : undefined;
+
+  const recommendations: Recommendation[] = [];
+  if (nextAction) {
+    const ui = NEXT_ACTION_UI[nextAction.action_type];
+    recommendations.push({
+      href: nextActionHref(nextAction, data.selected_subject?.id),
+      onSelect: () => sendFeedback('accepted'),
+      icon: ui.icon,
+      title: nextAction.target_topic?.title ?? ui.title,
+      meta: `${nextAction.reason} · ~${Math.max(1, Math.round(nextAction.expected_duration_s / 60))} daq`,
+      tag: ui.tag,
+    });
+  }
+  // Next Best Action bo'lsa, eski "zaif mavzu" kartalari uning o'rnini egallamaydi.
+  if (!nextAction && data.weak_review) {
+    recommendations.push({
+      onClick: handleStartMistakesTest,
+      icon: Brain,
+      title: `Takrorlash: ${data.weak_review.topic_title}`,
+      meta: `${data.weak_review.times_wrong} marta xato · ${data.weak_review.days_ago} kun oldin`,
+      tag: 'Tavsiya',
+    });
+  }
+  if (!nextAction && data.suggested_topic) {
+    recommendations.push({
+      href: '/study',
+      icon: BookOpen,
+      title: data.suggested_topic.title,
+      meta: data.suggested_topic.reason || data.suggested_topic.subject_name || data.selected_subject?.name || "O'qish",
+      tag: data.suggested_topic.priority === 'weakness' ? 'Mustahkamlash' : 'Keyingi dars',
+    });
+  }
+  recommendations.push({
+    href: '/battles',
+    onSelect: skipNextAction,
+    icon: Trophy,
+    title: 'Arenada raqib bilan bellashish',
+    meta: `1v1 · ELO ${p.elo_rating}`,
+    tag: 'Bellashuv',
+  });
+
+  return (
+    <main className="page-shell flex-1 min-w-0 space-y-5 p-3.5 py-4 pb-32 sm:space-y-6 sm:p-6 sm:pb-28 md:pb-12 lg:p-8">
+      <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
+
+      <div className="mx-auto w-full max-w-[1180px] space-y-5 sm:space-y-6 overflow-x-clip">
+        {/* 1. Compact greeting + CTA */}
+        <PastelHero
+          greeting={greeting()}
+          firstName={firstName}
+          level={p.level}
+          isPremium={p.is_premium}
+          heroLine={heroLine}
+          isNewUser={isNewUser}
+          dtmScore={p.estimated_dtm_score}
+          answeredToday={data.answered_today}
+          elo={p.elo_rating}
+        />
+
+        {chestStatus?.can_claim && (
+          <InView>
+            <ChestReadyBanner onOpenChest={() => setChestModalOpen(true)} />
+          </InView>
+        )}
+
+        {/* 2. Tavsiyalar — eng muhim harakat yuqorida */}
+        <InView>
+          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
+        </InView>
+
+        {/* 3. Ko'rsatkichlar */}
+        <StatBento
+          streak={p.streak}
+          freezeCount={data.freeze_count}
+          xp={p.xp}
+          coins={p.coins}
+          accuracy={stats?.accuracy}
+          totalTests={stats?.total_tests}
+          avgScore={stats?.avg_score}
+          rank={data.my_rank ?? lbData?.my_rank}
+        />
+
+        {/* 4. Kunlik vazifalar + yaqin mock testlar */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+          <InView className="lg:col-span-7">
+            <MissionsCard missions={missions} />
+          </InView>
+          <InView className="lg:col-span-5" delay={0.08}>
+            <UpcomingCard mocks={data.upcoming_mocks || []} />
+          </InView>
+        </div>
+
+        {data.knowledge_map && (
+          <InView>
+            <KnowledgeMapCard map={data.knowledge_map} subjectName={data.selected_subject?.name} />
+          </InView>
+        )}
+
+        {/* 5. Bugungi marafon + hudud */}
+        <InView className="space-y-5 sm:space-y-6">
+          <MagneticLoopCard userName={firstName} userStreak={p.streak} />
+          <RegionPrompt />
+        </InView>
+      </div>
+
+      <DailyChestModal
+        isOpen={chestModalOpen}
+        onClose={() => setChestModalOpen(false)}
+        initialStatus={chestStatus}
+        onClaimSuccess={() => {
+          setChestStatus((prev) => (prev ? { ...prev, can_claim: false } : null));
+        }}
+      />
+    </main>
+  );
+}
