@@ -147,7 +147,7 @@ export function ResultBanner({
           {correct ? <Check className="size-5 stroke-[3] text-[var(--ps-green)]" /> : <X className="size-5 stroke-[3] text-[var(--ps-coral)]" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-[family-name:var(--font-grotesk)] text-[19px] font-bold leading-tight">{title}</p>
+          <p className="font-[family-name:var(--font-sans)] text-[19px] font-bold leading-tight">{title}</p>
           {correct && (
             <p className="mt-1 text-[13px] font-semibold text-white/85">
               {xp ? <>+{xp} XP · +{coins ?? 0} tanga qo&apos;shildi</> : "Bugungi mukofot limiti tugagan — mashq davom etaveradi"}

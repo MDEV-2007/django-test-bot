@@ -269,7 +269,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
   box-shadow: 0 8px 18px -10px rgba(12, 59, 58, 0.55);
 }
 .ps-shell .ps-sb-name {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -376,7 +376,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
 }
 .ps-shell .ps-sb-avatar > :first-child { box-shadow: 0 0 0 2px var(--ps-ink-solid), 0 0 0 4px var(--ps-orange); border: 0; }
 .ps-shell .ps-sb-uname {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: 15px;
   letter-spacing: -0.03em;
   color: var(--ps-on-ink);
@@ -384,7 +384,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
 .ps-shell .ps-sb-user .text-muted-foreground { color: rgba(255, 252, 247, 0.62); }
 .ps-shell .ps-sb-user .ps-sb-lvl { background: var(--ps-orange); color: var(--ps-ink-solid); }
 .ps-shell .ps-sb-pct {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: 13px;
   color: var(--ps-orange);
 }
@@ -447,7 +447,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
 
 /* ── Tipografika ── */
 .theme-pastel .ps-display {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.92;
@@ -459,7 +459,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
   text-transform: uppercase;
 }
 .theme-pastel .ps-num {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-weight: 700;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
@@ -645,7 +645,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
 }
 .ps-shell .ps-sb-vip-icon { background: var(--ps-ink-solid); color: var(--ps-orange); box-shadow: 0 0 0 2px var(--ps-orange), 0 0 0 4px var(--ps-ink-solid); }
 .ps-shell .ps-sb-vip-title {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: 15px;
   letter-spacing: -0.03em;
   color: var(--ps-ink-solid);
@@ -683,7 +683,7 @@ html:has(.theme-pastel) body { scrollbar-width: none; }
   color: var(--text-muted);
 }
 .theme-pastel .ds-section-title {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: 22px;
   letter-spacing: -0.04em;
   text-transform: none;
@@ -726,7 +726,7 @@ html:has(.theme-pastel) body { scrollbar-width: none; }
 }
 .theme-pastel :is(.page-shell, .ps-scope) h2,
 .theme-pastel :is(.page-shell, .ps-scope) h3 {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   letter-spacing: -0.035em;
 }
 .theme-pastel :is(.page-shell, .ps-scope) [data-slot='button'] { border-radius: 9999px; }
@@ -875,7 +875,7 @@ html:has(.theme-pastel) body { scrollbar-width: none; }
 .dark .ps-dialog.ps-shell [data-slot='button'][data-variant='default'] { background: var(--ps-on-ink); color: var(--ps-ink-solid); }
 .ps-dialog.ps-shell h2,
 .ps-dialog.ps-shell [data-slot='dialog-title'] {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   letter-spacing: -0.035em;
 }
 .ps-dialog.ps-shell .text-amber-200\/90,
@@ -939,7 +939,7 @@ body::-webkit-scrollbar,
 .ps-landing main section h2,
 .ps-landing main section h3.text-3xl,
 .ps-landing main section h3.text-2xl {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -1258,14 +1258,14 @@ body:has([data-panel='teacher']) {
 
 /* Sarlavhalar */
 [data-panel='teacher'] h1 {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   color: var(--text-primary);
 }
 [data-panel='teacher'] [data-slot='card-title'] {
-  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), var(--font-sans), sans-serif;
   letter-spacing: -0.02em;
 }
 

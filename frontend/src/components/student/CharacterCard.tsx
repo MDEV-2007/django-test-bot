@@ -38,7 +38,7 @@ export default function CharacterCard({
           <span aria-hidden className="absolute -right-10 -top-12 size-48 rounded-full bg-white/15" />
           <span aria-hidden className="absolute -bottom-10 -left-6 size-36 rounded-tr-full bg-[var(--ps-orange)]" />
           <span aria-hidden className="ps-dots absolute right-6 top-6 h-14 w-24 opacity-25" />
-          <span className="absolute left-1/2 top-[42%] grid size-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] font-[family-name:var(--font-grotesk)] text-[52px] font-bold text-[var(--ps-purple)] shadow-[0_24px_48px_-24px_rgba(40,20,80,0.8)] sm:size-32">
+          <span className="absolute left-1/2 top-[42%] grid size-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] font-[family-name:var(--font-sans)] text-[52px] font-bold text-[var(--ps-purple)] shadow-[0_24px_48px_-24px_rgba(40,20,80,0.8)] sm:size-32">
             {initial}
           </span>
         </div>
@@ -51,7 +51,7 @@ export default function CharacterCard({
         {caption && (
           <span className="inline-flex rounded-full bg-white/20 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white">{caption}</span>
         )}
-        <p className="mt-2 font-[family-name:var(--font-grotesk)] text-[26px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[30px]">{name}</p>
+        <p className="mt-2 font-[family-name:var(--font-sans)] text-[26px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[30px]">{name}</p>
       </div>
     </div>
   );

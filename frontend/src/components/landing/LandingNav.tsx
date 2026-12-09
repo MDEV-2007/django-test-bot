@@ -44,7 +44,7 @@ export default function LandingNav() {
             <BrandMark size={40} rounded="rounded-full" />
           </div>
           <div className="flex flex-col">
-            <span className="font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-none tracking-[-0.03em] text-[var(--ps-ink)] sm:text-[19px]">
+            <span className="font-[family-name:var(--font-sans)] text-[17px] font-bold leading-none tracking-[-0.03em] text-[var(--ps-ink)] sm:text-[19px]">
               <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
             </span>
             <span className="mt-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--ps-ink)]/45">

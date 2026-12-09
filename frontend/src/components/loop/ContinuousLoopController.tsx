@@ -473,7 +473,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                 <Zap className="size-3 fill-[var(--ps-orange)] text-[var(--ps-orange)]" />
                 Avtopilot · #{loop?.cycle_number || 1}
               </span>
-              <h1 className="truncate font-[family-name:var(--font-grotesk)] text-[14px] font-bold sm:text-[17px]">
+              <h1 className="truncate font-[family-name:var(--font-sans)] text-[14px] font-bold sm:text-[17px]">
                 {subject?.name ? `${subject.name} · ` : ''}{topic?.title || 'Kunlik zanjir'}
               </h1>
             </div>
@@ -606,7 +606,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                           ]
                       ).map((trap, idx) => (
                         <div key={idx} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2 pr-4">
-                          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-coral)] font-[family-name:var(--font-grotesk)] text-[13px] font-bold text-white">
+                          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-coral)] font-[family-name:var(--font-sans)] text-[13px] font-bold text-white">
                             {idx + 1}
                           </span>
                           <span className="text-[13.5px] font-semibold leading-snug">{trap.replace(/^\d+\s*-\s*Qopqon:\s*/i, '')}</span>
@@ -678,7 +678,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                         }`}
                       >
                         <span
-                          className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold ${
+                          className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[14px] font-bold ${
                             showCorrect || showWrong ? 'bg-white/25' : isSelected ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-neutral)]'
                           }`}
                         >
@@ -723,7 +723,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                           <Check className="size-3.5 stroke-[3]" /> To&apos;g&apos;ri javob va layfxak
                         </span>
                         <div
-                          className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[24px] [&_p]:m-0"
+                          className="font-[family-name:var(--font-sans)] text-[20px] font-bold sm:text-[24px] [&_p]:m-0"
                         >
                           <SafeHtml html={formatRichText(stageData.cleanup.cards[cleanupIndex].back)} />
                         </div>
@@ -766,7 +766,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                     </div>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
+                    <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-sans)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
                     <span className="mt-1 text-[11.5px] font-bold tabular-nums text-[var(--text-muted)]">{arenaTimeLeft}s</span>
                   </div>
                   <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
@@ -795,7 +795,7 @@ export default function ContinuousLoopController({ onClose }: ContinuousLoopCont
                       disabled={isArenaSubmitting}
                       className="group flex cursor-pointer items-center gap-3 rounded-tile bg-[var(--ps-paper)] p-2.5 pr-4 text-left text-[14.5px] font-semibold shadow-sm transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60"
                     >
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-grotesk)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[var(--ps-ink-solid)]">
+                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] font-[family-name:var(--font-sans)] text-[14px] font-bold transition-colors group-hover:bg-[var(--ps-orange)] group-hover:text-[var(--ps-ink-solid)]">
                         {LETTERS[oi] || oi + 1}
                       </span>
                       <SafeHtml as="span" className="flex-1" html={formatRichText(opt.text)} />

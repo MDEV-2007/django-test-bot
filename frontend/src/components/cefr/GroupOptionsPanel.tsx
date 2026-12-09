@@ -56,7 +56,7 @@ export default function GroupOptionsPanel({
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--ps-purple,#7659C7)]">
                     <FileText className="size-4" />
                   </span>
-                  <h3 className="truncate font-[family-name:var(--font-grotesk)] text-[17px] font-bold tracking-[-0.02em] text-white sm:text-[19px]">
+                  <h3 className="truncate font-[family-name:var(--font-sans)] text-[17px] font-bold tracking-[-0.02em] text-white sm:text-[19px]">
                     {groupTitle}
                   </h3>
                   <Badge

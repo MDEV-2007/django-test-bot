@@ -251,7 +251,7 @@ export default function MagneticLoopCard({
             </div>
 
             <h2 className="ps-display mt-4 text-[32px] sm:text-[42px]">
-              {t('Xayrli kun')}, <span className="text-[var(--ps-purple)]">{userName}</span>
+              {t('Xayrli kun')}, <span data-no-translit className="text-[var(--ps-purple)]">{userName}</span>
               <span className="text-[var(--ps-coral)]">!</span>
             </h2>
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[var(--text-secondary)]">
@@ -273,7 +273,7 @@ export default function MagneticLoopCard({
                   <span className="text-[12px] font-bold text-white/80">{t('Ilm Ildizi')}:</span>
                   <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11.5px] font-black uppercase">{t(displayStageName)}</span>
                 </div>
-                <p className="mt-1 font-[family-name:var(--font-grotesk)] text-[26px] font-bold leading-none">
+                <p className="mt-1 font-[family-name:var(--font-sans)] text-[26px] font-bold leading-none">
                   {displayWater}%<span className="ml-1 text-[13px] font-semibold opacity-80">suv · Raund {cycleNumber}/3</span>
                 </p>
               </div>
@@ -326,7 +326,7 @@ export default function MagneticLoopCard({
                   >
                     {step.isDone ? <CheckCircle2 className="size-5" /> : <StepIcon className="size-[18px]" />}
                   </span>
-                  <span className={`font-[family-name:var(--font-grotesk)] text-[22px] font-bold leading-none ${step.isCurrent || step.isDone ? 'opacity-50' : 'text-[var(--text-faint)]'}`}>
+                  <span className={`font-[family-name:var(--font-sans)] text-[22px] font-bold leading-none ${step.isCurrent || step.isDone ? 'opacity-50' : 'text-[var(--text-faint)]'}`}>
                     0{idx + 1}
                   </span>
                 </div>
@@ -356,7 +356,7 @@ export default function MagneticLoopCard({
               <Play className="size-5 fill-current" />
             </span>
             <span className="min-w-0">
-              <span className="block font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-tight sm:text-[19px]">{t(ctaTitle)}</span>
+              <span className="block font-[family-name:var(--font-sans)] text-[17px] font-bold leading-tight sm:text-[19px]">{t(ctaTitle)}</span>
               <span className="mt-0.5 block text-[12.5px] font-semibold text-white/80">{t(ctaSubtitle)}</span>
             </span>
           </span>
