@@ -655,7 +655,7 @@ export default function LeaderboardPage() {
                             <div className="flex min-w-0 items-center gap-3">
                               <span
                                 className={cn(
-                                  'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold tabular-nums',
+                                  'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[14px] font-bold tabular-nums',
                                   isPromotion
                                     ? 'bg-[var(--ps-green)] text-white'
                                     : isDemotion
@@ -863,7 +863,7 @@ export default function LeaderboardPage() {
                         {!ready ? <Sparkles className="size-5" /> : status === 'grant' ? <Crown className="size-5 text-[var(--ps-green)]" /> : status === 'contract' ? <GraduationCap className="size-5" /> : <TrendingUp className="size-5 text-[var(--ps-coral)]" />}
                       </span>
                       <div>
-                        <p className="font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-snug">
+                        <p className="font-[family-name:var(--font-sans)] text-[17px] font-bold leading-snug">
                           {!ready
                             ? 'Taxminiy ball hali hisoblanmagan'
                             : status === 'grant'
@@ -913,7 +913,7 @@ export default function LeaderboardPage() {
             const rankBadge = (rank: number, mine: boolean) => (
               <span
                 className={cn(
-                  'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold tabular-nums',
+                  'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[14px] font-bold tabular-nums',
                   rank === 1 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
                     : rank === 2 ? 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]'
                     : rank === 3 ? 'bg-[var(--ps-coral)] text-white'
@@ -967,13 +967,13 @@ export default function LeaderboardPage() {
 
                     <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[26px]">{reg1Name}</p>
+                        <p className="truncate font-[family-name:var(--font-sans)] text-[20px] font-bold sm:text-[26px]">{reg1Name}</p>
                         <p className="ps-num mt-1 text-[22px] leading-none text-[var(--ps-orange)] sm:text-[30px]">{reg1Xp.toLocaleString('uz-UZ')}</p>
                         <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">XP · {reg1Students} o&apos;quvchi</p>
                       </div>
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-grotesk)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
+                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] font-[family-name:var(--font-sans)] text-[15px] font-bold text-[var(--ps-orange)] dark:bg-[var(--ps-on-ink)]">VS</span>
                       <div className="min-w-0 text-right">
-                        <p className="truncate font-[family-name:var(--font-grotesk)] text-[20px] font-bold sm:text-[26px]">{reg2Name}</p>
+                        <p className="truncate font-[family-name:var(--font-sans)] text-[20px] font-bold sm:text-[26px]">{reg2Name}</p>
                         <p className="ps-num mt-1 text-[22px] leading-none text-[var(--ps-coral)] sm:text-[30px]">{reg2Xp.toLocaleString('uz-UZ')}</p>
                         <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">XP · {reg2Students} o&apos;quvchi</p>
                       </div>

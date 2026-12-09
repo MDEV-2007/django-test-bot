@@ -434,6 +434,14 @@ body {
 }
 .animate-scaleIn { animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+/* Planshet (768–1023px): sidebar faqat ikonkalar (64px). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  aside.ilm-sidebar ~ main { padding-left: 4rem; }
+  aside.ilm-sidebar ~ main.page-shell { max-width: calc(1180px + 4rem); }
+  aside.ilm-sidebar ~ main.page-shell-wide { max-width: calc(1360px + 4rem); }
+  aside.ilm-sidebar ~ main.page-shell-focus { max-width: calc(900px + 4rem); }
+  aside.ilm-sidebar ~ main.page-shell-narrow { max-width: calc(640px + 4rem); }
+}
 @media (min-width: 1024px) {
   aside.ilm-sidebar ~ main { padding-left: 16.5rem; }
   aside.ilm-sidebar ~ main.page-shell { max-width: calc(1180px + 16.5rem); }
@@ -446,6 +454,27 @@ body {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+aside.ilm-sidebar .ilm-rail-only { display: none !important; }
+
+/* --- Planshet sidebar (768–1023px): faqat ikonkalar. Pastel qoidalaridan ustun turishi uchun !important. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  aside.ilm-sidebar .ilm-rail-hide { display: none !important; }
+  aside.ilm-sidebar .ilm-rail-center { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+  aside.ilm-sidebar .ilm-rail-pad { padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
+  aside.ilm-sidebar .ilm-rail-only { display: flex !important; }
+}
+
+/* Hub sahifalari (/learn, /community): sidebar uchun chap offset. Sahifa ichidagi <main> aside'ning
+   aka-singil emas, shuning uchun offset o'ram (wrapper) orqali beriladi. */
+.ilm-hub-offset { min-width: 0; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ilm-hub-offset { padding-left: 4rem; }
+}
+@media (min-width: 1024px) {
+  .ilm-hub-offset { padding-left: 16.5rem; }
+}
+html[data-zen='on'] .ilm-hub-offset { padding-left: 0; }
 
 /* --- Zen Mode --------------------------------------------------------------------- */
 html[data-zen='on'] aside.ilm-sidebar,

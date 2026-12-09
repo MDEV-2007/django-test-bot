@@ -1095,7 +1095,7 @@ export default function CefrExamPage() {
                     >
                       {sec.title && (
                         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-card)] pb-4">
-                          <h2 className="font-[family-name:var(--font-grotesk)] text-[24px] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[30px]">
+                          <h2 className="font-[family-name:var(--font-sans)] text-[24px] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[30px]">
                             {sec.title}
                           </h2>
                           <span className="shrink-0 rounded-full bg-[var(--ps-neutral,var(--surface-input))] px-3 py-1 text-[12px] font-bold text-[var(--text-secondary)]">

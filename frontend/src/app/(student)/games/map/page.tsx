@@ -117,7 +117,7 @@ export default function MapGamePage() {
                   >
                     <span
                       className={cn(
-                        'inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold',
+                        'inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[14px] font-bold',
                         isCorrect || wrong ? 'bg-white/25' : 'bg-[var(--ps-paper)]',
                       )}
                     >

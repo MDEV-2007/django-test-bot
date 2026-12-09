@@ -88,7 +88,7 @@ export default function StudentSpiderRadar({ radar, className }: StudentSpiderRa
 
       <div className="relative z-10 mb-2 flex w-full items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-[22px] font-bold tracking-[-0.035em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
+          <h3 className="flex items-center gap-2 text-[22px] font-bold tracking-[-0.035em] [font-family:var(--font-sans),var(--font-sans),sans-serif]">
             <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--ps-purple,#7659C7)] text-white"><Sparkles className="size-4" /></span>
             Radar-analitika
           </h3>

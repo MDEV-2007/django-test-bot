@@ -25,9 +25,9 @@ type MobileTab = {
 
 const MOBILE_TABS: MobileTab[] = [
   { key: 'home', label: 'Bosh sahifa', sections: ['dashboard', 'progress'], primary: 'dashboard' },
-  { key: 'learn', label: "O'rganish", sections: ['tests', 'study'], primary: 'study' },
-  { key: 'community', label: 'Hamjamiyat', sections: ['feed', 'battles'], primary: 'feed' },
-  { key: 'profile', label: 'Profil', sections: ['profile', 'premium'], primary: 'profile' },
+  { key: 'learn', label: "O'rganish", sections: ['learn', 'tests', 'revision'], primary: 'learn' },
+  { key: 'community', label: 'Hamjamiyat', sections: ['community', 'battles', 'leaderboard'], primary: 'community' },
+  { key: 'profile', label: 'Profil', sections: ['profile', 'shop', 'premium'], primary: 'profile' },
 ];
 
 /* Faol tab chizig'i va halosi uchun ikonka toniga mos rang. */
@@ -36,8 +36,18 @@ const TONE_HEX: Partial<Record<PremiumIconTone, string>> = {
   amber: '#F2B632',
   purple: '#2B5F9E',
   rose: '#E2664A',
+  gold: '#F2B632',
+};
+/* Qorong'i panelda (#0F2A2C) to'q rang o'qilmaydi — yorug'roq variant. */
+const TONE_HEX_DARK: Partial<Record<PremiumIconTone, string>> = {
+  sky: '#5EEAD4',
+  amber: '#FCD34D',
+  purple: '#93C5FD',
+  rose: '#FDA4AF',
+  gold: '#FCD34D',
 };
 const FALLBACK_HEX = '#0B8A78';
+const FALLBACK_HEX_DARK = '#5EEAD4';
 
 interface MobileTabBarProps {
   theme?: 'dark' | 'light';
@@ -82,7 +92,9 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
       >
         {tabs.map((tab) => {
           const active = tab.key === activeKey;
-          const hex = TONE_HEX[tab.tone] || FALLBACK_HEX;
+          const hex = isDark
+            ? TONE_HEX_DARK[tab.tone] || FALLBACK_HEX_DARK
+            : TONE_HEX[tab.tone] || FALLBACK_HEX;
           const label = t(tab.label);
           const href = studentSection(tab.primary).href;
 

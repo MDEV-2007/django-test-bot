@@ -1178,7 +1178,7 @@ export default function CommunityFeedPage() {
                                 <span className={cn('inline-flex size-7 items-center justify-center rounded-full transition-transform group-hover/react:scale-110', isMyReaction ? 'bg-[var(--ps-on-ink)]' : 'bg-[var(--ps-paper)]')}>
                                   <IlmIcon name={meta.icon} className="size-5" />
                                 </span>
-                                {count > 0 && <span className="font-[family-name:var(--font-grotesk)] tabular-nums">{count}</span>}
+                                {count > 0 && <span className="font-[family-name:var(--font-sans)] tabular-nums">{count}</span>}
                               </button>
                             );
                           })}
@@ -1354,7 +1354,7 @@ export default function CommunityFeedPage() {
                                 : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:bg-[var(--ps-cream)]'
                             )}
                           >
-                            <span className={cn('inline-flex size-12 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[14px] font-bold', tone)}>
+                            <span className={cn('inline-flex size-12 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[14px] font-bold', tone)}>
                               {scoreVal.toFixed(0)}%
                             </span>
                             <span className="min-w-0 flex-1">

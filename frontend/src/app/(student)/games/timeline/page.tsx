@@ -125,7 +125,7 @@ export default function TimelineGamePage() {
                     >
                       <span
                         className={cn(
-                          'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[15px] font-bold',
+                          'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[15px] font-bold',
                           result ? 'bg-white/25' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]',
                         )}
                       >

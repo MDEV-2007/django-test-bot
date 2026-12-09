@@ -1,11 +1,18 @@
-import { BarChart3, Brain, Crown, Flame, Landmark, LayoutDashboard, Swords, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Brain, Crown, Flame, Landmark, LayoutDashboard, RotateCcw, ShoppingBag, Swords, Trophy, User, Users, type LucideIcon } from 'lucide-react';
 import type { PremiumIconTone } from '@/components/ui/premium-icon';
 
-/* Student navigatsiyasining yagona manbai. Sidebar (desktop) va MobileTabBar shu ro'yxatdan
+/* Student navigatsiyasining yagona manbai. Sidebar (desktop/tablet) va MobileTabBar shu ro'yxatdan
    o'qiydi — ilgari har biri o'z nusxasini yuritar va "qaysi bo'lim faol" qoidalari
-   bir-biridan farq qilib qolardi. */
+   bir-biridan farq qilib qolardi.
 
-export type StudentSectionId = 'dashboard' | 'progress' | 'tests' | 'study' | 'feed' | 'battles' | 'profile' | 'premium';
+   Ikki hub (/learn, /community) bor: ular mavjud sahifalarni tab sifatida birlashtiradi.
+   Eski to'g'ridan-to'g'ri yo'llar (/tests, /feed, /battles, ...) ishlashda davom etadi. */
+
+export type StudentSectionId =
+  | 'dashboard' | 'progress'
+  | 'learn' | 'tests' | 'revision'
+  | 'community' | 'battles' | 'leaderboard'
+  | 'profile' | 'shop' | 'premium';
 
 export type StudentSection = {
   id: StudentSectionId;
@@ -31,26 +38,39 @@ export const STUDENT_SECTIONS: StudentSection[] = [
     prefixes: ['/progress', '/analytics'], api: '/api/analytics/',
   },
   {
-    id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
-    prefixes: ['/tests', '/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'], featureKey: 'tests',
-  },
-  {
-    id: 'study', href: '/study', label: "O'rganish", icon: Brain, tone: 'amber',
-    // Xatolar daftari /tests/* ostida, lekin O'rganish bo'limiga tegishli.
-    prefixes: ['/study', '/learning', '/library', '/mentor', '/flashcards', '/games', '/tests/revision', '/tests/mistakes'],
+    id: 'learn', href: '/learn', label: "O'rganish", icon: Brain, tone: 'amber',
+    // Hub + hub ichidagi chuqurroq sahifalar (fokus, flashcards, kutubxona, mentor, o'yinlar ...).
+    prefixes: ['/learn', '/study', '/learning', '/library', '/mentor', '/flashcards', '/games', '/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'],
     featureKey: 'learning',
   },
   {
-    id: 'feed', href: '/feed', label: 'Hamjamiyat', icon: Flame, tone: 'rose',
-    prefixes: ['/feed', '/reels'], api: '/api/learning/feed/',
+    id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
+    prefixes: ['/tests'], featureKey: 'tests',
+  },
+  {
+    // Xatolar daftari /tests/* ostida, lekin takrorlash bo'limiga tegishli.
+    id: 'revision', href: '/tests/revision', label: 'Takrorlash', icon: RotateCcw, tone: 'amber',
+    prefixes: ['/tests/revision', '/tests/mistakes', '/review'], featureKey: 'learning',
+  },
+  {
+    id: 'community', href: '/community', label: 'Hamjamiyat', icon: Users, tone: 'rose',
+    prefixes: ['/community', '/feed', '/reels'], api: '/api/learning/feed/',
   },
   {
     id: 'battles', href: '/battles', label: 'Arena', icon: Swords, tone: 'rose', badge: 'Live',
-    prefixes: ['/battles', '/leaderboard'], featureKey: 'battles',
+    prefixes: ['/battles'], featureKey: 'battles',
+  },
+  {
+    id: 'leaderboard', href: '/leaderboard', label: 'Reyting', icon: Trophy, tone: 'gold',
+    prefixes: ['/leaderboard'],
   },
   {
     id: 'profile', href: '/profile', label: 'Profil', icon: User, tone: 'sky',
-    prefixes: ['/profile', '/shop'],
+    prefixes: ['/profile', '/faq'],
+  },
+  {
+    id: 'shop', href: '/shop', label: "Do'kon", icon: ShoppingBag, tone: 'gold',
+    prefixes: ['/shop'],
   },
   {
     id: 'premium', href: '/premium', label: 'VIP Obuna', icon: Crown, tone: 'gold',
@@ -64,8 +84,16 @@ export function studentSection(id: StudentSectionId): StudentSection {
   return SECTION_BY_ID[id];
 }
 
+/** Desktop/tablet sidebar guruhlari (SPEC §3.3). VIP alohida kartada turadi. */
+export const SIDEBAR_GROUPS: { label: string; items: StudentSectionId[] }[] = [
+  { label: 'Asosiy', items: ['dashboard', 'progress'] },
+  { label: "Ta'lim", items: ['learn', 'tests', 'revision'] },
+  { label: 'Jamoa', items: ['community', 'battles', 'leaderboard'] },
+  { label: 'Shaxsiy', items: ['profile', 'shop'] },
+];
+
 /** Joriy yo'l qaysi bo'limga tegishli. Eng uzun mos prefiks yutadi, shuning uchun
- *  `/tests/revision` Sinovlar emas, O'rganish bo'limini yoqadi. */
+ *  `/tests/revision` Sinovlar emas, Takrorlash bo'limini yoqadi. */
 export function activeStudentSection(pathname: string): StudentSectionId | null {
   let best: { id: StudentSectionId; length: number } | null = null;
   for (const section of STUDENT_SECTIONS) {

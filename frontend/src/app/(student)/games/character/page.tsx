@@ -96,7 +96,7 @@ export default function CharacterGamePage() {
             <ol className="relative mt-5 space-y-2.5">
               {[character.clue_1, character.clue_2, character.clue_3].map((clue, idx) => (
                 <li key={idx} className="flex items-start gap-3 rounded-tile bg-[var(--ps-neutral)] p-3 pr-4">
-                  <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[15px] font-bold', CLUE_TONES[idx])}>
+                  <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[15px] font-bold', CLUE_TONES[idx])}>
                     {idx + 1}
                   </span>
                   <span className="pt-1.5 text-[14.5px] leading-relaxed">{clue}</span>

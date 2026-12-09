@@ -1219,7 +1219,7 @@ export default function FeedbackPage() {
 
                   {/* Sarlavha qatori */}
                   <div className="flex items-center justify-between gap-3">
-                    <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[15px] font-bold tabular-nums', tone.disc)}>
+                    <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-[15px] font-bold tabular-nums', tone.disc)}>
                       {r.exam_number ?? index + 1}
                     </span>
                     <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold', tone.chip)}>

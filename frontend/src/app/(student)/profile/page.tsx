@@ -1737,7 +1737,7 @@ export default function ProfilePage() {
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="Preview" className="size-full object-cover" />
                     ) : removeAvatar ? (
-                      <div className="flex size-full items-center justify-center bg-[var(--ps-lilac)] font-[family-name:var(--font-grotesk)] text-[40px] font-bold text-[var(--ps-ink-solid)]">
+                      <div className="flex size-full items-center justify-center bg-[var(--ps-lilac)] font-[family-name:var(--font-sans)] text-[40px] font-bold text-[var(--ps-ink-solid)]">
                         {(firstName[0] || p.username[0] || '?').toUpperCase()}
                       </div>
                     ) : (

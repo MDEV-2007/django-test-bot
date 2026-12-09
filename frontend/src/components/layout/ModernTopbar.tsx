@@ -15,23 +15,38 @@ import { cn } from '@/lib/utils';
 
 /* Route → page title shown at the left of the topbar (longest prefix wins). */
 const PAGE_TITLES: [string, string][] = [
+  ['/dashboard/diagnostic', 'Diagnostika'],
   ['/dashboard', 'Bosh sahifa'],
-  ['/tests', 'Testlar'],
-  ['/study', "O'qish"],
-  ['/flashcards', 'Flashcards'],
-  ['/feed', 'Hamjamiyat'],
+  ['/learn', "O'rganish"],
+  ['/tests/history', 'Test tarixi'],
+  ['/tests/mistakes', 'Xatolar daftari'],
+  ['/tests/revision', 'Takrorlash'],
+  ['/tests', 'Sinovlar'],
+  ['/study', 'Fokus xonasi'],
+  ['/flashcards', 'Flashcardlar'],
+  ['/library', 'Kutubxona'],
+  ['/mentor', 'AI Mentor'],
+  ['/sprint', 'Sprint'],
+  ['/community', 'Hamjamiyat'],
+  ['/feed', 'Lenta'],
   ['/reels', 'Reels'],
   ['/battles', 'Arena'],
   ['/leaderboard', 'Reyting'],
   ['/profile', 'Profil'],
-  ['/analytics', 'Analitika'],
+  ['/shop/inventory', 'Inventar'],
   ['/shop', "Do'kon"],
-  ['/premium', 'Premium'],
-  ['/mentor', 'AI Mentor'],
-  ['/sprint', 'Sprint'],
-  ['/library', 'Kutubxona'],
+  ['/premium/payments', "To'lovlar tarixi"],
+  ['/premium', 'VIP Obuna'],
+  ['/progress', 'Statistika'],
+  ['/analytics', 'Analitika'],
+  ['/games/timeline', 'Tarix sayohati'],
+  ['/games/character', 'Shaxslar'],
+  ['/games/map', 'Xarita'],
   ['/games', "O'yinlar"],
   ['/learning', "O'quv yo'li"],
+  ['/faq', "Ko'p so'raladigan savollar"],
+  ['/onboarding', 'Boshlash'],
+  ['/review', "Ko'rib chiqish"],
 ];
 
 function titleFor(pathname: string | null) {
@@ -198,10 +213,8 @@ export default function ModernTopbar({
           </>
         )}
 
-        {/* Mobilda til va tungi rejim profil sahifasida turadi */}
-        <div className="hidden sm:block">
-          <ScriptToggle />
-        </div>
+        {/* Til almashtirish mobilda ham ko'rinadi; tungi rejim profil sahifasida. */}
+        <ScriptToggle />
 
         <button
           type="button"

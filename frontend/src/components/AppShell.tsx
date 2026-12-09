@@ -83,7 +83,7 @@ export default function AppShell({
       <ModernTopbar
         className={cn(
           // Header to'liq kenglikda, sidebar (z-40) uning ustida turadi; kontent sidebar'dan keyin boshlanadi.
-          'ilm-topbar lg:pl-[calc(16rem+1.75rem)]!',
+          'ilm-topbar md:pl-[calc(4rem+1.25rem)] lg:pl-[calc(16rem+1.75rem)]!',
           isImmersiveMobile ? 'hidden lg:flex' : 'flex'
         )}
         onMenuClick={() => setMobileMenuOpen(true)}

@@ -454,7 +454,7 @@ export default async function LandingPage() {
           <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
             <div className="flex items-center gap-3">
               <BrandMark size={40} rounded="rounded-full" />
-              <span className="font-[family-name:var(--font-grotesk)] text-[20px] font-bold tracking-[-0.03em] text-[var(--ps-ink)]">
+              <span className="font-[family-name:var(--font-sans)] text-[20px] font-bold tracking-[-0.03em] text-[var(--ps-ink)]">
                 <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
               </span>
             </div>

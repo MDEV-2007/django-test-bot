@@ -707,7 +707,7 @@ function ReelsInner() {
                 <span aria-hidden className="absolute -right-2 -top-1 size-7 rounded-full bg-[var(--ps-purple)]" />
                 <BookOpen className="relative size-9" />
               </span>
-              <h3 className="font-[family-name:var(--font-grotesk)] text-[26px] font-bold tracking-[-0.03em]">
+              <h3 className="font-[family-name:var(--font-sans)] text-[26px] font-bold tracking-[-0.03em]">
                 {selectedSubject === 'saved' ? "Saqlangan reels yo'q" : "Reels hali yo'q"}
               </h3>
               <p className="max-w-xs text-[13.5px] text-[#6B6577] dark:text-[#A79FB8]">
