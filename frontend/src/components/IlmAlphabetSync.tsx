@@ -2,10 +2,11 @@
 
 import { useEffect } from 'react';
 import { useLanguageStore } from '@/lib/transliterate';
-import { ILM_ALPHABET_ENABLED, ilmAlphabetConvert } from '@/lib/ilm-alphabet';
+import { useAuthStore } from '@/lib/auth-store';
+import { ILM_ALPHABET_ROLLOUT, ilmAlphabetConvert, isAlphabetEnabled } from '@/lib/ilm-alphabet';
 
 /* IlmIldizi yozuvini taqdim qatlamida qo'llaydi. Faqat quyidagi shartlar bajarilganda ishlaydi:
-   - NEXT_PUBLIC_ILM_ALPHABET=1 (feature flag);
+   - NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT yoqilgan va foydalanuvchi rollout guruhiga kiradi;
    - joriy rejim Lotin (Kirill rejimi ScriptDomSync orqali ishlayveradi);
    - matn `data-alphabet-surface="ilm"` ichida (hozircha: landing va talaba dashboard).
    Flag o'chirilsa yoki rejim o'zgarsa, barcha o'zgartirilgan matnlar asl holiga qaytariladi. */
@@ -93,9 +94,14 @@ function restoreAll() {
 
 export default function IlmAlphabetSync() {
   const script = useLanguageStore((s) => s.script);
+  const user = useAuthStore((s) => s.user);
+  const enabled = isAlphabetEnabled(
+    ILM_ALPHABET_ROLLOUT,
+    user ? { id: user.id, isAdmin: user.role === 'superadmin' } : null,
+  );
 
   useEffect(() => {
-    if (!ILM_ALPHABET_ENABLED || script !== 'latin') return;
+    if (!enabled || script !== 'latin') return;
 
     let applying = false;
     const run = (fn: () => void) => {
@@ -127,7 +133,7 @@ export default function IlmAlphabetSync() {
       observer.disconnect();
       restoreAll();
     };
-  }, [script]);
+  }, [script, enabled]);
 
   return null;
 }

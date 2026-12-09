@@ -357,9 +357,12 @@ Qaror: maxsus IlmIldizi standarti (rasmiy Lotin emas). Alifbo: A a, B b, Ç ç, 
 - Engine: `src/lib/ilm-alphabet.ts` (`ilmAlphabetConvert`). Faqat taqdim qatlami; ma'lumotlar bazasi va manba matn o'zgarmaydi.
 - Himoya: URL, e-pochta, @username, qisqartmalar (XP, DTM), IlmIldizi brendi, CamelCase, inglizcha ildizlar (dashboard, flashcard, push, cache, chat, ...).
 - Tests: `node --test tests/unit/ilm-alphabet.test.mjs` (9 test, o'tdi).
-- Feature flag: `NEXT_PUBLIC_ILM_ALPHABET=1` (build vaqtida). Default: o'chiq. Rollback: o'zgaruvchini olib tashlab qayta build/deploy.
+- Rollout: `NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT` = off (default) | admin | 10 | 50 | 100 (build vaqtida). Bucket: FNV-1a(user.id) % 100. Rollback: "off" ga qaytarib qayta build/deploy.
+- Ismlar himoyasi: dashboard greeting (PastelSections, MagneticLoopCard) `data-no-translit` bilan; DOM sync ularni o'tkazib yuboradi.
 - Sirtlar: `data-alphabet-surface="ilm"` — hozir landing (`app/page.tsx`) va talaba dashboard (`(student)/dashboard/page.tsx` main). Boshqa sahifalar o'zgarmaydi.
 - Sinxronizatsiya: `src/components/IlmAlphabetSync.tsx` (root layoutda). Faqat Lotin rejimida ishlaydi; Kirill rejimi `ScriptDomSync` orqali o'zgarmagan.
 - Tekshirildi: flag yoqilgan — dashboard va landing to'g'ri; flag o'chiq — eski Lotin; Kirill rejimi — yangi harf yo'q.
 
 Qolgan (alohida tasdiq kerak): Phase 4b (boshqa sahifalar va komponentlar matnini manbada konvertatsiya qilish — ma'lumotlar bazasiga tegmasdan), 4c (admin-only -> 10% -> 50% -> 100% bosqichli rollout), ScriptToggle yorlig'i ("Yangi lotin"), 4d (eski funksiyalarni o'chirish). Ma'lum xavf: `mishap`-kabi noma'lum inglizcha so'zlar ro'yxatga qo'shilmaguncha konvertatsiya bo'ladi.
+
+- Final review: ScriptToggle yorlig'i "Yangi lotin" (rollout yoqilganda). Ism himoyasi dashboardda tekshirildi. 4b, 4c (rollout yoqish), 4d bajarilmagan.

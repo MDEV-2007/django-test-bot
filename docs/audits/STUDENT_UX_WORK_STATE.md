@@ -99,3 +99,32 @@
 | IlmIldizi alifbosi (taqdim qatlami, flag, landing + dashboard) | Done (flag default off) | ilm-alphabet.ts, IlmAlphabetSync.tsx, tests/unit |
 | Exam/feedback vizual tekshiruvi | Blocked | lokal bazada bu fan uchun testlar yo'q |
 | Push / PR | Not done | — |
+
+### Finalization pass (2026-12-09)
+
+| Ish | Holat |
+|---|---|
+| CommunityTabs feed/reels dan olib tashlandi, component o'chirildi, CSS hide qoidasi olib tashlandi | Done (feed/reels browser: xatosiz, reels frame bottom 922px) |
+| Ism himoyasi data-no-translit (dashboard greeting) | Done (kod); brauzerda tekshirilmadi: sessiya tugagan |
+| Rollout bosqichlari (off/admin/10/50/100), default off | Done, testlangan (13/13 node test) |
+| 301 redirectlar (/progress, /shop, /premium, /review, /dtm-test, /cefr, /milliy-sertifikat) | NOT DONE: maqsad sahifa yo'q; /progress, /shop, /premium jonli sidebar sahifalari; /dtm-test, /cefr, /milliy-sertifikat SEO canonical sahifalari. Qaror kerak. |
+| Token (a) global html/body va teacher qoidalari | Saqlandi, o'zgartirilmadi |
+| Exam/feedback vizual | Limitation: test ma'lumoti yo'q |
+
+### Route decision (2026-12-09)
+
+- QAROR: 301 redirect QO'SHILMAYDI /progress, /shop, /premium, /dtm-test, /cefr, /milliy-sertifikat, /review uchun.
+- Bu sahifalar joriy URL'da ishlayveradi. Navigatsiya o'zgarishi URL, SEO, bookmark va tashqi havolalarni buzmaydi.
+- Sidebar'dan olib tashlangan sahifa to'g'ridan-to'g'ri URL orqali ochiq qoladi.
+- Sahifalar uzoqdagi hub yoki bosh sahifaga yo'naltirilmaydi.
+- 301 faqat ekvivalent almashtirish URL mavjud va tekshirilgandan keyin kiritiladi.
+- Tekshiruv (dev server, 2026-12-09): 7 ta URL 200, redirect yo'q. /tests va /study legacy 307 ishlaydi, bitta hop, loop yo'q.
+
+### Final review (2026-12-09)
+
+- /tests va /study: aniq almashtirish yo'q. /tests va /study sahifalari hali jonli route (tests/page.tsx, study/page.tsx, /tests/[attemptId] va boshqalar). Shuning uchun 307 saqlanadi.
+- ScriptToggle: "Yangi lotin" yorlig'i faqat rollout yoqilganda (ILM_ALPHABET_ROLLOUT !== off). Tekshirildi: dashboard, Kirill rejimida aria-label "Yangi lotin yozuviga o'tish".
+- Ism himoyasi: tekshirildi (demo login, localhost): "Demo" data-no-translit ichida o'zgarmagan, salomlashuvning qolgan qismi konvertatsiya qilingan.
+- CSS refaktor (kelajakda, DEFERRED): pastel-theme.css dagi global html/body va [data-panel=teacher] qoidalari hali ko'chirilmagan. Landing, teacher va admin vizuali o'zgarmagan.
+- Vizual tekshiruv: landing (flag off va on), dashboard (flag on), feed/reels (CommunityTabs olib tashlangandan keyin) tekshirildi. Admin/teacher vizuali baseline bo'lmagani uchun SOLISHTIRILMAGAN. Exam/feedback: test ma'lumoti yo'q, tekshirilmagan.
+- Git: commit qilinmagan. Oxirgi commit 730a7b6.

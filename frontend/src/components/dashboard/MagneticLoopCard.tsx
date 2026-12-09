@@ -251,7 +251,7 @@ export default function MagneticLoopCard({
             </div>
 
             <h2 className="ps-display mt-4 text-[32px] sm:text-[42px]">
-              {t('Xayrli kun')}, <span className="text-[var(--ps-purple)]">{userName}</span>
+              {t('Xayrli kun')}, <span data-no-translit className="text-[var(--ps-purple)]">{userName}</span>
               <span className="text-[var(--ps-coral)]">!</span>
             </h2>
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[var(--text-secondary)]">

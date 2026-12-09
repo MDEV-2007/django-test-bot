@@ -7,9 +7,40 @@
    Eski lotin  -> IlmIldizi:  sh -> ş,  ch -> ç,  o' -> ö,  g' -> ğ,  tutuq belgisi -> ʼ
 */
 
-/** Feature flag. Build vaqtida o'qiladi: `NEXT_PUBLIC_ILM_ALPHABET=1` bo'lsa yoqiladi.
- *  Rollback: o'zgaruvchini olib tashlab qayta build/deploy qilish. */
-export const ILM_ALPHABET_ENABLED = process.env.NEXT_PUBLIC_ILM_ALPHABET === '1';
+/* Rollout bosqichlari: off -> admin -> 10 -> 50 -> 100. Default: off.
+   Build vaqtida `NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT` orqali boshqariladi.
+   Rollback: o'zgaruvchini "off" ga qaytarib qayta build/deploy qilish. */
+export type IlmRollout = 'off' | 'admin' | '10' | '50' | '100';
+const STAGES: readonly IlmRollout[] = ['off', 'admin', '10', '50', '100'];
+
+export function parseRollout(raw: string | undefined): IlmRollout {
+  const v = (raw ?? '').trim().toLowerCase();
+  return (STAGES as readonly string[]).includes(v) ? (v as IlmRollout) : 'off';
+}
+
+/** Barqaror bucket (0-99): bir foydalanuvchi har doim bir xil guruhda qoladi (FNV-1a). */
+export function userBucket(userId: number | string): number {
+  const str = String(userId);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h % 100;
+}
+
+export function isAlphabetEnabled(
+  rollout: IlmRollout,
+  user: { id: number | string; isAdmin: boolean } | null | undefined,
+): boolean {
+  if (rollout === 'off') return false;
+  if (rollout === '100') return true;
+  if (!user) return false;
+  if (rollout === 'admin') return user.isAdmin;
+  return userBucket(user.id) < Number(rollout);
+}
+
+export const ILM_ALPHABET_ROLLOUT: IlmRollout = parseRollout(process.env.NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT);
 
 /** Inglizcha/texnik so'zlar: ichida sh/ch/o'/g' bo'lsa ham o'zgarmaydi. Kichik harfda solishtiriladi. */
 const PROTECTED_ROOTS = [

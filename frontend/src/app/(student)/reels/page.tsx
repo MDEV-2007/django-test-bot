@@ -13,7 +13,6 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import SafeHtml from '@/components/SafeHtml';
-import CommunityTabs from '@/components/feed/CommunityTabs';
 import { celebrate } from '@/lib/confetti';
 import { soundFX } from '@/lib/soundFX';
 import { useFeatureFlags } from '@/lib/features';
@@ -630,11 +629,6 @@ function ReelsInner() {
         {/* Main iOS 18 Device Frame Container */}
         <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#1C1726] dark:text-[#F6F1EA] sm:rounded-hero lg:my-auto">
           
-          {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
-          <div className="shrink-0 px-3.5 pt-3">
-            <CommunityTabs active="reels" className="w-full" />
-          </div>
-
           {/* ── TOP HORIZONTAL iOS NAVIGATION & CAPSULES ── */}
           <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b border-black/[0.06] bg-[var(--ps-on-ink)]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#1C1726]/90">
             <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">

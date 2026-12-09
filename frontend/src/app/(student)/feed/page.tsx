@@ -41,7 +41,6 @@ import { IlmIcon, ILM_STICKERS, withIlmIcons, type IlmIconName } from '@/compone
 import VerifiedBadge from '@/components/ui/verified-badge';
 import { cn } from '@/lib/utils';
 import FeedStoriesBar from '@/components/feed/FeedStoriesBar';
-import CommunityTabs from '@/components/feed/CommunityTabs';
 import SosQuestionCard from '@/components/feed/SosQuestionCard';
 import CertificateCard from '@/components/student/CertificateCard';
 import TargetedAdBanner, { type TargetedOfferData } from '@/components/feed/TargetedAdBanner';
@@ -603,9 +602,6 @@ export default function CommunityFeedPage() {
       <main className="page-shell flex-1 w-full max-w-full min-w-0 overflow-x-hidden p-4 sm:p-6 pb-28">
         <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="mx-auto max-w-2xl space-y-5 w-full min-w-0">
-          {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
-          <CommunityTabs active="feed" className="w-full sm:w-auto" />
-
           {/* 0. Kunlik Streak & O'quv Markaz Stories */}
           <FeedStoriesBar examTrack={examTrack} />
 

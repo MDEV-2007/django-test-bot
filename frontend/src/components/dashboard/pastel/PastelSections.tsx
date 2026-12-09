@@ -143,7 +143,7 @@ export function PastelHero({
           transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}
         >
           <span className="text-[var(--text-primary)]/80 text-[0.68em]">{greeting}, </span>
-          <span className="relative inline-block max-w-full break-words">
+          <span data-no-translit className="relative inline-block max-w-full break-words">
             {firstName}
             <span className="text-[var(--ps-coral)]">.</span>
             {/* Qo'lda chizilgan tagchiziq */}

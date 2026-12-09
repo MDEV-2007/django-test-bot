@@ -4,6 +4,7 @@ import React from 'react';
 import { useLanguageStore } from '@/lib/transliterate';
 import { tgHaptic } from '@/lib/telegram';
 import { toast } from 'sonner';
+import { ILM_ALPHABET_ROLLOUT } from '@/lib/ilm-alphabet';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -14,6 +15,8 @@ interface ScriptToggleProps {
 export default function ScriptToggle({ className }: ScriptToggleProps) {
   const { script, toggleScript } = useLanguageStore();
 
+  const latinName = ILM_ALPHABET_ROLLOUT !== 'off' ? 'Yangi lotin' : 'Lotin';
+
   const handleToggle = () => {
     tgHaptic('light');
     toggleScript();
@@ -21,7 +24,7 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
     toast.success(
       nextScript === 'cyrillic'
         ? 'Кирилл ёзувига ўтилди'
-        : "Lotin yozuviga o'tildi",
+        : `${latinName} yozuviga o'tildi`,
       { duration: 1500 }
     );
   };
@@ -39,7 +42,7 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
               : 'text-muted-foreground hover:text-foreground',
             className
           )}
-          aria-label={script === 'latin' ? "Кирилл ёзувига ўтиш" : "Lotin yozuviga o'tish"}
+          aria-label={script === 'latin' ? "Кирилл ёзувига ўтиш" : `${latinName} yozuviga o'tish`}
         >
           <span
             className={cn(
@@ -61,7 +64,7 @@ export default function ScriptToggle({ className }: ScriptToggleProps) {
         </button>
       </TooltipTrigger>
       <TooltipContent className="text-xs font-medium">
-        {script === 'latin' ? "Кирилл ёзувига ўтиш" : "Lotin yozuviga o'tish"}
+        {script === 'latin' ? "Кирилл ёзувига ўтиш" : `${latinName} yozuviga o'tish`}
       </TooltipContent>
     </Tooltip>
   );

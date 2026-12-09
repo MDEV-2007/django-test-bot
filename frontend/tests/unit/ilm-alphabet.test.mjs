@@ -58,3 +58,42 @@ test('conversion is idempotent', () => {
     assert.equal(conv(once), once, s);
   }
 });
+
+import { parseRollout, userBucket, isAlphabetEnabled } from '../../src/lib/ilm-alphabet.ts';
+
+test('rollout parses only known stages, default off', () => {
+  assert.equal(parseRollout(undefined), 'off');
+  assert.equal(parseRollout(''), 'off');
+  assert.equal(parseRollout('bogus'), 'off');
+  assert.equal(parseRollout(' Admin '), 'admin');
+  for (const st of ['10', '50', '100']) assert.equal(parseRollout(st), st);
+});
+
+test('userBucket is deterministic and within 0-99', () => {
+  for (const id of [1, 42, 'abc', 99999]) {
+    const b = userBucket(id);
+    assert.ok(b >= 0 && b < 100);
+    assert.equal(userBucket(id), b);
+  }
+});
+
+test('percent stages include roughly the expected share of users', () => {
+  const ids = Array.from({ length: 2000 }, (_, i) => i + 1);
+  for (const [stage, expected] of [['10', 0.1], ['50', 0.5]]) {
+    const share = ids.filter((id) => isAlphabetEnabled(stage, { id, isAdmin: false })).length / ids.length;
+    assert.ok(Math.abs(share - expected) < 0.05, `${stage}: ${share}`);
+  }
+});
+
+test('rollout matrix: off, admin, percent, 100', () => {
+  const admin = { id: 7, isAdmin: true };
+  const student = { id: 8, isAdmin: false };
+  assert.equal(isAlphabetEnabled('off', admin), false);
+  assert.equal(isAlphabetEnabled('off', null), false);
+  assert.equal(isAlphabetEnabled('admin', admin), true);
+  assert.equal(isAlphabetEnabled('admin', student), false);
+  assert.equal(isAlphabetEnabled('admin', null), false);
+  assert.equal(isAlphabetEnabled('100', null), true);
+  assert.equal(isAlphabetEnabled('100', student), true);
+  assert.equal(isAlphabetEnabled('10', null), false);
+});
