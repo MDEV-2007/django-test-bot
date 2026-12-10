@@ -185,3 +185,21 @@ class LessonEvidenceTests(LessonBase):
         with self.captureOnCommitCallbacks(execute=True):
             self.start()
         self.assertFalse(LearnerSkillEvent.objects.filter(profile=self.profile).exists())
+
+
+class SubjectChoiceTests(LessonBase):
+    def test_status_lists_own_subjects_first(self):
+        from tests_app.models import Subject
+        other = Subject.objects.create(name='Geografiya X', slug='geografiya-x')
+        subjects = self.client.get('/api/tutor/status/').json()['subjects']
+        self.assertEqual(subjects[0], {'id': self.subject.id, 'name': self.subject.name,
+                                       'slug': self.subject.slug, 'mine': True})
+        self.assertIn({'id': other.id, 'name': 'Geografiya X', 'slug': 'geografiya-x', 'mine': False}, subjects)
+
+    def test_lesson_uses_the_chosen_subject(self):
+        from tests_app.models import Subject
+        other = Subject.objects.create(name='Fizika X', slug='fizika-x')
+        with mock.patch('core.ai_client.ask_groq', return_value='x'):
+            r = self.client.post('/api/tutor/lessons/', {'subject': other.slug}, format='json')
+        self.assertEqual(r.status_code, 400)  # no topics with questions there: not silently Tarix
+        self.assertIn('Fizika X fanida', r.json()['error'])

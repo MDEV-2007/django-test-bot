@@ -54,6 +54,8 @@ const INTENT_MESSAGES: Record<string, { text: string; send: boolean }> = {
   tomorrow: { text: 'Ertangi kun uchun reja tuz', send: true },
 };
 
+const SUBJECT_KEY = 'ildizbek_subject';
+
 function timeNow() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
@@ -234,7 +236,13 @@ export default function MentorPage() {
 
   useEffect(() => {
     if (!access || !tutor) return;
-    apiFetch<TutorStatus>('/api/tutor/status/').then(setStatus).catch(() => {});
+    apiFetch<TutorStatus>('/api/tutor/status/').then((st) => {
+      setStatus(st);
+      // Oxirgi tanlangan fan (shu brauzerda); bo'lmasa — asosiy fan (ro'yxatda birinchi).
+      const saved = localStorage.getItem(SUBJECT_KEY);
+      const pick = st.subjects?.find((x) => x.slug === saved) ?? st.subjects?.[0];
+      if (pick) setSubject(pick.slug);
+    }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!access, tutor]);
 
@@ -297,7 +305,7 @@ export default function MentorPage() {
     apiFetch<{ subjects: Subject[]; selected_subject: string | null }>('/api/tests/')
       .then((d) => {
         setSubjects(d.subjects);
-        setSubject(d.selected_subject);
+        setSubject((cur) => cur ?? d.selected_subject);
       })
       .catch((e) => toast.error(e instanceof Error ? e.message : 'Yuklashda xatolik yuz berdi'));
   }, [access]);
@@ -521,6 +529,7 @@ export default function MentorPage() {
   }
 
   const assistantName = tutor ? 'Ildizbek' : 'AI Mentor';
+  const subjectName = status?.subjects?.find((x) => x.slug === subject)?.name;
   const activeTitle = conversations.find((c) => c.id === activeId)?.title;
   const empty = tutor && messages.length === 0 && !loadingThread && !lesson;
   const firstName = user?.first_name || '';
@@ -586,6 +595,7 @@ export default function MentorPage() {
                   </h1>
                   <p className="truncate text-[12px] text-[var(--text-secondary)]" aria-live="polite">
                     {sending ? "O'ylayapti..." : tutor ? (activeTitle || "Shaxsiy o'quv hamrohingiz") : "DTM & Milliy Sertifikat bo'yicha repetitor"}
+                    {tutor && !sending && subjectName && <span className="text-[var(--text-muted)]"> · {subjectName}</span>}
                   </p>
                 </div>
               </div>
@@ -644,6 +654,35 @@ export default function MentorPage() {
           )}
 
 
+
+          {/* Ildizbek: qaysi fan bo'yicha gaplashamiz (kontekst, darslar va savollar shu fandan). */}
+          {tutor && (status?.subjects?.length ?? 0) > 1 && (
+            <div role="radiogroup" aria-label="Fan" className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
+              <span className="shrink-0 pr-1 text-[11.5px] font-semibold text-[var(--text-muted)]">Fan:</span>
+              {status!.subjects!.map((s) => (
+                <button
+                  key={s.slug}
+                  type="button"
+                  role="radio"
+                  aria-checked={subject === s.slug}
+                  disabled={sending}
+                  title={s.mine ? undefined : "Bu fandan hali natijangiz yo'q"}
+                  onClick={() => {
+                    setSubject(s.slug);
+                    localStorage.setItem(SUBJECT_KEY, s.slug);
+                  }}
+                  className={cn(
+                    'shrink-0 cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60',
+                    subject === s.slug
+                      ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]'
+                      : cn('border border-[var(--border)] bg-[var(--ps-paper)] hover:text-foreground', s.mine ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'),
+                  )}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Fanlar (faqat eski AI Mentor rejimida) */}
           {!tutor && subjects.length > 0 && (

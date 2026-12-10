@@ -176,6 +176,8 @@ export type TutorStatus = {
   image?: boolean;
   voice?: boolean;
   multimodal_locked?: boolean;
+  /** O'quvchining fanlari birinchi (mine), keyin qolganlari. */
+  subjects?: { id: number; name: string; slug: string; mine: boolean }[];
 };
 
 export type Lesson = {

@@ -136,7 +136,9 @@ def lesson_topic(profile, topic=None, subject=None):
     for t in candidates:
         if t is not None and _pool(t):
             return t
-    raise LessonError("Hozir dars uchun savollari bor mavzu topilmadi — fanni tanlab qayta urinib ko'ring.")
+    raise LessonError(f"{subject.name} fanida hali dars uchun tekshiruv savollari yo'q — boshqa fanni tanlang."
+                      if subject is not None else
+                      "Hozir dars uchun savollari bor mavzu topilmadi — fanni tanlab qayta urinib ko'ring.")
 
 
 def start_lesson(profile, topic=None, subject=None, use_ai=True):
