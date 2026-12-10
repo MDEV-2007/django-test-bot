@@ -333,6 +333,12 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
                                          stream_status=status):
                 reply += chunk
                 yield sse({'delta': chunk})
+        except GeneratorExit:
+            # Client left mid-answer (ASGI closes this generator): keep what was already shown.
+            if reply:
+                save_message(profile, 'assistant', reply + PARTIAL_NOTE, conversation=conversation)
+            _log_usage(messages, reply, started, False, 'client disconnected')
+            raise
         except Exception:
             logger.exception('tutor stream failed for profile %s', profile.pk)
         if reply and not status.get('complete'):

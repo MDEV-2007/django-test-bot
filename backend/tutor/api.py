@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.core.cache import cache
 from django.db.models import Avg, Count, Q, Sum
-from django.http import HttpResponse, HttpResponseBadRequest, StreamingHttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from accounts.models import ensure_profile_for_user
 from accounts.permissions import IsChannelSubscribed, IsSuperAdmin
+from core.streaming import sse_response
 
 from . import chat
 from .context import build_context, bust, tutor_settings
@@ -90,12 +91,8 @@ class ChatStreamAPI(APIView):
             if conversation is None:
                 return HttpResponse('conversation not found', status=404, content_type='text/plain')
         allow_ai = _mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile))
-        response = StreamingHttpResponse(chat.stream_reply(profile, subject, message, allow_ai,
-                                                           conversation=conversation, mode=mode),
-                                         content_type='text/event-stream')
-        response['Cache-Control'] = 'no-cache'
-        response['X-Accel-Buffering'] = 'no'
-        return response
+        return sse_response(request, chat.stream_reply(profile, subject, message, allow_ai,
+                                                       conversation=conversation, mode=mode))
 
 
 @api_view(['GET', 'DELETE'])
