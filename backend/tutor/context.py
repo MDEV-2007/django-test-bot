@@ -18,7 +18,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 CACHE_TTL = 60
-MAX_PROMPT_CHARS = 5000
+MAX_PROMPT_CHARS = 6000
 RECENT_MISTAKES = 4
 RECENT_ATTEMPTS = 5
 MEMORY_NOTES = 8
@@ -54,6 +54,9 @@ def _settings_section(profile):
         parts.append(f"maqsad: {tp.goal}")
     if tp.exam_target:
         parts.append(f"imtihon: {tp.exam_target}" + (f" ({tp.exam_date.isoformat()})" if tp.exam_date else ''))
+    if tp.exam_date:
+        left = (tp.exam_date - timezone.localdate()).days
+        parts.append(f"imtihongacha {left} kun qoldi" if left >= 0 else "imtihon sanasi o'tib ketgan")
     if tp.explanation_style:
         parts.append(f"tushuntirish uslubi: {tp.get_explanation_style_display()}")
     return _section('settings', 'student', "o'quvchi sozlamalari", '; '.join(parts), tp.updated_at)
@@ -99,13 +102,15 @@ def _mistakes_section(profile, now):
     rows = list(AttemptAnswer.objects
                 .filter(attempt__profile=profile, attempt__is_completed=True, attempt__is_cheating_flagged=False,
                         attempt__completed_at__gte=now - timedelta(days=30), is_correct=False)
-                .select_related('question__topic', 'selected_choice')
+                .select_related('question__topic', 'selected_choice', 'attempt')
                 .prefetch_related('question__choices')
                 .order_by('-attempt__completed_at', '-id')[:RECENT_MISTAKES])
     if not rows:
         return _section('mistakes', 'verified', 'xato javoblar', "So'nggi 30 kunda xato javob yo'q.")
+    from intelligence.diagnosis import classify_mistakes
+    causes = classify_mistakes(profile, rows, now)
     items, data = [], []
-    for i, a in enumerate(rows, 1):
+    for i, (a, cause) in enumerate(zip(rows, causes), 1):
         q = a.question
         chosen = (a.selected_choice.text if a.selected_choice else
                   (a.selection_snapshot or {}).get('text') or a.text_answer or "javob berilmagan")
@@ -113,9 +118,12 @@ def _mistakes_section(profile, now):
         topic = q.topic.title if q.topic_id else '-'
         line = (f"{i}) [{topic}] Savol: \"{_clip(q.body, 140)}\" — o'quvchi javobi: \"{_clip(chosen, 60)}\""
                 + (f"; to'g'ri javob: \"{_clip(correct, 60)}\"" if correct else '')
-                + (f"; izoh: {_clip(q.explanation, 140)}" if q.explanation else ''))
+                + (f"; izoh: {_clip(q.explanation, 140)}" if q.explanation else '')
+                + f"; ehtimoliy sabab ({'kuchli dalil' if cause['strength'] == 'strong' else 'taxmin'}): "
+                  f"{cause['label']} — {cause['evidence']}"
+                + ("; takrorlash navbatida" if cause['in_revision'] else ''))
         items.append(line)
-        data.append({'question_id': q.id, 'topic': topic})
+        data.append({'question_id': q.id, 'topic': topic, **cause})
     return _section('mistakes', 'verified', "so'nggi xato javoblar", ' '.join(items),
                     rows[0].answered_at, {'items': data})
 
@@ -147,6 +155,27 @@ def _twin_section(profile, subject):
     return _section('knowledge', 'estimate', 'Learner Twin (BKT + unutish modeli)',
                     "Bilim holati, taxminiy ehtimollar: " + '; '.join(parts or ['aniq xulosa yo\'q']),
                     latest, {'items': items[:8]})
+
+
+FORGETTING_FROM = 60   # raw mastery (%) worth protecting
+FORGETTING_DROP = 15   # forgetting-model drop (percentage points) that counts as a risk
+
+
+def _forgetting_section(profile, subject):
+    from intelligence.twin import knowledge_map
+    km = knowledge_map(profile, subject)
+    if not km:
+        return None
+    risky = sorted((i for i in km['items'] if i['raw_mastery'] >= FORGETTING_FROM
+                    and i['raw_mastery'] - i['mastery'] >= FORGETTING_DROP),
+                   key=lambda i: i['mastery'] - i['raw_mastery'])[:4]
+    if not risky:
+        return None
+    return _section('forgetting', 'estimate', 'unutish modeli',
+                    "Unutish xavfi (takrorlash foydali): " + ', '.join(
+                        f"{i['title']} (avval ~{i['raw_mastery']}%, hozir ~{i['mastery']}%)" for i in risky),
+                    data={'items': [{'topic_id': i['topic_id'], 'title': i['title'], 'was': i['raw_mastery'],
+                                     'now': i['mastery']} for i in risky]})
 
 
 def _revision_section(profile, now):
@@ -187,7 +216,7 @@ def _memory_section(profile):
                     notes[0].created_at)
 
 
-BUILDERS = ('settings', 'assessments', 'knowledge', 'revision', 'mistakes', 'next_action', 'plan', 'memory')
+BUILDERS = ('settings', 'assessments', 'knowledge', 'forgetting', 'revision', 'mistakes', 'next_action', 'plan', 'memory')
 
 
 def build_context(profile, subject=None):
@@ -211,6 +240,7 @@ def build_context(profile, subject=None):
         'settings': lambda: _settings_section(profile),
         'assessments': lambda: _assessment_section(profile, now),
         'knowledge': lambda: _twin_section(profile, subject),
+        'forgetting': lambda: _forgetting_section(profile, subject),
         'revision': lambda: _revision_section(profile, now),
         'mistakes': lambda: _mistakes_section(profile, now),
         'next_action': lambda: _nba_section(profile, subject),

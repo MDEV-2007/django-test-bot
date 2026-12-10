@@ -75,6 +75,9 @@ class ChatStreamAPI(APIView):
             return HttpResponseBadRequest('empty message')
         if len(message) > chat.MAX_MESSAGE_CHARS:
             return HttpResponseBadRequest('message too long')
+        mode = request.data.get('mode') or None
+        if mode is not None and mode not in chat.MODES:
+            return HttpResponseBadRequest('unknown mode')
         profile = _profile(request)
         slug = request.data.get('subject')
         subject = (Subject.objects.filter(slug=slug).first() if isinstance(slug, str) and slug else None) \
@@ -88,7 +91,7 @@ class ChatStreamAPI(APIView):
                 return HttpResponse('conversation not found', status=404, content_type='text/plain')
         allow_ai = _mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile))
         response = StreamingHttpResponse(chat.stream_reply(profile, subject, message, allow_ai,
-                                                           conversation=conversation),
+                                                           conversation=conversation, mode=mode),
                                          content_type='text/event-stream')
         response['Cache-Control'] = 'no-cache'
         response['X-Accel-Buffering'] = 'no'

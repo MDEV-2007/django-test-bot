@@ -14,4 +14,7 @@ urlpatterns = [
     path('event/', api.track_event_api, name='track_event'),
     path('growth/', api.growth_metrics_api, name='growth_metrics'),
     path('business/', api.business_kpis_api, name='business_kpis'),
+    # Ildizbek analytics: learner's own KPIs / insights / mistakes / recommendations
+    path('learning/', api.learning_api, name='learning'),
+    path('learning/recommendations/', api.learning_recommendations_api, name='learning_recommendations'),
 ]

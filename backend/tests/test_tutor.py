@@ -34,6 +34,15 @@ def enable_twin(on=True):
     flags.save()
 
 
+def groq_stream(*chunks, complete=True):
+    """Mock for ask_groq_stream: yields chunks; marks the stream finished like a real [DONE]."""
+    def fake(*a, stream_status=None, **k):
+        if complete and stream_status is not None:
+            stream_status["complete"] = True
+        return iter(chunks)
+    return fake
+
+
 def read_sse(response):
     body = b''.join(response.streaming_content).decode()
     events = [json.loads(line[6:]) for line in body.split('\n\n')
@@ -440,7 +449,7 @@ class ChatTests(TutorBase):
         conv = TutorConversation.objects.create(profile=self.profile, title='t')
         TutorMessage.objects.create(profile=self.profile, conversation=conv, role='user', text='oldingi savol')
         TutorMessage.objects.create(profile=self.profile, conversation=conv, role='assistant', text='oldingi javob')
-        with mock.patch('core.ai_client.ask_groq_stream', return_value=iter(['Natijangiz ', '77%.'])) as m:
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('Natijangiz ', '77%.')) as m:
             text, _ = read_sse(self.post('Oxirgi test natijam qanday?', conversation=conv.id))
         self.assertEqual(text, 'Natijangiz 77%.')
         messages = m.call_args[0][0]
@@ -515,7 +524,7 @@ class ConversationTests(TutorBase):
         return json.loads(body.split(chr(10) * 2)[0][6:])
 
     def test_threads_are_separate_and_listed(self):
-        with mock.patch('core.ai_client.ask_groq_stream', side_effect=lambda *a, **k: iter(['javob'])) as m:
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('javob')) as m:
             first = self.first_event(self.stream('Birinchi   suhbat savoli'))['conversation']
             self.assertEqual(first['title'], 'Birinchi suhbat savoli')
             again = self.first_event(self.stream('davomi', conversation=first['id']))['conversation']
@@ -589,3 +598,187 @@ class ReminderTests(TutorBase):
         call_command('send_plan_reminders')
         call_command('send_plan_reminders')
         self.assertEqual(Notification.objects.filter(profile=self.profile, title="Bugungi o'quv reja").count(), 1)
+
+
+# ─── Phase 2: context additions ─────────────────────────────────────────────
+
+class ContextAdditionsTests(TutorBase):
+    def section(self, key):
+        return next((x for x in build_context(self.profile, self.subject) if x['key'] == key), None)
+
+    def test_exam_countdown(self):
+        TutorProfile.objects.create(profile=self.profile, exam_target='DTM',
+                                    exam_date=timezone.localdate() + timedelta(days=40))
+        self.assertIn('imtihongacha 40 kun qoldi', self.section('settings')['text'])
+
+    def test_forgetting_risk_only_for_decayed_known_topics(self):
+        enable_twin()
+        self.weak_state(p=0.9, conf=0.8)  # practised just now: no risk
+        self.assertIsNone(self.section('forgetting'))
+        LearnerSkillState.objects.filter(profile=self.profile).update(
+            last_practiced_at=timezone.now() - timedelta(days=120))
+        cache.clear()
+        s = self.section('forgetting')
+        self.assertEqual(s['kind'], 'estimate')
+        self.assertIn('Amir Temur', s['text'])
+        self.assertEqual(s['data']['items'][0]['was'], 90)
+
+
+# ─── Phase 3: mistake intelligence ──────────────────────────────────────────
+
+class MistakeClassificationTests(TutorBase):
+    def wrong(self, question, days_ago=0):
+        a = self.attempt([(question, False)])
+        Attempt.objects.filter(pk=a.pk).update(completed_at=timezone.now() - timedelta(days=days_ago))
+        return AttemptAnswer.objects.select_related('attempt', 'question__topic').get(attempt=a)
+
+    def classify(self, answer):
+        from intelligence.diagnosis import classify_mistakes
+        return classify_mistakes(self.profile, [answer])[0]
+
+    def test_previously_correct_question_is_strong_forgetting(self):
+        old = self.attempt([(self.q[0], True)])
+        Attempt.objects.filter(pk=old.pk).update(completed_at=timezone.now() - timedelta(days=10))
+        c = self.classify(self.wrong(self.q[0]))
+        self.assertEqual((c['category'], c['strength']), ('forgotten', 'strong'))
+
+    def test_correct_answer_after_the_mistake_does_not_count(self):
+        ans = self.wrong(self.q[0], days_ago=10)
+        self.attempt([(self.q[0], True)])
+        self.assertEqual(self.classify(ans)['category'], 'unknown')
+
+    def test_decayed_known_topic_is_forgetting_hypothesis(self):
+        s = self.weak_state(p=0.9, conf=0.8)
+        LearnerSkillState.objects.filter(pk=s.pk).update(last_practiced_at=timezone.now() - timedelta(days=120))
+        c = self.classify(self.wrong(self.q[0]))
+        self.assertEqual((c['category'], c['strength']), ('forgotten', 'hypothesis'))
+
+    def test_same_wrong_choice_twice_is_confusion(self):
+        self.wrong(self.q[1], days_ago=3)
+        c = self.classify(self.wrong(self.q[1]))
+        self.assertEqual(c['category'], 'confused_concepts')
+        self.assertIn('2 marta', c['evidence'])
+
+    def test_weak_and_strong_topics(self):
+        self.weak_state(p=0.3, conf=0.6)
+        self.assertEqual(self.classify(self.wrong(self.q[0]))['category'], 'not_understood')
+        self.weak_state(topic=self.topic2, p=0.95, conf=0.8)
+        self.assertEqual(self.classify(self.wrong(self.q2))['category'], 'careless')
+
+    def test_low_confidence_or_no_data_is_unknown_never_a_guess(self):
+        self.weak_state(p=0.3, conf=0.1)
+        c = self.classify(self.wrong(self.q[0]))
+        self.assertEqual(c['category'], 'unknown')
+        self.assertNotIn(c['category'], ('rule_misapplied', 'misread_question'))
+
+    def test_revision_flag_and_practice_link(self):
+        ans = self.wrong(self.q[0])
+        RevisionItem.objects.create(profile=self.profile, question=self.q[0], subject=self.subject)
+        c = self.classify(ans)
+        self.assertTrue(c['in_revision'])
+        self.assertEqual(c['practice_href'],
+                         f'/sprint?autostart=true&subject={self.subject.pk}&topic_id={self.topic.pk}&count=5')
+
+    def test_context_labels_cause_as_probable(self):
+        self.weak_state(p=0.3, conf=0.6)
+        self.wrong(self.q[0])
+        s = next(x for x in build_context(self.profile, self.subject) if x['key'] == 'mistakes')
+        self.assertIn('ehtimoliy sabab (taxmin): Mavzuni tushunmaslik', s['text'])
+        self.assertEqual(s['data']['items'][0]['category'], 'not_understood')
+
+    def test_other_learners_answers_are_ignored(self):
+        _, other = make_user('boshqa')
+        old = self.attempt([(self.q[0], True)], profile=other)
+        Attempt.objects.filter(pk=old.pk).update(completed_at=timezone.now() - timedelta(days=10))
+        self.assertEqual(self.classify(self.wrong(self.q[0]))['category'], 'unknown')
+
+
+# ─── Phase 3: teaching modes ────────────────────────────────────────────────
+
+def read_events(response):
+    body = b''.join(response.streaming_content).decode()
+    return [json.loads(line[6:]) for line in body.split('\n\n') if line.startswith('data: ') and line[6:] != '[DONE]']
+
+
+class ModeTests(TutorBase):
+    def post(self, message, mode=None):
+        body = {'message': message, 'subject': self.subject.slug}
+        if mode is not None:
+            body['mode'] = mode
+        return self.client.post('/api/tutor/chat/stream/', body, format='json')
+
+    def test_each_mode_adds_its_block_and_temperature(self):
+        for mode, marker in (('teacher', "O'qituvchi"), ('socratic', 'Sokratik'), ('exam', 'Imtihon murabbiyi'),
+                             ('quick', 'Tezkor yordam')):
+            with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
+                read_events(self.post('Temur kim?', mode))
+            system = m.call_args[0][0][0]['content']
+            self.assertIn(f'USLUB — {marker}', system, mode)
+            self.assertEqual(m.call_args[1]['temperature'], chat.MODE_TEMPERATURE[mode])
+
+    def test_default_has_no_mode_block_and_bad_mode_is_rejected(self):
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
+            read_events(self.post('salom bormi'))
+        self.assertNotIn('USLUB —', m.call_args[0][0][0]['content'])
+        self.assertEqual(self.post('salom', 'hacker').status_code, 400)
+
+    def test_quick_mode_uses_short_history(self):
+        conv = TutorConversation.objects.create(profile=self.profile, title='t')
+        for i in range(6):
+            TutorMessage.objects.create(profile=self.profile, conversation=conv, role='user', text=f'm{i}')
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
+            body = {'message': 'yana', 'mode': 'quick', 'conversation': conv.id}
+            read_events(self.client.post('/api/tutor/chat/stream/', body, format='json'))
+        self.assertEqual(len(m.call_args[0][0]), 1 + chat.QUICK_HISTORY_TURNS + 1)
+
+    def test_exam_mode_returns_data_built_practice_links(self):
+        self.weak_state(p=0.3, conf=0.6)
+        self.attempt([(self.q[0], False)])
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('Tahlil')):
+            events = read_events(self.post('Xatolarimni tahlil qil', 'exam'))
+        links = next(e['practice'] for e in events if 'practice' in e)
+        self.assertTrue(links[0]['href'].endswith(f'topic_id={self.topic.pk}&count=5'))
+        self.assertIn('/tests', [x['href'] for x in links])
+        self.assertTrue(all(x['href'].startswith('/') for x in links))
+
+    def test_analytics_cards_follow_flag_and_wording(self):
+        self.attempt([(self.q[0], False)])
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')):
+            events = read_events(self.post('Progressimni ko\'rsat'))
+        self.assertFalse(any('cards' in e for e in events))  # flag off
+        FeatureFlag.objects.filter(key='learning_analytics').update(is_enabled=True, admin_only=False)
+        cache.clear()
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
+            events = read_events(self.post('Progressimni ko\'rsat, xatolarim qanaqa, nima o\'qiy?'))
+        cards = next(e['cards'] for e in events if 'cards' in e)
+        self.assertEqual([c['kind'] for c in cards], ['progress', 'mistakes', 'recommend'])
+        self.assertIn('kpis', cards[0]['data'])
+        self.assertIn('categories', cards[1]['data'])
+        self.assertIn('items', cards[2]['data'])
+        self.assertIn('JAVOB OSTIDA KARTALAR', m.call_args[0][0][0]['content'])
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')):
+            events = read_events(self.post('Temur kim?'))
+        self.assertFalse(any('cards' in e for e in events))
+
+    def test_cards_fallback_reply_comes_from_card_data(self):
+        FeatureFlag.objects.filter(key='learning_analytics').update(is_enabled=True, admin_only=False)
+        cache.clear()
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=RuntimeError('down')):
+            text = ''.join(e.get('delta', '') for e in read_events(self.post('Progressimni ko\'rsat')))
+        self.assertIn("ma'lumot yetarli emas", text)
+        self.assertNotIn('Manba:', text)
+
+    def test_other_modes_send_no_practice_event(self):
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')):
+            events = read_events(self.post('Temur kim?', 'teacher'))
+        self.assertFalse(any('practice' in e for e in events))
+
+    def test_cut_off_stream_is_marked_and_logged(self):
+        with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('Yarim', complete=False)):
+            text = ''.join(e.get('delta', '') for e in read_events(self.post('Temur kim?')))
+        self.assertTrue(text.startswith('Yarim'))
+        self.assertIn('uzilib qoldi', text)
+        self.assertIn('uzilib qoldi', TutorMessage.objects.filter(role='assistant').last().text)
+        from panel.models import AIUsageLog
+        self.assertTrue(AIUsageLog.objects.filter(endpoint='tutor_chat', success=False,
+                                                  error_message='partial stream').exists())

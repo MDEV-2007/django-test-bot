@@ -131,6 +131,18 @@ class GroqModelFallbackTests(TestCase):
         self.assertEqual(out, 'salom')
         self.assertEqual(self._models(post), ['qwen/qwen3.6-27b', 'qwen/qwen3.8-27b'])
 
+    def test_stream_status_tells_finished_from_cut_off(self):
+        def response(lines):
+            r = _http_response(200)
+            r.iter_lines = lambda **kw: iter(lines)
+            return r
+        chunk = 'data: {"choices":[{"delta":{"content":"salom"}}]}'
+        for lines, expected in (([chunk, 'data: [DONE]'], {'complete': True}), ([chunk], {})):
+            status = {}
+            with patch('core.ai_client.requests.post', return_value=response(lines)):
+                out = ''.join(ai_client.ask_groq_stream([{'role': 'user', 'content': 'x'}], stream_status=status))
+            self.assertEqual((out, status), ('salom', expected))
+
 
 class TelegramBreakerTests(TestCase):
     def setUp(self):

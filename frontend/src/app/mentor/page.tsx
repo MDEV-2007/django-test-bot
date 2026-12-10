@@ -12,14 +12,19 @@ import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { MentorMessage } from '@/components/MentorMessage';
 import PlanProposalCard from '@/components/tutor/PlanProposalCard';
+import { ChatAnalyticsCards, type AnalyticsCard } from '@/components/progress/LearningAnalytics';
 import { useFeatureFlags } from '@/lib/features';
-import { TUTOR_FLAG, invalidateTutor, streamTutor, uzDate, type Conversation, type Plan } from '@/lib/tutor';
+import {
+  TUTOR_FLAG, TUTOR_MODES, invalidateTutor, streamTutor, uzDate, type Conversation, type PracticeLink, type Plan,
+  type TutorMode,
+} from '@/lib/tutor';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useIlmAlphabetEnabled } from '@/components/IlmAlphabetSync';
 import { ilmAlphabetConvert } from '@/lib/ilm-alphabet';
 import { useLanguageStore } from '@/lib/transliterate';
 
-type ChatMessage = { sender: 'user' | 'ai'; text: string; time: string; plan?: Plan };
+type ChatMessage = { sender: 'user' | 'ai'; text: string; time: string; plan?: Plan; practice?: PracticeLink[]; cards?: AnalyticsCard[] };
 type HistoryRow = { id: number; role: 'user' | 'assistant'; text: string; created_at: string; plan_id: number | null };
 type Subject = { id: number; name: string; slug: string };
 
@@ -33,8 +38,8 @@ const SAMPLE_PROMPTS = [
 const TUTOR_PROMPTS = [
   { text: "Bugun nima o'qisam bo'ladi?", hint: 'Natijalaringizga qarab tavsiya', icon: Target, tone: 'var(--ps-green)' },
   { text: 'Bugungi kun uchun reja tuz', hint: 'Vaqtingizga mos kunlik reja', icon: CalendarCheck, tone: 'var(--ps-purple)' },
-  { text: 'Oxirgi test natijamni tahlil qil', hint: 'Xatolar va kuchli tomonlar', icon: BarChart3, tone: 'var(--ps-orange)' },
-  { text: 'Qaysi mavzularda qiynalyapman?', hint: 'Bilim xaritasidan', icon: BookOpen, tone: 'var(--ps-sky)' },
+  { text: "Progressimni ko'rsat", hint: "Ko'rsatkichlar va haftalik o'sish", icon: BarChart3, tone: 'var(--ps-orange)' },
+  { text: 'Xatolarimni tahlil qil', hint: 'Ehtimoliy sabablar va zaif mavzular', icon: BookOpen, tone: 'var(--ps-sky)' },
   { text: 'Haftalik reja tuz', hint: '7 kunlik yo\'l xaritasi', icon: CalendarRange, tone: 'var(--ps-coral)' },
 ];
 
@@ -166,6 +171,7 @@ export default function MentorPage() {
   const [error, setError] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [subject, setSubject] = useState<string | null>(null);
+  const [mode, setMode] = useState<TutorMode | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
@@ -322,6 +328,9 @@ export default function MentorPage() {
               ...list.filter((c) => c.id !== conv.id),
             ]);
           },
+          mode,
+          (practice) => setLast({ practice }),
+          (cards) => setLast({ cards }),
         );
         if (result === 'rate_limited') setLast({ text: "Juda ko'p so'rov yubordingiz, biroz kuting." });
         if (result === 'not_found') {
@@ -481,6 +490,32 @@ export default function MentorPage() {
             </div>
           </header>
 
+          {/* O'qitish uslubi (faqat Ildizbek) */}
+          {tutor && (
+            <div role="radiogroup" aria-label="O'qitish uslubi" className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
+              {TUTOR_MODES.map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m.id}
+                  title={m.hint}
+                  aria-label={`${m.label}: ${m.hint}`}
+                  disabled={sending}
+                  onClick={() => setMode(m.id)}
+                  className={cn(
+                    'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60',
+                    mode === m.id
+                      ? 'bg-[var(--ps-green-deep)] text-white'
+                      : 'border border-[var(--border)] bg-[var(--ps-paper)] text-[var(--text-secondary)] hover:text-foreground',
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Fanlar (faqat eski AI Mentor rejimida) */}
           {!tutor && subjects.length > 0 && (
             <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
@@ -591,6 +626,23 @@ export default function MentorPage() {
                             <>
                               <MentorMessage text={m.text} />
                               {m.plan && <PlanProposalCard plan={m.plan} />}
+                              {m.practice && m.practice.length > 0 && (
+                                <div className="mt-3 grid gap-2 border-t border-[var(--border)] pt-3 sm:grid-cols-2">
+                                  {m.practice.map((p) => (
+                                    <Link
+                                      key={p.href}
+                                      href={p.href}
+                                      className="group/pl flex flex-col rounded-xl border border-[var(--border)] bg-[var(--ps-paper)] px-3 py-2 transition hover:border-[var(--ps-green-deep)]"
+                                    >
+                                      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                                        <Target className="size-3.5 shrink-0 text-[var(--ps-green-deep)]" aria-hidden />
+                                        {p.title}
+                                      </span>
+                                      <span className="mt-0.5 text-[11.5px] text-[var(--text-secondary)]">{p.reason}</span>
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
                             </>
                           ) : (
                             <span className="flex items-center gap-1.5 py-1 text-[var(--text-secondary)]" aria-label={`${assistantName} javob yozyapti`}>
@@ -600,6 +652,7 @@ export default function MentorPage() {
                             </span>
                           )}
                         </div>
+                        {m.cards && m.cards.length > 0 && <ChatAnalyticsCards cards={m.cards} />}
                         <div className={cn('mt-1 flex items-center gap-2 px-1 text-[11px] text-[var(--text-muted)]', m.sender === 'user' && 'justify-end')}>
                           <span className="font-mono">{m.time}</span>
                           {m.sender === 'ai' && m.text && (

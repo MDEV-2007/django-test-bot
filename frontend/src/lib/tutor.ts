@@ -2,6 +2,7 @@
 
 /* Ildiz AI (backend: backend/tutor/). Tiplar va SSE oqimi. */
 
+import type { AnalyticsCard } from '@/components/progress/LearningAnalytics';
 import { API_URL, apiFetch, refreshAccessToken } from './api-client';
 import { invalidateApi } from './api-cache';
 import { useAuthStore } from './auth-store';
@@ -93,6 +94,17 @@ export async function generatePlan(planType: Plan['plan_type'] = 'daily') {
 }
 
 /** SSE chat. `onDelta` matn bo'laklari, `onPlan` taklif qilingan reja uchun. */
+export type TutorMode = 'teacher' | 'socratic' | 'exam' | 'quick';
+export const TUTOR_MODES: { id: TutorMode | null; label: string; hint: string }[] = [
+  { id: null, label: 'Erkin', hint: 'Oddiy suhbat' },
+  { id: 'teacher', label: "O'qituvchi", hint: 'Oddiydan murakkabga, misollar bilan' },
+  { id: 'socratic', label: 'Sokratik', hint: "Javobni o'zingiz topasiz, men yo'naltiraman" },
+  { id: 'exam', label: 'Imtihon', hint: 'Xatolar tahlili va mashq havolalari' },
+  { id: 'quick', label: 'Tezkor', hint: 'Qisqa va aniq javob' },
+];
+/** Links built by the server from real data (never written by the LLM). */
+export type PracticeLink = { title: string; href: string; reason: string };
+
 export type Conversation = { id: number; title: string; updated_at: string; message_count?: number };
 
 /** conversation=null starts a new thread; the server announces it first via onConversation. */
@@ -103,12 +115,15 @@ export async function streamTutor(
   onDelta: (text: string) => void,
   onPlan: (plan: Plan) => void,
   onConversation?: (c: Pick<Conversation, 'id' | 'title'>) => void,
+  mode: TutorMode | null = null,
+  onPractice?: (links: PracticeLink[]) => void,
+  onCards?: (cards: AnalyticsCard[]) => void,
 ): Promise<'ok' | 'rate_limited' | 'not_found'> {
   const doFetch = (t: string | null) =>
     fetch(`${API_URL}/api/tutor/chat/stream/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-      body: JSON.stringify({ message, subject, ...(conversation ? { conversation } : {}) }),
+      body: JSON.stringify({ message, subject, ...(conversation ? { conversation } : {}), ...(mode ? { mode } : {}) }),
     });
   let res = await doFetch(useAuthStore.getState().access);
   if (res.status === 401) res = await doFetch(await refreshAccessToken());
@@ -134,6 +149,8 @@ export async function streamTutor(
         if (parsed.delta) onDelta(parsed.delta);
         if (parsed.plan) onPlan(parsed.plan);
         if (parsed.conversation) onConversation?.(parsed.conversation);
+        if (Array.isArray(parsed.practice)) onPractice?.(parsed.practice);
+        if (Array.isArray(parsed.cards)) onCards?.(parsed.cards);
       } catch {
         /* partial JSON */
       }

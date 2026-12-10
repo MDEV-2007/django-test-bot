@@ -130,6 +130,26 @@ def next_best_action(profile, subject=None):
     and return the API payload."""
     action = decide(profile, subject)
     topic = action['target_topic']
+    rec = log_recommendation(profile, action, subject)
+    return {
+        'id': rec.id,
+        'action_type': rec.action_type,
+        'target_topic': {'id': topic.id, 'title': topic.title, 'subject_id': topic.subject_id} if topic else None,
+        'reason': rec.reason,
+        'expected_duration_s': rec.expected_duration_s,
+        'difficulty': rec.difficulty,
+        'confidence': rec.confidence,
+        'question_count': {'diagnostic': DIAGNOSTIC_COUNT, 'practice': PRACTICE_COUNT,
+                           'mixed': PRACTICE_COUNT}.get(rec.action_type),
+        'model_version': rec.model_version,
+        'explanation': rec.explanation or {},
+    }
+
+
+def log_recommendation(profile, action, subject=None):
+    """Store a decided action as a Recommendation (reusing an unanswered identical one
+    from the last day) so shown/accepted/skipped and the outcome can be tracked."""
+    topic = action['target_topic']
     rec = Recommendation.objects.filter(
         profile=profile, action_type=action['action_type'], target_topic=topic,
         model_version=MODEL_VERSION, accepted_at__isnull=True, skipped_at__isnull=True,
@@ -146,19 +166,7 @@ def next_best_action(profile, subject=None):
         from analytics.tracking import track_once
         track_once(profile, 'recommendation_shown', rec.pk, recommendation_id=rec.pk,
                    action_type=rec.action_type, topic_id=rec.target_topic_id, model_version=MODEL_VERSION)
-    return {
-        'id': rec.id,
-        'action_type': rec.action_type,
-        'target_topic': {'id': topic.id, 'title': topic.title, 'subject_id': topic.subject_id} if topic else None,
-        'reason': rec.reason,
-        'expected_duration_s': rec.expected_duration_s,
-        'difficulty': rec.difficulty,
-        'confidence': rec.confidence,
-        'question_count': {'diagnostic': DIAGNOSTIC_COUNT, 'practice': PRACTICE_COUNT,
-                           'mixed': PRACTICE_COUNT}.get(rec.action_type),
-        'model_version': rec.model_version,
-        'explanation': rec.explanation or {},
-    }
+    return rec
 
 
 def cross_subject_action(profile):
