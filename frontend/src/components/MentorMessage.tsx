@@ -44,15 +44,24 @@ type Block =
   | { kind: 'ol'; items: string[] }
   | { kind: 'h'; level: number; text: string }
   | { kind: 'quote'; lines: string[] }
-  | { kind: 'table'; rows: string[][] };
+  | { kind: 'table'; rows: string[][] }
+  | { kind: 'code'; lines: string[] };
 
 const cells = (line: string) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 const isTableSeparator = (line: string) => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(line);
 
 function toBlocks(text: string): Block[] {
   const blocks: Block[] = [];
+  let fence: { kind: 'code'; lines: string[] } | null = null;
   for (const rawLine of text.split('\n')) {
     const line = rawLine.trim();
+    // ``` ... ``` — qatorlar o'z holicha qoladi (ilgari bitta xatboshiga qo'shilib, ASCII grafik devorga aylanardi).
+    if (line.startsWith('```')) {
+      if (fence) fence = null;
+      else { fence = { kind: 'code', lines: [] }; blocks.push(fence); }
+      continue;
+    }
+    if (fence) { fence.lines.push(rawLine.trimEnd()); continue; }
     if (!line) {
       // Bo'sh qator — joriy blokni yopadi.
       if (blocks.length && blocks[blocks.length - 1].kind === 'p') blocks.push({ kind: 'p', lines: [] });
@@ -89,7 +98,7 @@ function toBlocks(text: string): Block[] {
     }
   }
   return blocks.filter((b) => {
-    if (b.kind === 'p' || b.kind === 'quote') return b.lines.length > 0;
+    if (b.kind === 'p' || b.kind === 'quote' || b.kind === 'code') return b.lines.length > 0;
     if (b.kind === 'ul' || b.kind === 'ol') return b.items.length > 0;
     if (b.kind === 'table') return b.rows.length > 0;
     return b.text.length > 0;
@@ -131,6 +140,13 @@ export function MentorMessage({ text }: { text: string }) {
                 </tbody>
               </table>
             </div>
+          );
+        }
+        if (block.kind === 'code') {
+          return (
+            <pre key={i} className="max-h-64 overflow-auto rounded-xl bg-black/[0.05] px-3 py-2 font-mono text-[0.85em] leading-snug whitespace-pre dark:bg-white/[0.06]">
+              {block.lines.join('\n')}
+            </pre>
           );
         }
         if (block.kind === 'h') {

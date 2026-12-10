@@ -23,6 +23,9 @@ COPY . .
 # yerda ochiq belgilab qo'yamiz — aks holda mezbondagi tasodifiy .env.local tushib
 # qolishi mumkin.
 ENV NEXT_PUBLIC_API_URL=""
+# IlmIldizi alifbosi ham build vaqtida yoziladi (.env* obrazga tushmaydi): off | admin | 5 | 25 | 50 | 100.
+ARG NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT=off
+ENV NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT=$NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT
 RUN npm run build
 
 # ── 3. Ishga tushirish ────────────────────────────────────────────────────────

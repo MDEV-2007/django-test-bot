@@ -49,6 +49,9 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        # Serverdagi .env da NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT bilan o'zgartiriladi (off qilib o'chiriladi).
+        NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT: ${NEXT_PUBLIC_ILM_ALPHABET_ROLLOUT:-100}
     restart: unless-stopped
     environment:
       # Next'ning `rewrites` qoidalari uchun (nginx allaqachon /api ni backendga
