@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/api-client';
 import { toast } from 'sonner';
 import { cn, formatRichText } from '@/lib/utils';
 import SafeHtml from '@/components/SafeHtml';
+import IldizbekSosExplanation, { type SosAiExplanation } from '@/components/feed/IldizbekSosExplanation';
 
 export type SosPollData = {
   question_text: string;
@@ -21,6 +22,8 @@ export type SosPollData = {
   votes: Record<string, number>;
   /** Joriy foydalanuvchining tanlovi (server beradi; boshqalarning ovozlari yashirin). */
   user_choice?: string | null;
+  /** Faqat `ildizbek_sos` flagi yoqilganda keladi. */
+  ai_explanation?: SosAiExplanation;
 };
 
 interface SosQuestionCardProps {
@@ -75,6 +78,7 @@ export default function SosQuestionCard({
         votes: Record<string, number>;
         percentages: Record<string, number>;
         user_choice: string;
+        ai_explanation?: SosAiExplanation;
       }>(`/api/learning/feed/${postId}/vote-poll/`, {
         method: 'POST',
         body: JSON.stringify({ selected_option: optionLetter }),
@@ -86,6 +90,7 @@ export default function SosQuestionCard({
         votes: res.votes,
         correct_option: res.correct_option,
         explanation: res.explanation || prev.explanation,
+        ai_explanation: res.ai_explanation ?? prev.ai_explanation,
       }));
       setShowExplanation(true);
 
@@ -240,7 +245,7 @@ export default function SosQuestionCard({
                   <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/20">
                     <Sparkles className="size-3.5" />
                   </span>
-                  AI tushuntirishi · Oltin qoida
+                  Rasmiy izoh
                 </div>
                 <SafeHtml
                   className="relative mt-2.5 text-[14px] leading-relaxed [&_p]:m-0"
@@ -250,6 +255,14 @@ export default function SosQuestionCard({
             </motion.div>
           )}
         </AnimatePresence>
+
+        {poll.ai_explanation && (
+          <IldizbekSosExplanation
+            postId={postId}
+            value={poll.ai_explanation}
+            onChange={(v) => setPoll((prev) => ({ ...prev, ai_explanation: v }))}
+          />
+        )}
 
         {/* Pastki qism */}
         <div className="mt-5 flex items-center justify-between gap-3">
