@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import { openSocket } from '@/lib/ws-client';
+import { watchLiveSearch } from '@/lib/live-search';
 import { tgHaptic } from '@/lib/telegram';
 import { celebrate } from '@/lib/confetti';
 import { soundFX } from '@/lib/soundFX';
@@ -88,7 +89,6 @@ export default function BattlesPage() {
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
   const [incomingChallenge, setIncomingChallenge] = useState<IncomingChallenge | null>(null);
   const [sentChallengeTo, setSentChallengeTo] = useState<number | null>(null);
-  const [searchTimedOut, setSearchTimedOut] = useState(false);
   const [selectedStake, setSelectedStake] = useState<number>(0);
   const [lastBattleData, setLastBattleData] = useState<{
     result?: string;
@@ -101,7 +101,7 @@ export default function BattlesPage() {
   const wsRef = useRef<WebSocket | null>(null);
   const mmRef = useRef<WebSocket | null>(null);
   const lobbyRef = useRef<WebSocket | null>(null);
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelSearchRef = useRef<(() => void) | null>(null);
   const roundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadArena = () => apiFetch<ArenaData>('/api/battles/').then((d) => {
@@ -272,38 +272,28 @@ export default function BattlesPage() {
   }
 
   function startLiveMatch() {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    mmRef.current?.close();
-    setSearchTimedOut(false);
+    cancelSearchRef.current?.();
     setMode('live-searching');
     const subject = selectedSubject || '';
     const mm = openSocket('/ws/battles/matchmaking/', subject ? { subject } : {});
     mmRef.current = mm;
-    searchTimerRef.current = setTimeout(() => {
-      mm.close();
-      setSearchTimedOut(true);
-    }, 25000);
-    mm.onmessage = (e) => {
-      const data = JSON.parse(e.data);
+    // Jonli raqib bir necha soniyada topilmasa (yoki socket uzilsa) — Ghost Replay jangi.
+    cancelSearchRef.current = watchLiveSearch(mm, (data) => {
       if (data.event === 'search_failed') {
-        if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-        mm.close();
         setMode('idle');
-        toast.error(data.reason || "Bu fanda jang boshlab bo'lmadi");
+        toast.error((data.reason as string) || "Bu fanda jang boshlab bo'lmadi");
         return;
       }
-      if (data.event === 'matched') {
-        if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-        mm.close();
-        if (!ensurePlayable(data.questions)) return;
-        setBattleId(data.battle_id);
-        setQuestions(data.questions);
-        setRoundIdx(0); setMyScore(0); setOppScore(0); setSelectedChoice(null); setCorrectChoiceId(null);
-        const opponent = data.player1.id === useAuthStore.getState().user?.id ? data.player2 : data.player1;
-        setOpponentName(opponent?.name || 'Raqib');
-        openLiveBattle(data.battle_id);
-      }
-    };
+      if (!ensurePlayable(data.questions as Question[] | undefined)) return;
+      const player1 = data.player1 as { id: number; name?: string } | undefined;
+      const player2 = data.player2 as { id: number; name?: string } | undefined;
+      setBattleId(data.battle_id as number);
+      setQuestions(data.questions as Question[]);
+      setRoundIdx(0); setMyScore(0); setOppScore(0); setSelectedChoice(null); setCorrectChoiceId(null);
+      const opponent = player1?.id === useAuthStore.getState().user?.id ? player2 : player1;
+      setOpponentName(opponent?.name || 'Raqib');
+      openLiveBattle(data.battle_id as number);
+    }, () => setMode('ghost'));
   }
 
   /* Savolsiz jangga KIRMAYMIZ. Ilgari bo'sh ro'yxat kelsa ham rejim 'live'ga o'tar,
@@ -377,11 +367,10 @@ export default function BattlesPage() {
   }
 
   function reset() {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    cancelSearchRef.current?.();
     if (roundTimeoutRef.current) clearTimeout(roundTimeoutRef.current);
     wsRef.current?.close();
     mmRef.current?.close();
-    setSearchTimedOut(false);
     setWaitingOpponent(false);
     setMode('idle');
   }
@@ -727,46 +716,19 @@ export default function BattlesPage() {
                 <Radio className="size-3.5 animate-pulse text-[var(--ps-coral)]" />
                 Jonli matchmaking
               </span>
-              {!searchTimedOut ? (
-                <>
-                  <h3 className="ps-display mt-5 text-[34px] sm:text-[44px]">
-                    Raqib <span className="text-[var(--ps-coral)]">qidirilmoqda</span>
-                    <span className="text-[var(--ps-purple)]">…</span>
-                  </h3>
-                  <p className="mt-2 max-w-xs text-[13px] text-[var(--text-muted)]">Sizning darajangizga mos onlayn bilimdon ulanmoqda</p>
-                  <div className="relative mt-8 flex size-24 items-center justify-center">
-                    <span className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-coral)] opacity-25" />
-                    <span className="absolute inset-2 rounded-full border-2 border-dashed border-[var(--ps-coral)] opacity-60" />
-                    <span className="relative inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
-                      <Swords className="size-7 animate-spin [animation-duration:2.4s]" />
-                    </span>
-                  </div>
-                  <button type="button" onClick={reset} className="ps-btn ps-btn-ghost mt-8">Bekor qilish</button>
-                </>
-              ) : (
-                <>
-                  <h3 className="ps-display mt-5 text-[28px] sm:text-[36px]">
-                    Hozir bo&apos;sh <span className="text-[var(--ps-coral)]">raqib topilmadi</span>
-                  </h3>
-                  <p className="mt-2 max-w-sm text-[13px] text-[var(--text-muted)]">
-                    Shu fanda hozir onlayn navbatda boshqa o&apos;quvchi yo&apos;q. Qayta qidirishingiz, saqlangan Ghost yozuvi yoki AI bot bilan bellashishingiz mumkin.
-                  </p>
-                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <button type="button" onClick={startLiveMatch} className="ps-btn ps-btn-ink">
-                      <RotateCcw className="size-4" /> Qayta qidirish
-                    </button>
-                    <button type="button" onClick={() => setMode('ghost')} className="ps-btn ps-btn-light">
-                      <Zap className="size-4" /> Ghost Replay bilan o&apos;ynash
-                    </button>
-                    <button type="button" onClick={() => startAiBattle()} className="ps-btn ps-btn-ghost">
-                      <Bot className="size-4" /> AI Bot bilan mashq
-                    </button>
-                  </div>
-                  <button type="button" onClick={reset} className="mt-4 text-xs font-semibold text-[var(--text-muted)] underline">
-                    Arenaga qaytish
-                  </button>
-                </>
-              )}
+              <h3 className="ps-display mt-5 text-[34px] sm:text-[44px]">
+                Raqib <span className="text-[var(--ps-coral)]">qidirilmoqda</span>
+                <span className="text-[var(--ps-purple)]">…</span>
+              </h3>
+              <p className="mt-2 max-w-xs text-[13px] text-[var(--text-muted)]">Sizning darajangizga mos onlayn bilimdon ulanmoqda</p>
+              <div className="relative mt-8 flex size-24 items-center justify-center">
+                <span className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-coral)] opacity-25" />
+                <span className="absolute inset-2 rounded-full border-2 border-dashed border-[var(--ps-coral)] opacity-60" />
+                <span className="relative inline-flex size-16 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
+                  <Swords className="size-7 animate-spin [animation-duration:2.4s]" />
+                </span>
+              </div>
+              <button type="button" onClick={reset} className="ps-btn ps-btn-ghost mt-8">Bekor qilish</button>
             </div>
           </ArenaStage>
         )}
