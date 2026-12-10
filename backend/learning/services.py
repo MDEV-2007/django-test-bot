@@ -13,15 +13,18 @@ from .models import Topic, Lesson, VideoLesson, AudioLesson, Flashcard
 # qiymati emas, hammaga bir xil bepul xizmat edi: xarajat obunachi bo'lmaganlarga ham
 # ketardi, PRO esa buning uchun hech nima bermasdi. Endi limit tarif farqi:
 # obuna bo'lmagan o'quvchi kuniga 5 ta AI javob oladi, PRO — 50 ta.
-MENTOR_AI_DAILY_LIMIT_FREE = 30
-MENTOR_AI_DAILY_LIMIT_PRO = 150
+# Single source: premium.entitlements.AI_LIMITS.
+from premium.entitlements import AI_LIMITS  # noqa: E402
+
+MENTOR_AI_DAILY_LIMIT_FREE = AI_LIMITS['free']['chat_per_day']
+MENTOR_AI_DAILY_LIMIT_PRO = AI_LIMITS['pro']['chat_per_day']
 
 
 def mentor_daily_limit(is_pro):
     return MENTOR_AI_DAILY_LIMIT_PRO if is_pro else MENTOR_AI_DAILY_LIMIT_FREE
 
 
-def _mentor_ai_allowed(user_id, is_pro=False):
+def _mentor_ai_allowed(user_id, is_pro=False, limit=None):
     """Increments today's mentor-AI counter for a user and returns whether they are
     still under the daily limit. Uses the cache (resets naturally at end of day).
     PRO users get a higher limit (mentor_daily_limit), not an unlimited one — every
@@ -33,7 +36,7 @@ def _mentor_ai_allowed(user_id, is_pro=False):
     except ValueError:
         cache.set(key, 1, 60 * 60 * 26)
         count = 0
-    return count < mentor_daily_limit(is_pro)
+    return count < (limit if limit is not None else mentor_daily_limit(is_pro))
 
 
 # Separate from the daily cost cap above: bounds how many mentor requests one user can fire

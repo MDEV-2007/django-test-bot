@@ -9,7 +9,7 @@ import logging
 from datetime import timedelta
 
 from django.db.models import Prefetch, Count, F
-from django.http import HttpResponse, HttpResponseBadRequest, StreamingHttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes, parser_classes
@@ -22,6 +22,7 @@ from core.parsers import ObjectJSONParser
 from accounts.permissions import IsChannelSubscribed
 from core.ai_client import ask_groq_stream
 from core.reward_caps import claim_daily_reward, claim_once
+from core.streaming import sse_response
 from tests_app.models import Subject
 from tests_app.subject_utils import resolve_subject
 
@@ -85,10 +86,7 @@ class MentorStreamAPI(APIView):
                     yield f"data: {json.dumps({'delta': full_reply})}\n\n"
             yield "data: [DONE]\n\n"
 
-        response = StreamingHttpResponse(generate(), content_type='text/event-stream')
-        response['Cache-Control'] = 'no-cache'
-        response['X-Accel-Buffering'] = 'no'
-        return response
+        return sse_response(request, generate())
 
 
 def _lesson_payload(lesson, has_lessons_access, is_bookmarked):

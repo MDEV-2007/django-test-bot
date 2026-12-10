@@ -368,7 +368,8 @@ class PlanApiTests(TutorBase):
         self.assertTrue(TutorMemory.objects.filter(pk=note.pk).exists())
 
     def test_generation_rate_limit(self):
-        with mock.patch('tutor.api.PLAN_GENERATIONS_PER_DAY', 2):
+        from premium.entitlements import AI_LIMITS
+        with mock.patch.dict(AI_LIMITS['free'], {'plans_per_day': 2}):
             codes = [self.client.post('/api/tutor/plans/generate/', {'plan_type': 'daily'}, format='json').status_code
                      for _ in range(3)]
         self.assertEqual(codes, [201, 201, 429])
@@ -719,7 +720,11 @@ class ModeTests(TutorBase):
     def test_default_has_no_mode_block_and_bad_mode_is_rejected(self):
         with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
             read_events(self.post('salom bormi'))
-        self.assertNotIn('USLUB —', m.call_args[0][0][0]['content'])
+        system = m.call_args[0][0][0]['content']
+        for block in chat.MODES.values():
+            self.assertNotIn(block, system)
+        # No mode = auto teaching strategy (tutor.teaching); no data -> the simple one.
+        self.assertIn('USLUB — Sodda', system)
         self.assertEqual(self.post('salom', 'hacker').status_code, 400)
 
     def test_quick_mode_uses_short_history(self):
@@ -789,4 +794,4 @@ class ModeTests(TutorBase):
         self.assertIn('uzilib qoldi', TutorMessage.objects.filter(role='assistant').last().text)
         from panel.models import AIUsageLog
         self.assertTrue(AIUsageLog.objects.filter(endpoint='tutor_chat', success=False,
-                                                  error_message='partial stream').exists())
+                                                  error_message__startswith='partial stream').exists())

@@ -156,13 +156,15 @@ class AIUsageLog(models.Model):
         ('other', 'Boshqa'),
     ]
     provider = models.CharField(max_length=20, choices=PROVIDER_CHOICES, default='groq')
-    model_name = models.CharField(max_length=100, default='llama-3.3-70b-versatile')
+    model_name = models.CharField(max_length=100, blank=True, default='')
     endpoint = models.CharField(max_length=200, blank=True, help_text="Qaysi funksiya chaqirdi (masalan: grade_open_answers)")
     prompt_tokens = models.PositiveIntegerField(default=0)
     completion_tokens = models.PositiveIntegerField(default=0)
     total_tokens = models.PositiveIntegerField(default=0)
     estimated_cost_usd = models.FloatField(default=0.0, help_text="Taxminiy narx (USD)")
     response_time_ms = models.PositiveIntegerField(default=0, help_text="API javob vaqti (ms)")
+    # Streaming only: time until the first text chunk reached the server (what the learner waits for).
+    first_token_ms = models.PositiveIntegerField(null=True, blank=True)
     success = models.BooleanField(default=True)
     error_message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -410,6 +412,30 @@ class FeatureFlag(models.Model):
                 'badge_text': 'Beta',
                 'target_route': '/mentor',
                 'icon_name': 'Bot',
+            },
+            {
+                # Ildizbek 2.0 interactive lessons; off by default. Server gate: tutor.api (flag_on).
+                'key': 'ildizbek_lessons',
+                'name': 'Ildizbek — interaktiv darslar',
+                'description': "Mavzu bo'yicha bosqichma-bosqich dars, savol bilan tekshirish va moslashuvchi tushuntirish.",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/mentor',
+                'icon_name': 'GraduationCap',
+            },
+            {
+                # Image/voice questions; also needs GROQ_VISION_MODEL / GROQ_STT_MODEL and a paid tier.
+                'key': 'ildizbek_multimodal',
+                'name': 'Ildizbek — rasm va ovoz',
+                'description': "Rasm yuborib masala so'rash va ovozli savol (Premium).",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/mentor',
+                'icon_name': 'Camera',
             },
         ] + cls.monetization_flag_items()
 

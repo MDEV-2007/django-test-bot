@@ -109,11 +109,13 @@ class QuizSession(models.Model):
     MODE_BLITZ = 'blitz'
     MODE_LOOP_SPRINT = 'loop_sprint'
     MODE_LOOP_ARENA = 'loop_arena'
+    MODE_TUTOR_CHECK = 'tutor_check'
     MODE_CHOICES = [
         (MODE_SPRINT, 'Fokus Sprint'),
         (MODE_BLITZ, '7-savollik Blitz'),
         (MODE_LOOP_SPRINT, 'Avtopilot: Sprint'),
         (MODE_LOOP_ARENA, 'Avtopilot: Arena'),
+        (MODE_TUTOR_CHECK, 'Ildizbek: dars tekshiruvi'),
     ]
 
     user = models.ForeignKey(

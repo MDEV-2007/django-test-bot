@@ -212,3 +212,43 @@ def unlock_test(profile, test, unlocked_ids=None):
         return True, False
     used = redeem_mock_credit(profile, test) is not None
     return used, used
+
+
+# ── AI limitlari (Ildizbek, AI Mentor) ─────────────────────────────────────
+# Free va PRO bir xil Learner Twin va kontekstdan foydalanadi; tarif faqat kunlik hajmni va
+# qo'shimcha imkoniyatlarni (rasm/ovoz) belgilaydi. Backend shu yerdan tekshiradi.
+AI_LIMITS = {
+    'free': {'chat_per_day': 30, 'plans_per_day': 15, 'lessons_per_day': 3, 'multimodal_per_day': 0},
+    'pro': {'chat_per_day': 150, 'plans_per_day': 15, 'lessons_per_day': 20, 'multimodal_per_day': 20},
+    'pro_max': {'chat_per_day': 150, 'plans_per_day': 15, 'lessons_per_day': 20, 'multimodal_per_day': 20},
+    'staff': {'chat_per_day': 150, 'plans_per_day': 15, 'lessons_per_day': 20, 'multimodal_per_day': 20},
+}
+
+
+def ai_tier(profile):
+    from .models import MockCreditPeriod
+    if profile.is_privileged or getattr(profile, 'is_superadmin', False):
+        return 'staff'
+    if not profile.has_active_premium_lessons:
+        return 'free'
+    now = timezone.now()
+    if MockCreditPeriod.objects.filter(profile=profile, starts_at__lte=now, ends_at__gt=now).exists():
+        return 'pro_max'
+    return 'pro'
+
+
+def ai_limits(profile):
+    tier = ai_tier(profile)
+    return {'tier': tier, **AI_LIMITS[tier]}
+
+
+def ai_quota_allowed(user_id, kind, limit):
+    """Counts one use of `kind` today and says whether it is still within `limit`."""
+    from django.core.cache import cache
+    key = f"ai_quota:{kind}:{user_id}:{timezone.localdate().isoformat()}"
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, 60 * 60 * 26)
+        count = 1
+    return count <= limit

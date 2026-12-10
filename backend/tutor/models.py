@@ -125,3 +125,39 @@ class LearningPlanTask(models.Model):
     class Meta:
         ordering = ['scheduled_date', 'order', 'id']
         indexes = [models.Index(fields=['plan', 'scheduled_date'])]
+
+
+class TutorLesson(models.Model):
+    """One interactive lesson on a topic. Progress lives here so a reload resumes it;
+    learning evidence does not: check answers go through the Sprint pipeline
+    (QuizSession mode tutor_check) into the Learner Twin."""
+    STATE_CHOICES = [('not_started', 'Boshlanmagan'), ('in_progress', 'Davom etmoqda'),
+                     ('awaiting_answer', 'Javob kutilmoqda'), ('feedback', 'Fikr-mulohaza'),
+                     ('completed', 'Yakunlandi'), ('needs_revision', 'Takrorlash kerak')]
+    ACTIVE_STATES = ('not_started', 'in_progress', 'awaiting_answer', 'feedback')
+    profile = models.ForeignKey('accounts.Profile', on_delete=models.CASCADE, related_name='tutor_lessons')
+    subject = models.ForeignKey('tests_app.Subject', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    topic = models.ForeignKey('learning.Topic', on_delete=models.CASCADE, related_name='+')
+    state = models.CharField(max_length=16, choices=STATE_CHOICES, default='not_started')
+    strategy = models.CharField(max_length=16)
+    strategy_reason = models.CharField(max_length=200, blank=True)
+    failed_strategies = models.JSONField(default=list, blank=True)
+    step = models.PositiveSmallIntegerField(default=1)
+    total_steps = models.PositiveSmallIntegerField(default=3)
+    attempts_on_step = models.PositiveSmallIntegerField(default=0)
+    explanation = models.TextField(blank=True)
+    explanation_by = models.CharField(max_length=8, default='rules')
+    feedback = models.TextField(blank=True)
+    quiz_session = models.ForeignKey('sprint.QuizSession', on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name='+')
+    current_question = models.ForeignKey('tests_app.Question', on_delete=models.SET_NULL, null=True, blank=True,
+                                         related_name='+')
+    checks_total = models.PositiveSmallIntegerField(default=0)
+    checks_correct = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-updated_at', '-id']
+        indexes = [models.Index(fields=['profile', 'state', '-updated_at'])]

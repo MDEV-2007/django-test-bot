@@ -50,6 +50,8 @@ export type TodayPlan = {
   tasks: PlanTask[];
   progress: { completed: number; total: number; minutes_total: number; minutes_done: number };
   proposed_plan_id: number | null;
+  /** Yangi natijalar asosida taklif qilingan yangilanish — hech qachon avtomatik qabul qilinmaydi. */
+  plan_update?: { plan_id: number; replaces_plan_id: number; added: string[]; removed: string[]; reason: string } | null;
   week: { date: string; completed: number; total: number }[];
 };
 
@@ -96,7 +98,7 @@ export async function generatePlan(planType: Plan['plan_type'] = 'daily') {
 /** SSE chat. `onDelta` matn bo'laklari, `onPlan` taklif qilingan reja uchun. */
 export type TutorMode = 'teacher' | 'socratic' | 'exam' | 'quick';
 export const TUTOR_MODES: { id: TutorMode | null; label: string; hint: string }[] = [
-  { id: null, label: 'Erkin', hint: 'Oddiy suhbat' },
+  { id: null, label: 'Avto', hint: "Uslubni natijalaringizga qarab Ildizbek tanlaydi" },
   { id: 'teacher', label: "O'qituvchi", hint: 'Oddiydan murakkabga, misollar bilan' },
   { id: 'socratic', label: 'Sokratik', hint: "Javobni o'zingiz topasiz, men yo'naltiraman" },
   { id: 'exam', label: 'Imtihon', hint: 'Xatolar tahlili va mashq havolalari' },
@@ -118,10 +120,12 @@ export async function streamTutor(
   mode: TutorMode | null = null,
   onPractice?: (links: PracticeLink[]) => void,
   onCards?: (cards: AnalyticsCard[]) => void,
+  opts: { signal?: AbortSignal; onStrategy?: (s: Strategy) => void } = {},
 ): Promise<'ok' | 'rate_limited' | 'not_found'> {
   const doFetch = (t: string | null) =>
     fetch(`${API_URL}/api/tutor/chat/stream/`, {
       method: 'POST',
+      signal: opts.signal,
       headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
       body: JSON.stringify({ message, subject, ...(conversation ? { conversation } : {}), ...(mode ? { mode } : {}) }),
     });
@@ -151,6 +155,7 @@ export async function streamTutor(
         if (parsed.conversation) onConversation?.(parsed.conversation);
         if (Array.isArray(parsed.practice)) onPractice?.(parsed.practice);
         if (Array.isArray(parsed.cards)) onCards?.(parsed.cards);
+        if (parsed.strategy) opts.onStrategy?.(parsed.strategy);
       } catch {
         /* partial JSON */
       }
@@ -158,4 +163,64 @@ export async function streamTutor(
   }
   invalidateTutor();
   return 'ok';
+}
+
+/** Avto rejimda server tanlagan o'qitish usuli (tutor/teaching.py). */
+export type Strategy = { key: string; label: string; reason: string };
+
+/** Bu o'quvchiga nimalar ochiq — server har endpointda yana tekshiradi. */
+export type TutorStatus = {
+  enabled: boolean;
+  tier?: 'free' | 'pro' | 'pro_max' | 'staff';
+  lessons?: boolean;
+  image?: boolean;
+  voice?: boolean;
+  multimodal_locked?: boolean;
+};
+
+export type Lesson = {
+  id: number;
+  state: 'not_started' | 'in_progress' | 'awaiting_answer' | 'feedback' | 'completed' | 'needs_revision';
+  state_label: string;
+  topic: { id: number; title: string };
+  subject: string | null;
+  strategy: Strategy;
+  step: number;
+  total_steps: number;
+  explanation: string;
+  explanation_by: 'ai' | 'rules';
+  feedback: string;
+  checks: { total: number; correct: number };
+  question: { id: number; body: string; image_url: string | null; options: { id: number; text: string }[] } | null;
+  revision_href?: string;
+  result?: { is_correct: boolean; correct_option_id: number | null; duplicate: boolean };
+};
+
+const post = <T,>(path: string, body: unknown = {}) =>
+  apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) });
+
+export const lessonApi = {
+  start: (subject: string | null, topicId?: number) =>
+    post<Lesson>('/api/tutor/lessons/', { ...(subject ? { subject } : {}), ...(topicId ? { topic_id: topicId } : {}) }),
+  check: (id: number) => post<Lesson>(`/api/tutor/lessons/${id}/check/`),
+  answer: (id: number, optionId: number, timeSpentSec: number) =>
+    post<Lesson>(`/api/tutor/lessons/${id}/answer/`, { option_id: optionId, time_spent_sec: timeSpentSec }),
+  next: (id: number) => post<Lesson>(`/api/tutor/lessons/${id}/next/`),
+};
+
+export function askWithImage(image: File, message: string, subject: string | null, conversation: number | null) {
+  const fd = new FormData();
+  fd.append('image', image);
+  fd.append('message', message);
+  if (subject) fd.append('subject', subject);
+  if (conversation) fd.append('conversation', String(conversation));
+  return apiFetch<{ conversation: Pick<Conversation, 'id' | 'title'>; reply: string }>('/api/tutor/chat/image/', {
+    method: 'POST', body: fd, signal: AbortSignal.timeout(45000),
+  });
+}
+
+export function transcribe(audio: Blob) {
+  const fd = new FormData();
+  fd.append('audio', audio, audio.type.includes('ogg') ? 'voice.ogg' : audio.type.includes('mp4') ? 'voice.m4a' : 'voice.webm');
+  return apiFetch<{ text: string }>('/api/tutor/chat/transcribe/', { method: 'POST', body: fd, signal: AbortSignal.timeout(45000) });
 }

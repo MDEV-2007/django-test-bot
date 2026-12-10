@@ -21,7 +21,9 @@ SOURCE_TEST = 'test'
 SOURCE_SPRINT = 'sprint'
 SOURCE_REVISION = 'revision'
 AI_GRADED_TYPES = ('open_written', 'writing_task')
-SPRINT_MODES = (QuizSession.MODE_SPRINT, QuizSession.MODE_BLITZ, QuizSession.MODE_LOOP_SPRINT)
+# Tutor lesson checks are bank questions graded by the server, same evidence as Sprint.
+SPRINT_MODES = (QuizSession.MODE_SPRINT, QuizSession.MODE_BLITZ, QuizSession.MODE_LOOP_SPRINT,
+                QuizSession.MODE_TUTOR_CHECK)
 
 
 @dataclass(frozen=True)

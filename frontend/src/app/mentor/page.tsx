@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUp, BarChart3, BookOpen, CalendarCheck, CalendarRange, Check, Copy, History, Loader2, MessageSquare,
-  Plus, RefreshCw, Sparkles, Target, Trash2, X,
+  ArrowUp, BarChart3, BookOpen, CalendarCheck, CalendarRange, Check, Copy, GraduationCap, History, ImagePlus, Loader2,
+  MessageSquare, Mic, Plus, RefreshCw, Sparkles, Square, Target, Trash2, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
@@ -12,11 +12,13 @@ import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { MentorMessage } from '@/components/MentorMessage';
 import PlanProposalCard from '@/components/tutor/PlanProposalCard';
+import LessonCard from '@/components/tutor/LessonCard';
+import ExamPrepCard from '@/components/tutor/ExamPrepCard';
 import { ChatAnalyticsCards, type AnalyticsCard } from '@/components/progress/LearningAnalytics';
 import { useFeatureFlags } from '@/lib/features';
 import {
-  TUTOR_FLAG, TUTOR_MODES, invalidateTutor, streamTutor, uzDate, type Conversation, type PracticeLink, type Plan,
-  type TutorMode,
+  TUTOR_FLAG, TUTOR_MODES, askWithImage, invalidateTutor, lessonApi, streamTutor, transcribe, uzDate,
+  type Conversation, type Lesson, type PracticeLink, type Plan, type Strategy, type TutorMode, type TutorStatus,
 } from '@/lib/tutor';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -24,7 +26,10 @@ import { useIlmAlphabetEnabled } from '@/components/IlmAlphabetSync';
 import { ilmAlphabetConvert } from '@/lib/ilm-alphabet';
 import { useLanguageStore } from '@/lib/transliterate';
 
-type ChatMessage = { sender: 'user' | 'ai'; text: string; time: string; plan?: Plan; practice?: PracticeLink[]; cards?: AnalyticsCard[] };
+type ChatMessage = {
+  sender: 'user' | 'ai'; text: string; time: string; plan?: Plan; practice?: PracticeLink[]; cards?: AnalyticsCard[];
+  strategy?: Strategy;
+};
 type HistoryRow = { id: number; role: 'user' | 'assistant'; text: string; created_at: string; plan_id: number | null };
 type Subject = { id: number; name: string; slug: string };
 
@@ -177,6 +182,15 @@ export default function MentorPage() {
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
+  const [status, setStatus] = useState<TutorStatus | null>(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [startingLesson, setStartingLesson] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { isEnabled } = useFeatureFlags();
@@ -212,6 +226,66 @@ export default function MentorPage() {
     // Faqat login holati o'zgarganda: token yangilanishi (401 -> refresh) ochiq suhbatni tozalamasin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!access, tutor]);
+
+  useEffect(() => {
+    if (!access || !tutor) return;
+    apiFetch<TutorStatus>('/api/tutor/status/').then(setStatus).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!access, tutor]);
+
+  // Sahifadan chiqilsa ochiq oqim va mikrofon yopilsin.
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
+  }, []);
+
+  async function startLesson() {
+    setStartingLesson(true);
+    try {
+      setLesson(await lessonApi.start(subject));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Darsni boshlab bo'lmadi");
+    } finally {
+      setStartingLesson(false);
+    }
+  }
+
+  async function toggleRecording() {
+    if (recording) {
+      recorderRef.current?.stop();
+      return;
+    }
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast.error('Mikrofonga ruxsat berilmadi');
+      return;
+    }
+    const rec = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      setRecording(false);
+      if (!chunks.length) return;
+      setTranscribing(true);
+      try {
+        const { text } = await transcribe(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+        // Matn darhol yuborilmaydi: o'quvchi tekshirib, keyin yuboradi.
+        setInput((v) => (v ? `${v} ${text}` : text));
+        inputRef.current?.focus();
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Ovozni o'qib bo'lmadi");
+      } finally {
+        setTranscribing(false);
+      }
+    };
+    recorderRef.current = rec;
+    rec.start();
+    setRecording(true);
+    setTimeout(() => rec.state === 'recording' && rec.stop(), 60000);
+  }
 
   useEffect(() => {
     if (!access) return;
@@ -292,7 +366,7 @@ export default function MentorPage() {
   }
 
   async function send(preset?: string) {
-    const message = (preset ?? input).trim();
+    const message = (preset ?? input).trim() || (image ? 'Rasmdagi masalani tushuntir' : '');
     if (!message || sending) return;
     setMessages((m) => [
       ...m,
@@ -310,9 +384,27 @@ export default function MentorPage() {
         return c;
       });
 
-    if (tutor) {
+    if (tutor && image) {
+      const file = image;
+      setImage(null);
       try {
-        let full = '';
+        const r = await askWithImage(file, message, subject, activeId);
+        setLast({ text: r.reply });
+        setActiveId(r.conversation.id);
+        loadConversations();
+      } catch (e) {
+        setLast({ text: e instanceof Error ? e.message : "Rasmni yuborib bo'lmadi." });
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
+    if (tutor) {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      let full = '';
+      try {
         const result = await streamTutor(
           message,
           subject,
@@ -332,6 +424,7 @@ export default function MentorPage() {
           mode,
           (practice) => setLast({ practice }),
           (cards) => setLast({ cards }),
+          { signal: controller.signal, onStrategy: (strategy) => setLast({ strategy }) },
         );
         if (result === 'rate_limited') setLast({ text: "Juda ko'p so'rov yubordingiz, biroz kuting." });
         if (result === 'not_found') {
@@ -339,10 +432,17 @@ export default function MentorPage() {
           setActiveId(null);
         }
         loadConversations();
-      } catch {
-        setLast({ text: "Xatolik yuz berdi. Qaytadan urinib ko'ring." });
-        setError('Xatolik yuz berdi.');
+      } catch (e) {
+        if (controller.signal.aborted) {
+          // Server yozilgan qismni saqlaydi; bu yerda ham o'sha qism qoladi.
+          setLast({ text: full ? `${full}\n\n_(to'xtatildi)_` : "_(to'xtatildi)_" });
+          loadConversations();
+        } else {
+          setLast({ text: "Xatolik yuz berdi. Qaytadan urinib ko'ring." });
+          setError('Xatolik yuz berdi.');
+        }
       } finally {
+        abortRef.current = null;
         setSending(false);
       }
       return;
@@ -493,7 +593,8 @@ export default function MentorPage() {
 
           {/* O'qitish uslubi (faqat Ildizbek) */}
           {tutor && (
-            <div role="radiogroup" aria-label="O'qitish uslubi" className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
+            <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
+              <div role="radiogroup" aria-label="O'qitish uslubi" className="flex items-center gap-1.5">
               {TUTOR_MODES.map((m) => (
                 <button
                   key={m.label}
@@ -514,6 +615,25 @@ export default function MentorPage() {
                   {m.label}
                 </button>
               ))}
+              </div>
+              {status?.lessons && (
+                <button
+                  type="button"
+                  disabled={sending || startingLesson || !!lesson}
+                  onClick={startLesson}
+                  title="Ildizbek zaif mavzuingizni tanlab, tushuntiradi va savol bilan tekshiradi"
+                  className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-green)]/20 px-3.5 py-1.5 text-xs font-semibold text-[var(--ps-green-deep)] transition hover:bg-[var(--ps-green)]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {startingLesson ? <Loader2 className="size-3.5 animate-spin" /> : <GraduationCap className="size-3.5" />}
+                  Dars boshlash
+                </button>
+              )}
+            </div>
+          )}
+
+          {lesson && (
+            <div className="max-h-[55%] shrink-0 overflow-y-auto">
+              <LessonCard key={lesson.id} lesson={lesson} onClose={() => setLesson(null)} />
             </div>
           )}
 
@@ -587,6 +707,7 @@ export default function MentorPage() {
                       </button>
                     ))}
                   </div>
+                  <ExamPrepCard />
                 </div>
               ) : (
                 <div className="mx-auto max-w-3xl space-y-5">
@@ -656,6 +777,11 @@ export default function MentorPage() {
                         {m.cards && m.cards.length > 0 && <ChatAnalyticsCards cards={m.cards} />}
                         <div className={cn('mt-1 flex items-center gap-2 px-1 text-[11px] text-[var(--text-muted)]', m.sender === 'user' && 'justify-end')}>
                           <span className="font-mono">{m.time}</span>
+                          {m.strategy && (
+                            <span title={m.strategy.reason} className="rounded-full bg-[var(--ps-green)]/15 px-2 py-0.5 font-semibold text-[var(--ps-green-deep)]">
+                              Usul: {m.strategy.label}
+                            </span>
+                          )}
                           {m.sender === 'ai' && m.text && (
                             <button
                               type="button"
@@ -683,8 +809,17 @@ export default function MentorPage() {
                   e.preventDefault();
                   send();
                 }}
-                className="mx-auto flex max-w-3xl items-end gap-2 rounded-[22px] bg-black/[0.035] p-1.5 pl-4 ring-1 ring-black/[0.06] transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40 dark:bg-white/[0.05] dark:ring-white/10"
+                className="mx-auto flex max-w-3xl flex-wrap items-end gap-2 rounded-[22px] bg-black/[0.035] p-1.5 pl-4 ring-1 ring-black/[0.06] transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40 dark:bg-white/[0.05] dark:ring-white/10"
               >
+                {image && (
+                  <span className="flex w-full items-center gap-2 pt-1 text-[12px] text-[var(--text-secondary)]">
+                    <ImagePlus className="size-3.5" aria-hidden />
+                    <span className="truncate">{image.name}</span>
+                    <button type="button" onClick={() => setImage(null)} aria-label="Rasmni olib tashlash" className="flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10">
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -701,14 +836,59 @@ export default function MentorPage() {
                   disabled={sending}
                   className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-[14px] leading-snug outline-none placeholder:text-[var(--text-muted)]"
                 />
-                <button
-                  type="submit"
-                  disabled={sending || !input.trim()}
-                  className="ps-btn-ink flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:opacity-35"
-                  aria-label="Yuborish"
-                >
-                  {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-5 stroke-[2.5]" />}
-                </button>
+                {status?.image && (
+                  <>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f && f.size > 4 * 1024 * 1024) toast.error("Rasm 4 MB dan katta bo'lmasin");
+                        else if (f) setImage(f);
+                      }}
+                    />
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={sending} aria-label="Masala rasmini biriktirish" className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10">
+                      <ImagePlus className="size-5" />
+                    </button>
+                  </>
+                )}
+                {status?.voice && (
+                  <button
+                    type="button"
+                    onClick={toggleRecording}
+                    disabled={sending || transcribing}
+                    aria-pressed={recording}
+                    aria-label={recording ? "Yozishni to'xtatish" : 'Ovoz bilan yozish'}
+                    className={cn(
+                      'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:opacity-35',
+                      recording ? 'animate-pulse bg-[var(--ps-coral)] text-white' : 'text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10',
+                    )}
+                  >
+                    {transcribing ? <Loader2 className="size-4 animate-spin" /> : <Mic className="size-5" />}
+                  </button>
+                )}
+                {sending && abortRef.current ? (
+                  <button
+                    type="button"
+                    onClick={() => abortRef.current?.abort()}
+                    className="ps-btn-ink flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
+                    aria-label="Javobni to'xtatish"
+                  >
+                    <Square className="size-3.5 fill-current" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={sending || (!input.trim() && !image)}
+                    className="ps-btn-ink flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:opacity-35"
+                    aria-label="Yuborish"
+                  >
+                    {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-5 stroke-[2.5]" />}
+                  </button>
+                )}
               </form>
               {tutor && (
                 <p className="mt-1.5 text-center text-[11px] text-[var(--text-muted)]">
