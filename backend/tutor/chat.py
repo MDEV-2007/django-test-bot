@@ -388,7 +388,8 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
     save_message(profile, 'assistant', reply, conversation=conversation)
     if cards:
         yield sse({'cards': cards})
-    if mode == 'exam':
+    # Exam mode, or the learner asked about their mistakes: concrete practice built from data.
+    if mode == 'exam' or ANALYTICS_CARDS[1][1].search(user_message):
         try:
             yield sse({'practice': practice_links(profile, subject)})
         except Exception:

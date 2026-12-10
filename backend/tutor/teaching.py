@@ -35,7 +35,8 @@ FALLBACK_ORDER = ('step_by_step', 'example', 'analogy', 'simple', 'guided', 'soc
 MODE_STRATEGY = {'teacher': 'step_by_step', 'socratic': 'socratic', 'exam': 'exam'}
 STYLE_STRATEGY = {'simple': 'simple', 'detailed': 'step_by_step', 'examples': 'example'}
 MISTAKE_STRATEGY = {'confused_concepts': 'example', 'not_understood': 'step_by_step',
-                    'forgotten': 'revision', 'careless': 'socratic', 'time_pressure': 'exam'}
+                    'forgotten': 'revision', 'careless': 'socratic', 'time_pressure': 'exam',
+                    'weak_prerequisite': 'step_by_step'}
 
 LOW_CONFIDENCE = 0.4
 FORGOT_FROM, FORGOT_DROP = 0.7, 0.15

@@ -45,6 +45,8 @@ MISTAKE_LABELS = {
     'confused_concepts': "O'xshash tushunchalarni chalkashtirish",
     'rule_misapplied': "Qoida yoki formulani noto'g'ri qo'llash",
     'misread_question': "Savolni noto'g'ri tushunish",
+    'time_pressure': "Shoshilish (vaqt bosimi)",
+    'weak_prerequisite': "Oldingi mavzu bo'yicha bo'shliq",
     'unknown': "Sababi aniqlanmagan",
 }
 FORGOT_FROM = 0.7       # topic raw mastery that counts as "was known"
@@ -53,6 +55,38 @@ WEAK_BELOW = 0.5
 STRONG_FROM = 0.8
 SAME_WRONG_CHOICE = 2
 PRACTICE_COUNT = 5
+RUSHED_SHARE = 0.4      # answered in under 40% of the question's median time
+RUSHED_MIN_MEDIAN = 15  # seconds; quick questions cannot show rushing
+RUSHED_MIN_SAMPLES = 5  # answers with a recorded time on that question
+
+
+def _median_times(qids):
+    """Median answer time per question from every learner's timed answers."""
+    from statistics import median
+
+    from tests_app.models import AttemptAnswer
+    times = {}
+    for qid, t in (AttemptAnswer.objects.filter(question_id__in=qids, time_spent_sec__gt=0)
+                   .values_list('question_id', 'time_spent_sec')):
+        times.setdefault(qid, []).append(t)
+    return {q: median(v) for q, v in times.items() if len(v) >= RUSHED_MIN_SAMPLES}
+
+
+def _weak_prerequisites(profile, topics, states_by_title):
+    """{topic_id: (prereq title, mastery)} from approved taxonomy 'prerequisites'
+    ({topic title: [prerequisite titles]}). No taxonomy data -> nothing is inferred."""
+    from .adapters import adapter_for
+    out = {}
+    for t in topics:
+        for title in adapter_for(t.subject).get('prerequisites', {}).get(t.title, []):
+            s = states_by_title.get(title)
+            if s is not None and s.confidence >= LOW_CONFIDENCE_PREREQ and s.p_mastery < WEAK_BELOW:
+                out[t.id] = (title, s.p_mastery)
+                break
+    return out
+
+
+LOW_CONFIDENCE_PREREQ = 0.4
 
 
 def classify_mistakes(profile, answers, now=None):
@@ -90,6 +124,13 @@ def classify_mistakes(profile, answers, now=None):
     in_revision = set(RevisionItem.objects.filter(profile=profile, question_id__in=qids, mastered=False)
                       .values_list('question_id', flat=True))
     fparams = _forgetting_params()
+    medians = _median_times(qids) if any(getattr(a, 'time_spent_sec', None) for a in answers) else {}
+    topics = {a.question.topic for a in answers if a.question.topic_id}
+    prereq_titles = {p for t in topics for p in _prereq_titles(t)}
+    states_by_title = ({s.topic.title: s for s in LearnerSkillState.objects.filter(
+        profile=profile, model_version=TWIN_VERSION, topic__title__in=prereq_titles).select_related('topic')}
+        if prereq_titles else {})
+    weak_prereq = _weak_prerequisites(profile, topics, states_by_title) if states_by_title else {}
 
     out = []
     for a in answers:
@@ -107,6 +148,16 @@ def classify_mistakes(profile, answers, now=None):
         elif picks >= SAME_WRONG_CHOICE:
             cat, strength, evidence = ('confused_concepts', 'hypothesis',
                                        f"aynan shu noto'g'ri variant {picks} marta tanlangan")
+        elif (getattr(a, 'time_spent_sec', None) and a.question_id in medians
+              and medians[a.question_id] >= RUSHED_MIN_MEDIAN
+              and a.time_spent_sec < RUSHED_SHARE * medians[a.question_id]):
+            cat, strength, evidence = ('time_pressure', 'hypothesis',
+                                       f"{a.time_spent_sec} soniyada javob bergan, odatda "
+                                       f"~{round(medians[a.question_id])} soniya ketadi")
+        elif a.question.topic_id in weak_prereq:
+            title, p = weak_prereq[a.question.topic_id]
+            cat, strength, evidence = ('weak_prerequisite', 'hypothesis',
+                                       f"oldingi mavzu \"{title}\" taxminan {round(p * 100)}% o'zlashtirilgan")
         elif s and s.confidence >= LOW_CONFIDENCE and s.p_mastery < WEAK_BELOW:
             cat, strength, evidence = ('not_understood', 'hypothesis',
                                        f"mavzu o'zlashtirilishi taxminan {round(s.p_mastery * 100)}% "
@@ -125,3 +176,8 @@ def classify_mistakes(profile, answers, now=None):
                               f'&count={PRACTICE_COUNT}') if topic_id else None,
         })
     return out
+
+
+def _prereq_titles(topic):
+    from .adapters import adapter_for
+    return adapter_for(topic.subject).get('prerequisites', {}).get(topic.title, [])
