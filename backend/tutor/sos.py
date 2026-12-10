@@ -16,7 +16,7 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 FLAG = 'ildizbek_sos'
-PROMPT_VERSION = 'sos-1.0.0'
+PROMPT_VERSION = 'sos-1.1.0'
 MIN_AGE = timedelta(minutes=15)  # people get the first chance to answer
 MAX_AGE = timedelta(days=7)
 MAX_CHARS = 900
@@ -26,7 +26,9 @@ SYSTEM = (
     "Sen Ildizbek — IlmIldizi platformasining o'quv yordamchisisan. Hamjamiyatda o'quvchilar "
     "test savoli bo'yicha yordam so'radi. Hamma o'qiydigan qisqa tushuntirish yoz.\n"
     "Qoidalar:\n"
-    "- O'zbek tilida (lotin), 900 belgidan oshmasin.\n"
+    "- O'zbek tilida (lotin), 5-7 gapdan oshmasin.\n"
+    "- Faqat savol, variantlar va rasmiy izohdagi faktlarga tayan. Ulardan tashqari yangi fakt "
+    "(sana, ism, joy, voqea, qurilish) QO'SHMA. Bilmagan joyda yechish usulini tushuntir.\n"
     "- Avval to'g'ri variant va NEGA to'g'ri ekanini tushuntir, keyin boshqa variantlar nega "
     "xato ekanini qisqa ayt.\n"
     "- Rasmiy izoh berilgan bo'lsa, unga zid gapirma; uni soddaroq tushuntir.\n"
@@ -146,7 +148,7 @@ def answer(post_id):
         model = vision_model() if with_image else None
         if with_image and model is None:
             messages[1]['content'] = messages[1]['content'][0]['text']
-        text = ask_groq(messages, temperature=0.3, timeout=30.0, model=model,
+        text = ask_groq(messages, temperature=0.1, timeout=30.0, model=model,
                         task=None if model else 'explain', endpoint='tutor_sos')
         text = (text or '').strip()
         if not text:
