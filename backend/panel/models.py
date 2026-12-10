@@ -388,6 +388,18 @@ class FeatureFlag(models.Model):
                 'icon_name': 'FileCheck2',
             },
             {
+                # Off by default; admin_only = superadmin beta. Server gate: analytics.api (tutor.flags.flag_on).
+                'key': 'learning_analytics',
+                'name': "O'quv analitikasi va tavsiyalar",
+                'description': "Shaxsiy KPI, statistik asoslangan xulosalar, xatolar tahlili va dars tavsiyalari.",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/progress',
+                'icon_name': 'BarChart3',
+            },
+            {
                 # Ildiz AI: off by default; admin_only = superadmin beta. Server gate: tutor.flags.
                 'key': 'ildiz_ai_tutor',
                 'name': 'Ildizbek — shaxsiy AI repetitor',

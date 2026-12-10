@@ -393,7 +393,7 @@ def ask_groq_json(messages, temperature=0.3, timeout=10.0, fallback_json=None, m
     return fallback_json if fallback_json is not None else {}
 
 
-def ask_groq_stream(messages, temperature=0.6, timeout=10.0):
+def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None):
     """Streaming variant for the AI Mentor chat — yields text deltas as Groq produces
     them, instead of waiting for the whole reply (the AI Mentor feels noticeably
     slower without this, since a 3-6 sentence answer can take several seconds).
@@ -436,6 +436,9 @@ def ask_groq_stream(messages, temperature=0.6, timeout=10.0):
                             continue
                         data = line[len("data: "):]
                         if data.strip() == "[DONE]":
+                            # Lets a caller tell a finished answer from one cut off mid-stream.
+                            if stream_status is not None:
+                                stream_status["complete"] = True
                             break
                         try:
                             delta = json.loads(data)["choices"][0]["delta"].get("content")

@@ -94,3 +94,28 @@ def business_kpis_api(request):
     from .business import business_kpis
 
     return Response(business_kpis())
+
+
+
+
+def _learning_gate(request):
+    from tutor.flags import flag_on
+    return flag_on(request.user, 'learning_analytics')
+
+
+@api_view(['GET'])
+def learning_api(request):
+    """Learner's own KPIs, insights and mistake analytics (read-only, cached 5 min)."""
+    from . import learning
+    if not _learning_gate(request):
+        return Response({'detail': "O'quv analitikasi hozircha yoqilmagan."}, status=403)
+    return Response(learning.cached_bundle(ensure_profile_for_user(request.user)))
+
+
+@api_view(['GET'])
+def learning_recommendations_api(request):
+    """Up to 3 recommendations (logged for tracking) + outcomes of accepted ones."""
+    from .recommendations import recommendations
+    if not _learning_gate(request):
+        return Response({'detail': "O'quv analitikasi hozircha yoqilmagan."}, status=403)
+    return Response(recommendations(ensure_profile_for_user(request.user)))

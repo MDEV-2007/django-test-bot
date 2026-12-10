@@ -27,6 +27,7 @@ import DailyResultsCard from '@/components/dashboard/DailyResultsCard';
 import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
 import { AnswerBalanceCard, StrongWeakCards, SubjectsGrowthCard } from '@/components/progress/ProgressBlocks';
 import { HomeTabs } from '@/components/feed/CommunityTabs';
+import LearningAnalytics from '@/components/progress/LearningAnalytics';
 import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 
 const PROGRESS_TOUR: TourStep[] = [
@@ -314,6 +315,9 @@ export default function ProgressPage() {
         </div>
 
         <DailyResultsCard daily={data.daily || []} />
+
+        {/* Ildizbek tahlili: `learning_analytics` flagi o'chiq bo'lsa hech narsa chizmaydi */}
+        <LearningAnalytics />
 
         {!hasData ? (
           // Bo'sh holat xabari DailyResultsCard ichida ("Test yechish" tugmasi bilan).

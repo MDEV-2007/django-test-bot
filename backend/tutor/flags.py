@@ -3,10 +3,15 @@ FLAG_KEY = 'ildiz_ai_tutor'
 
 
 def tutor_enabled(user):
+    return flag_on(user, FLAG_KEY)
+
+
+def flag_on(user, key):
+    """Panel FeatureFlag gate: missing row = off; admin_only = superadmin beta."""
     from panel.models import FeatureFlag
     if not user or not user.is_authenticated:
         return False
-    row = FeatureFlag.get_all_cached().get(FLAG_KEY)
+    row = FeatureFlag.get_all_cached().get(key)
     if row is None:
         return False
     if row.get('admin_only'):

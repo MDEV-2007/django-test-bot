@@ -161,13 +161,24 @@ def _forgetting_params():
     return {**defaults, **(row.params if row else {})}
 
 
+def recall_mastery(state, now, fparams=None):
+    """p_mastery discounted by the forgetting model (unchanged when never practised)."""
+    from .models_math import forgetting
+    p = state.p_mastery
+    if state.last_practiced_at is None:
+        return p
+    fparams = fparams or _forgetting_params()
+    days = max(0.0, (now - state.last_practiced_at).total_seconds() / 86400)
+    rate = forgetting.decay_rate(fparams['base_rate'], state.correct, fparams['spacing_gain'])
+    return forgetting.recall_probability(p, days, rate)
+
+
 def knowledge_map(profile, subject=None, limit=KNOWLEDGE_MAP_LIMIT):
     """Read path for the dashboard (None when the Twin is off). One indexed query.
     Mastery is discounted by the forgetting model when last_practiced_at is set."""
     if not is_enabled():
         return None
     from django.utils import timezone
-    from .models_math import forgetting
     qs = (LearnerSkillState.objects
           .filter(profile=profile, model_version=TWIN_VERSION)
           .select_related('topic'))
@@ -177,11 +188,7 @@ def knowledge_map(profile, subject=None, limit=KNOWLEDGE_MAP_LIMIT):
     fparams = _forgetting_params()
     items = []
     for s in qs.order_by('-attempts', 'topic_id')[:limit]:
-        p = s.p_mastery
-        if s.last_practiced_at is not None:
-            days = max(0.0, (now - s.last_practiced_at).total_seconds() / 86400)
-            rate = forgetting.decay_rate(fparams['base_rate'], s.correct, fparams['spacing_gain'])
-            p = forgetting.recall_probability(p, days, rate)
+        p = recall_mastery(s, now, fparams)
         items.append({
             'topic_id': s.topic_id,
             'title': s.topic.title,
