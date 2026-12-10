@@ -94,8 +94,9 @@ class DisconnectTests(TestCase):
         log = []
         with mock.patch('core.ai_client.ask_groq_stream', side_effect=recording_stream(log, 'Birinchi ', 'ikkinchi')):
             gen = chat.stream_reply(self.profile, None, 'Savol', allow_ai=True)
-            events = [next(gen) for _ in range(2)]  # conversation id, first delta
-            self.assertIn('Birinchi', events[1])
+            # conversation id, chosen strategy, then the first delta
+            event = next(e for e in gen if '"delta"' in e)
+            self.assertIn('Birinchi', event)
             gen.close()
         self.assertIn('closed', log)
         reply = TutorMessage.objects.get(profile=self.profile, role='assistant')
