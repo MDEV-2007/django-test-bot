@@ -29,5 +29,7 @@ urlpatterns = [
     path('chat/image/', api.chat_image_api, name='chat_image'),
     path('chat/transcribe/', api.transcribe_api, name='transcribe'),
     path('exam/', api.exam_api, name='exam'),
+    path('sos/<int:post_id>/', api.sos_answer_api, name='sos_answer'),
+    path('sos/<int:post_id>/feedback/', api.sos_feedback_api, name='sos_feedback'),
     path('admin/stats/', api.admin_stats_api, name='admin_stats'),
 ]

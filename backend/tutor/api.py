@@ -753,3 +753,48 @@ def exam_api(request):
         'prediction': None,
         'note': "Ball bashorati ko'rsatilmaydi: model real imtihon natijalari bilan hali tekshirilmagan.",
     })
+
+
+class SosEnabled(BasePermission):
+    message = "Ildizbek SOS tushuntirishi hozircha yoqilmagan."
+
+    def has_permission(self, request, view):
+        from .flags import flag_on
+        from .sos import FLAG
+        return flag_on(request.user, FLAG)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, SosEnabled])
+def sos_answer_api(request, post_id):
+    """On demand: a voter (or the author after the reveal) asks Ildizbek to explain an SOS
+    question. Costs one AI chat use unless the explanation already exists."""
+    from learning.models import CommunityPost
+
+    from . import sos
+    post = CommunityPost.objects.filter(pk=post_id, post_type='sos_question').first()
+    if post is None:
+        return Response({'error': 'Post topilmadi'}, status=404)
+    if not sos.visible_to(post, request.user):
+        return Response({'error': "Avval ovoz bering — keyin Ildizbek tushuntiradi."}, status=403)
+    if not (post.poll_data or {}).get('ai_explanation') and not _chat_allowed(request, _profile(request)):
+        return Response({'error': "Bugungi AI limitingiz tugadi.", 'code': 'quota'}, status=429)
+    try:
+        sos.answer(post.pk)
+    except sos.SosError as exc:
+        return Response({'error': str(exc)}, status=400)
+    post.refresh_from_db()
+    return Response({'ai_explanation': sos.public_view(post, request.user)})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, SosEnabled])
+def sos_feedback_api(request, post_id):
+    from . import sos
+    helpful = request.data.get('helpful')
+    if not isinstance(helpful, bool):
+        return Response({'error': "helpful true/false bo'lishi kerak"}, status=400)
+    try:
+        return Response({'ai_explanation': sos.feedback(post_id, request.user, helpful)})
+    except sos.SosError as exc:
+        return Response({'error': str(exc)}, status=404)
