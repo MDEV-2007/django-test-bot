@@ -61,12 +61,27 @@ def visible_to(post, user):
     return user.id == post.author_id and post.sos_answer_revealed_to_author()
 
 
+def enabled_for(user):
+    """flag_on for the feed, where it runs per SOS post. shortcut: the flag row is cached
+    60 s, so a panel toggle reaches the feed within a minute."""
+    from panel.models import FeatureFlag
+    if not user or not user.is_authenticated:
+        return False
+    row = cache.get_or_set('ildizbek_sos:flag', lambda: FeatureFlag.get_all_cached().get(FLAG) or {}, 60)
+    if row.get('admin_only'):
+        profile = getattr(user, 'profile', None)
+        return bool(user.is_superuser or getattr(profile, 'is_superadmin', False))
+    return bool(row.get('is_enabled'))
+
+
 def public_view(post, user):
-    """What the feed shows for the AI explanation (None = nothing to show)."""
-    from .flags import flag_on
-    ai = (post.poll_data or {}).get('ai_explanation')
-    if not ai or not flag_on(user, FLAG):
+    """What the feed shows (None = nothing): the explanation, {'locked'} before the user may
+    see the answer, or {'missing'} when they could ask Ildizbek for one."""
+    if post.post_type != 'sos_question' or not enabled_for(user):
         return None
+    ai = (post.poll_data or {}).get('ai_explanation')
+    if not ai:
+        return {'missing': True} if visible_to(post, user) and not post.is_hidden else None
     if not visible_to(post, user):
         return {'locked': True}
     votes = ai.get('votes') or {}

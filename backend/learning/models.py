@@ -411,8 +411,8 @@ class CommunityPost(models.Model):
         poll = dict(getattr(self, 'poll_data', None) or {})
         if not poll:
             return poll
-        ai = poll.pop('ai_explanation', None)
-        if ai:
+        poll.pop('ai_explanation', None)
+        if self.post_type == 'sos_question':
             from tutor.sos import public_view
             shown = public_view(self, current_user)
             if shown is not None:

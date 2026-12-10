@@ -40,7 +40,7 @@ class SosBase(TestCase):
 
     def set_flag(self, enabled, admin_only):
         FeatureFlag.objects.filter(key=sos.FLAG).update(is_enabled=enabled, admin_only=admin_only)
-        cache.delete(FeatureFlag.CACHE_KEY_ALL)
+        cache.clear()
 
     def age(self, minutes):
         CommunityPost.objects.filter(pk=self.post.pk).update(created_at=timezone.now() - timedelta(minutes=minutes))
@@ -70,6 +70,11 @@ class VisibilityTests(SosBase):
         self.post.poll_data['author_reveal_at'] = (timezone.now() - timedelta(minutes=1)).isoformat()
         self.post.save(update_fields=['poll_data'])
         self.assertEqual(self.post.public_poll_data(self.author)['ai_explanation']['text'], REPLY)
+
+    def test_voter_without_explanation_can_ask(self):
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.public_poll_data(self.voter)['ai_explanation'], {'missing': True})
+        self.assertNotIn('ai_explanation', self.post.public_poll_data(self.other))
 
     def test_flag_off_hides_it_everywhere(self):
         self.answered()
