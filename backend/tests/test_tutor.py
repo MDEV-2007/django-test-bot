@@ -760,6 +760,14 @@ class ModeTests(TutorBase):
             events = read_events(self.post('Temur kim?'))
         self.assertFalse(any('cards' in e for e in events))
 
+    def test_card_wording_variants(self):
+        kinds = lambda t: [k for k, rx in chat.ANALYTICS_CARDS if rx.search(t)]
+        self.assertEqual(kinds('ozim haqimdagi statistika'), ['progress'])
+        self.assertEqual(kinds("Natijalarimni ko'rsat"), ['progress'])
+        self.assertEqual(kinds('Xatolarimni tahlil qil'), ['mistakes'])
+        self.assertEqual(kinds("Bugun nima o'qisam bo'ladi?"), ['recommend'])
+        self.assertEqual(kinds('Temur kim?'), [])
+
     def test_cards_fallback_reply_comes_from_card_data(self):
         FeatureFlag.objects.filter(key='learning_analytics').update(is_enabled=True, admin_only=False)
         cache.clear()
