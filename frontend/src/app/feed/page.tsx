@@ -138,18 +138,52 @@ type LbRow = { profile_id: number; username: string; first_name: string; last_na
 
 /* Right rail of the community page: trending subjects (counted from the posts actually
    loaded), this week's top learners (leaderboard API) and the native sponsored slot. */
-function FeedSidebar({ posts }: { posts: PostItem[] }) {
+function WeeklyLeaders({ limit }: { limit: number }) {
   const { data: lb } = useApiQuery<{ podium?: LbRow[]; rankings?: LbRow[]; top?: LbRow[] }>('/api/leaderboard/?timeframe=weekly');
-  const leaders = [...(lb?.podium || []), ...(lb?.rankings || []), ...(lb?.top || [])].slice(0, 4);
+  const leaders = [...(lb?.podium || []), ...(lb?.rankings || []), ...(lb?.top || [])].slice(0, limit);
+  if (leaders.length === 0) return <p className="text-xs text-muted-foreground">Bu hafta hali natija yo&apos;q.</p>;
+  return (
+    <ul className="space-y-3">
+      {leaders.map((r, i) => (
+        <li key={r.profile_id} className="flex items-center gap-2.5">
+          <Initials name={`${r.first_name || r.username} ${r.last_name || ''}`} src={r.avatar_url} size={30} />
+          <div className="min-w-0 flex-1">
+            <p data-no-translit className="text-xs font-semibold text-foreground truncate">
+              {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.username}
+            </p>
+            <p className="text-[10px] text-muted-foreground">#{i + 1} · {r.xp.toLocaleString('uz-UZ')} XP</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
+/* Yon panel faqat 1792px+ (undan torroqda AppShell'ning o'ng ustuni joyni egallaydi),
+   shuning uchun boshqa ekranlarda yetakchilar lentaning ichida chiqadi. */
+function InlineLeaders() {
+  return (
+    <div className="mb-4 min-[1792px]:hidden">
+      <Panel>
+        <PanelLabel icon={Trophy} right={<PanelLink href="/leaderboard">Reyting</PanelLink>}>
+          Hafta yetakchilari
+        </PanelLabel>
+        <WeeklyLeaders limit={3} />
+      </Panel>
+    </div>
+  );
+}
+
+function FeedSidebar({ posts, onPickSubject }: { posts: PostItem[]; onPickSubject: (slug: string) => void }) {
   const trending = React.useMemo(() => {
-    const counts = new Map<string, number>();
+    const counts = new Map<string, { name: string; n: number }>();
     for (const p of posts) {
-      const key = (p.subject_name || '').trim();
-      if (!key) continue;
-      counts.set(key, (counts.get(key) || 0) + 1);
+      const name = (p.subject_name || '').trim();
+      if (!name || !p.subject_slug) continue;
+      const cur = counts.get(p.subject_slug);
+      counts.set(p.subject_slug, { name, n: (cur?.n || 0) + 1 });
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return [...counts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5);
   }, [posts]);
 
   return (
@@ -159,11 +193,17 @@ function FeedSidebar({ posts }: { posts: PostItem[] }) {
         {trending.length === 0 ? (
           <p className="text-xs text-muted-foreground">Hozircha postlar kam.</p>
         ) : (
-          <ul className="space-y-3">
-            {trending.map(([name, n]) => (
-              <li key={name}>
-                <p className="text-[13px] font-bold text-foreground">#{name.replace(/\s+/g, '')}</p>
-                <p className="text-[11px] text-muted-foreground">{n} ta post</p>
+          <ul className="space-y-1">
+            {trending.map(([slug, { name, n }]) => (
+              <li key={slug}>
+                <button
+                  type="button"
+                  onClick={() => onPickSubject(slug)}
+                  className="-mx-2 w-[calc(100%+1rem)] cursor-pointer rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--ps-neutral)]"
+                >
+                  <span className="block text-[13px] font-bold text-foreground">#{name.replace(/\s+/g, '')}</span>
+                  <span className="block text-[11px] text-muted-foreground">{n} ta post</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -174,23 +214,7 @@ function FeedSidebar({ posts }: { posts: PostItem[] }) {
         <PanelLabel icon={Trophy} right={<PanelLink href="/leaderboard">Reyting</PanelLink>}>
           Hafta yetakchilari
         </PanelLabel>
-        {leaders.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Bu hafta hali natija yo&apos;q.</p>
-        ) : (
-          <ul className="space-y-3">
-            {leaders.map((r, i) => (
-              <li key={r.profile_id} className="flex items-center gap-2.5">
-                <Initials name={`${r.first_name || r.username} ${r.last_name || ''}`} src={r.avatar_url} size={30} />
-                <div className="min-w-0 flex-1">
-                  <p data-no-translit className="text-xs font-semibold text-foreground truncate">
-                    {[r.first_name, r.last_name].filter(Boolean).join(' ') || r.username}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">#{i + 1} · {r.xp.toLocaleString('uz-UZ')} XP</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <WeeklyLeaders limit={4} />
       </Panel>
 
       <SmartB2BSuggestionCard />
@@ -954,6 +978,7 @@ export default function CommunityFeedPage() {
                 if (post.post_type === 'sos_question' && post.poll_data) {
                   return (
                     <Reveal key={post.id} delay={idx * 0.03}>
+                      {idx === 3 && <InlineLeaders />}
                       <SosQuestionCard
                         postId={post.id}
                         author={post.author}
@@ -973,6 +998,7 @@ export default function CommunityFeedPage() {
 
                 return (
                   <Reveal key={post.id} delay={idx * 0.03}>
+                    {idx === 3 && <InlineLeaders />}
                     {idx === 1 && targetedOffer && (
                       <div className="mb-4">
                         <TargetedAdBanner offer={targetedOffer} weakTopics="Qadimgi Rim, Ochiq savollar" />
@@ -1223,7 +1249,13 @@ export default function CommunityFeedPage() {
             )}
           </div>
         </div>
-        <FeedSidebar posts={posts} />
+        <FeedSidebar
+          posts={posts}
+          onPickSubject={(slug) => {
+            setSelectedFilter(slug);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
         </div>
       </main>
 
