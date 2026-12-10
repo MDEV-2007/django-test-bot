@@ -1962,6 +1962,7 @@ def _vote_poll_locked(request, post, selected_option, award_capped_xp):
         'percentages': pct_breakdown,
         'total_votes': total_votes,
         'user_choice': voted_users.get(user_id_str, selected_option),
+        'ai_explanation': post.public_poll_data(request.user).get('ai_explanation'),
     })
 
 

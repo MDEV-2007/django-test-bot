@@ -411,6 +411,12 @@ class CommunityPost(models.Model):
         poll = dict(getattr(self, 'poll_data', None) or {})
         if not poll:
             return poll
+        ai = poll.pop('ai_explanation', None)
+        if ai:
+            from tutor.sos import public_view
+            shown = public_view(self, current_user)
+            if shown is not None:
+                poll['ai_explanation'] = shown
         voted = poll.pop('voted_users', {}) or {}
         uid = str(getattr(current_user, 'id', '') or '')
         user_choice = voted.get(uid) if uid else None

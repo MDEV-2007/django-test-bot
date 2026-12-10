@@ -414,6 +414,19 @@ class FeatureFlag(models.Model):
                 'icon_name': 'Bot',
             },
             {
+                # Ildizbek explains community SOS questions. admin_only = only admins' button;
+                # the automatic queue (answer_sos_questions) runs only when fully enabled.
+                'key': 'ildizbek_sos',
+                'name': 'Ildizbek — SOS savollarga tushuntirish',
+                'description': "Hamjamiyatdagi SOS savollarga Ildizbek tushuntirishi (ovoz berganlarga ko'rinadi).",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/feed',
+                'icon_name': 'Bot',
+            },
+            {
                 # Ildizbek 2.0 interactive lessons; off by default. Server gate: tutor.api (flag_on).
                 'key': 'ildizbek_lessons',
                 'name': 'Ildizbek — interaktiv darslar',
