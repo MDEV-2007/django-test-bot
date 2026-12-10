@@ -209,8 +209,9 @@ export default function MentorPage() {
         else setInput(preset.text);
       }
     });
+    // Faqat login holati o'zgarganda: token yangilanishi (401 -> refresh) ochiq suhbatni tozalamasin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [access, tutor]);
+  }, [!!access, tutor]);
 
   useEffect(() => {
     if (!access) return;
