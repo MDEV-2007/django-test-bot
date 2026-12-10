@@ -41,6 +41,8 @@ interface SosQuestionCardProps {
   commentsCount: number;
   onOpenComments: () => void;
   currentUserId?: number;
+  /** Izohlar bo'limi — karta ichida, pastki qatordan keyin. */
+  children?: React.ReactNode;
 }
 
 export default function SosQuestionCard({
@@ -53,6 +55,7 @@ export default function SosQuestionCard({
   commentsCount,
   onOpenComments,
   currentUserId,
+  children,
 }: SosQuestionCardProps) {
   const [poll, setPoll] = useState<SosPollData>(initialPollData);
   const [userChoice, setUserChoice] = useState<string | null>(
@@ -279,6 +282,7 @@ export default function SosQuestionCard({
             {commentsCount} ta izoh
           </button>
         </div>
+        {children && <div className="mt-4">{children}</div>}
       </div>
     </div>
   );

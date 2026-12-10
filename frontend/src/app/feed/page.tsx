@@ -964,12 +964,9 @@ export default function CommunityFeedPage() {
                         commentsCount={post.comments_count}
                         onOpenComments={() => toggleComments(post.id)}
                         currentUserId={user?.id}
-                      />
-                      {isCommentsOpen && (
-                        <div className="ps-card mt-2 !rounded-card p-4 sm:p-5 [&>div]:border-t-0 [&>div]:pt-0">
-                          {commentsSheet}
-                        </div>
-                      )}
+                      >
+                        {isCommentsOpen && commentsSheet}
+                      </SosQuestionCard>
                     </Reveal>
                   );
                 }
