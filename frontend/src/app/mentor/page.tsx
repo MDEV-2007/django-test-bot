@@ -163,13 +163,8 @@ function ConversationList({
 
 export default function MentorPage() {
   const { user, access } = useAuthStore();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      sender: 'ai',
-      text: `Assalomu alaykum, ${user?.first_name || user?.username || ''}! Men sizning shaxsiy **AI O'quv Mentoriman**. Qaysi mavzuni tushunishda qiynalayapsiz yoki qanday test yechimini ko'rib chiqamiz?`,
-      time: timeNow(),
-    },
-  ]);
+  // Salomlashuv faqat brauzerda qo'shiladi: ism va vaqt serverda boshqacha chiqib, hydration xatosi berardi.
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [loadingThread, setLoadingThread] = useState(false);
@@ -198,6 +193,15 @@ export default function MentorPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const tutor = mounted && isEnabled(TUTOR_FLAG);
+  useEffect(() => {
+    if (!mounted || tutor) return;
+    setMessages((m) => (m.length ? m : [{
+      sender: 'ai',
+      text: `Assalomu alaykum, ${user?.first_name || user?.username || ''}! Men sizning shaxsiy **AI O'quv Mentoriman**. Qaysi mavzuni tushunishda qiynalayapsiz yoki qanday test yechimini ko'rib chiqamiz?`,
+      time: timeNow(),
+    }]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, tutor]);
   const intentHandled = useRef(false);
   const ilmEnabled = useIlmAlphabetEnabled();
   const script = useLanguageStore((st) => st.script);
@@ -781,7 +785,8 @@ export default function MentorPage() {
                         </div>
                         {m.cards && m.cards.length > 0 && <ChatAnalyticsCards cards={m.cards} />}
                         <div className={cn('mt-1 flex items-center gap-2 px-1 text-[11px] text-[var(--text-muted)]', m.sender === 'user' && 'justify-end')}>
-                          <span className="font-mono">{m.time}</span>
+                          {/* Server UTC, brauzer mahalliy vaqtda chizadi — farq kutilgan. */}
+                          <span className="font-mono" suppressHydrationWarning>{m.time}</span>
                           {m.strategy && (
                             <span title={m.strategy.reason} className="rounded-full bg-[var(--ps-green)]/15 px-2 py-0.5 font-semibold text-[var(--ps-green-deep)]">
                               Usul: {m.strategy.label}
