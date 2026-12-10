@@ -116,10 +116,13 @@ def save_message(profile, role, text, plan=None, conversation=None):
     TutorMessage.objects.create(profile=profile, conversation=conversation, role=role, text=text[:6000], plan=plan)
     if conversation is not None:
         conversation.save(update_fields=['updated_at'])
-    # Retention: chat older than the window is dropped (indexed, per learner).
-    cutoff = timezone.now() - timedelta(days=HISTORY_RETENTION_DAYS)
-    TutorMessage.objects.filter(profile=profile, created_at__lt=cutoff).delete()
-    TutorConversation.objects.filter(profile=profile, updated_at__lt=cutoff).delete()
+    # Retention: chat older than the window is dropped (indexed, per learner), at most once a
+    # day per learner instead of two DELETEs on every message.
+    from django.core.cache import cache
+    if cache.add(f'tutor_retention:{profile.pk}:{timezone.localdate().isoformat()}', 1, 60 * 60 * 26):
+        cutoff = timezone.now() - timedelta(days=HISTORY_RETENTION_DAYS)
+        TutorMessage.objects.filter(profile=profile, created_at__lt=cutoff).delete()
+        TutorConversation.objects.filter(profile=profile, updated_at__lt=cutoff).delete()
 
 
 def recent_history(profile, limit=HISTORY_TURNS, conversation=None):
@@ -216,8 +219,10 @@ def _log_usage(messages, reply, started, success, error='', status=None, endpoin
         c = len(reply) // 4
         error = (error + '; ' if error else '') + 'estimated tokens'
     model = status.get('model') or ''
+    first = status.get('first_token_at')
     _log_ai_usage('groq', model, endpoint, p, c, p + c, ai_models.cost_usd(model, p, c),
-                  int((time.monotonic() - started) * 1000), success, error)
+                  int((time.monotonic() - started) * 1000), success, error,
+                  first_token_ms=int((first - started) * 1000) if first else None)
 
 
 # Real analytics cards under a reply when the learner asks about progress / mistakes / what to study.
@@ -356,6 +361,8 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
         try:
             for chunk in ask_groq_stream(messages, temperature=MODE_TEMPERATURE.get(mode, 0.5), timeout=20.0,
                                          stream_status=status):
+                if not reply:
+                    status['first_token_at'] = time.monotonic()
                 reply += chunk
                 yield sse({'delta': chunk})
         except GeneratorExit:

@@ -109,7 +109,7 @@ _UNREACHABLE = (
 CONNECT_TIMEOUT = 3
 
 
-def _log_ai_usage(provider, model_name, endpoint, prompt_tokens, completion_tokens, total_tokens, cost, response_time_ms, success, error_message=''):
+def _log_ai_usage(provider, model_name, endpoint, prompt_tokens, completion_tokens, total_tokens, cost, response_time_ms, success, error_message='', first_token_ms=None):
     try:
         from panel.models import AIUsageLog
         AIUsageLog.objects.create(
@@ -123,6 +123,7 @@ def _log_ai_usage(provider, model_name, endpoint, prompt_tokens, completion_toke
             response_time_ms=response_time_ms,
             success=success,
             error_message=error_message,
+            first_token_ms=first_token_ms,
         )
     except Exception as e:
         logger.debug("Failed to record AIUsageLog: %s", e)

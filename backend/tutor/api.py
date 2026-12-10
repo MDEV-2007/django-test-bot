@@ -403,6 +403,55 @@ def task_api(request, task_id):
     return Response(serialize_task(profile, task, with_evidence=True))
 
 
+def _pct(values, q):
+    if not values:
+        return None
+    values = sorted(values)
+    return values[min(len(values) - 1, int(q * len(values)))]
+
+
+QUALITY_SAMPLE = 5000
+
+
+def _quality_stats(since):
+    """Latency, cost, fallback share per AI endpoint and lesson outcomes. Engagement and
+    model speed are not learning; learning gain is read from the Twin event log."""
+    from panel.models import AIUsageLog
+
+    from .lessons import learning_gain
+    rows = list(AIUsageLog.objects.filter(created_at__gte=since, endpoint__startswith='tutor_')
+                .order_by('-created_at').values('endpoint', 'response_time_ms', 'first_token_ms', 'success',
+                                                'estimated_cost_usd', 'error_message')[:QUALITY_SAMPLE])
+    by = {}
+    for r in rows:
+        by.setdefault(r['endpoint'], []).append(r)
+    endpoints = {}
+    for ep, items in by.items():
+        lat = [r['response_time_ms'] for r in items]
+        ttfb = [r['first_token_ms'] for r in items if r['first_token_ms'] is not None]
+        endpoints[ep] = {
+            'requests': len(items),
+            'failed_share': round(sum(not r['success'] for r in items) / len(items), 3),
+            'estimated_tokens_share': round(sum('estimated' in (r['error_message'] or '') for r in items) / len(items), 3),
+            'latency_ms_p50': _pct(lat, 0.5), 'latency_ms_p95': _pct(lat, 0.95),
+            'first_token_ms_p50': _pct(ttfb, 0.5), 'first_token_ms_p95': _pct(ttfb, 0.95),
+            'cost_usd': round(sum(r['estimated_cost_usd'] or 0 for r in items), 4),
+        }
+    lessons = TutorLesson.objects.filter(created_at__gte=since)
+    states = dict(lessons.values_list('state').annotate(n=Count('id')))
+    checks = lessons.aggregate(total=Sum('checks_total'), correct=Sum('checks_correct'))
+    sessions = TutorConversation.objects.filter(updated_at__gte=since).count()
+    total_cost = sum(e['cost_usd'] for e in endpoints.values())
+    return {
+        'sampled_rows': len(rows), 'endpoints': endpoints,
+        'cost_usd_total': round(total_cost, 4),
+        'cost_usd_per_conversation': round(total_cost / sessions, 5) if sessions else None,
+        'lessons': {'by_state': states, 'checks_total': checks['total'] or 0,
+                    'check_accuracy': round(checks['correct'] / checks['total'], 3) if checks['total'] else None},
+        'learning_gain': learning_gain(since),
+    }
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated, IsSuperAdmin])
 def admin_stats_api(request):
@@ -428,6 +477,7 @@ def admin_stats_api(request):
         latency=Avg('response_time_ms'), tokens=Avg('total_tokens'), total_tokens=Sum('total_tokens'))
     return Response({
         'since': since,
+        'quality': _quality_stats(since),
         'engagement': {
             'active_tutor_users': users,
             'messages_per_user': round(user_msgs / users, 1) if users else 0,

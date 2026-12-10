@@ -249,3 +249,31 @@ def serialize(lesson):
         sid = lesson.topic.subject_id
         out['revision_href'] = f'/sprint?autostart=true&subject={sid or "all"}&topic_id={lesson.topic_id}&count=5'
     return out
+
+
+GAIN_WINDOW_DAYS = 7
+MIN_GAIN_SAMPLES = 5
+
+
+def learning_gain(since):
+    """Mastery change on a lesson's topic in the week after the lesson, from Twin events
+    recorded after it ended (lesson checks themselves excluded). Descriptive only: no
+    control group, so it is not a causal effect of the lesson."""
+    from datetime import timedelta
+
+    from intelligence.models import LearnerSkillEvent
+    from intelligence.twin import TWIN_VERSION
+    deltas = []
+    done = TutorLesson.objects.filter(completed_at__gte=since, completed_at__isnull=False)[:500]
+    for lesson in done:
+        events = list(LearnerSkillEvent.objects.filter(
+            profile_id=lesson.profile_id, topic_id=lesson.topic_id, model_version=TWIN_VERSION,
+            observed_at__gt=lesson.completed_at,
+            observed_at__lte=lesson.completed_at + timedelta(days=GAIN_WINDOW_DAYS),
+        ).order_by('observed_at', 'id').values_list('p_before', 'p_after'))
+        if events:
+            deltas.append(events[-1][1] - events[0][0])
+    if len(deltas) < MIN_GAIN_SAMPLES:
+        return {'status': 'insufficient', 'n': len(deltas)}
+    return {'status': 'ok', 'n': len(deltas), 'avg_mastery_change_pp': round(sum(deltas) / len(deltas) * 100, 1),
+            'note': "Nazorat guruhisiz — sababiy ta'sir emas, faqat kuzatuv."}
