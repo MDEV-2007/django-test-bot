@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, GraduationCap, Loader2, RotateCcw, X } from 'lucide-react';
+import { Check, GraduationCap, Loader2, PartyPopper, Plus, RotateCcw, Target, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { MentorMessage } from '@/components/MentorMessage';
 import { lessonApi, type Lesson } from '@/lib/tutor';
@@ -10,8 +10,21 @@ import { cn } from '@/lib/utils';
 
 /** Interaktiv dars: tushuntirish -> bank savoli bilan tekshiruv -> fikr. Holat serverda
  *  (tutor/lessons.py); bu yerda faqat ko'rsatiladi. Javob kaliti serverdan kelmaydi. */
-export default function LessonCard({ lesson: initial, onClose }: { lesson: Lesson; onClose: () => void }) {
-  const [lesson, setLesson] = useState(initial);
+export default function LessonCard({
+  lesson: initial, onClose, onChange, onNewLesson, starting = false,
+}: {
+  lesson: Lesson;
+  onClose: () => void;
+  /** Ota sahifa dars tugaganini bilsin ("Dars boshlash" qayta ochiladi). */
+  onChange?: (lesson: Lesson) => void;
+  onNewLesson?: () => void;
+  starting?: boolean;
+}) {
+  const [lesson, setLessonState] = useState(initial);
+  const setLesson = (l: Lesson) => {
+    setLessonState(l);
+    onChange?.(l);
+  };
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const shownAt = useRef(Date.now());
@@ -39,6 +52,7 @@ export default function LessonCard({ lesson: initial, onClose }: { lesson: Lesso
 
   const result = lesson.result;
   const done = lesson.state === 'completed' || lesson.state === 'needs_revision';
+  const accuracy = lesson.checks.total ? Math.round((lesson.checks.correct / lesson.checks.total) * 100) : 0;
 
   return (
     <section aria-label={`Dars: ${lesson.topic.title}`} className="rounded-2xl border border-[var(--ps-green-deep)]/30 bg-[var(--ps-paper)] p-4">
@@ -65,7 +79,7 @@ export default function LessonCard({ lesson: initial, onClose }: { lesson: Lesso
         )}
         {lesson.feedback && <MentorMessage text={lesson.feedback} />}
 
-        {result && !result.duplicate && (
+        {result && !result.duplicate && !done && (
           <p role="status" className={cn('mt-2 rounded-xl px-3 py-2 text-[12.5px] font-semibold', result.is_correct ? 'bg-[var(--ps-green)]/20' : 'bg-[var(--ps-coral)]/15')}>
             {result.is_correct ? "To'g'ri! Bu javob bilim modelingizga yozildi." : "Noto'g'ri. Keling, boshqa usulda tushuntiraman."}
           </p>
@@ -109,17 +123,35 @@ export default function LessonCard({ lesson: initial, onClose }: { lesson: Lesso
             {busy && <Loader2 className="size-4 animate-spin" />} Keyingi qism
           </button>
         )}
-        {lesson.revision_href && (
-          <Link href={lesson.revision_href} className="ps-chip flex items-center gap-1.5">
-            <RotateCcw className="size-3.5" /> Mavzuni mashq bilan takrorlash
-          </Link>
-        )}
-        {done && (
-          <span className="text-[12px] text-[var(--text-secondary)]">
-            Tekshiruvlar: {lesson.checks.correct}/{lesson.checks.total} to&apos;g&apos;ri
-          </span>
-        )}
       </footer>
+
+      {done && (
+        <div role="status" className={cn('mt-3 rounded-2xl p-4', lesson.state === 'completed' ? 'bg-[var(--ps-green)]/15' : 'bg-[var(--ps-orange)]/15')}>
+          <p className="flex items-center gap-2 text-[15px] font-semibold">
+            {lesson.state === 'completed'
+              ? <><PartyPopper className="size-5 text-[var(--ps-green-deep)]" aria-hidden /> Dars yakunlandi!</>
+              : <><RotateCcw className="size-5" aria-hidden /> Bu mavzuni yana mashq qilish kerak</>}
+          </p>
+          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+            Tekshiruv savollari: {lesson.checks.correct}/{lesson.checks.total} to&apos;g&apos;ri ({accuracy}%).
+            {' '}Javoblaringiz bilim modelingizga yozildi — mavzu holati natijalar sahifasida yangilanadi.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(lesson.practice_href || lesson.revision_href) && (
+              <Link href={(lesson.practice_href || lesson.revision_href)!} className="ps-btn-ink flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold">
+                <Target className="size-4" aria-hidden />
+                {lesson.state === 'completed' ? 'Mustahkamlash: 5 ta mashq' : 'Mavzuni mashq bilan takrorlash'}
+              </Link>
+            )}
+            {onNewLesson && (
+              <button type="button" disabled={starting} onClick={onNewLesson} className="ps-chip flex cursor-pointer items-center gap-1.5 disabled:opacity-50">
+                {starting ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />} Keyingi dars
+              </button>
+            )}
+            <button type="button" onClick={onClose} className="ps-chip cursor-pointer">Chatga qaytish</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

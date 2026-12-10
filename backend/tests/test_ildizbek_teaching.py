@@ -104,6 +104,9 @@ class LessonFlowTests(LessonBase):
                 self.assertEqual(self.next(lesson['id'])['step'], step + 1)
         self.assertEqual(out['state'], 'completed')
         self.assertEqual(out['checks'], {'total': 3, 'correct': 3})
+        self.assertIn('Dars yakunlandi', out['feedback'])
+        self.assertNotIn('Keyingi qism', out['feedback'])
+        self.assertIn(f"topic_id={self.topic.id}", out['practice_href'])
 
     def test_wrong_answers_switch_strategy_then_need_revision(self):
         lesson = self.start().json()
