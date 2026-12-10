@@ -157,7 +157,8 @@ def get_lesson(profile, lesson_id):
 
 
 def _locked(profile, lesson_id):
-    return TutorLesson.objects.select_for_update().select_related('topic', 'subject').get(pk=lesson_id,
+    # of=('self',): Postgres refuses FOR UPDATE on the nullable side of the subject LEFT JOIN.
+    return TutorLesson.objects.select_for_update(of=('self',)).select_related('topic', 'subject').get(pk=lesson_id,
                                                                                          profile=profile)
 
 
