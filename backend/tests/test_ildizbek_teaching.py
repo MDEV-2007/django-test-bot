@@ -141,6 +141,17 @@ class LessonFlowTests(LessonBase):
         with mock.patch('core.ai_client.ask_groq', return_value='x'):
             r = self.client.post('/api/tutor/lessons/', {'topic_id': empty.id}, format='json')
         self.assertEqual(r.status_code, 400)
+        # Refused before the quota: a lesson that cannot start costs nothing.
+        with mock.patch.dict(AI_LIMITS['free'], {'lessons_per_day': 1}), \
+                mock.patch('core.ai_client.ask_groq', return_value='x'):
+            self.client.post('/api/tutor/lessons/', {'topic_id': empty.id}, format='json')
+            self.assertEqual(self.start().status_code, 201)
+
+    def test_auto_topic_skips_nba_target_without_questions(self):
+        from tutor import lessons
+        empty = make_topic(self.subject, 'Savolsiz mavzu')
+        with mock.patch('intelligence.nba.decide', return_value={'target_topic': empty}):
+            self.assertEqual(lessons.lesson_topic(self.profile, None, self.subject), self.topic)
 
     def test_no_ai_uses_material_fallback(self):
         with mock.patch('core.ai_client.ask_groq', return_value=None):

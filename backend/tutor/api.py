@@ -543,11 +543,15 @@ def lessons_api(request):
     slug = request.data.get('subject')
     if isinstance(slug, str) and slug:
         subject = Subject.objects.filter(slug=slug).first()
+    subject = subject or (None if topic else profile.target_subject)
+    # Pick and validate the topic first: a lesson that cannot start must not use the daily quota.
+    topic, err = _lesson_call(lessons.lesson_topic, profile, topic, subject)
+    if err:
+        return err
     if not ai_quota_allowed(request.user.id, 'lesson', _limits(request, profile)['lessons_per_day']):
         return Response({'error': "Bugungi darslar limiti tugadi. Ertaga davom eting yoki PRO'ga o'ting.",
                          'code': 'lesson_limit'}, status=429)
-    lesson, err = _lesson_call(lessons.start_lesson, profile, topic=topic,
-                               subject=subject or (None if topic else profile.target_subject))
+    lesson, err = _lesson_call(lessons.start_lesson, profile, topic=topic, subject=subject)
     return err or Response(lessons.serialize(lesson), status=201)
 
 

@@ -113,12 +113,34 @@ def _explain(lesson, profile, use_ai):
             "javob bering."))
 
 
-def start_lesson(profile, topic=None, subject=None, use_ai=True):
+TOPIC_CANDIDATES = 20
+
+
+def lesson_topic(profile, topic=None, subject=None):
+    """The topic to teach: the given one if it has check questions, else the NBA target,
+    then the weakest measured topics, then any topic of the subject with questions."""
+    if topic is not None:
+        if not _pool(topic):
+            raise LessonError("Bu mavzu bo'yicha tekshiruv savollari hali yo'q — boshqa mavzuni tanlang.")
+        return topic
     from intelligence.nba import decide
-    if topic is None:
-        topic = decide(profile, subject, revision=False)['target_topic']
-        if topic is None:
-            raise LessonError("Hozir dars uchun mavzu topilmadi — fanni tanlab qayta urinib ko'ring.")
+    from intelligence.twin import knowledge_map
+    from learning.models import Topic
+    candidates = [decide(profile, subject, revision=False)['target_topic']]
+    if subject is not None:
+        km = knowledge_map(profile, subject, limit=TOPIC_CANDIDATES) or {'items': []}
+        ids = [i['topic_id'] for i in sorted(km['items'], key=lambda i: i['mastery'])]
+        by_id = Topic.objects.in_bulk(ids)
+        candidates += [by_id[i] for i in ids if i in by_id]
+        candidates += list(Topic.objects.filter(subject=subject).order_by('id')[:TOPIC_CANDIDATES])
+    for t in candidates:
+        if t is not None and _pool(t):
+            return t
+    raise LessonError("Hozir dars uchun savollari bor mavzu topilmadi — fanni tanlab qayta urinib ko'ring.")
+
+
+def start_lesson(profile, topic=None, subject=None, use_ai=True):
+    topic = lesson_topic(profile, topic, subject)
     session = _new_session(profile, topic)
     lesson = TutorLesson(profile=profile, topic=topic, subject=subject or topic.subject, quiz_session=session,
                          total_steps=TOTAL_STEPS)
