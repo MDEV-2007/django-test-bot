@@ -477,3 +477,41 @@ Phase 6:
 13. P6.1–P6.3
 
 Har bir qadam alohida PR, flag ortida, web+frontend deploy (AGENTS.md), flag faqat prod tekshiruvidan keyin yoqiladi.
+
+---
+
+## 19. Implementation Status (branch `feat/ildizbek-2-0`, 2026-12-10)
+
+Facts below were checked with automated tests. "Browser" means checked by hand on local dev servers (Django runserver + Next dev) with the `tutor_demo` user. Groq returns `403` from the dev network, so every real-model path was tested with mocks and through the rules fallback only.
+
+| Task | Status | Evidence |
+|---|---|---|
+| P1.1 ASGI streaming | Done | `test_sse_streaming` (ASGI client); first event at 0.11s on local uvicorn, before the fix it arrived at 6.97s |
+| P1.2 quota after intent | Done | `test_ildizbek_reliability` |
+| P1.3 model routing (`core/ai_models.py`) | Done | reliability tests |
+| P1.4 real token usage and cost | Done | reliability tests; estimated tokens are flagged |
+| P1.5 full knowledge map in context | Done | weak topic outside the top 8 reaches the prompt |
+| P1.6 prompt budget and delimiters | Done | reliability tests |
+| P1.7 AI tiers free/pro/pro_max/staff | Done | reliability tests. **Limit numbers are placeholders and need a business decision** |
+| P2.1–P2.4 strategies and interactive lessons | Done, flag `ildizbek_lessons` off | `test_ildizbek_teaching`; browser: lesson start, check question, wrong answer switches strategy |
+| P3.1 full exam plan | Done | `test_ildizbek_planner` |
+| P3.2/P3.3 plan update proposal and banner | Done, never auto-accepted | planner tests; browser: banner with +/- diff |
+| P3.4 NBA sync | Done | planner tests |
+| P4.1 time_pressure | Done, needs ≥5 timed answers | `test_ildizbek_mistakes` |
+| P4.2/P4.4 mistake practice links | Done | mistakes tests |
+| P4.3 weak_prerequisite | **Code done, no data**: approved taxonomies have no `prerequisites` yet, so it never fires | mistakes tests (mocked taxonomy) |
+| P5.1 KaTeX | Done | node check: `$...$`, `$$...$$`, `\(...\)`; `trust:false`, no HTML passes through |
+| P5.2/P5.3 image and voice | **Code done, off**: flag `ildizbek_multimodal`, paid tiers only, and `GROQ_VISION_MODEL` / `GROQ_STT_MODEL` must be set. The model ids have not been checked against Groq yet | `test_ildizbek_multimodal_exam` (mocked provider) |
+| P5.4 exam overview | Done | multimodal_exam tests; browser |
+| P5.5 no DTM prediction in the tutor | Done | the tutor context never includes it, and `/exam/` returns `prediction: null` |
+| P6.1 retention once a day | Done | `test_ildizbek_ops` |
+| P6.2 quality stats and first-token latency | Done (panel migration 0009) | ops tests |
+| P6.3 `tutor_eval` golden set | Done. **Cases are drafts and need a teacher's review** | ops tests |
+| Stop button, strategy chip, "Avto" mode | Done | browser |
+
+Still blocked and outside the code:
+- AI limit numbers and pricing (business decision).
+- Prerequisite data and golden-set review (subject experts).
+- Vision and STT model choice, checked from a network that can reach Groq.
+- Turning on the `ildizbek_lessons` and `ildizbek_multimodal` flags in prod (admin decision; both ship off and admin-only).
+- A learning-gain claim. The admin stat is descriptive only, with no control group.

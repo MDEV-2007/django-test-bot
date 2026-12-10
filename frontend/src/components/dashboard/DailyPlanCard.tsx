@@ -7,7 +7,7 @@ import Ildizbek from '@/components/ildizbek/Ildizbek';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApiQuery } from '@/lib/api-cache';
-import { PRIORITY_LABEL, TODAY_PATH, UZ_WEEKDAYS, setTaskStatus, uzDate, type PlanTask, type TodayPlan } from '@/lib/tutor';
+import { PRIORITY_LABEL, TODAY_PATH, UZ_WEEKDAYS, acceptPlan, setTaskStatus, uzDate, type PlanTask, type TodayPlan } from '@/lib/tutor';
 import { cn } from '@/lib/utils';
 
 function EvidenceBadge({ t }: { t: PlanTask }) {
@@ -25,6 +25,49 @@ function EvidenceBadge({ t }: { t: PlanTask }) {
       {t.evidence.correct}/{t.evidence.answers} to&apos;g&apos;ri
       {improved && t.evidence.mastery_after != null && ` · ~${t.evidence.mastery_after}%`}
     </span>
+  );
+}
+
+/** Yangi natijalar asosida taklif qilingan reja yangilanishi: farqni ko'rsatadi, faqat o'quvchi
+ *  "Qabul qilish"ni bossa almashtiriladi. Yopilsa, shu taklif shu brauzerda qayta ko'rinmaydi. */
+function PlanUpdateBanner({ update, onDone }: { update: NonNullable<TodayPlan['plan_update']>; onDone: () => void }) {
+  const key = `tutor_plan_update_dismissed:${update.plan_id}`;
+  const [hidden, setHidden] = useState(() => typeof window !== 'undefined' && localStorage.getItem(key) === '1');
+  const [busy, setBusy] = useState(false);
+  if (hidden) return null;
+
+  async function accept() {
+    setBusy(true);
+    try {
+      await acceptPlan(update.plan_id, true);
+      toast.success('Reja yangilandi');
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Saqlab bo'lmadi");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div role="region" aria-label="Rejani yangilash taklifi" className="mb-5 rounded-2xl border border-[var(--ps-green-deep)]/30 bg-[var(--ps-paper)] p-4 text-sm">
+      <p className="flex items-center gap-1.5 font-semibold"><TrendingUp className="size-4 text-[var(--ps-green-deep)]" aria-hidden /> Rejani yangilash taklifi</p>
+      <p className="mt-1 text-[13px] text-[var(--text-secondary)]">{update.reason}</p>
+      {(update.added.length > 0 || update.removed.length > 0) && (
+        <ul className="mt-2 space-y-0.5 text-[12.5px]">
+          {update.added.map((t) => <li key={`a${t}`}><span className="font-bold text-[var(--ps-green-deep)]">+</span> {t}</li>)}
+          {update.removed.map((t) => <li key={`r${t}`} className="text-[var(--text-muted)]"><span className="font-bold">−</span> <s>{t}</s></li>)}
+        </ul>
+      )}
+      <div className="mt-3 flex gap-2">
+        <button type="button" disabled={busy} onClick={accept} className="ps-btn-ink flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold disabled:opacity-50">
+          {busy && <Loader2 className="size-3.5 animate-spin" />} Qabul qilish
+        </button>
+        <button type="button" onClick={() => { localStorage.setItem(key, '1'); setHidden(true); }} className="ps-chip cursor-pointer">
+          Hozircha yo&apos;q
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -124,6 +167,7 @@ export default function DailyPlanCard() {
 
   return (
     <div className="ps-card ps-card-cream p-6 sm:p-7">
+      {data.plan_update && <PlanUpdateBanner update={data.plan_update} onDone={refresh} />}
       <div className="flex flex-wrap items-center gap-2">
         <p className="ps-eyebrow text-[var(--text-muted)]">Bugungi o&apos;quv reja · {dateLabel}</p>
         {data.plan.generated_by === 'ai' && (

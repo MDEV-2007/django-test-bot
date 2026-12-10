@@ -1,6 +1,8 @@
 'use client';
 
 import { Fragment } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 
 /**
  * Mentor javobini o'qishga qulay ko'rinishda chizadi.
@@ -11,6 +13,7 @@ import { Fragment } from 'react';
  * bilan ko'rinardi.
  *
  * Jadvallar (`| a | b |`), sarlavhalar (`#`), iqtiboslar (`>`), `kod` va *kursiv* ham chiziladi.
+ * Formulalar: $x^2$, \\(x\\), $$...$$ va \\[...\\] — KaTeX (trust: false, xato bo'lsa xom matn).
  *
  * Ataylab to'liq markdown ishlovchisi emas: chatga faqat shu shakllar keladi, kutubxona
  * qo'shish esa bundle'ni oshiradi va HTML kiritilishiga yo'l ochadi. Bu yerda hech qachon
@@ -21,7 +24,37 @@ import { Fragment } from 'react';
 // **qalin**, `kod`, *kursiv* / _kursiv_ — bitta o'tishda.
 const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|(?<![\w*])\*(?!\s)([^*]+?)\*(?![\w*])|(?<!\w)_(?!\s)([^_]+?)_(?!\w)/g;
 
+// $$...$$, \[...\], \(...\), $...$ — ichida bo'sh joy bilan boshlanmasin/tugamasin.
+const MATH = /\$\$([^$]+?)\$\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|(?<![\w$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?![\w$])/g;
+
+function Formula({ tex, display }: { tex: string; display: boolean }) {
+  let html: string;
+  try {
+    // KaTeX matnni o'zi escape qiladi; trust: false — \href, \url va HTML buyruqlari o'chiq.
+    html = katex.renderToString(tex, { displayMode: display, throwOnError: true, trust: false, strict: 'ignore', maxSize: 20, maxExpand: 200 });
+  } catch {
+    return <code className="font-mono text-[0.9em]">{tex}</code>;
+  }
+  const Tag = display ? 'div' : 'span';
+  return <Tag className={display ? 'my-2 overflow-x-auto' : undefined} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 function withBold(text: string, keyPrefix: string) {
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(MATH)) {
+    const at = match.index ?? 0;
+    if (at > last) parts.push(...inline(text.slice(last, at), `${keyPrefix}-t${at}`));
+    const display = match[1] !== undefined || match[2] !== undefined;
+    parts.push(<Formula key={`${keyPrefix}-m${at}`} tex={(match[1] ?? match[2] ?? match[3] ?? match[4]).trim()} display={display} />);
+    last = at + match[0].length;
+  }
+  if (last === 0) return inline(text, keyPrefix);
+  if (last < text.length) parts.push(...inline(text.slice(last), `${keyPrefix}-t${last}`));
+  return parts;
+}
+
+function inline(text: string, keyPrefix: string) {
   const parts: React.ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(INLINE)) {
