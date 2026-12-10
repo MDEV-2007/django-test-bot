@@ -207,12 +207,13 @@ def answer(profile, lesson_id, option_id, time_spent_sec=None, use_ai=False):
         explanation = ' '.join((q.explanation or '').split())[:600]
         if result['is_correct']:
             lesson.checks_correct += 1
-            lesson.feedback = "To'g'ri! " + (explanation or "Keyingi qismga o'tamiz.")
             if lesson.attempts_on_step or len(lesson.failed_strategies):
                 teaching.remember_strategy(profile, lesson.topic.title, lesson.strategy)
             lesson.step += 1
             lesson.attempts_on_step = 0
             lesson.state = 'completed' if lesson.step > lesson.total_steps else 'feedback'
+            tail = ("Dars yakunlandi." if lesson.state == 'completed' else "Keyingi qismga o'tamiz.")
+            lesson.feedback = "To'g'ri! " + (f"{explanation} {tail}" if explanation else tail)
         else:
             lesson.attempts_on_step += 1
             lesson.feedback = ("Bu safar xato. " + (f"To'g'ri javob: {correct_text}. " if correct_text else '')
@@ -268,6 +269,9 @@ def serialize(lesson):
         out['question'] = {'id': q.id, 'body': ' '.join(strip_tags(q.body or '').split()),
                            'image_url': q.image_url or (q.image.url if q.image else None),
                            'options': [{'id': c.id, 'text': c.text} for c in q.choices.order_by('id')]}
+    if lesson.state == 'completed':
+        sid = lesson.topic.subject_id
+        out['practice_href'] = f'/sprint?autostart=true&subject={sid or "all"}&topic_id={lesson.topic_id}&count=5'
     if lesson.state == 'needs_revision':
         sid = lesson.topic.subject_id
         out['revision_href'] = f'/sprint?autostart=true&subject={sid or "all"}&topic_id={lesson.topic_id}&count=5'

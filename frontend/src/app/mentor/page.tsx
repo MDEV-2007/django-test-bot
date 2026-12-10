@@ -183,6 +183,7 @@ export default function MentorPage() {
   const [transcribing, setTranscribing] = useState(false);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [startingLesson, setStartingLesson] = useState(false);
+  const lessonDone = lesson?.state === 'completed' || lesson?.state === 'needs_revision';
   const abortRef = useRef<AbortController | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -630,7 +631,7 @@ export default function MentorPage() {
               {status?.lessons && (
                 <button
                   type="button"
-                  disabled={sending || startingLesson || !!lesson}
+                  disabled={sending || startingLesson || (!!lesson && !lessonDone)}
                   onClick={startLesson}
                   title="Ildizbek zaif mavzuingizni tanlab, tushuntiradi va savol bilan tekshiradi"
                   className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-green)]/20 px-3.5 py-1.5 text-xs font-semibold text-[var(--ps-green-deep)] transition hover:bg-[var(--ps-green)]/30 disabled:cursor-not-allowed disabled:opacity-60"
@@ -719,7 +720,16 @@ export default function MentorPage() {
               ) : (
                 <div className="mx-auto max-w-3xl space-y-5">
                   {/* Dars chat ichida: xabarlar bilan birga aylanadi, yozish maydoni doim pastda qoladi. */}
-                  {lesson && <LessonCard key={lesson.id} lesson={lesson} onClose={() => setLesson(null)} />}
+                  {lesson && (
+                    <LessonCard
+                      key={lesson.id}
+                      lesson={lesson}
+                      onClose={() => setLesson(null)}
+                      onChange={setLesson}
+                      onNewLesson={startLesson}
+                      starting={startingLesson}
+                    />
+                  )}
                   {!tutor && messages.length <= 1 && (
                     <div className="space-y-2 pb-2">
                       <span className="ps-eyebrow text-[var(--text-muted)]">Tezkor savollar</span>

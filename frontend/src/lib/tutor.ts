@@ -193,6 +193,7 @@ export type Lesson = {
   checks: { total: number; correct: number };
   question: { id: number; body: string; image_url: string | null; options: { id: number; text: string }[] } | null;
   revision_href?: string;
+  practice_href?: string;
   result?: { is_correct: boolean; correct_option_id: number | null; duplicate: boolean };
 };
 
