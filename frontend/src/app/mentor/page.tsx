@@ -303,6 +303,11 @@ export default function MentorPage() {
     el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
 
+  // Yangi dars chat tepasida ochiladi: unga qaytamiz.
+  useEffect(() => {
+    if (lesson?.id) scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [lesson?.id]);
+
   // Auto-grow the composer up to its max height.
   useEffect(() => {
     const el = inputRef.current;
@@ -512,7 +517,7 @@ export default function MentorPage() {
 
   const assistantName = tutor ? 'Ildizbek' : 'AI Mentor';
   const activeTitle = conversations.find((c) => c.id === activeId)?.title;
-  const empty = tutor && messages.length === 0 && !loadingThread;
+  const empty = tutor && messages.length === 0 && !loadingThread && !lesson;
   const firstName = user?.first_name || '';
 
   const list = (
@@ -633,11 +638,7 @@ export default function MentorPage() {
             </div>
           )}
 
-          {lesson && (
-            <div className="max-h-[55%] shrink-0 overflow-y-auto">
-              <LessonCard key={lesson.id} lesson={lesson} onClose={() => setLesson(null)} />
-            </div>
-          )}
+
 
           {/* Fanlar (faqat eski AI Mentor rejimida) */}
           {!tutor && subjects.length > 0 && (
@@ -713,6 +714,8 @@ export default function MentorPage() {
                 </div>
               ) : (
                 <div className="mx-auto max-w-3xl space-y-5">
+                  {/* Dars chat ichida: xabarlar bilan birga aylanadi, yozish maydoni doim pastda qoladi. */}
+                  {lesson && <LessonCard key={lesson.id} lesson={lesson} onClose={() => setLesson(null)} />}
                   {!tutor && messages.length <= 1 && (
                     <div className="space-y-2 pb-2">
                       <span className="ps-eyebrow text-[var(--text-muted)]">Tezkor savollar</span>
