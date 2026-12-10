@@ -191,7 +191,7 @@ export default function MentorPage() {
   const abortRef = useRef<AbortController | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { isEnabled } = useFeatureFlags();
   // Flags come from localStorage on the client only; wait for mount so SSR and hydration match.
@@ -298,7 +298,9 @@ export default function MentorPage() {
   }, [access]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Faqat chat oynasining o'zi: scrollIntoView karta va sahifani ham surib, inputni tepaga chiqarib yuborardi.
+    const el = scrollRef.current;
+    el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
 
   // Auto-grow the composer up to its max height.
@@ -667,7 +669,7 @@ export default function MentorPage() {
 
           {/* Suhbat */}
           <div className="ps-card @container flex min-h-0 flex-1 flex-col overflow-hidden !rounded-card">
-            <div className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6">
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6">
               {loadingThread ? (
                 <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
                   <Loader2 className="size-5 animate-spin" aria-label="Yuklanmoqda" />
@@ -797,7 +799,6 @@ export default function MentorPage() {
                       </div>
                     </div>
                   ))}
-                  <div ref={chatEndRef} />
                 </div>
               )}
             </div>
