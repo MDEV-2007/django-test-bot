@@ -21,5 +21,10 @@ urlpatterns = [
     path('plans/<int:plan_id>/accept/', api.plan_accept_api, name='plan_accept'),
     path('plans/<int:plan_id>/archive/', api.plan_archive_api, name='plan_archive'),
     path('tasks/<int:task_id>/', api.task_api, name='task'),
+    path('lessons/', api.lessons_api, name='lessons'),
+    path('lessons/<int:lesson_id>/', api.lesson_detail_api, name='lesson_detail'),
+    path('lessons/<int:lesson_id>/check/', api.lesson_check_api, name='lesson_check'),
+    path('lessons/<int:lesson_id>/answer/', api.lesson_answer_api, name='lesson_answer'),
+    path('lessons/<int:lesson_id>/next/', api.lesson_next_api, name='lesson_next'),
     path('admin/stats/', api.admin_stats_api, name='admin_stats'),
 ]

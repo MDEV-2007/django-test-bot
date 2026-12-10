@@ -18,7 +18,8 @@ from core.streaming import sse_response
 from . import chat
 from .context import build_context, bust, tutor_settings
 from .flags import tutor_enabled
-from .models import LearningPlan, LearningPlanTask, TutorConversation, TutorMemory, TutorMessage, TutorProfile
+from .models import (LearningPlan, LearningPlanTask, TutorConversation, TutorLesson, TutorMemory, TutorMessage,
+                     TutorProfile)
 from .plans import (PlanConflict, PlanError, accept_plan, archive_plan, delete_task, generate_plan,
                     serialize_plan, serialize_task, today_tasks, update_task, weekly_progress)
 
@@ -418,3 +419,94 @@ def admin_stats_api(request):
         },
         'note': "Engagement (reja/vazifa) o'quv natijasi emas; o'quv natijasini Learner Twin ko'rsatadi.",
     })
+
+
+# ─── interactive lessons (flag ildizbek_lessons) ────────────────────────────
+
+class LessonsEnabled(BasePermission):
+    message = "Interaktiv darslar hozircha yoqilmagan."
+
+    def has_permission(self, request, view):
+        from .flags import flag_on
+        return flag_on(request.user, 'ildizbek_lessons')
+
+
+LESSONS = [*TUTOR, LessonsEnabled]
+
+
+def _lesson_call(fn, *args, **kwargs):
+    from .lessons import LessonError
+    try:
+        return fn(*args, **kwargs), None
+    except TutorLesson.DoesNotExist:
+        return None, Response({'error': 'Topilmadi'}, status=404)
+    except LessonError as exc:
+        return None, Response({'error': str(exc)}, status=400)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes(LESSONS)
+def lessons_api(request):
+    from learning.models import Topic
+    from premium.entitlements import ai_quota_allowed
+    from tests_app.models import Subject
+
+    from . import lessons
+    profile = _profile(request)
+    if request.method == 'GET':
+        rows = TutorLesson.objects.filter(profile=profile).select_related('topic', 'subject', 'current_question')[:20]
+        return Response({'lessons': [lessons.serialize(lesson) for lesson in rows]})
+    topic = subject = None
+    if request.data.get('topic_id') is not None:
+        tid = request.data.get('topic_id')
+        topic = Topic.objects.filter(pk=tid).first() if isinstance(tid, int) else None
+        if topic is None:
+            return Response({'error': 'Mavzu topilmadi'}, status=404)
+    slug = request.data.get('subject')
+    if isinstance(slug, str) and slug:
+        subject = Subject.objects.filter(slug=slug).first()
+    if not ai_quota_allowed(request.user.id, 'lesson', _limits(request, profile)['lessons_per_day']):
+        return Response({'error': "Bugungi darslar limiti tugadi. Ertaga davom eting yoki PRO'ga o'ting.",
+                         'code': 'lesson_limit'}, status=429)
+    lesson, err = _lesson_call(lessons.start_lesson, profile, topic=topic,
+                               subject=subject or (None if topic else profile.target_subject))
+    return err or Response(lessons.serialize(lesson), status=201)
+
+
+@api_view(['GET'])
+@permission_classes(LESSONS)
+def lesson_detail_api(request, lesson_id):
+    from . import lessons
+    lesson, err = _lesson_call(lessons.get_lesson, _profile(request), lesson_id)
+    return err or Response(lessons.serialize(lesson))
+
+
+@api_view(['POST'])
+@permission_classes(LESSONS)
+def lesson_check_api(request, lesson_id):
+    from . import lessons
+    lesson, err = _lesson_call(lessons.request_check, _profile(request), lesson_id)
+    return err or Response(lessons.serialize(lesson))
+
+
+@api_view(['POST'])
+@permission_classes(LESSONS)
+def lesson_answer_api(request, lesson_id):
+    from . import lessons
+    t = request.data.get('time_spent_sec')
+    out, err = _lesson_call(lessons.answer, _profile(request), lesson_id, request.data.get('option_id'),
+                            time_spent_sec=t if type(t) is int and 0 <= t <= 3600 else None)
+    if err:
+        return err
+    lesson, result = out
+    return Response({**lessons.serialize(lesson), 'result': {
+        'is_correct': result['is_correct'], 'correct_option_id': result['correct_option_id'],
+        'duplicate': result['duplicate']}})
+
+
+@api_view(['POST'])
+@permission_classes(LESSONS)
+def lesson_next_api(request, lesson_id):
+    from . import lessons
+    lesson, err = _lesson_call(lessons.next_part, _profile(request), lesson_id)
+    return err or Response(lessons.serialize(lesson))

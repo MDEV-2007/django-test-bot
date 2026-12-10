@@ -140,12 +140,15 @@ def remember(profile, note):
 
 # ─── prompt ─────────────────────────────────────────────────────────────────
 
-def build_messages(profile, subject, user_message, material='', history=(), mode=None):
+def build_messages(profile, subject, user_message, material='', history=(), mode=None, strategy=None):
+    from . import teaching
     sections = build_context(profile, subject)
     tp = tutor_settings(profile)
     system = SYSTEM_PROMPT
     if mode in MODES:
         system += '\n\n' + MODES[mode]
+    elif strategy in teaching.STRATEGIES:
+        system += '\n\n' + teaching.prompt_block(strategy)
     if tp.explanation_style in STYLE_HINT:
         system += '\n' + STYLE_HINT[tp.explanation_style]
     if subject is not None:
@@ -332,8 +335,21 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
     reply = ''
     status = {}
     if allow_ai:
+        strategy = None
+        if mode is None:
+            # Auto: how to explain is chosen from the learner's data (tutor.teaching), shown to them.
+            try:
+                from . import teaching
+                mistakes = next((s['data']['items'] for s in build_context(profile, subject)
+                                 if s['key'] == 'mistakes' and s['data']), [])
+                strategy = teaching.for_message(profile, subject, user_message, mistakes=mistakes)
+            except Exception:
+                logger.exception('tutor strategy failed for profile %s', profile.pk)
+            if strategy:
+                yield sse({'strategy': strategy})
         messages = build_messages(profile, subject, user_message,
-                                  lesson_material(user_message, profile, subject), history, mode)
+                                  lesson_material(user_message, profile, subject), history, mode,
+                                  strategy=strategy['key'] if strategy else None)
         if cards:
             messages[0]['content'] += CARDS_NOTE.format(neutralize(card_summary(cards)))
         started = time.monotonic()

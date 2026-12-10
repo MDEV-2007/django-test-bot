@@ -411,6 +411,30 @@ class FeatureFlag(models.Model):
                 'target_route': '/mentor',
                 'icon_name': 'Bot',
             },
+            {
+                # Ildizbek 2.0 interactive lessons; off by default. Server gate: tutor.api (flag_on).
+                'key': 'ildizbek_lessons',
+                'name': 'Ildizbek — interaktiv darslar',
+                'description': "Mavzu bo'yicha bosqichma-bosqich dars, savol bilan tekshirish va moslashuvchi tushuntirish.",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/mentor',
+                'icon_name': 'GraduationCap',
+            },
+            {
+                # Image/voice questions; also needs GROQ_VISION_MODEL / GROQ_STT_MODEL and a paid tier.
+                'key': 'ildizbek_multimodal',
+                'name': 'Ildizbek — rasm va ovoz',
+                'description': "Rasm yuborib masala so'rash va ovozli savol (Premium).",
+                'category': 'learning',
+                'is_enabled': False,
+                'admin_only': True,
+                'badge_text': 'Beta',
+                'target_route': '/mentor',
+                'icon_name': 'Camera',
+            },
         ] + cls.monetization_flag_items()
 
     # Monetizatsiya bayroqlari (bizness.md 16-bo'lim). Ular faqat YANGI xaridlarni
