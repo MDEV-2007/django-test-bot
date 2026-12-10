@@ -720,7 +720,11 @@ class ModeTests(TutorBase):
     def test_default_has_no_mode_block_and_bad_mode_is_rejected(self):
         with mock.patch('core.ai_client.ask_groq_stream', side_effect=groq_stream('ok')) as m:
             read_events(self.post('salom bormi'))
-        self.assertNotIn('USLUB —', m.call_args[0][0][0]['content'])
+        system = m.call_args[0][0][0]['content']
+        for block in chat.MODES.values():
+            self.assertNotIn(block, system)
+        # No mode = auto teaching strategy (tutor.teaching); no data -> the simple one.
+        self.assertIn('USLUB — Sodda', system)
         self.assertEqual(self.post('salom', 'hacker').status_code, 400)
 
     def test_quick_mode_uses_short_history(self):

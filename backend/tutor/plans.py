@@ -21,7 +21,8 @@ from .models import LearningPlan, LearningPlanTask
 
 logger = logging.getLogger(__name__)
 
-MODEL_VERSION = 'plan-1.0.0'
+MODEL_VERSION = 'plan-1.1.0'
+UPDATE_VERSION = 'plan-1.1.0+update'
 MAX_SUBJECTS = 3
 TOPICS_PER_SUBJECT_WEEK = 4
 CARRY_OVER_DAYS = 3
@@ -194,6 +195,57 @@ def weekly_candidates(profile, start, days, budget, exam_end=None):
     return schedule
 
 
+EXAM_TOPICS_PER_SUBJECT = 8
+SPACING_DAYS = (1, 3, 7)   # spaced re-practice after a topic's study day
+SPACED_MINUTES = 10
+
+
+def exam_candidates(profile, start, exam_date, budget):
+    """{date: [candidates]} for every day up to the exam: one study topic a day (weak topics
+    first and studied twice), short spaced re-practice 1/3/7 days later, the revision queue
+    every other day, a checkpoint each 7th day and a final check the day before the exam."""
+    pools = [_topic_actions(profile, s, EXAM_TOPICS_PER_SUBJECT) for s in _subjects(profile)]
+    longest = max((len(p) for p in pools), default=0)
+    flat = [p[i] for i in range(longest) for p in pools if i < len(p)]
+    weak = [c for c in flat if c['priority'] == 'high']
+    queue = weak + [c for c in flat if c['priority'] != 'high'] + weak
+    due = _due_revision(profile)
+    days = (exam_date - start).days + 1
+    studied, schedule, k = {}, {}, 0
+    for d in range(days):
+        day = start + timedelta(days=d)
+        if d == days - 1 and days > 1:
+            continue  # exam day itself: no tasks
+        if d == days - 2 and days > 2:
+            schedule[day] = [{**_candidate('checkpoint', None, None, "Imtihon oldidan yakuniy nazorat",
+                                           source='plan', minutes=min(45, budget)),
+                              'title': 'Yakuniy nazorat testi'}]
+            continue
+        if d % 7 == 6:
+            schedule[day] = [{**_candidate('checkpoint', None, None, "Haftalik nazorat — reja natijaga qarab yangilanadi",
+                                           source='plan', minutes=30),
+                              'title': f"{d // 7 + 1}-hafta nazorat testi"}]
+            continue
+        items = []
+        if due and d % 2 == 0:
+            items.append(_candidate('revision', None, None, "Takrorlash sessiyasi (xatolar daftari)",
+                                    source='revision'))
+        if k < len(queue):
+            items.append(queue[k])
+            studied[d] = queue[k]
+            k += 1
+        for gap in SPACING_DAYS:
+            c = studied.get(d - gap)
+            if c is not None and c['topic'] is not None:
+                items.append({**_candidate('practice', c['subject'], c['topic'],
+                                           f"Oraliqli takrorlash: {gap} kun oldin o'rganilgan", source='spaced',
+                                           minutes=SPACED_MINUTES), 'priority': 'medium'})
+        if not items:
+            items.append(_candidate('mixed', None, None, "Bilimni mustahkamlovchi aralash mashq"))
+        schedule[day] = _fit_budget(items, budget)
+    return schedule
+
+
 # ─── LLM polishing + validation ─────────────────────────────────────────────
 
 _CLEAN = re.compile(r'[<>{}\x00-\x1f]')
@@ -278,7 +330,9 @@ def _default_text(plan_type, exam_target, cands):
     if plan_type == 'weekly':
         return "Haftalik o'quv reja", f"Hafta davomida: {focus}; yakunda nazorat testi."
     return (f"{exam_target or 'Imtihon'}ga tayyorgarlik",
-            f"{focus} bo'yicha bosqichma-bosqich tayyorgarlik. Natija kafolatlanmaydi — reja har hafta yangilanadi.")
+            f"{focus} bo'yicha bosqichma-bosqich tayyorgarlik. Bajarildi mezoni: haftalik nazoratlarda natija "
+            "o'sishi va zaif mavzularda o'zlashtirish 60% dan oshishi. Natija kafolatlanmaydi — reja natijaga "
+            "qarab yangilanadi.")
 
 
 # ─── generate / accept / update ─────────────────────────────────────────────
@@ -300,11 +354,12 @@ def generate_plan(profile, plan_type, today=None, exam_target='', exam_date=None
     if plan_type == 'daily':
         schedule = {today: daily_candidates(profile, today, budget)}
         period_end = today
+    elif plan_type == 'exam':
+        schedule = exam_candidates(profile, today, exam_date, budget)
+        period_end = exam_date
     else:
-        days = 7 if plan_type == 'weekly' else min(7, (exam_date - today).days + 1)
-        schedule = weekly_candidates(profile, today, days, budget,
-                                     exam_end=exam_date if plan_type == 'exam' else None)
-        period_end = exam_date if plan_type == 'exam' else today + timedelta(days=6)
+        schedule = weekly_candidates(profile, today, 7, budget)
+        period_end = today + timedelta(days=6)
     cands = [c for day in sorted(schedule) for c in schedule[day]]
 
     title, objective = _default_text(plan_type, exam_target, cands)
@@ -448,7 +503,88 @@ def update_task(profile, task_id, data):
     bust(profile.pk)
     if data.get('status') == 'completed':
         _track(profile, 'tutor_task_completed', task.pk, task_type=task.task_type)
+        _mark_recommendation_followed(profile, task)
     return task
+
+
+def _mark_recommendation_followed(profile, task):
+    """The NBA tip for the same topic counts as accepted when its plan task is done, so
+    NBA acceptance stats and plans agree."""
+    if not task.topic_id:
+        return
+    try:
+        from intelligence.models import Recommendation
+        from intelligence.nba import record_feedback
+        rec = (Recommendation.objects.filter(profile=profile, target_topic_id=task.topic_id,
+                                             accepted_at__isnull=True, skipped_at__isnull=True,
+                                             shown_at__gte=timezone.now() - timedelta(days=7))
+               .order_by('-shown_at').first())
+        if rec is not None:
+            record_feedback(profile, rec.pk, 'accepted')
+    except Exception:
+        logger.exception('tutor: recommendation sync failed for task %s', task.pk)
+
+
+# ─── plan updates from new evidence ─────────────────────────────────────────
+
+UPDATE_MASTERED = 0.85
+
+
+def _remaining_topics(plan, today):
+    return {t.topic_id: t.topic.title for t in plan.tasks.filter(
+        scheduled_date__gte=today, status__in=('pending', 'started'), topic__isnull=False).select_related('topic')}
+
+
+def _evidence_changes(profile, plan, today):
+    """Topics now mastered that the plan still schedules, and weak topics it does not."""
+    from intelligence.models import LearnerSkillState
+    from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, is_enabled, recall_mastery
+    if not is_enabled():
+        return [], []
+    remaining = _remaining_topics(plan, today)
+    now = timezone.now()
+    mastered = [s.topic.title for s in LearnerSkillState.objects.filter(
+        profile=profile, model_version=TWIN_VERSION, topic_id__in=remaining).select_related('topic')
+        if s.confidence >= LOW_CONFIDENCE and recall_mastery(s, now) >= UPDATE_MASTERED]
+    weak = []
+    for subject in _subjects(profile):
+        for c in _topic_actions(profile, subject, 3):
+            if c['topic'] is not None and c['priority'] == 'high' and c['topic'].pk not in remaining:
+                weak.append(c['topic'].title)
+    return mastered, weak
+
+
+def plan_update(profile, today=None):
+    """Proposed refresh of the active weekly/exam plan when the learner's results changed it
+    materially. Checked at most once a day per plan; never accepted automatically — the
+    student sees the diff and decides."""
+    from django.core.cache import cache
+    today = today or timezone.localdate()
+    active = (LearningPlan.objects.filter(profile=profile, status='active', plan_type__in=('weekly', 'exam'),
+                                          period_end__gt=today).order_by('-accepted_at').first())
+    if active is None:
+        return None
+    proposal = (LearningPlan.objects.filter(profile=profile, status='proposed', plan_type=active.plan_type,
+                                            created_at__gt=active.accepted_at, model_version=UPDATE_VERSION)
+                .order_by('-created_at').first())
+    if proposal is None:
+        key = f'tutor_plan_update:{active.pk}:{today.isoformat()}'
+        if cache.get(key):
+            return None
+        cache.set(key, 1, 60 * 60 * 26)
+        mastered, weak = _evidence_changes(profile, active, today)
+        if not mastered and not weak:
+            return None
+        proposal = generate_plan(profile, active.plan_type, today=today, exam_target=active.exam_target,
+                                 exam_date=active.period_end if active.plan_type == 'exam' else None, use_ai=False)
+        proposal.model_version = UPDATE_VERSION
+        proposal.save(update_fields=['model_version'])
+    old, new = _remaining_topics(active, today), _remaining_topics(proposal, today)
+    return {'plan_id': proposal.id, 'replaces_plan_id': active.id,
+            'added': sorted(set(new.values()) - set(old.values())),
+            'removed': sorted(set(old.values()) - set(new.values())),
+            'reason': "Oxirgi natijalaringiz o'zgardi: o'zlashtirilgan mavzular olib tashlandi, "
+                      "zaif mavzularga ko'proq vaqt ajratildi."}
 
 
 def delete_task(profile, task_id):

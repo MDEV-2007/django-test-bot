@@ -1,5 +1,6 @@
 """Ildiz AI API (/api/tutor/). Every view is scoped to request.user's own profile; object
 ids from the URL are always looked up together with that profile (no IDOR)."""
+import logging
 from datetime import timedelta
 
 from django.core.cache import cache
@@ -25,6 +26,7 @@ from .plans import (PlanConflict, PlanError, accept_plan, archive_plan, delete_t
 
 HISTORY_PAGE = 50
 PLANS_PAGE = 20
+logger = logging.getLogger(__name__)
 
 
 class TutorEnabled(BasePermission):
@@ -251,8 +253,18 @@ def today_api(request):
                      'minutes_total': sum(t.duration_minutes for t in tasks),
                      'minutes_done': sum(t.duration_minutes for t in tasks if t.status == 'completed')},
         'proposed_plan_id': proposed.id if proposed else None,
+        'plan_update': _plan_update(profile, today),
         'week': weekly_progress(profile, today),
     })
+
+
+def _plan_update(profile, today):
+    from .plans import plan_update
+    try:
+        return plan_update(profile, today)
+    except Exception:
+        logger.exception('tutor plan update check failed for profile %s', profile.pk)
+        return None
 
 
 @api_view(['GET'])
