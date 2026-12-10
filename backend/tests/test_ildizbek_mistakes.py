@@ -6,11 +6,21 @@ from unittest import mock
 from tests_app.models import AttemptAnswer
 
 from .factories import make_user
-from .test_tutor import MistakeClassificationTests as _Base
+from intelligence.diagnosis import classify_mistakes
+
 from .test_tutor import TutorBase, groq_stream
 
 
-class TimePressureTests(_Base):
+class _Mistakes(TutorBase):
+    def wrong(self, question):
+        a = self.attempt([(question, False)])
+        return AttemptAnswer.objects.select_related('attempt', 'question__topic').get(attempt=a)
+
+    def classify(self, answer):
+        return classify_mistakes(self.profile, [answer])[0]
+
+
+class TimePressureTests(_Mistakes):
     def timed_peers(self, question, seconds, n=5):
         for i in range(n):
             _, other = make_user(f'peer{question.id}_{i}')
@@ -34,7 +44,7 @@ class TimePressureTests(_Base):
         self.assertEqual(self.classify(ans)['category'], 'unknown')
 
 
-class PrerequisiteTests(_Base):
+class PrerequisiteTests(_Mistakes):
     def test_weak_prerequisite_only_from_taxonomy(self):
         self.weak_state(topic=self.topic2, p=0.2, conf=0.7)  # 'Xronologiya' weak
         ans = self.wrong(self.q[0])                          # topic 'Amir Temur'
