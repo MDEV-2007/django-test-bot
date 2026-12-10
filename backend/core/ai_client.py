@@ -464,3 +464,32 @@ def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None,
                 return
 
     yield from _strip_think_stream(_deltas())
+
+
+GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+
+
+def transcribe_audio(data, filename, content_type, language='uz', timeout=30.0):
+    """Speech -> text with the configured STT model (settings.GROQ_STT_MODEL). None when not
+    configured or on any failure; callers show "not available" instead of guessing."""
+    models = ai_models.task_models('stt')
+    if not settings.GROQ_API_KEY or not models or _is_down('groq'):
+        return None
+    t0 = time.time()
+    try:
+        resp = requests.post(GROQ_STT_URL, headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                             data={'model': models[0], 'language': language, 'response_format': 'json'},
+                             files={'file': (filename, data, content_type)}, timeout=(CONNECT_TIMEOUT, timeout))
+        resp.raise_for_status()
+        text = (resp.json().get('text') or '').strip()
+        _log_ai_usage('groq', models[0], 'tutor_stt', 0, 0, 0, 0, int((time.time() - t0) * 1000), True)
+        return text or None
+    except _UNREACHABLE as exc:
+        _mark_down('groq', exc)
+    except requests.exceptions.HTTPError as exc:
+        status, body = _http_error_details(exc)
+        logger.error("Groq STT %s (%s): %s", status, models[0], body)
+    except Exception:
+        logger.exception("Groq STT call failed")
+    _log_ai_usage('groq', models[0], 'tutor_stt', 0, 0, 0, 0, int((time.time() - t0) * 1000), False, 'stt failed')
+    return None

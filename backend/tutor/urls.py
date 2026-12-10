@@ -26,5 +26,8 @@ urlpatterns = [
     path('lessons/<int:lesson_id>/check/', api.lesson_check_api, name='lesson_check'),
     path('lessons/<int:lesson_id>/answer/', api.lesson_answer_api, name='lesson_answer'),
     path('lessons/<int:lesson_id>/next/', api.lesson_next_api, name='lesson_next'),
+    path('chat/image/', api.chat_image_api, name='chat_image'),
+    path('chat/transcribe/', api.transcribe_api, name='transcribe'),
+    path('exam/', api.exam_api, name='exam'),
     path('admin/stats/', api.admin_stats_api, name='admin_stats'),
 ]

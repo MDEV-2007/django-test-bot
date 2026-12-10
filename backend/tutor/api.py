@@ -69,7 +69,23 @@ def _over_daily(key, limit):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def status_api(request):
-    return Response({'enabled': tutor_enabled(request.user)})
+    """Which Ildizbek features this learner can use; the frontend only mirrors this, every
+    endpoint checks again."""
+    from core import ai_models
+
+    from .flags import flag_on
+    enabled = tutor_enabled(request.user)
+    if not enabled:
+        return Response({'enabled': False})
+    limits = _limits(request, _profile(request))
+    multimodal = flag_on(request.user, 'ildizbek_multimodal') and limits['multimodal_per_day'] > 0
+    return Response({
+        'enabled': True, 'tier': limits['tier'],
+        'lessons': flag_on(request.user, 'ildizbek_lessons'),
+        'image': bool(multimodal and ai_models.task_available('vision')),
+        'voice': bool(multimodal and ai_models.task_available('stt')),
+        'multimodal_locked': flag_on(request.user, 'ildizbek_multimodal') and limits['multimodal_per_day'] == 0,
+    })
 
 
 class ChatStreamAPI(APIView):
@@ -522,3 +538,151 @@ def lesson_next_api(request, lesson_id):
     from . import lessons
     lesson, err = _lesson_call(lessons.next_part, _profile(request), lesson_id)
     return err or Response(lessons.serialize(lesson))
+
+
+
+# ─── image / voice (flag ildizbek_multimodal, paid tiers) ───────────────────
+
+class MultimodalEnabled(BasePermission):
+    message = "Rasm va ovoz hozircha yoqilmagan."
+
+    def has_permission(self, request, view):
+        from .flags import flag_on
+        return flag_on(request.user, 'ildizbek_multimodal')
+
+
+MULTIMODAL = [*TUTOR, MultimodalEnabled]
+
+
+def _multimodal_gate(request, profile, available):
+    from learning.services import _mentor_rate_limited
+    from premium.entitlements import ai_quota_allowed
+    limit = _limits(request, profile)['multimodal_per_day']
+    if limit <= 0:
+        return Response({'error': "Rasm va ovoz PRO tarifida mavjud.", 'code': 'premium_required'}, status=403)
+    if not available:
+        return Response({'error': "Bu imkoniyat hozir sozlanmagan.", 'code': 'not_configured'}, status=503)
+    if _mentor_rate_limited(request.user.id):
+        return Response({'error': "Juda ko'p so'rov yubordingiz, biroz kuting."}, status=429)
+    if not ai_quota_allowed(request.user.id, 'multimodal', limit):
+        return Response({'error': "Bugungi rasm/ovoz limiti tugadi."}, status=429)
+    return None
+
+
+VISION_TASK = ("\n\nRasmdagi masalani o'qi: avval nima so'ralganini qisqa yoz, keyin bosqichma-bosqich tushuntir. "
+               "Rasm noaniq bo'lsa yoki o'qiy olmasang, buni ochiq ayt — taxmin qilib to'qima.")
+
+
+@api_view(['POST'])
+@permission_classes(MULTIMODAL)
+def chat_image_api(request):
+    from core.ai_client import ask_groq
+    from tests_app.models import Subject
+
+    from .multimodal import UploadError, image_data_url, vision_model
+    profile = _profile(request)
+    model = vision_model()
+    err = _multimodal_gate(request, profile, model is not None)
+    if err:
+        return err
+    upload = request.FILES.get('image')
+    if upload is None:
+        return Response({'error': 'Rasm yuborilmadi'}, status=400)
+    try:
+        data_url = image_data_url(upload)
+    except UploadError as exc:
+        return Response({'error': str(exc)}, status=400)
+    message = str(request.data.get('message') or '').strip()[:chat.MAX_MESSAGE_CHARS] or "Rasmdagi masalani tushuntir"
+    slug = request.data.get('subject')
+    subject = (Subject.objects.filter(slug=slug).first() if isinstance(slug, str) and slug else None) \
+        or profile.target_subject
+    conversation = None
+    conv_id = request.data.get('conversation')
+    if conv_id:
+        conversation = TutorConversation.objects.filter(pk=conv_id, profile=profile).first() \
+            if str(conv_id).isdigit() else None
+        if conversation is None:
+            return Response({'error': 'Suhbat topilmadi'}, status=404)
+    history = chat.recent_history(profile, conversation=conversation) if conversation else []
+    conversation = conversation or chat.start_conversation(profile, f"[Rasm] {message}")
+    messages = chat.build_messages(profile, subject, message, '', history)
+    messages[-1]['content'] = [{'type': 'text', 'text': message + VISION_TASK},
+                               {'type': 'image_url', 'image_url': {'url': data_url}}]
+    reply = ask_groq(messages, temperature=0.3, timeout=30.0, model=model, endpoint='tutor_vision')
+    reply = reply or "Rasmni hozir tahlil qila olmadim. Masala matnini yozib yuboring — shu zahoti tushuntiraman."
+    chat.save_message(profile, 'user', f"[Rasm] {message}", conversation=conversation)
+    chat.save_message(profile, 'assistant', reply, conversation=conversation)
+    return Response({'conversation': {'id': conversation.id, 'title': conversation.title}, 'reply': reply})
+
+
+@api_view(['POST'])
+@permission_classes(MULTIMODAL)
+def transcribe_api(request):
+    from core import ai_models
+    from core.ai_client import transcribe_audio
+
+    from .multimodal import UploadError, check_audio
+    profile = _profile(request)
+    err = _multimodal_gate(request, profile, ai_models.task_available('stt'))
+    if err:
+        return err
+    upload = request.FILES.get('audio')
+    if upload is None:
+        return Response({'error': 'Audio yuborilmadi'}, status=400)
+    try:
+        ctype = check_audio(upload)
+    except UploadError as exc:
+        return Response({'error': str(exc)}, status=400)
+    text = transcribe_audio(upload.read(), upload.name or 'voice.webm', ctype)
+    if not text:
+        return Response({'error': "Ovozni matnga aylantirib bo'lmadi. Qaytadan yoki yozib yuboring."}, status=502)
+    # The text goes back to the input box: the learner checks it before sending.
+    return Response({'text': text[:chat.MAX_MESSAGE_CHARS]})
+
+
+# ─── exam preparation overview ──────────────────────────────────────────────
+
+@api_view(['GET'])
+@permission_classes(TUTOR)
+def exam_api(request):
+    """Per-subject readiness from real data: diagnostic needed, weak topics, practice links,
+    the active exam plan. No score prediction (not validated against real exam results)."""
+    from intelligence.diagnostic import needs_diagnostic
+    from intelligence.twin import knowledge_map
+
+    from .plans import _subjects
+    profile = _profile(request)
+    tp = tutor_settings(profile)
+    today = timezone.localdate()
+    subjects = []
+    for subject in _subjects(profile):
+        km = knowledge_map(profile, subject, limit=200) or {'items': []}
+        measured = [i for i in km['items'] if not i['is_estimate']]
+        weak = sorted((i for i in measured if i['mastery'] < 60), key=lambda i: i['mastery'])[:3]
+        sid = subject.pk
+        steps = []
+        if needs_diagnostic(profile, subject):
+            steps.append({'kind': 'diagnostic', 'title': 'Fan diagnostikasi', 'href': f'/dashboard/diagnostic?subject_id={sid}',
+                          'reason': "Bilim darajangiz hali aniqlanmagan"})
+        steps += [{'kind': 'practice', 'title': f"{w['title']}: mashq",
+                   'href': f'/sprint?autostart=true&subject={sid}&topic_id={w["topic_id"]}&count=10',
+                   'reason': f"O'zlashtirish taxminan {w['mastery']}%"} for w in weak]
+        steps.append({'kind': 'timed', 'title': 'Vaqtli test', 'href': '/tests', 'reason': "Imtihon sharoitida mashq"})
+        subjects.append({'subject': {'id': sid, 'name': subject.name},
+                         'measured_topics': len(measured), 'unsure_topics': len(km['items']) - len(measured),
+                         'weak_topics': [{'title': w['title'], 'mastery': w['mastery']} for w in weak],
+                         'steps': steps})
+    plan = LearningPlan.objects.filter(profile=profile, status='active', plan_type='exam').order_by('-accepted_at').first()
+    plan_data = None
+    if plan:
+        agg = plan.tasks.aggregate(n=Count('id'), done=Count('id', filter=Q(status='completed')))
+        plan_data = {'id': plan.id, 'title': plan.title, 'period_end': plan.period_end,
+                     'progress': {'completed': agg['done'], 'total': agg['n']}}
+    exam_date = tp.exam_date or (plan.period_end if plan else None)
+    return Response({
+        'exam_target': tp.exam_target, 'exam_date': exam_date,
+        'days_left': (exam_date - today).days if exam_date and exam_date >= today else None,
+        'subjects': subjects, 'plan': plan_data,
+        'prediction': None,
+        'note': "Ball bashorati ko'rsatilmaydi: model real imtihon natijalari bilan hali tekshirilmagan.",
+    })
