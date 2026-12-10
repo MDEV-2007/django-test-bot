@@ -210,9 +210,10 @@ def _log_usage(messages, reply, started, success, error=''):
 
 # Real analytics cards under a reply when the learner asks about progress / mistakes / what to study.
 ANALYTICS_CARDS = (
-    ('progress', re.compile(r"progress|natijalarim|ko.rsatkichlarim|statistikam|o.sishim", re.I)),
-    ('mistakes', re.compile(r"xatolarim", re.I)),
-    ('recommend', re.compile(r"nima(ni)? o.qi|tavsiya|nimani takrorla", re.I)),
+    ('progress', re.compile(r"progress|natija|ko.?rsatkich|statisti|o.?sish|hisobot|o.?zim haqimda|"
+                            r"qanday o.?qiyap|darajam", re.I)),
+    ('mistakes', re.compile(r"xatolar|xatom|qayerda adash", re.I)),
+    ('recommend', re.compile(r"nima(ni)? o.?qi|tavsiya|nimani takrorla|nimadan boshla|qaysi mavzu", re.I)),
 )
 
 
@@ -259,8 +260,9 @@ def card_summary(cards):
     return '\n'.join(lines)
 
 
-CARDS_NOTE = ("\n\nJAVOB OSTIDA KARTALAR ko'rsatiladi (quyidagi ma'lumot bilan). Ularni 2-4 gapda izohlang, "
-              "eng muhim 1-2 narsani ayting va keyingi qadamni taklif qiling. Raqamlarni FAQAT shu yerdan oling; "
+CARDS_NOTE = ("\n\nJAVOB OSTIDA KARTALAR ko'rsatiladi (quyidagi ma'lumot bilan). Javobingiz QISQA bo'lsin: "
+              "2-4 gap, ro'yxat, sarlavha va sanalar ro'yxatisiz — barcha raqamlar kartalarda chiroyli ko'rinadi. "
+              "Eng muhim 1-2 narsani ayting va bitta keyingi qadamni taklif qiling. Raqamlarni FAQAT shu yerdan oling; "
               "\"ma'lumot yetarli emas\" bo'lsa, shuni ochiq ayting va qanday to'ldirish mumkinligini (test yechish) "
               "ayting. \"Ma'lumotingiz yo'q\" yoki \"kuzatmayman\" demang.\n<<<\n{}\n>>>")
 
@@ -340,7 +342,10 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
         _log_usage(messages, reply, started, bool(reply) and bool(status.get('complete')),
                    '' if status.get('complete') else ('partial stream' if reply else 'empty stream'))
     if not reply and cards:
-        reply = "Natijalaringiz asosidagi ko'rsatkichlar quyida:\n" + card_summary(cards)
+        empty = all("yetarli emas" in line or "yo'q" in line for line in card_summary(cards).splitlines())
+        reply = ("Hozircha ko'rsatkichlaringiz uchun ma'lumot yetarli emas — bir nechta test yeching, "
+                 "statistikangiz shu yerda paydo bo'ladi." if empty
+                 else "Natijalaringiz asosidagi ko'rsatkichlar quyidagi kartalarda.")
         yield sse({'delta': reply})
     if not reply:
         # Same graceful fallback chain as the AI Mentor (non-stream Groq -> Ollama -> rules).
