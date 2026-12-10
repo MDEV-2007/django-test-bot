@@ -85,7 +85,20 @@ def status_api(request):
         'image': bool(multimodal and ai_models.task_available('vision')),
         'voice': bool(multimodal and ai_models.task_available('stt')),
         'multimodal_locked': flag_on(request.user, 'ildizbek_multimodal') and limits['multimodal_per_day'] == 0,
+        'subjects': _subject_choices(_profile(request)),
     })
+
+
+def _subject_choices(profile):
+    """Subjects for the mentor's subject picker: the learner's own (target first, then by
+    Twin data and recent tests) marked `mine`, then the rest."""
+    from tests_app.models import Subject
+
+    from .plans import _subjects
+    mine = _subjects(profile)
+    ids = {s.pk for s in mine}
+    rest = [s for s in Subject.objects.order_by('order', 'name') if s.pk not in ids]
+    return [{'id': s.pk, 'name': s.name, 'slug': s.slug, 'mine': s.pk in ids} for s in [*mine, *rest]]
 
 
 class ChatStreamAPI(APIView):
