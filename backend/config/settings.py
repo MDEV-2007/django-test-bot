@@ -162,6 +162,16 @@ GROQ_FALLBACK_MODELS = [
         'GROQ_FALLBACK_MODELS', 'qwen/qwen3.8-27b,openai/gpt-oss-120b'
     ).split(',') if m.strip()
 ]
+# Per-task model preference (comma list, tried before the GROQ_MODEL chain; empty = chain only).
+# All model routing lives in core/ai_models.py; these only override it from .env.
+GROQ_MODEL_CHAT = os.environ.get('GROQ_MODEL_CHAT', '')        # tutor chat, quick answers
+GROQ_MODEL_EXPLAIN = os.environ.get('GROQ_MODEL_EXPLAIN', '')  # lesson explanations
+GROQ_MODEL_PLAN = os.environ.get('GROQ_MODEL_PLAN', '')        # plan JSON polish
+# Multimodal stays off until a model is set here and checked on the real provider.
+GROQ_VISION_MODEL = os.environ.get('GROQ_VISION_MODEL', '')
+GROQ_STT_MODEL = os.environ.get('GROQ_STT_MODEL', '')
+# USD per 1M tokens, JSON {"model": [input, output]}; unknown models use the default estimate.
+AI_MODEL_PRICES = os.environ.get('AI_MODEL_PRICES', '')
 
 # Lokal Ollama zaxira (ixtiyoriy): Groq kaliti yo'q yoki limitga urilganda AI
 # funksiyalari (mentor chat, test feedback, xato izohlari) shu lokal server

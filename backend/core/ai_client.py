@@ -20,6 +20,8 @@ import requests
 import time
 from django.conf import settings
 
+from . import ai_models
+
 logger = logging.getLogger(__name__)
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -112,7 +114,7 @@ def _log_ai_usage(provider, model_name, endpoint, prompt_tokens, completion_toke
         from panel.models import AIUsageLog
         AIUsageLog.objects.create(
             provider=provider,
-            model_name=model_name or 'llama-3.3-70b-versatile',
+            model_name=model_name or '',
             endpoint=endpoint,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
@@ -126,15 +128,9 @@ def _log_ai_usage(provider, model_name, endpoint, prompt_tokens, completion_toke
         logger.debug("Failed to record AIUsageLog: %s", e)
 
 
-# Groq ishdan chiqargan modellar — `.env` da qolib ketgan bo'lsa ham umuman yuborilmaydi.
-_DEPRECATED_GROQ_MODELS = {
-    'llama-3.3-70b-versatile',
-    'llama-3.1-70b-versatile',
-    'llama3-70b-8192',
-    'llama3-8b-8192',
-    'mixtral-8x7b-32768',
-}
-DEFAULT_GROQ_FALLBACKS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b']
+# Model names and task routing live in core.ai_models (kept as aliases for old imports).
+_DEPRECATED_GROQ_MODELS = ai_models.DEPRECATED_GROQ_MODELS
+DEFAULT_GROQ_FALLBACKS = ai_models.DEFAULT_GROQ_FALLBACKS
 
 # Groq "bunday model yo'q" deb javob bergan model shu muddatga eslab qolinadi. Aks holda
 # `.env` dagi noto'g'ri GROQ_MODEL har bir so'rovda avval 404 olib, keyin zaxiraga
@@ -142,13 +138,6 @@ DEFAULT_GROQ_FALLBACKS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b']
 # limitini ham tezroq tugatadi, prod loglarida aynan 404 dan keyin 429 ko'rinardi).
 DEAD_MODEL_TTL = 6 * 60 * 60  # 6 soat
 _DEAD_MODEL_KEY = 'ai_client:groq_dead_model:{model}'
-
-
-def _clean_groq_model(model):
-    m = (model or '').strip()
-    if not m or m in _DEPRECATED_GROQ_MODELS:
-        return DEFAULT_GROQ_FALLBACKS[0]
-    return m
 
 
 def _mark_model_dead(model, status, body):
@@ -174,16 +163,11 @@ def _is_model_missing(status, body):
     return status == 400 and ('model_decommissioned' in body or 'model_not_found' in body)
 
 
-def _groq_model_candidates():
-    """Sinash tartibi: GROQ_MODEL, keyin GROQ_FALLBACK_MODELS; takrorlar va o'lik
-    deb belgilanganlar tashlab yuboriladi. Hammasi o'lik bo'lsa ham bo'sh ro'yxat
+def _groq_model_candidates(task=None):
+    """Sinash tartibi: vazifa modeli, GROQ_MODEL, keyin GROQ_FALLBACK_MODELS; takrorlar va
+    o'lik deb belgilanganlar tashlab yuboriladi. Hammasi o'lik bo'lsa ham bo'sh ro'yxat
     qaytarmaymiz — kesh muddati tugashini kutmasdan oxirgisini sinab ko'ramiz."""
-    fallbacks = getattr(settings, 'GROQ_FALLBACK_MODELS', None) or DEFAULT_GROQ_FALLBACKS
-    ordered = []
-    for m in [_clean_groq_model(settings.GROQ_MODEL), *fallbacks]:
-        m = (m or '').strip()
-        if m and m not in ordered and m not in _DEPRECATED_GROQ_MODELS:
-            ordered.append(m)
+    ordered = ai_models.text_chain(task)
     alive = [m for m in ordered if not _is_model_dead(m)]
     return alive or ordered[-1:]
 
@@ -234,14 +218,15 @@ def _http_error_details(exc):
     return status, body
 
 
-def _ask_groq(messages, temperature, response_format, timeout, on_error=None, model=None):
+def _ask_groq(messages, temperature, response_format, timeout, on_error=None, model=None, task=None,
+              endpoint='ask_groq'):
     api_key = settings.GROQ_API_KEY
     if not api_key or _is_down('groq'):
         return None
 
     last_status, last_body = None, ''
     # An explicit model is tried alone: falling back to the shared models would spend their quota.
-    for model_name in ([model] if model else _groq_model_candidates()):
+    for model_name in ([model] if model else _groq_model_candidates(task)):
         payload = {
             "model": model_name,
             "messages": messages,
@@ -265,12 +250,11 @@ def _ask_groq(messages, temperature, response_format, timeout, on_error=None, mo
             prompt_t = usage.get("prompt_tokens", 0)
             comp_t = usage.get("completion_tokens", 0)
             total_t = usage.get("total_tokens", prompt_t + comp_t)
-            # Taxminiy narx: ~$0.59 / 1M input, $0.79 / 1M output
-            cost = round((prompt_t * 0.00000059) + (comp_t * 0.00000079), 6)
+            cost = ai_models.cost_usd(model_name, prompt_t, comp_t)
             _log_ai_usage(
                 provider='groq',
                 model_name=model_name,
-                endpoint='ask_groq',
+                endpoint=endpoint,
                 prompt_tokens=prompt_t,
                 completion_tokens=comp_t,
                 total_tokens=total_t,
@@ -281,13 +265,13 @@ def _ask_groq(messages, temperature, response_format, timeout, on_error=None, mo
             return _strip_think(resp_json["choices"][0]["message"]["content"])
         except _UNREACHABLE as exc:
             elapsed_ms = int((time.time() - t0) * 1000)
-            _log_ai_usage('groq', model_name, 'ask_groq', 0, 0, 0, 0, elapsed_ms, False, str(exc))
+            _log_ai_usage('groq', model_name, endpoint, 0, 0, 0, 0, elapsed_ms, False, str(exc))
             _mark_down('groq', exc)
             return None
         except requests.exceptions.HTTPError as exc:
             elapsed_ms = int((time.time() - t0) * 1000)
             status, body = _http_error_details(exc)
-            _log_ai_usage('groq', model_name, 'ask_groq', 0, 0, 0, 0, elapsed_ms, False, f"{status}: {body}")
+            _log_ai_usage('groq', model_name, endpoint, 0, 0, 0, 0, elapsed_ms, False, f"{status}: {body}")
             last_status, last_body = status, body
             if _is_model_missing(status, body):
                 # Model nomi xato — eslab qolamiz va keyingi modelni sinaymiz.
@@ -309,7 +293,7 @@ def _ask_groq(messages, temperature, response_format, timeout, on_error=None, mo
             break
         except Exception as exc:
             elapsed_ms = int((time.time() - t0) * 1000)
-            _log_ai_usage('groq', model_name, 'ask_groq', 0, 0, 0, 0, elapsed_ms, False, str(exc))
+            _log_ai_usage('groq', model_name, endpoint, 0, 0, 0, 0, elapsed_ms, False, str(exc))
             logger.exception("Groq API call failed")
             return None
 
@@ -356,7 +340,8 @@ def _ask_ollama(messages, temperature, response_format, timeout, on_error=None):
         return None
 
 
-def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_error=None, model=None):
+def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_error=None, model=None,
+             task=None, endpoint='ask_groq'):
     """Public entry point (nomi tarixiy — endi provider zanjiri).
 
     Avval Groq, u ishlamasa lokal Ollama. Ikkalasi ham bo'lmasa None —
@@ -367,7 +352,8 @@ def ask_groq(messages, temperature=0.6, response_format=None, timeout=10.0, on_e
     "misconfigured/unreachable" can, without changing the None-on-failure contract every
     existing caller already relies on.
     """
-    content = _ask_groq(messages, temperature, response_format, timeout, on_error=on_error, model=model)
+    content = _ask_groq(messages, temperature, response_format, timeout, on_error=on_error, model=model,
+                        task=task, endpoint=endpoint)
     if content is None:
         content = _ask_ollama(messages, temperature, response_format, timeout, on_error=on_error)
     return content
@@ -393,7 +379,7 @@ def ask_groq_json(messages, temperature=0.3, timeout=10.0, fallback_json=None, m
     return fallback_json if fallback_json is not None else {}
 
 
-def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None):
+def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None, task='chat'):
     """Streaming variant for the AI Mentor chat — yields text deltas as Groq produces
     them, instead of waiting for the whole reply (the AI Mentor feels noticeably
     slower without this, since a 3-6 sentence answer can take several seconds).
@@ -402,13 +388,19 @@ def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None)
     whether anything was actually yielded and falls back to the existing ask_groq/Ollama/
     rule-based chain (build_mentor_reply) as one complete chunk when this yields nothing —
     same reliability as before, streaming is purely an enhancement on the happy path.
+
+    `stream_status` (optional dict) receives: complete (saw [DONE]), model, usage (when the
+    provider reports it in a chunk) and error ('unreachable' or the HTTP status).
     """
+    status = stream_status if stream_status is not None else {}
     def _deltas():
         api_key = settings.GROQ_API_KEY
         if not api_key or _is_down('groq'):
+            status['error'] = 'unavailable'
             return
 
-        for model_name in _groq_model_candidates():
+        for model_name in _groq_model_candidates(task):
+            status['model'] = model_name
             payload = {
                 "model": model_name,
                 "messages": messages,
@@ -437,27 +429,37 @@ def ask_groq_stream(messages, temperature=0.6, timeout=10.0, stream_status=None)
                         data = line[len("data: "):]
                         if data.strip() == "[DONE]":
                             # Lets a caller tell a finished answer from one cut off mid-stream.
-                            if stream_status is not None:
-                                stream_status["complete"] = True
+                            status["complete"] = True
                             break
                         try:
-                            delta = json.loads(data)["choices"][0]["delta"].get("content")
-                        except (ValueError, KeyError, IndexError):
+                            obj = json.loads(data)
+                        except ValueError:
+                            continue
+                        # Groq reports token usage on the last chunk (x_groq.usage); OpenAI-style 'usage' too.
+                        usage = (obj.get('x_groq') or {}).get('usage') or obj.get('usage')
+                        if usage:
+                            status['usage'] = usage
+                        try:
+                            delta = obj["choices"][0]["delta"].get("content")
+                        except (KeyError, IndexError, TypeError):
                             continue
                         if delta:
                             yield delta
                 return
             except _UNREACHABLE as exc:
                 _mark_down('groq', exc)
+                status['error'] = 'unreachable'
                 return
             except requests.exceptions.HTTPError as exc:
-                status, body = _http_error_details(exc)
-                if _is_model_missing(status, body):
-                    _mark_model_dead(model_name, status, body)
+                code, body = _http_error_details(exc)
+                if _is_model_missing(code, body):
+                    _mark_model_dead(model_name, code, body)
                     continue
-                logger.error("Groq streaming API %s (%s): %s", status, model_name, body)
+                status['error'] = code
+                logger.error("Groq streaming API %s (%s): %s", code, model_name, body)
                 return
             except Exception:
+                status['error'] = 'exception'
                 logger.exception("Groq streaming call failed")
                 return
 

@@ -22,7 +22,6 @@ from .models import LearningPlan, LearningPlanTask, TutorConversation, TutorMemo
 from .plans import (PlanConflict, PlanError, accept_plan, archive_plan, delete_task, generate_plan,
                     serialize_plan, serialize_task, today_tasks, update_task, weekly_progress)
 
-PLAN_GENERATIONS_PER_DAY = 15
 HISTORY_PAGE = 50
 PLANS_PAGE = 20
 
@@ -41,10 +40,17 @@ def _profile(request):
     return ensure_profile_for_user(request.user)
 
 
-def _is_pro(request, profile):
-    u = request.user
-    return bool(profile.has_active_premium_lessons or u.is_staff or u.is_superuser
-                or getattr(profile, 'is_superadmin', False))
+def _limits(request, profile):
+    from premium.entitlements import ai_limits
+    limits = ai_limits(profile)
+    if request.user.is_staff or request.user.is_superuser:
+        limits = {**limits, 'tier': 'staff'}
+    return limits
+
+
+def _chat_allowed(request, profile):
+    from learning.services import _mentor_ai_allowed
+    return _mentor_ai_allowed(request.user.id, limit=_limits(request, profile)['chat_per_day'])
 
 
 def _over_daily(key, limit):
@@ -67,7 +73,7 @@ class ChatStreamAPI(APIView):
     permission_classes = [*TUTOR, IsChannelSubscribed]
 
     def post(self, request):
-        from learning.services import _mentor_ai_allowed, _mentor_rate_limited
+        from learning.services import _mentor_rate_limited
         from tests_app.models import Subject
         if _mentor_rate_limited(request.user.id):
             return HttpResponse("Juda ko'p so'rov yubordingiz, biroz kuting.", status=429, content_type='text/plain')
@@ -90,7 +96,15 @@ class ChatStreamAPI(APIView):
             conversation = TutorConversation.objects.filter(pk=conv_id, profile=profile).first()                 if isinstance(conv_id, int) else None
             if conversation is None:
                 return HttpResponse('conversation not found', status=404, content_type='text/plain')
-        allow_ai = _mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile))
+        # Quota is spent only where an LLM answer is written: notes never call it, plans have their own limit.
+        intent, _ = chat.detect_intent(message)
+        if intent == 'remember':
+            allow_ai = False
+        elif intent == 'plan':
+            allow_ai = not _over_daily(f'tutor_plan_gen:{request.user.id}',
+                                       _limits(request, profile)['plans_per_day'])
+        else:
+            allow_ai = _chat_allowed(request, profile)
         return sse_response(request, chat.stream_reply(profile, subject, message, allow_ai,
                                                        conversation=conversation, mode=mode))
 
@@ -272,7 +286,7 @@ def plans_api(request):
 def generate_api(request):
     profile = _profile(request)
     plan_type = request.data.get('plan_type', 'daily')
-    if _over_daily(f'tutor_plan_gen:{request.user.id}', PLAN_GENERATIONS_PER_DAY):
+    if _over_daily(f'tutor_plan_gen:{request.user.id}', _limits(request, profile)['plans_per_day']):
         return Response({'error': "Bugun juda ko'p reja tuzildi, ertaga urinib ko'ring."}, status=429)
     exam_date = None
     if request.data.get('exam_date'):
@@ -282,11 +296,11 @@ def generate_api(request):
         except ValueError:
             return Response({'error': "Sana noto'g'ri"}, status=400)
     day = timezone.localdate() + timedelta(days=1 if request.data.get('for_tomorrow') is True else 0)
-    from learning.services import _mentor_ai_allowed
     try:
+        # Has its own daily limit above; it does not spend the chat quota.
         plan = generate_plan(profile, plan_type, today=day,
                              exam_target=str(request.data.get('exam_target') or '')[:60], exam_date=exam_date,
-                             use_ai=_mentor_ai_allowed(request.user.id, is_pro=_is_pro(request, profile)))
+                             use_ai=True)
     except PlanError as exc:
         return Response({'error': str(exc)}, status=400)
     return Response(serialize_plan(profile, plan), status=201)

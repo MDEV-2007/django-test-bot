@@ -263,7 +263,8 @@ def _ai_polish(plan_type, cands, budget, goal):
         {'role': 'user', 'content': json.dumps({'plan_type': plan_type, 'goal': (goal or '')[:200],
                                                 'candidates': payload}, ensure_ascii=False)},
     ]
-    raw = ask_groq(messages, temperature=0.3, response_format={'type': 'json_object'}, timeout=12.0)
+    raw = ask_groq(messages, temperature=0.3, response_format={'type': 'json_object'}, timeout=12.0,
+                   task='plan', endpoint='tutor_plan')
     if not raw:
         raise PlanError('AI javob bermadi')
     return validate_ai_plan(raw, len(cands), budget if plan_type == 'daily' else None)

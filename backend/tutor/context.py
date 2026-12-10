@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 CACHE_TTL = 60
 MAX_PROMPT_CHARS = 6000
 RECENT_MISTAKES = 4
+TUTOR_TOPICS_LIMIT = 200  # every realistic learner; bounds one indexed query
 RECENT_ATTEMPTS = 5
 MEMORY_NOTES = 8
 
@@ -128,9 +129,14 @@ def _mistakes_section(profile, now):
                     rows[0].answered_at, {'items': data})
 
 
-def _twin_section(profile, subject):
+def _knowledge(profile, subject):
+    """Every measured topic (not only the dashboard's top 8): a weak topic with few answers
+    must still reach the tutor."""
     from intelligence.twin import knowledge_map
-    km = knowledge_map(profile, subject)
+    return knowledge_map(profile, subject, limit=TUTOR_TOPICS_LIMIT)
+
+
+def _twin_section(profile, subject, km):
     if km is None:
         return _section('knowledge', 'estimate', 'Learner Twin', "Bilim modeli hozir o'chirilgan.")
     items = km['items']
@@ -161,9 +167,7 @@ FORGETTING_FROM = 60   # raw mastery (%) worth protecting
 FORGETTING_DROP = 15   # forgetting-model drop (percentage points) that counts as a risk
 
 
-def _forgetting_section(profile, subject):
-    from intelligence.twin import knowledge_map
-    km = knowledge_map(profile, subject)
+def _forgetting_section(km):
     if not km:
         return None
     risky = sorted((i for i in km['items'] if i['raw_mastery'] >= FORGETTING_FROM
@@ -236,11 +240,16 @@ def build_context(profile, subject=None):
         if not LearnerSkillState.objects.filter(profile=profile, topic__subject=subject,
                                                 model_version=TWIN_VERSION).exists():
             subject = None
+    km = None
+    try:
+        km = _knowledge(profile, subject)
+    except Exception:
+        logger.exception('tutor knowledge map failed for profile %s', profile.pk)
     calls = {
         'settings': lambda: _settings_section(profile),
         'assessments': lambda: _assessment_section(profile, now),
-        'knowledge': lambda: _twin_section(profile, subject),
-        'forgetting': lambda: _forgetting_section(profile, subject),
+        'knowledge': lambda: _twin_section(profile, subject, km),
+        'forgetting': lambda: _forgetting_section(km),
         'revision': lambda: _revision_section(profile, now),
         'mistakes': lambda: _mistakes_section(profile, now),
         'next_action': lambda: _nba_section(profile, subject),
@@ -265,9 +274,25 @@ KIND_LABEL = {'verified': 'TASDIQLANGAN', 'estimate': 'TAXMINIY', 'recommendatio
               'student': "O'QUVCHI AYTGAN"}
 
 
+MIN_SECTION_CHARS = 200
+
+
+def neutralize(text):
+    """Data must not be able to close the <<< >>> data block of the prompt."""
+    return str(text).replace('<<<', '‹‹‹').replace('>>>', '›››')
+
+
 def render_for_prompt(sections, material=''):
-    lines = [f"[{KIND_LABEL[s['kind']]} | {s['source']}] {s['text']}" for s in sections]
+    lines = [f"[{KIND_LABEL[s['kind']]} | {s['source']}] {neutralize(s['text'])}" for s in sections]
     if material:
-        lines.append(f"[TASDIQLANGAN MATERIAL | IlmIldizi darslari] {material}")
-    text = '\n'.join(lines)
-    return text[:MAX_PROMPT_CHARS]
+        lines.append(f"[TASDIQLANGAN MATERIAL | IlmIldizi darslari] {neutralize(material)}")
+    # Over budget: shorten the longest section first, so every section (memory, plan) stays in.
+    budget = MAX_PROMPT_CHARS - (len(lines) - 1)
+    while sum(map(len, lines)) > budget:
+        i = max(range(len(lines)), key=lambda k: len(lines[k]))
+        over = sum(map(len, lines)) - budget
+        new_len = max(MIN_SECTION_CHARS, len(lines[i]) - over - 1)
+        if new_len >= len(lines[i]):
+            break
+        lines[i] = lines[i][:new_len] + '…'
+    return '\n'.join(lines)[:MAX_PROMPT_CHARS]

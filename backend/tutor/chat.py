@@ -12,7 +12,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .context import build_context, bust, render_for_prompt, tutor_settings
+from .context import build_context, bust, neutralize, render_for_prompt, tutor_settings
 from .flags import flag_on
 from .models import TutorConversation, TutorMemory, TutorMessage
 
@@ -199,12 +199,21 @@ def sse(payload):
     return f"data: {json.dumps(payload, ensure_ascii=False, default=str)}\n\n"
 
 
-def _log_usage(messages, reply, started, success, error=''):
+def _log_usage(messages, reply, started, success, error='', status=None, endpoint='tutor_chat'):
+    """Real provider usage when the stream reported it, else a ~4 chars/token estimate
+    (marked 'estimated' in error_message so reports can tell them apart)."""
+    from core import ai_models
     from core.ai_client import _log_ai_usage
-    prompt_chars = sum(len(m['content']) for m in messages)
-    # Streaming responses carry no usage block; ~4 chars per token is the logged estimate.
-    p, c = prompt_chars // 4, len(reply) // 4
-    _log_ai_usage('groq', 'stream', 'tutor_chat', p, c, p + c, 0,
+    status = status or {}
+    usage = status.get('usage') or {}
+    if usage.get('prompt_tokens') is not None:
+        p, c = usage.get('prompt_tokens') or 0, usage.get('completion_tokens') or 0
+    else:
+        p = sum(len(str(m['content'])) for m in messages) // 4
+        c = len(reply) // 4
+        error = (error + '; ' if error else '') + 'estimated tokens'
+    model = status.get('model') or ''
+    _log_ai_usage('groq', model, endpoint, p, c, p + c, ai_models.cost_usd(model, p, c),
                   int((time.monotonic() - started) * 1000), success, error)
 
 
@@ -321,13 +330,13 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
         logger.exception('tutor analytics cards failed for profile %s', profile.pk)
         cards = []
     reply = ''
+    status = {}
     if allow_ai:
         messages = build_messages(profile, subject, user_message,
                                   lesson_material(user_message, profile, subject), history, mode)
         if cards:
-            messages[0]['content'] += CARDS_NOTE.format(card_summary(cards))
+            messages[0]['content'] += CARDS_NOTE.format(neutralize(card_summary(cards)))
         started = time.monotonic()
-        status = {}
         try:
             for chunk in ask_groq_stream(messages, temperature=MODE_TEMPERATURE.get(mode, 0.5), timeout=20.0,
                                          stream_status=status):
@@ -337,7 +346,7 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
             # Client left mid-answer (ASGI closes this generator): keep what was already shown.
             if reply:
                 save_message(profile, 'assistant', reply + PARTIAL_NOTE, conversation=conversation)
-            _log_usage(messages, reply, started, False, 'client disconnected')
+            _log_usage(messages, reply, started, False, 'client disconnected', status)
             raise
         except Exception:
             logger.exception('tutor stream failed for profile %s', profile.pk)
@@ -346,7 +355,7 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
             reply += PARTIAL_NOTE
             yield sse({'delta': PARTIAL_NOTE})
         _log_usage(messages, reply, started, bool(reply) and bool(status.get('complete')),
-                   '' if status.get('complete') else ('partial stream' if reply else 'empty stream'))
+                   '' if status.get('complete') else ('partial stream' if reply else 'empty stream'), status)
     if not reply and cards:
         empty = all("yetarli emas" in line or "yo'q" in line for line in card_summary(cards).splitlines())
         reply = ("Hozircha ko'rsatkichlaringiz uchun ma'lumot yetarli emas — bir nechta test yeching, "
@@ -354,9 +363,11 @@ def stream_reply(profile, subject, user_message, allow_ai, is_pro=False, convers
                  else "Natijalaringiz asosidagi ko'rsatkichlar quyidagi kartalarda.")
         yield sse({'delta': reply})
     if not reply:
-        # Same graceful fallback chain as the AI Mentor (non-stream Groq -> Ollama -> rules).
+        # Same graceful fallback chain as the AI Mentor (non-stream Groq -> Ollama -> rules), but
+        # a stream that already failed on the provider (limit, outage) is not asked a second time.
         from learning.services import build_mentor_reply
-        reply = build_mentor_reply(user_message, profile, subject=subject, allow_ai=allow_ai)
+        retry_ai = allow_ai and not status.get('error')
+        reply = build_mentor_reply(user_message, profile, subject=subject, allow_ai=retry_ai)
         yield sse({'delta': reply})
     save_message(profile, 'assistant', reply, conversation=conversation)
     if cards:

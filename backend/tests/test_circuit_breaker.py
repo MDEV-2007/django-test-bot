@@ -137,11 +137,12 @@ class GroqModelFallbackTests(TestCase):
             r.iter_lines = lambda **kw: iter(lines)
             return r
         chunk = 'data: {"choices":[{"delta":{"content":"salom"}}]}'
-        for lines, expected in (([chunk, 'data: [DONE]'], {'complete': True}), ([chunk], {})):
+        for lines, expected in (([chunk, 'data: [DONE]'], True), ([chunk], None)):
             status = {}
             with patch('core.ai_client.requests.post', return_value=response(lines)):
                 out = ''.join(ai_client.ask_groq_stream([{'role': 'user', 'content': 'x'}], stream_status=status))
-            self.assertEqual((out, status), ('salom', expected))
+            self.assertEqual((out, status.get('complete')), ('salom', expected))
+            self.assertIn('model', status)
 
 
 class TelegramBreakerTests(TestCase):

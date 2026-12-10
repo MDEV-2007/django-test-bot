@@ -368,7 +368,8 @@ class PlanApiTests(TutorBase):
         self.assertTrue(TutorMemory.objects.filter(pk=note.pk).exists())
 
     def test_generation_rate_limit(self):
-        with mock.patch('tutor.api.PLAN_GENERATIONS_PER_DAY', 2):
+        from premium.entitlements import AI_LIMITS
+        with mock.patch.dict(AI_LIMITS['free'], {'plans_per_day': 2}):
             codes = [self.client.post('/api/tutor/plans/generate/', {'plan_type': 'daily'}, format='json').status_code
                      for _ in range(3)]
         self.assertEqual(codes, [201, 201, 429])
@@ -789,4 +790,4 @@ class ModeTests(TutorBase):
         self.assertIn('uzilib qoldi', TutorMessage.objects.filter(role='assistant').last().text)
         from panel.models import AIUsageLog
         self.assertTrue(AIUsageLog.objects.filter(endpoint='tutor_chat', success=False,
-                                                  error_message='partial stream').exists())
+                                                  error_message__startswith='partial stream').exists())
