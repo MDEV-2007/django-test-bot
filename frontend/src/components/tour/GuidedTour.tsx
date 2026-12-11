@@ -14,6 +14,8 @@ export type TourStep = {
 };
 
 const storageKey = (id: string) => `ilm-tour:${id}:v1`;
+// Set when the user skips any tour: no other page then opens its tour on its own (audit UX-02).
+const SKIPPED_ALL_KEY = 'ilm-tour:skipped-all:v1';
 /** Sahifadagi "Qo'llanma" tugmasi turni qayta ishga tushirish uchun shu hodisani yuboradi. */
 export const startTour = (id: string) => window.dispatchEvent(new CustomEvent('ilm-tour:start', { detail: id }));
 
@@ -53,6 +55,11 @@ export default function GuidedTour({ id, steps, enabled = true }: { id: string; 
     setActive(false);
   }, [id]);
 
+  const skip = useCallback(() => {
+    localStorage.setItem(SKIPPED_ALL_KEY, '1');
+    finish();
+  }, [finish]);
+
   // Birinchi kirishda avtomatik, keyin faqat "Qo'llanma" tugmasi bilan.
   useEffect(() => {
     if (!enabled) return;
@@ -61,7 +68,7 @@ export default function GuidedTour({ id, steps, enabled = true }: { id: string; 
     };
     window.addEventListener('ilm-tour:start', onStart);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    if (!localStorage.getItem(storageKey(id))) timer = setTimeout(begin, 1200);
+    if (!localStorage.getItem(storageKey(id)) && !localStorage.getItem(SKIPPED_ALL_KEY)) timer = setTimeout(begin, 1200);
     return () => {
       window.removeEventListener('ilm-tour:start', onStart);
       if (timer) clearTimeout(timer);
@@ -103,13 +110,13 @@ export default function GuidedTour({ id, steps, enabled = true }: { id: string; 
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') finish();
+      if (e.key === 'Escape') skip();
       else if (e.key === 'ArrowRight') setI((n) => Math.min(n + 1, list.length - 1));
       else if (e.key === 'ArrowLeft') setI((n) => Math.max(n - 1, 0));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, list.length, finish]);
+  }, [active, list.length, finish, skip]);
 
   if (!active || !step || !box || typeof document === 'undefined') return null;
 
@@ -164,7 +171,7 @@ export default function GuidedTour({ id, steps, enabled = true }: { id: string; 
           </p>
           <button
             type="button"
-            onClick={finish}
+            onClick={skip}
             aria-label={t("O'tkazib yuborish")}
             className="-mr-1 -mt-1 flex size-7 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted,#6b7f7c)] hover:bg-black/5"
           >
@@ -177,7 +184,7 @@ export default function GuidedTour({ id, steps, enabled = true }: { id: string; 
         <div className="mt-4 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={finish}
+            onClick={skip}
             className={cn('cursor-pointer text-[12.5px] font-semibold text-[var(--text-muted,#6b7f7c)] hover:underline', last && 'invisible')}
           >
             {t("O'tkazib yuborish")}

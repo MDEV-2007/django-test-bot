@@ -1,0 +1,51 @@
+
+Fan              jami  mavzusiz  izohsiz  AI qoralama kutmoqda
+Tarix            1418       542      644                    31
+Ingliz tili        75         0       75                     2
+Biologiya          67        14        0                     0
+Matematika         45        14        0                     0
+Ona tili           45        14        0                     0
+Rus tili           20         4       12                     0
+None                5         0        5                     5
+
+Eng ko'p xato qilingan, izohsiz savollar (birinchi yoziladiganlar):
+  #2270    Tarix        xato javoblar: 195
+  #2289    Tarix        xato javoblar: 193
+  #2296    Tarix        xato javoblar: 193
+  #2294    Tarix        xato javoblar: 193
+  #2273    Tarix        xato javoblar: 192
+  #2291    Tarix        xato javoblar: 191
+  #2269    Tarix        xato javoblar: 189
+  #2256    Tarix        xato javoblar: 188
+  #2272    Tarix        xato javoblar: 188
+  #2297    Tarix        xato javoblar: 187
+  #2292    Tarix        xato javoblar: 186
+  #2295    Tarix        xato javoblar: 185
+  #2290    Tarix        xato javoblar: 185
+  #2293    Tarix        xato javoblar: 183
+  #2264    Tarix        xato javoblar: 182
+  #2285    Tarix        xato javoblar: 182
+  #2288    Tarix        xato javoblar: 177
+  #2282    Tarix        xato javoblar: 175
+  #2266    Tarix        xato javoblar: 175
+  #2263    Tarix        xato javoblar: 171
+  #2280    Tarix        xato javoblar: 171
+  #2267    Tarix        xato javoblar: 171
+  #2268    Tarix        xato javoblar: 169
+  #2281    Tarix        xato javoblar: 169
+  #2277    Tarix        xato javoblar: 166
+  #2275    Tarix        xato javoblar: 165
+  #2278    Tarix        xato javoblar: 163
+  #2286    Tarix        xato javoblar: 163
+  #2258    Tarix        xato javoblar: 162
+  #2287    Tarix        xato javoblar: 162
+  #2265    Tarix        xato javoblar: 162
+  #2279    Tarix        xato javoblar: 161
+  #2274    Tarix        xato javoblar: 159
+  #2284    Tarix        xato javoblar: 157
+  #2283    Tarix        xato javoblar: 157
+  #2259    Tarix        xato javoblar: 155
+  #2271    Tarix        xato javoblar: 153
+  #2254    Tarix        xato javoblar: 148
+  #2255    Tarix        xato javoblar: 148
+  #2253    Tarix        xato javoblar: 143
