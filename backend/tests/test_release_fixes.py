@@ -131,6 +131,17 @@ class PostReportTests(TestCase):
         self.assertEqual(report.reason, 'child_safety')
         self.assertEqual(len(report.details), 500)
 
+    def test_child_safety_instant_hide_is_capped_per_reporter(self):
+        from learning.api import SEVERE_REPORT_DAILY_HIDES
+        reporter, _ = make_user('kop_shikoyat')
+        posts = [CommunityPost.objects.create(author=self.author, post_type='achievement', title=f'P{i}', caption='c')
+                 for i in range(SEVERE_REPORT_DAILY_HIDES + 1)]
+        for p in posts:
+            api(reporter).post(f'/api/learning/feed/{p.id}/report/', {'reason': 'child_safety'}, format='json')
+        hidden = [CommunityPost.objects.get(pk=p.pk).is_hidden for p in posts]
+        self.assertEqual(hidden, [True] * SEVERE_REPORT_DAILY_HIDES + [False])
+        self.assertEqual(posts[-1].reports.count(), 1)
+
     def test_single_ordinary_report_does_not_hide(self):
         reporter, _ = make_user('oddiy_shikoyat')
         api(reporter).post(f'/api/learning/feed/{self.post.id}/report/', {'reason': 'adult'}, format='json')

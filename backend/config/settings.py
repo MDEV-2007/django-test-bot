@@ -560,6 +560,8 @@ REST_FRAMEWORK = {
         'auth': os.environ.get('THROTTLE_AUTH', '60/min'),
         'register': os.environ.get('THROTTLE_REGISTER', '120/hour'),
         'auth_refresh': os.environ.get('THROTTLE_AUTH_REFRESH', '240/min'),
+        # Community posts, comments, reactions, votes, reports (audit SE-02). Per user.
+        'community_write': os.environ.get('THROTTLE_COMMUNITY_WRITE', '60/min'),
     },
     # One trusted proxy (our nginx): DRF takes the client IP from the X-Forwarded-For entry
     # nginx appended, not from a value the client sent (audit AUTH-001 / AUTH-008).

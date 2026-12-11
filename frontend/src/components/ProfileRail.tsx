@@ -56,8 +56,11 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
+const ACTIVITY_PREVIEW = 3;
+
 /** Desktop (xl+) o'ng ustun: butun profil sahifasi shu yerda.
  *  `inline` — mobil /profile sahifasi: xuddi shu kontent oddiy oqimda. */
+
 export default function ProfileRail({ inline = false }: { inline?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -86,6 +89,8 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
   const { data: lb } = useApiQuery<{ my_rank: number }>(needsRank ? '/api/leaderboard/' : null);
 
   const [tab, setTab] = useState<TabId>('activity');
+  // Activity lists show 3 items each until expanded; the full lists made the rail very long.
+  const [allActivity, setAllActivity] = useState(false);
   const [origin, setOrigin] = useState('');
   const [copied, setCopied] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -372,7 +377,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
           {tab === 'activity' && (
             <>
               <p className="px-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">So&apos;nggi testlar</p>
-              {data.recent_attempts.length === 0 ? empty('Hali test yechilmagan.') : data.recent_attempts.map((a) => (
+              {data.recent_attempts.length === 0 ? empty('Hali test yechilmagan.') : (allActivity ? data.recent_attempts : data.recent_attempts.slice(0, ACTIVITY_PREVIEW)).map((a) => (
                 <Link key={a.id} href={`/tests/${a.id}/feedback`} className="flex items-center gap-2 rounded-xl bg-muted/60 p-2.5 hover:bg-muted">
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-black', a.score === null ? 'bg-muted text-muted-foreground' : a.score >= 80 ? 'bg-primary text-white' : a.score >= 50 ? 'bg-[#FF9500] text-white' : 'bg-destructive text-white')}>
                     {a.score !== null ? `${a.score.toFixed(0)}%` : '—'}
@@ -386,7 +391,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
               <p className="px-1 pt-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                 Arena · {data.recent_battles.filter((b) => b.won).length}/{data.recent_battles.length} g&apos;alaba
               </p>
-              {data.recent_battles.length === 0 ? empty("Hali arena jangi yo'q.") : data.recent_battles.map((b) => (
+              {data.recent_battles.length === 0 ? empty("Hali arena jangi yo'q.") : (allActivity ? data.recent_battles : data.recent_battles.slice(0, ACTIVITY_PREVIEW)).map((b) => (
                 <div key={b.id} className="flex items-center gap-2 rounded-xl bg-muted/60 p-2.5">
                   <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-black text-white', b.won ? 'bg-primary' : 'bg-destructive')}>{b.won ? 'G' : 'M'}</span>
                   <span className="min-w-0 flex-1">
@@ -395,6 +400,17 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
                   </span>
                 </div>
               ))}
+              {(data.recent_attempts.length > ACTIVITY_PREVIEW || data.recent_battles.length > ACTIVITY_PREVIEW) && (
+                <button
+                  type="button"
+                  onClick={() => setAllActivity((v) => !v)}
+                  aria-expanded={allActivity}
+                  className="flex w-full items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-xs font-semibold text-primary hover:bg-muted/70"
+                >
+                  {allActivity ? "Kamroq ko'rsatish" : 'Hammasini ko\'rish'}
+                  <ChevronRight className={cn('size-3.5 transition-transform', allActivity ? '-rotate-90' : 'rotate-90')} />
+                </button>
+              )}
             </>
           )}
 

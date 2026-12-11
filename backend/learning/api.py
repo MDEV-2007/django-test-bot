@@ -12,11 +12,23 @@ from django.db.models import Prefetch, Count, F
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.decorators import api_view, permission_classes, parser_classes
+from rest_framework.decorators import api_view, permission_classes, parser_classes, throttle_classes
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import UserRateThrottle
+from rest_framework.permissions import SAFE_METHODS
+
+
+class CommunityWriteThrottle(UserRateThrottle):
+    """Per-user cap on community writes (audit SE-02); reads stay unthrottled."""
+    scope = 'community_write'
+
+    def allow_request(self, request, view):
+        if request.method in SAFE_METHODS:
+            return True
+        return super().allow_request(request, view)
 from core.parsers import ObjectJSONParser
 
 from accounts.permissions import IsChannelSubscribed
@@ -635,6 +647,7 @@ REELS_FEED_LIMIT = 100
 REEL_STATS_MIN_ANSWERS = 10
 FEED_PAGE_SIZE = 20
 POST_REPORT_HIDE_THRESHOLD = 5
+SEVERE_REPORT_DAILY_HIDES = 3  # per reporter per 24h (audit SO-03)
 
 REELS_DATA = [
     {
@@ -967,6 +980,7 @@ def reels_quiz_answer_api(request):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def reels_react_api(request, reel_id):
     """Reelga "yoqdi" yoki xatcho'pni yoqadi/o'chiradi. Body: {"kind": "like" | "save"}."""
@@ -995,6 +1009,7 @@ def reels_react_api(request, reel_id):
 
 
 @api_view(['GET', 'POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([AllowAny])
 def reels_comments_api(request, reel_id):
     """Reel izohlarini olish va yangi izoh qo'shish."""
@@ -1056,6 +1071,7 @@ def reels_comments_api(request, reel_id):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def reels_create_user_question_api(request):
     """O'quvchi tomonidan qiyin savol yaratish va Reels lentasiga chiqarish."""
@@ -1215,6 +1231,7 @@ def community_feed_api(request):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, ObjectJSONParser])
 def community_post_create_api(request):
@@ -1404,6 +1421,7 @@ def community_post_pin_api(request, post_id):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_post_react_api(request, post_id):
     """Postga emodzi reaksiya bildirish yoki bekor qilish."""
@@ -1452,6 +1470,7 @@ def community_post_react_api(request, post_id):
 
 
 @api_view(['GET', 'POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([AllowAny])
 def community_post_comments_api(request, post_id):
     """Post izohlarini olish yoki yangi izoh (hamda javob) qoldirish."""
@@ -1681,6 +1700,7 @@ def library_book_download_api(request, book_id):
 # ─── 1-CLICK SMART POSTS & STORIES APIS ──────────────────────────────────────
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_auto_post_api(request):
     """Strava/GitHub uslubidagi 1-bosishda avto-postlar:
@@ -1812,6 +1832,7 @@ SOS_AUTHOR_REVEAL_DELAY = timedelta(hours=3)
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_sos_from_question_api(request):
     """POST /api/learning/feed/sos/ {question_id, source}
@@ -1899,6 +1920,7 @@ def community_sos_from_question_api(request):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_post_vote_poll_api(request, post_id):
     """Lentadagi SOS savoliga A/B/C/D bosib javob berish (real vaqtda foizlarni ko'rsatadi)."""
@@ -2021,6 +2043,7 @@ def community_stories_api(request):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_story_create_api(request):
     """Foydalanuvchi tomonidan to'g'ridan-to'g'ri yangi 24 soatlik Story joylash."""
@@ -2066,6 +2089,7 @@ def community_story_create_api(request):
 
 
 @api_view(['POST'])
+@throttle_classes([CommunityWriteThrottle])
 @permission_classes([IsAuthenticated])
 def community_post_report_api(request, post_id):
     """Postga shikoyat. Bir foydalanuvchi — bir shikoyat; o'z postiga shikoyat qilib bo'lmaydi.
@@ -2093,6 +2117,13 @@ def community_post_report_api(request, post_id):
     # Bolalar xavfsizligi bo'yicha shikoyat — post
     # moderator ko'rib chiqquncha darhol yashiriladi.
     severe = created and reason in CommunityPostReport.SEVERE_REASONS
+    if severe:
+        # One user cannot hide many posts at once with severe reports (audit SO-03);
+        # past the cap the report is still stored for moderators, only the instant hide is skipped.
+        day_ago = timezone.now() - timedelta(days=1)
+        severe = CommunityPostReport.objects.filter(
+            reporter=request.user, reason__in=CommunityPostReport.SEVERE_REASONS, created_at__gte=day_ago,
+        ).count() <= SEVERE_REPORT_DAILY_HIDES
     if (severe or count >= POST_REPORT_HIDE_THRESHOLD) and not post.is_hidden:
         CommunityPost.objects.filter(pk=post.pk).update(is_hidden=True)
     return Response({'success': True, 'already_reported': not created,

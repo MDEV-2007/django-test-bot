@@ -166,7 +166,9 @@ class GuardianConsentTests(B2BLeadTests):
         from unittest import mock
         from b2b_ads.services import guardian_decision
         self._link_parent('777')
+        # Run background work inline so the assertion does not race the worker thread.
         with mock.patch('b2b_ads.services._ask_guardian') as ask, \
+                mock.patch('core.background.submit', side_effect=lambda fn, *a: fn(*a)), \
                 self.captureOnCommitCallbacks(execute=True):
             res = self._minor().json()
         self.assertTrue(res['guardian_pending'])

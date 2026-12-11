@@ -86,11 +86,11 @@ export default function TelegramProvider() {
             .then((r) => r.json())
             .then((res) => {
               if (res?.access && res?.user) {
-                state.setAccess(res.access);
-                state.setUser(res.user);
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('ilm_access', res.access);
-                  if (res.refresh) localStorage.setItem('ilm_refresh', res.refresh);
+                // setSession writes the keys api-client reads; the old ilm_* keys were never read, so refresh failed after 60 min.
+                if (res.refresh) state.setSession(res.access, res.refresh, res.user);
+                else {
+                  state.setAccess(res.access);
+                  state.setUser(res.user);
                 }
                 const cur = window.location.pathname;
                 if (cur === '/login' || cur === '/' || cur === '/register') {

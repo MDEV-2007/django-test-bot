@@ -5,11 +5,11 @@
 # 12M to'lov cheki skrinshoti uchun yetarli edi, lekin CEFR Listening parti audiosi
 # (o'qituvchi panelidan yuklanadi) undan kattaroq bo'ladi — bir part odatda 3-10 MB,
 # to'liq CEFR listening audio esa 20-80 MB gacha boradi.
-client_max_body_size 150M;
+# Uploads go through /api and /admin only (150M is set there); everything else stays small (audit SE-04).
+client_max_body_size 10M;
 
 # Xavfsizlik sarlavhalari (Security Headers)
 add_header X-Content-Type-Options "nosniff" always;
-add_header X-XSS-Protection "1; mode=block" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 # HSTS: brauzer saytni faqat HTTPS orqali ochadi. HTTP javobida brauzerlar buni e'tiborsiz
 # qoldiradi, shuning uchun ikkala blokda ham xavfsiz. includeSubDomains/preload ataylab yo'q.
@@ -110,6 +110,7 @@ location = /admin/login/ {
 
 # API, Telegram webhook va Django admin.
 location ~ ^/(api|telegram|admin)/ {
+    client_max_body_size 150M;
     proxy_pass http://backend;
     proxy_http_version 1.1;
     proxy_set_header Connection "";
