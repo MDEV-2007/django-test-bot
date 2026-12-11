@@ -65,7 +65,7 @@ function SectionTitle({ eyebrow, title, right }: { eyebrow: string; title: React
     <div className="mb-5 flex items-end justify-between gap-4">
       <div className="min-w-0">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">{title}</h2>
+        <h2 className="ps-display mt-1 text-2xl sm:text-3xl">{title}</h2>
       </div>
       {right}
     </div>
@@ -259,102 +259,56 @@ export function StatBento({
   rank?: number;
 }) {
   return (
-    <section aria-label="Asosiy ko'rsatkichlar" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
-      {/* Seriya — eng katta, apelsin */}
-      <InView className="col-span-2 lg:col-span-4">
-        <div className="ps-card ps-orange ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-6">
-          <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-on-ink)]/35" />
-          <div aria-hidden className="absolute -bottom-14 right-16 size-28 rounded-full border-[14px] border-[var(--ps-ink-solid)]/10" />
-          <div className="relative flex h-full flex-col justify-between gap-6">
-            <div className="flex items-center justify-between">
-              <p className="ps-eyebrow">Kunlik seriya</p>
-              <Flame className="size-6" strokeWidth={2.4} />
-            </div>
-            <div className="flex items-end justify-between gap-3">
-              <p className="ps-num text-[88px] sm:text-[104px]">{streak}</p>
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1.5 text-xs font-bold text-[var(--ps-on-ink)]">
-                <Snowflake className="size-3.5" /> {freezeCount} muzlatish
-              </span>
-            </div>
+    <section aria-label="Asosiy ko'rsatkichlar" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <InView>
+        <div className="ps-card flex h-full min-h-36 flex-col justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[var(--text-muted)]">Kunlik seriya</p>
+            <Flame className="size-5 text-[var(--ps-orange)]" aria-hidden />
+          </div>
+          <div>
+            <p className="ps-num text-4xl">{streak} <span className="text-sm font-medium text-[var(--text-muted)]">kun</span></p>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--text-muted)]"><Snowflake className="size-4" aria-hidden /> {freezeCount} muzlatish</p>
           </div>
         </div>
       </InView>
-
-      {/* XP — qora */}
-      <InView className="col-span-1 lg:col-span-3" delay={0.06}>
-        <div className="ps-card ps-ink ps-lift relative h-full min-h-[190px] overflow-hidden !border-0 p-5 sm:p-6">
-          <div aria-hidden className="ps-stripes absolute -right-6 -top-6 size-28 rounded-full text-[var(--ps-purple)]/60" />
-          <div className="relative flex h-full flex-col justify-between gap-6">
-            <p className="ps-eyebrow text-[var(--ps-on-ink)]/60">Jami XP</p>
-            <div>
-              <p className="ps-num text-[38px] sm:text-[52px]" title={fmt(xp)}>{formatCompact(xp)}</p>
-              <p className="mt-2 text-xs text-[var(--ps-on-ink)]/60">{formatCompact(coins)} tanga hamyonda</p>
-            </div>
+      <InView delay={0.06}>
+        <div className="ps-card flex h-full min-h-36 flex-col justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[var(--text-muted)]">Jami XP</p>
+            <Zap className="size-5 text-[var(--ps-purple)]" aria-hidden />
+          </div>
+          <div>
+            <p className="ps-num text-4xl" title={fmt(xp)}>{formatCompact(xp)}</p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">{formatCompact(coins)} tanga hamyonda</p>
           </div>
         </div>
       </InView>
-
-      {/* Aniqlik — qog'oz + halqa */}
-      <InView className="col-span-1 lg:col-span-3" delay={0.12}>
-        <div className="ps-card ps-lift h-full min-h-[190px] p-5 sm:p-6">
-          <div className="flex h-full flex-col justify-between gap-4">
-            <div className="flex items-center justify-between">
-              <p className="ps-eyebrow text-[var(--text-muted)]">Aniqlik</p>
-              <Target className="size-5 text-[var(--ps-green)]" />
-            </div>
-            <div className="flex items-end justify-between gap-2">
-              <p className="ps-num text-[38px] sm:text-[52px]">
-                {accuracy != null ? accuracy : '—'}
-                <span className="text-[0.5em] text-[var(--text-muted)]">%</span>
-              </p>
-              <Donut value={accuracy ?? 0} />
-            </div>
-            <p className="text-xs text-[var(--text-muted)]">
-              {totalTests != null ? `${totalTests} ta test · o'rtacha ${avgScore ?? 0}%` : 'Yuklanmoqda…'}
-            </p>
+      <InView delay={0.12}>
+        <div className="ps-card flex h-full min-h-36 flex-col justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[var(--text-muted)]">Aniqlik</p>
+            <Target className="size-5 text-[var(--ps-purple)]" aria-hidden />
+          </div>
+          <div>
+            <p className="ps-num text-4xl">{accuracy != null ? `${accuracy}%` : '—'}</p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">{totalTests != null ? `${totalTests} ta test · o'rtacha ${avgScore ?? 0}%` : 'Yuklanmoqda…'}</p>
           </div>
         </div>
       </InView>
-
-      {/* Reyting — binafsha */}
-      <InView className="col-span-2 lg:col-span-2" delay={0.18}>
-        <Link
-          href="/leaderboard"
-          className="ps-card ps-purple ps-lift ps-arrow-host relative flex h-full min-h-[120px] flex-row items-center justify-between overflow-hidden !border-0 p-5 sm:p-6 lg:min-h-[190px] lg:flex-col lg:items-start"
-        >
-          <div aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-lilac)]/40" />
-          <p className="ps-eyebrow relative text-white/70">Reyting</p>
-          <p className="ps-num relative text-[44px] sm:text-[52px]">{rank ? `#${fmt(rank)}` : '—'}</p>
-          <span className="ps-btn-arrow relative !m-0 !bg-white"><ArrowUpRight className="size-4" /></span>
+      <InView delay={0.18}>
+        <Link href="/leaderboard" className="ps-card ps-lift flex h-full min-h-36 flex-col justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-[var(--text-muted)]">Reyting</p>
+            <ArrowUpRight className="size-5 text-[var(--ps-purple)]" aria-hidden />
+          </div>
+          <div>
+            <p className="ps-num text-4xl">{rank ? `#${fmt(rank)}` : '—'}</p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">Reytingni ko‘rish</p>
+          </div>
         </Link>
       </InView>
     </section>
-  );
-}
-
-function Donut({ value, size = 54 }: { value: number; size?: number }) {
-  const stroke = 9;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = Math.max(0, Math.min(100, value));
-  return (
-    <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ds-track)" strokeWidth={stroke} />
-      <motion.circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke="var(--ps-green)"
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={c}
-        initial={{ strokeDashoffset: c }}
-        whileInView={{ strokeDashoffset: c - (c * pct) / 100 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.1, ease: EASE }}
-      />
-    </svg>
   );
 }
 
@@ -429,7 +383,6 @@ export function MissionsCard({ missions }: { missions: Mission[] }) {
   const total = safeMissions.length;
   return (
     <div className="ps-card ps-ink relative h-full overflow-hidden !border-0 p-6 sm:p-7">
-      <div aria-hidden className="absolute -right-12 -bottom-16 size-52 rounded-full bg-[var(--ps-purple)]/35 blur-2xl" />
       <div className="relative">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -792,7 +745,7 @@ export type Recommendation = {
   tag: string;
 };
 
-const REC_TONES = ['ps-coral', 'ps-card-cream', 'ps-purple'];
+const REC_TONES = ['ps-purple', 'ps-card-cream', 'ps-card-cream'];
 
 export function NextSteps({
   items,
@@ -807,8 +760,8 @@ export function NextSteps({
   return (
     <div>
       <SectionTitle eyebrow="Siz uchun tanlangan" title="Keyingi qadam" />
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {featured && <RecCard rec={featured} busy={busy} className={cn(REC_TONES[0], 'min-h-[260px]')} big />}
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+        {featured && <RecCard rec={featured} busy={busy} className={cn(REC_TONES[0], 'min-h-44')} big />}
         {rest.length > 0 && (
           <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
             {rest.map((r, i) => (
@@ -839,9 +792,9 @@ export function NextSteps({
 function titleSize(title: string, big?: boolean) {
   const n = title.length;
   if (big) {
-    if (n > 40) return 'text-[22px] sm:text-[28px]';
-    if (n > 26) return 'text-[26px] sm:text-[32px]';
-    return 'text-[30px] sm:text-[40px]';
+    if (n > 40) return 'text-xl sm:text-2xl';
+    if (n > 26) return 'text-2xl sm:text-3xl';
+    return 'text-2xl sm:text-3xl';
   }
   if (n > 48) return 'text-[17px] sm:text-[18px]';
   if (n > 28) return 'text-[19px] sm:text-[20px]';
@@ -853,9 +806,7 @@ function RecCard({ rec, busy, className, big }: { rec: Recommendation; busy: boo
   const dark = className?.includes('ps-card-cream') ? false : true;
   const inner = (
     <>
-      <div aria-hidden className={cn('absolute rounded-full', big ? '-right-12 -bottom-12 size-52 bg-white/15' : '-right-6 -top-6 size-24 bg-white/15')} />
-      {big && <div aria-hidden className="ps-dots absolute right-6 top-6 size-20 text-white/40" />}
-      <div className="relative flex h-full flex-col justify-between gap-6">
+      <div className="relative flex h-full flex-col justify-between gap-5">
         <div className="flex items-start justify-between gap-3">
           <span
             className={cn(

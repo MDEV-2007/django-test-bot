@@ -329,7 +329,7 @@ export default function DashboardPage() {
     >
       <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
 
-      <div className="mx-auto w-full max-w-[1180px] space-y-5 sm:space-y-6 overflow-x-clip">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 overflow-x-clip sm:gap-6">
         {/* 1. Compact greeting + CTA */}
         <PastelHero
           greeting={greeting()}
@@ -349,12 +349,7 @@ export default function DashboardPage() {
           </InView>
         )}
 
-        {/* 2. Tavsiyalar — eng muhim harakat yuqorida */}
-        <InView>
-          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
-        </InView>
-
-        {/* 3. Ko'rsatkichlar */}
+        {/* 2. O'quvchi natijalari bir qarashda */}
         <StatBento
           streak={p.streak}
           freezeCount={data.freeze_count}
@@ -365,6 +360,11 @@ export default function DashboardPage() {
           avgScore={stats?.avg_score}
           rank={data.my_rank ?? lbData?.my_rank}
         />
+
+        {/* 3. Keyingi harakatlar */}
+        <InView>
+          <NextSteps items={recommendations} busy={startingMistakesTest} lastAttempt={recentAttempts[0] || null} />
+        </InView>
 
         {/* 4. Kunlik vazifalar + yaqin mock testlar */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
