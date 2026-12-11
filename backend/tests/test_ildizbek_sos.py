@@ -106,6 +106,8 @@ class AnswerTests(SosBase):
         prompt = str(ask.call_args.args[0])
         self.assertIn("Temur qachon tug'ilgan?", prompt)
         self.assertNotIn('sos_author', prompt)  # nothing personal in a public answer
+        self.assertIn("QO'SHMA", ask.call_args.args[0][0]['content'])  # no facts beyond the question and official note
+        self.assertEqual(ask.call_args.kwargs['temperature'], 0.1)
 
     def test_llm_failure_writes_nothing(self):
         with mock.patch(ASK, return_value=None), self.assertRaises(sos.SosError):
