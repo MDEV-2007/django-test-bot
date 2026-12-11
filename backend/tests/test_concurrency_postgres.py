@@ -89,7 +89,7 @@ class ConcurrencyTests(TransactionTestCase):
                                                                           format='json').status_code)
         self.assertEqual(errors, [])
         self.assertEqual(StudentLeadSubmission.objects.filter(student_profile=profile).count(), 1)
-        self.assertEqual(Profile.objects.get(pk=profile.pk).coins, 50)
+        self.assertEqual(Profile.objects.get(pk=profile.pk).coins, 0)  # leads give no coins (LEAD_REWARD_COINS = 0)
 
     def test_parallel_campaign_lead_limit(self):
         from b2b_ads.models import EduCenterCampaign
