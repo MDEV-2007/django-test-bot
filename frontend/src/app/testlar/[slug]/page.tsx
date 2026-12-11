@@ -57,49 +57,49 @@ export default async function TestSetPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="theme-pastel min-h-screen text-foreground antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <LandingNav />
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <nav className="text-sm text-slate-500">
+        <nav className="text-sm text-muted-foreground">
           <Link href="/testlar" className="hover:underline">Testlar</Link>
           {ts.subject_slug && (<> · <Link href={`/fanlar/${ts.subject_slug}`} className="hover:underline">{ts.subject}</Link></>)}
         </nav>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{ts.title}</h1>
-        <p className="mt-3 text-slate-600">
+        <p className="mt-3 text-muted-foreground">
           {ts.question_count} ta savol · {ts.duration_minutes} daqiqa. Quyida {ts.questions.length} ta namunaviy savol javobi
           bilan; to&apos;liq testni vaqt bilan yechib, natija va xatolar tahlilini oling.
         </p>
-        {ts.description && <p className="mt-2 text-slate-600">{plainText(ts.description, 600)}</p>}
+        {ts.description && <p className="mt-2 text-muted-foreground">{plainText(ts.description, 600)}</p>}
 
         <section className="mt-8">
           <h2 className="text-xl font-semibold">Namunaviy savollar</h2>
           <ol className="mt-4 space-y-5">
             {ts.questions.map((q, i) => (
-              <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
+              <li key={q.id} className="rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] p-5 text-foreground">
                 <div className="flex gap-2 font-medium">
                   <span>{i + 1}.</span>
                   <SafeHtml className="[&_p]:m-0" html={q.body} />
                 </div>
-                <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                <ul className="mt-3 space-y-1 text-sm text-[var(--text-secondary)]">
                   {q.options.map((o, j) => (
-                    <li key={`${j}-${o}`} className={o === q.correct ? 'font-semibold text-emerald-700' : ''}>
+                    <li key={`${j}-${o}`} className={o === q.correct ? 'font-semibold text-[var(--brand-text)]' : ''}>
                       {o === q.correct ? '✓ ' : '• '}{o}
                     </li>
                   ))}
                 </ul>
                 {q.explanation && (
-                  <SafeHtml className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" html={q.explanation} />
+                  <SafeHtml className="mt-3 rounded-lg bg-[var(--ps-neutral)] p-3 text-sm text-muted-foreground [&_p]:m-0" html={q.explanation} />
                 )}
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-emerald-600 p-6 text-white">
+        <section className="mt-12 rounded-card bg-[var(--brand)] p-6 text-[var(--on-brand)]">
           <h2 className="text-xl font-semibold">To&apos;liq testni yeching — {ts.question_count} savol</h2>
           <p className="mt-2 text-emerald-50">Natija, xatolar tahlili va takrorlash rejasi. Ro&apos;yxatdan o&apos;tish bepul.</p>
-          <Link href="/register?src=seo_testset" className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-emerald-700">
+          <Link href="/register?src=seo_testset" className="mt-4 inline-block rounded-tile bg-[var(--ps-on-ink)] px-5 py-2.5 font-semibold text-[var(--ps-ink-solid)]">
             Bepul boshlash
           </Link>
         </section>

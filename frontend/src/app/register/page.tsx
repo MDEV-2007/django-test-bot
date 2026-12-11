@@ -74,7 +74,7 @@ function RegisterPageInner() {
           Hisobingiz bormi?{' '}
           <Link
             href={targetNext ? `/login?next=${encodeURIComponent(targetNext)}` : '/login'}
-            className="font-bold text-[var(--ps-purple)] underline-offset-4 hover:underline"
+            className="font-bold text-[var(--brand-text)] underline-offset-4 hover:underline"
           >
             Hisobga kirish →
           </Link>
@@ -117,7 +117,7 @@ function RegisterPageInner() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* iOS Settings Inset Grouped Form */}
           <div className="space-y-2.5">
-            <label htmlFor="first_name" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
+            <label htmlFor="first_name" className="flex cursor-text items-center gap-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
               <User className="size-4 shrink-0 text-[var(--text-muted)]" />
               <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
                 Ism
@@ -133,7 +133,7 @@ function RegisterPageInner() {
               />
             </label>
 
-            <label htmlFor="last_name" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
+            <label htmlFor="last_name" className="flex cursor-text items-center gap-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
               <User className="size-4 shrink-0 text-[var(--text-muted)]" />
               <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
                 Familiya
@@ -149,7 +149,7 @@ function RegisterPageInner() {
               />
             </label>
 
-            <label htmlFor="username" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
+            <label htmlFor="username" className="flex cursor-text items-center gap-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
               <AtSign className="size-4 shrink-0 text-[var(--text-muted)]" />
               <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
                 Login
@@ -165,7 +165,7 @@ function RegisterPageInner() {
               />
             </label>
 
-            <label htmlFor="password" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
+            <label htmlFor="password" className="flex cursor-text items-center gap-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
               <Lock className="size-4 shrink-0 text-[var(--text-muted)]" />
               <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
                 Parol

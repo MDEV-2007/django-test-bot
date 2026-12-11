@@ -51,21 +51,21 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="theme-pastel min-h-screen text-foreground antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-bold sm:text-4xl">IlmIldizi haqida savol-javoblar</h1>
-        <p className="mt-3 text-slate-600">DTM, Milliy sertifikat va CEFR tayyorgarligi bo&apos;yicha eng ko&apos;p beriladigan savollar.</p>
-        <dl className="mt-8 space-y-6">
+        <h1 className="font-heading text-balance text-3xl font-bold sm:text-4xl">IlmIldizi haqida savol-javoblar</h1>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">DTM, Milliy sertifikat va CEFR tayyorgarligi bo&apos;yicha eng ko&apos;p beriladigan savollar.</p>
+        <dl className="mt-8 divide-y divide-[var(--border-card)] border-y border-[var(--border-card)]">
           {items.map((f) => (
-            <div key={f.q} className="rounded-xl border border-slate-200 bg-white p-5">
-              <dt className="font-semibold">{f.q}</dt>
-              <dd className="mt-2 text-slate-700">{f.a}</dd>
+            <div key={f.q} className="py-6">
+              <dt className="text-base font-semibold">{f.q}</dt>
+              <dd className="mt-2 leading-relaxed text-[var(--text-secondary)]">{f.a}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-10 text-sm text-slate-500">
+        <p className="mt-10 text-sm leading-relaxed text-muted-foreground">
           Batafsil: <Link href="/dtm-test" className="underline">DTM testlar</Link> ·{' '}
           <Link href="/milliy-sertifikat" className="underline">Milliy sertifikat</Link> ·{' '}
           <Link href="/cefr" className="underline">CEFR mock test</Link> ·{' '}

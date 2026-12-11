@@ -24,16 +24,16 @@ export default async function TopicsIndexPage() {
   }, {});
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="theme-pastel min-h-screen text-foreground antialiased">
       <LandingNav />
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-bold sm:text-4xl">Mavzular bo&apos;yicha testlar va javoblar</h1>
-        <p className="mt-3 text-slate-600">
+        <h1 className="font-heading text-balance text-3xl font-bold sm:text-4xl">Mavzular bo&apos;yicha testlar va javoblar</h1>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
           Har bir mavzu sahifasida namunaviy test savollari, to&apos;g&apos;ri javoblar va izohlar bor.
           To&apos;liq mashq, xatolar tahlili va ball prognozi — ro&apos;yxatdan o&apos;tgach bepul.
         </p>
         {topics.length === 0 ? (
-          <p className="mt-10 text-slate-500">Mavzular hozircha yuklanmadi. Birozdan keyin qayta urinib ko&apos;ring.</p>
+          <p className="mt-10 text-muted-foreground">Mavzular hozircha yuklanmadi. Birozdan keyin qayta urinib ko&apos;ring.</p>
         ) : (
           Object.entries(bySubject).map(([subject, items]) => (
             <section key={subject} className="mt-10">
@@ -43,10 +43,10 @@ export default async function TopicsIndexPage() {
                   <li key={t.slug}>
                     <Link
                       href={`/mavzular/${t.slug}`}
-                      className="block rounded-xl border border-slate-200 bg-white p-4 transition hover:border-emerald-400"
+                      className="block rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] p-4 text-foreground transition-colors hover:border-[var(--brand-border)] hover:bg-[var(--surface-hover)]"
                     >
                       <span className="font-semibold">{t.title}</span>
-                      <span className="mt-1 block text-sm text-slate-500">{t.question_count} ta test savoli</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{t.question_count} ta test savoli</span>
                     </Link>
                   </li>
                 ))}

@@ -54,20 +54,12 @@ export function FeatureStrip({
         const tone = TONE[it.tone];
         return (
           <InViewItem key={it.title} index={i}>
-            <div className={cn('relative h-full overflow-hidden rounded-card p-4 sm:p-5', tone.bg)}>
-              <div aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/15" />
-              <span
-                className={cn(
-                  'relative inline-flex size-10 items-center justify-center rounded-full',
-                  tone.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
-                )}
-              >
+            <div className="ps-card h-full p-4 sm:p-5">
+              <span className={cn('inline-flex size-10 items-center justify-center rounded-tile', tone.bg)}>
                 <Icon className="size-5" />
               </span>
-              <p className="ps-display relative mt-3 text-[19px] sm:text-[21px]">{it.title}</p>
-              <p className={cn('relative mt-1.5 text-[12px] leading-snug', tone.dark ? 'text-white/75' : 'text-black/65')}>
-                {it.text}
-              </p>
+              <p className="ps-display mt-3 text-[19px] sm:text-[21px]">{it.title}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{it.text}</p>
             </div>
           </InViewItem>
         );
@@ -135,13 +127,10 @@ export function SubjectCard({
           wholeCardClick && 'cursor-pointer',
         )}
       >
-        <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-20', t.bg)} />
-
         <div className="relative flex items-start justify-between gap-3">
-          <span className={cn('ps-zoom inline-flex size-12 shrink-0 items-center justify-center rounded-2xl', t.bg)}>
+          <span className={cn('inline-flex size-12 shrink-0 items-center justify-center rounded-tile', t.bg)}>
             <Icon className="size-6" />
           </span>
-          <span className="ps-num text-[34px] text-[var(--text-faint)] opacity-50">{String(index + 1).padStart(2, '0')}</span>
         </div>
 
         {badges.length > 0 && (
@@ -221,15 +210,7 @@ export function PromoBand({
   const t = TONE[tone];
   return (
     <InViewItem>
-      <section className={cn('relative overflow-hidden rounded-hero p-6 shadow-[0_24px_50px_-30px_rgba(60,30,110,0.6)] sm:p-9', t.bg)}>
-        <div aria-hidden className="absolute -right-16 -top-20 size-64 rounded-full bg-white/15" />
-        <div aria-hidden className="ps-dots absolute bottom-6 right-[30%] hidden size-24 opacity-30 sm:block" />
-        <div aria-hidden className="ps-spin absolute right-8 bottom-8 hidden size-16 sm:block">
-          <svg viewBox="0 0 100 100" className="size-full">
-            <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" opacity="0.9" />
-          </svg>
-        </div>
-
+      <section className={cn('relative overflow-hidden rounded-hero p-6 sm:p-9', t.bg)}>
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">

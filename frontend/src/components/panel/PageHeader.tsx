@@ -23,7 +23,7 @@ export default function PageHeader({
           </Button>
         )}
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-balance break-words text-2xl font-semibold tracking-tight">{title}</h1>
           {description && <div className="mt-1 text-sm text-muted-foreground">{description}</div>}
         </div>
       </div>

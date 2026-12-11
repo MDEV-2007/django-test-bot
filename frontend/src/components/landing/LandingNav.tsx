@@ -45,7 +45,7 @@ export default function LandingNav() {
           </div>
           <div className="flex flex-col">
             <span className="font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-none tracking-[-0.03em] text-[var(--ps-ink)] sm:text-[19px]">
-              <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
+              <span data-no-translit>Ilm<span className="text-[var(--brand-text)]">Ildizi</span></span>
             </span>
             <span className="mt-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--ps-ink)]/45">
               Smart EdTech
@@ -99,7 +99,7 @@ export default function LandingNav() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Menyu"
             aria-expanded={open}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-lilac)]/60 text-[var(--ps-ink)] transition-colors hover:bg-[var(--ps-lilac)] lg:hidden"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--ps-ink)] transition-colors hover:opacity-80 lg:hidden"
           >
             {open ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
           </button>

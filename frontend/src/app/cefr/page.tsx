@@ -59,12 +59,12 @@ export default function CefrPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="theme-pastel min-h-screen text-foreground antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-bold sm:text-4xl">CEFR mock test online: Listening, Reading, Writing</h1>
-        <p className="mt-4 text-lg text-slate-600">
+        <h1 className="font-heading text-balance text-3xl font-bold sm:text-4xl">CEFR mock test online: Listening, Reading, Writing</h1>
+        <p className="mt-4 text-lg text-muted-foreground">
           Ingliz tili bo&apos;yicha CEFR imtihoni formatidagi mock testlarni onlayn yeching, xatolaringiz izohini
           o&apos;qing va taxminiy darajangizni bilib oling.
         </p>
@@ -77,9 +77,9 @@ export default function CefrPage() {
               ['Reading', "Matnlar: bo'sh joyni to'ldirish, True/False/Not Given, moslashtirish."],
               ['Writing', "Yozma topshiriq; AI tekshiruvi Premium'da."],
             ].map(([t, d]) => (
-              <li key={t} className="rounded-xl border border-slate-200 bg-white p-4">
+              <li key={t} className="rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] p-4 text-foreground">
                 <span className="font-semibold">{t}</span>
-                <span className="mt-1 block text-sm text-slate-600">{d}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{d}</span>
               </li>
             ))}
           </ul>
@@ -87,7 +87,7 @@ export default function CefrPage() {
 
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Qanday ishlaydi</h2>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-slate-700">
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[var(--text-secondary)]">
             <li>Ro&apos;yxatdan o&apos;ting (sayt yoki Telegram bot orqali).</li>
             <li>Testlar bo&apos;limida ingliz tili / CEFR mock testini tanlang.</li>
             <li>Testni vaqt bilan yeching — natija va xatolar tahlili darhol chiqadi.</li>
@@ -101,21 +101,21 @@ export default function CefrPage() {
             {FAQ.map((f) => (
               <div key={f.q}>
                 <dt className="font-semibold">{f.q}</dt>
-                <dd className="mt-1 text-slate-700">{f.a}</dd>
+                <dd className="mt-1 text-[var(--text-secondary)]">{f.a}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-indigo-600 p-6 text-white">
+        <section className="mt-12 rounded-card bg-[var(--brand)] p-6 text-[var(--on-brand)]">
           <h2 className="text-xl font-semibold">CEFR mock testni boshlang</h2>
-          <p className="mt-2 text-indigo-50">Ro&apos;yxatdan o&apos;tish bepul.</p>
-          <Link href="/register?src=seo_cefr" className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-indigo-700">
+          <p className="mt-2 text-[var(--on-brand)]">Ro&apos;yxatdan o&apos;tish bepul.</p>
+          <Link href="/register?src=seo_cefr" className="mt-4 inline-block rounded-tile bg-[var(--ps-on-ink)] px-5 py-2.5 font-semibold text-[var(--ps-ink-solid)]">
             Bepul boshlash
           </Link>
         </section>
 
-        <p className="mt-8 text-sm text-slate-500">
+        <p className="mt-8 text-sm text-muted-foreground">
           Boshqa imtihonlar: <Link href="/milliy-sertifikat" className="underline">Milliy sertifikat</Link> ·{' '}
           <Link href="/dtm-test" className="underline">DTM testlar</Link> · <Link href="/faq" className="underline">Savol-javoblar</Link>
         </p>

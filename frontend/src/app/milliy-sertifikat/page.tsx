@@ -86,7 +86,7 @@ export default function MilliySertifikatLandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans antialiased">
+    <div className="relative min-h-screen bg-[#f8fafc] font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900 [--brand-text:#1F5A40] [--ps-ink:#0C3B3A] [--ps-paper:#FFFFFF] [--ps-neutral:#EDF2EF]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
 
@@ -100,7 +100,7 @@ export default function MilliySertifikatLandingPage() {
 
           <h1 className="text-3xl font-bold sm:text-5xl md:text-6xl text-slate-900 leading-tight tracking-tight">
             Milliy Sertifikat Testlari —{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="text-emerald-800">
               Rasch Modeli va AI Tahlili
             </span>
           </h1>
@@ -111,14 +111,14 @@ export default function MilliySertifikatLandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Button asChild size="lg" className="h-13 px-8 rounded-2xl bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 text-white font-bold text-base shadow-lg shadow-amber-600/20 gap-2 w-full sm:w-auto">
+            <Button asChild size="lg" className="h-13 w-full gap-2 rounded-xl bg-emerald-800 px-8 text-base font-bold text-white hover:bg-emerald-900 sm:w-auto">
               <Link href="/register">
                 <Play className="size-5 fill-white" /> Milliy Sertifikat Testini Boshlash
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="h-13 px-7 rounded-2xl border-slate-300 bg-white hover:bg-slate-50 font-bold text-slate-800 w-full sm:w-auto">
               <a href={BOT_URL} target="_blank" rel="noopener noreferrer">
-                Telegram Botda Sinash 🤖
+                Telegram botda sinash
               </a>
             </Button>
           </div>
@@ -148,10 +148,10 @@ export default function MilliySertifikatLandingPage() {
             {GRADES.map((g, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border-2 border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:shadow-xl hover:border-amber-500/50 transition-all text-center"
+                className="flex flex-col justify-between rounded-card border border-slate-200 bg-white p-6 text-center transition-colors hover:border-emerald-700"
               >
                 <div>
-                  <div className={`size-14 mx-auto rounded-2xl bg-gradient-to-tr ${g.color} text-white font-bold text-2xl flex items-center justify-center shadow-md`}>
+                  <div className="mx-auto flex size-14 items-center justify-center rounded-tile bg-emerald-800 text-2xl font-bold text-white">
                     {g.grade}
                   </div>
                   <h3 className="mt-4 text-lg font-bold text-slate-900">{g.pct}</h3>

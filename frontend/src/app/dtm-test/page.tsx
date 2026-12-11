@@ -87,7 +87,7 @@ export default function DtmTestLandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans antialiased">
+    <div className="relative min-h-screen bg-[#f8fafc] font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900 [--brand-text:#1F5A40] [--ps-ink:#0C3B3A] [--ps-paper:#FFFFFF] [--ps-neutral:#EDF2EF]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
 
@@ -101,7 +101,7 @@ export default function DtmTestLandingPage() {
 
           <h1 className="text-3xl font-bold sm:text-5xl md:text-6xl text-slate-900 leading-tight tracking-tight">
             DTM Test Yechish Onlayn —{' '}
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="text-emerald-800">
               Bepul Mock Imtihonlar
             </span>
           </h1>
@@ -112,14 +112,14 @@ export default function DtmTestLandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Button asChild size="lg" className="h-13 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-600/20 gap-2 w-full sm:w-auto">
+            <Button asChild size="lg" className="h-13 w-full gap-2 rounded-xl bg-emerald-800 px-8 text-base font-bold text-white hover:bg-emerald-900 sm:w-auto">
               <Link href="/register">
                 <Play className="size-5 fill-white" /> Testni Hoziroq Boshlash (Bepul)
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="h-13 px-7 rounded-2xl border-slate-300 bg-white hover:bg-slate-50 font-bold text-slate-800 w-full sm:w-auto">
               <a href={BOT_URL} target="_blank" rel="noopener noreferrer">
-                Telegram Botda Yechish 🤖
+                Telegram botda yechish
               </a>
             </Button>
           </div>
@@ -149,10 +149,9 @@ export default function DtmTestLandingPage() {
             {DTM_SUBJECTS.map((s, idx) => (
               <div
                 key={idx}
-                className="group relative rounded-2xl border border-slate-200 bg-slate-50/50 p-5 hover:bg-white hover:border-emerald-500/40 hover:shadow-lg transition-all"
+                className="group relative rounded-card border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-700"
               >
                 <div className="flex items-start justify-between">
-                  <span className="text-3xl p-2 rounded-xl bg-white border border-slate-100 shadow-xs">{s.icon}</span>
                   <Badge variant="secondary" className="text-[12px] font-bold">{s.badge}</Badge>
                 </div>
                 <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">

@@ -18,29 +18,29 @@ export const metadata: Metadata = {
 export default async function SubjectsIndexPage() {
   const subjects = await loadPublicSubjects();
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="theme-pastel min-h-screen text-foreground antialiased">
       <LandingNav />
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-bold sm:text-4xl">Fanlar bo&apos;yicha onlayn testlar</h1>
-        <p className="mt-3 text-slate-600">
+        <h1 className="font-heading text-balance text-3xl font-bold sm:text-4xl">Fanlar bo&apos;yicha onlayn testlar</h1>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
           DTM, Milliy sertifikat va CEFR formatidagi testlar. Har bir fan sahifasida namunaviy savollar, to&apos;g&apos;ri
           javoblar va izohlar bor.
         </p>
         {subjects.length === 0 ? (
-          <p className="mt-10 text-slate-500">Fanlar hozircha yuklanmadi. Birozdan keyin qayta urinib ko&apos;ring.</p>
+          <p className="mt-10 text-muted-foreground">Fanlar hozircha yuklanmadi. Birozdan keyin qayta urinib ko&apos;ring.</p>
         ) : (
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {subjects.map((s) => (
               <li key={s.slug}>
-                <Link href={`/fanlar/${s.slug}`} className="block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-emerald-400">
+                <Link href={`/fanlar/${s.slug}`} className="block rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] p-5 text-foreground transition-colors hover:border-[var(--brand-border)] hover:bg-[var(--surface-hover)]">
                   <span className="text-lg font-semibold">{s.name} testlari</span>
-                  <span className="mt-1 block text-sm text-slate-500">{s.question_count} ta ochiq mashq savoli</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{s.question_count} ta ochiq mashq savoli</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-10 text-sm text-slate-500">
+        <p className="mt-10 text-sm text-muted-foreground">
           Imtihonlar: <Link href="/dtm-test" className="underline">DTM</Link> ·{' '}
           <Link href="/milliy-sertifikat" className="underline">Milliy sertifikat</Link> ·{' '}
           <Link href="/cefr" className="underline">CEFR</Link> · <Link href="/faq" className="underline">Savol-javoblar</Link>
