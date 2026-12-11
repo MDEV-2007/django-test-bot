@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] shadow-[0_4px_14px_-4px_rgba(45,106,79,0.45)]",
+          "bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]",
         outline:
-          "border border-black/[0.08] dark:border-white/[0.12] bg-white/80 dark:bg-[#2C2C2E]/80 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-foreground shadow-2xs",
+          "border-[var(--border-card)] bg-[var(--surface-card)] text-foreground hover:bg-[var(--surface-hover)]",
         secondary:
-          "bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-foreground hover:bg-[#767680]/[0.18] dark:hover:bg-[#767680]/[0.32]",
+          "bg-[var(--surface-input)] text-foreground hover:bg-[var(--surface-hover-strong)]",
         ghost:
-          "hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-foreground",
+          "text-foreground hover:bg-[var(--surface-hover)]",
         destructive:
           "bg-[#D70015] text-white hover:bg-[#B80012] shadow-[0_4px_14px_-4px_rgba(215,0,21,0.35)] font-semibold",
         link: "text-[var(--brand-text)] underline-offset-4 hover:underline",

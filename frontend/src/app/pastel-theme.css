@@ -10,10 +10,10 @@ body:has([data-panel='teacher']) {
   /* "Milliy meros" palitrasi: to'q zumrad siyoh, feruza aksent, oltin urg'u.
      `--ps-purple` nomi tarixiy — bu asosiy aksent rangi (hozir feruza). */
   --ps-ink: #0C3B3A;
-  --ps-paper: #FFFDF8;
-  --ps-cream: #F4EEDD;
-  --ps-neutral: #F1F5F0;
-  --ps-purple: #0B8A78;
+  --ps-paper: #FFFFFF;
+  --ps-cream: #F3F6F4;
+  --ps-neutral: #EDF2EF;
+  --ps-purple: #2D6A4F;
   --ps-orange: #F2B632;
   --ps-coral: #E2664A;
   --ps-green: #2F7D62;
@@ -27,9 +27,9 @@ body:has([data-panel='teacher']) {
      (qora chip/tugmalar uchun — ilgari #080808 / #FFFCF7 qattiq yozilgan edi). */
   --ps-ink-solid: #0C3B3A;
   --ps-on-ink: #FFFDF8;
-  --ps-bg: linear-gradient(125deg, #F1DFFB 0%, #DFE6FB 42%, #D9F1EA 100%);
+  --ps-bg: #F6F8F9;
 
-  --bg-page: #E3E6F8;
+  --bg-page: #F6F8F9;
   --surface-bg: transparent;
   --surface-card: var(--ps-paper);
   --surface-card-soft: var(--ps-paper);
@@ -68,7 +68,7 @@ body:has([data-panel='teacher']) {
   --ds-subtle: var(--ps-neutral);
   --ds-track: #E4EBE4;
   --ds-panel-border: rgba(12, 59, 58, 0.07);
-  --ds-panel-shadow: 0 1px 2px rgba(12, 59, 58, 0.05), 0 18px 40px -26px rgba(12, 59, 58, 0.38);
+  --ds-panel-shadow: 0 1px 3px rgba(12, 59, 58, 0.05);
 
   --background: var(--bg-page);
   --foreground: var(--text-primary);
@@ -98,13 +98,13 @@ body:has([data-panel='teacher']) {
 .dark body:has([data-panel='teacher']),
 [data-theme='dark'] body:has([data-panel='teacher']) {
   --ps-ink: #EEF5F1;
-  --ps-paper: #12292B;
-  --ps-cream: #173336;
-  --ps-neutral: #1B3A3C;
-  --ps-purple: #149E89;
-  --ps-ink-solid: #071F20;
-  --ps-bg: linear-gradient(120deg, #1B1730 0%, #12253A 50%, #0C2E2D 100%);
-  --bg-page: #12253A;
+  --ps-paper: #1C2622;
+  --ps-cream: #202D28;
+  --ps-neutral: #273630;
+  --ps-purple: #357F5E;
+  --ps-ink-solid: #102C23;
+  --ps-bg: #111A16;
+  --bg-page: #111A16;
   --surface-input: rgba(255, 255, 255, 0.07);
   --surface-hover: rgba(255, 255, 255, 0.06);
   --surface-hover-strong: rgba(255, 255, 255, 0.10);
@@ -121,12 +121,13 @@ body:has([data-panel='teacher']) {
   --danger-text: #FF9C88;
   --ds-track: #23474A;
   --ds-panel-border: rgba(255, 255, 255, 0.07);
-  --ds-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+  --ds-panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* Overscroll paytida ham fon mos bo'lsin. */
-html body:has(.theme-pastel) { background: #E3E6F8 !important; }
-html.dark body:has(.theme-pastel) { background: #12253A !important; }
+html body:has(.theme-pastel) { background: #F6F8F9 !important; }
+html.dark body:has(.theme-pastel),
+html[data-theme='dark'] body:has(.theme-pastel) { background: #111A16 !important; }
 
 /* ═══ Ilova qobig'i: header, sidebar, mobil tab bar ═══════════════════════ */
 
@@ -471,7 +472,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
   position: relative;
   background: var(--ps-paper);
   border: 1px solid var(--ds-panel-border);
-  border-radius: 28px;
+  border-radius: var(--radius-card);
   box-shadow: var(--ds-panel-shadow);
 }
 .theme-pastel .ps-card-cream { background: var(--ps-cream); }
@@ -486,7 +487,7 @@ html.dark body:has(.theme-pastel) { background: #12253A !important; }
 .theme-pastel .ps-lift {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
-.theme-pastel .ps-lift:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -28px rgba(12, 59, 58, 0.6); }
+.theme-pastel .ps-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
 .theme-pastel .ps-zoom { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 .theme-pastel .ps-lift:hover .ps-zoom,
 .theme-pastel .ps-zoom-host:hover .ps-zoom { transform: scale(1.05) rotate(-2deg); }
@@ -973,10 +974,10 @@ body::-webkit-scrollbar,
    almashadi. Kabinet sahifalariga ta'sir qilmaydi. */
 .theme-pastel.ps-landing {
   --ps-ink: #0C3B3A;
-  --ps-paper: #FFFDF8;
-  --ps-cream: #F4EEDD;
-  --ps-neutral: #F1F5F0;
-  --ps-purple: #0B8A78;
+  --ps-paper: #FFFFFF;
+  --ps-cream: #F3F6F4;
+  --ps-neutral: #EDF2EF;
+  --ps-purple: #2D6A4F;
   --ps-orange: #F2B632;
   --ps-coral: #E2664A;
   --ps-green: #2F7D62;
@@ -986,8 +987,8 @@ body::-webkit-scrollbar,
   --ps-lavender: #D7CCF7;
   --ps-sky: #CFE7F7;
   --ps-gold-deep: #C98A12;
-  --ps-bg: linear-gradient(125deg, #F1DFFB 0%, #DFE6FB 42%, #D9F1EA 100%);
-  --bg-page: #E3E6F8;
+  --ps-bg: #F6F8F9;
+  --bg-page: #F6F8F9;
 
   --text-primary: #0C3B3A;
   --text-secondary: #24504E;
@@ -1007,9 +1008,9 @@ body::-webkit-scrollbar,
   --on-reward: #0C3B3A;
   --ring: rgba(11, 138, 120, 0.5);
   --ds-track: #E4EBE4;
-  --ds-panel-shadow: 0 1px 2px rgba(12, 59, 58, 0.05), 0 18px 40px -26px rgba(12, 59, 58, 0.38);
+  --ds-panel-shadow: 0 1px 3px rgba(12, 59, 58, 0.05);
 }
-html body:has(.ps-landing) { background: #E3E6F8 !important; }
+html body:has(.ps-landing) { background: #F6F8F9 !important; }
 
 .ps-landing .ps-btn-ink { background: var(--ps-ink); color: var(--ps-paper); box-shadow: 0 10px 22px -12px rgba(12, 59, 58, 0.75); }
 .ps-landing .ps-btn-ink:hover { box-shadow: 0 16px 28px -14px rgba(12, 59, 58, 0.85); }

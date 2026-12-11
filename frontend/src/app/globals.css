@@ -11,6 +11,7 @@
    --reward (gold) is reserved for reward moments: coins, chest, VIP, achievements.
    --accent stays as an alias of --brand so existing components follow the brand. */
 :root, :root[data-theme="light"] {
+  --font-grotesk: var(--font-voice);
   color-scheme: light;
   --bg-page: #F6F8F9;             /* Studio page background (cool off-white) */
 
@@ -249,9 +250,9 @@
   /* Student UI uchun uchta nomlangan burchak: `rounded-tile` (karta ichidagi plitka),
      `rounded-card` (karta — .ps-card bilan bir xil), `rounded-hero` (sahifa bosh bloki).
      Ilgari sahifalarda 12 xil `rounded-[Npx]` qiymati ishlatilardi. */
-  --radius-tile: 20px;
-  --radius-card: 28px;
-  --radius-hero: 36px;
+  --radius-tile: 12px;
+  --radius-card: 16px;
+  --radius-hero: 24px;
 }
 
 body {

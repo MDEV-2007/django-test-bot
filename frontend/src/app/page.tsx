@@ -232,9 +232,9 @@ export default async function LandingPage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="group flex items-center gap-2.5 rounded-full bg-[var(--ps-paper)] p-1.5 pr-4 shadow-[var(--ds-panel-shadow)] transition-transform hover:-translate-y-0.5"
+                    className="group flex items-center gap-2.5 rounded-tile border border-[var(--border-card)] bg-[var(--ps-paper)] p-2 pr-4 transition-colors hover:bg-[var(--ps-neutral)]"
                   >
-                    <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-transform group-hover:-rotate-6 ${item.tone}`}>
+                    <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
                       <item.icon className="size-4" />
                     </span>
                     <span className="truncate text-[13px] font-bold text-[var(--text-primary)]">{item.label}</span>

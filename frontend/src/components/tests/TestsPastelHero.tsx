@@ -176,14 +176,6 @@ export function ModeBento({
                 active && m.key !== 'sprint' && 'ps-mode-active',
               )}
             >
-              {/* Dekor */}
-              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-white/15" />
-              {i % 2 === 0 ? (
-                <div aria-hidden className="ps-stripes absolute -bottom-8 right-10 size-28 rounded-full text-white/20" />
-              ) : (
-                <div aria-hidden className="ps-dots absolute bottom-6 right-6 size-20 text-black/20" />
-              )}
-
               <div className="relative flex items-start justify-between gap-3">
                 <span
                   className={cn(
@@ -199,7 +191,6 @@ export function ModeBento({
                       Tanlangan
                     </span>
                   )}
-                  <span className="ps-num text-[44px] opacity-30">{String(i + 1).padStart(2, '0')}</span>
                 </span>
               </div>
 
