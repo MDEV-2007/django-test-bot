@@ -130,7 +130,7 @@ class LeadPiiTests(_Base):
         self.assertNotEqual(lead.predicted_dtm_score, '189')
 
     def test_duplicate_lead_rewarded_once(self):
-        self.assertEqual(self.lead().json()['coins_earned'], 50)
+        self.assertEqual(self.lead().json()['coins_earned'], 0)
         self.assertEqual(self.lead().json()['coins_earned'], 0)
         self.assertEqual(StudentLeadSubmission.objects.count(), 1)
 

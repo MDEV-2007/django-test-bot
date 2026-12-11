@@ -14,6 +14,10 @@ add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 # HSTS: brauzer saytni faqat HTTPS orqali ochadi. HTTP javobida brauzerlar buni e'tiborsiz
 # qoldiradi, shuning uchun ikkala blokda ham xavfsiz. includeSubDomains/preload ataylab yo'q.
 add_header Strict-Transport-Security "max-age=31536000" always;
+# CSP faqat kuzatish rejimida (audit SE-01): hech narsa bloklanmaydi, buzilishlar
+# /api/csp-report/ ga yoziladi (web log, "csp violation"). Loglar toza bo'lgach
+# 'unsafe-inline' olib tashlanadi va sarlavha Content-Security-Policy ga almashtiriladi.
+add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' wss: https://accounts.google.com; frame-src https://accounts.google.com https://www.youtube.com https://youtube.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; report-uri /api/csp-report/" always;
 
 # www.<domen> → <domen> (SEO: bitta asosiy manzil). Domen nomi yozilmagan, shuning uchun
 # SERVER_NAME qanday bo'lishidan qat'i nazar ishlaydi. Let's Encrypt tekshiruvi

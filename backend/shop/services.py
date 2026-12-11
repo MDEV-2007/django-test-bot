@@ -213,3 +213,26 @@ def consume_freezes(profile, needed, streak_before=0):
         note=f"{needed} kunlik uzilish avtomatik qoplandi",
     )
     return needed
+
+
+def decay_stale_streaks(today=None):
+    """Set streak to 0 for profiles whose gap can no longer be bridged by owned freezes.
+
+    `update_streak` only runs when the learner comes back, so without this a learner who
+    left weeks ago kept their old streak forever (and got "your streak is at risk" every
+    night). Freezes are not spent here: the learner may still return and use them.
+    Returns the number of profiles reset."""
+    from datetime import timedelta
+
+    from django.db.models import Sum
+    from django.utils import timezone
+
+    today = today or timezone.localdate()
+    stale = Profile.objects.filter(streak__gt=0, last_active_date__lt=today - timedelta(days=1))
+    freezes = dict(InventoryItem.objects.filter(item__slug=STREAK_FREEZE_SLUG, profile__in=stale)
+                   .values('profile').annotate(n=Sum('quantity')).values_list('profile', 'n'))
+    reset_ids = [pid for pid, last in stale.values_list('id', 'last_active_date')
+                 if freezes.get(pid, 0) < (today - last).days - 1]
+    if reset_ids:
+        Profile.objects.filter(id__in=reset_ids).update(streak=0)
+    return len(reset_ids)

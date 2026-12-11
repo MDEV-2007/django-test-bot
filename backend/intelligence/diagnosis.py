@@ -9,7 +9,7 @@ from collections import Counter
 from tests_app.models import RevisionItem
 
 from .models import LearnerSkillEvent, LearnerSkillState
-from .twin import TWIN_VERSION
+from .twin import TWIN_VERSION, mastery_label
 
 RECENT_EVENTS = 40
 TOPIC_ERRORS = 3
@@ -143,7 +143,7 @@ def classify_mistakes(profile, answers, now=None):
         elif s and s.p_mastery >= FORGOT_FROM and s.p_mastery - recall >= FORGOT_DROP:
             days = (now - s.last_practiced_at).days
             cat, strength, evidence = ('forgotten', 'hypothesis',
-                                       f"mavzu avval ~{round(s.p_mastery * 100)}% o'zlashtirilgan, "
+                                       f"mavzu avval {mastery_label(s.p_mastery)} o'zlashtirilgan, "
                                        f"oxirgi mashqdan beri {days} kun o'tgan")
         elif picks >= SAME_WRONG_CHOICE:
             cat, strength, evidence = ('confused_concepts', 'hypothesis',
@@ -157,10 +157,10 @@ def classify_mistakes(profile, answers, now=None):
         elif a.question.topic_id in weak_prereq:
             title, p = weak_prereq[a.question.topic_id]
             cat, strength, evidence = ('weak_prerequisite', 'hypothesis',
-                                       f"oldingi mavzu \"{title}\" taxminan {round(p * 100)}% o'zlashtirilgan")
+                                       f"oldingi mavzu \"{title}\" o'zlashtirilishi {mastery_label(p)}")
         elif s and s.confidence >= LOW_CONFIDENCE and s.p_mastery < WEAK_BELOW:
             cat, strength, evidence = ('not_understood', 'hypothesis',
-                                       f"mavzu o'zlashtirilishi taxminan {round(s.p_mastery * 100)}% "
+                                       f"mavzu o'zlashtirilishi {mastery_label(s.p_mastery)} "
                                        f"({s.attempts} ta javob asosida)")
         elif s and s.confidence >= LOW_CONFIDENCE and recall >= STRONG_FROM:
             cat, strength, evidence = ('careless', 'hypothesis',

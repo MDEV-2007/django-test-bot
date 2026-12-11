@@ -1946,7 +1946,9 @@ def _vote_poll_locked(request, post, selected_option, award_capped_xp):
         post.save(update_fields=['poll_data'])
 
         # To'g'ri topgan bo'lsa +5 XP rag'bat. Post muallifi javobni biladi — unga berilmaydi.
-        if selected_option == correct_option and post.author_id != request.user.id:
+        # Faqat kaliti serverdagi savoldan olingan SOS uchun: qo'lda yaratilganda kalitni klient yozgan.
+        if (selected_option == correct_option and post.author_id != request.user.id
+                and poll_data.get('source_question_id')):
             award_capped_xp(getattr(request.user, 'profile', None), 'poll_vote', 5)
 
     is_correct = (selected_option == correct_option)

@@ -124,7 +124,7 @@ class B2BLeadTests(TestCase):
     def test_confirmed_details_are_stored_and_rewarded_once(self):
         coins_before = self.profile.coins
         first = self._submit().json()
-        self.assertEqual(first['coins_earned'], 50)
+        self.assertEqual(first['coins_earned'], 0)
         lead = StudentLeadSubmission.objects.get()
         self.assertEqual(lead.full_name, 'Ali Valiyev')
         self.assertEqual(lead.phone_number, '+998901234567')
@@ -134,7 +134,7 @@ class B2BLeadTests(TestCase):
         self.assertEqual(second['coins_earned'], 0)
 
         self.profile.refresh_from_db()
-        self.assertEqual(self.profile.coins, coins_before + 50)
+        self.assertEqual(self.profile.coins, coins_before)
         self.assertEqual(StudentLeadSubmission.objects.count(), 1)
         self.assertTrue(self.client.get('/api/v1/b2b/active-campaign/').json()['already_submitted'])
 
@@ -142,3 +142,54 @@ class B2BLeadTests(TestCase):
         self.local.is_active = False
         self.local.save(update_fields=['is_active'])
         self.assertEqual(self._submit().status_code, 400)
+
+
+class GuardianConsentTests(B2BLeadTests):
+    """Audit ET-01: a minor's lead reaches the center only after the linked parent approves."""
+
+    def _minor(self):
+        return self._submit(age_group='minor', guardian_confirmed=False)
+
+    def _link_parent(self, chat_id='777'):
+        from core.models import ParentConnection
+        return ParentConnection.objects.create(student=self.profile, parent_chat_id=chat_id, is_active=True)
+
+    def test_minor_without_parent_cannot_submit(self):
+        res = self._minor()
+        self.assertEqual(res.status_code, 400)
+        self.assertFalse(StudentLeadSubmission.objects.exists())
+
+    def test_missing_age_is_rejected(self):
+        self.assertEqual(self._submit(guardian_confirmed=False).status_code, 400)
+
+    def test_minor_lead_waits_for_parent_and_only_the_parent_can_approve(self):
+        from unittest import mock
+        from b2b_ads.services import guardian_decision
+        self._link_parent('777')
+        with mock.patch('b2b_ads.services._ask_guardian') as ask, \
+                self.captureOnCommitCallbacks(execute=True):
+            res = self._minor().json()
+        self.assertTrue(res['guardian_pending'])
+        lead = StudentLeadSubmission.objects.get()
+        self.assertFalse(lead.guardian_confirmed)
+        ask.assert_called_once_with(lead.id, '777')
+
+        guardian_decision(lead.id, '999', approve=True)  # a stranger
+        lead.refresh_from_db()
+        self.assertFalse(lead.guardian_confirmed)
+
+        with mock.patch('b2b_ads.services._notify_center'), self.captureOnCommitCallbacks(execute=True):
+            guardian_decision(lead.id, '777', approve=True)
+        lead.refresh_from_db()
+        self.assertTrue(lead.guardian_confirmed)
+
+    def test_parent_decline_rejects_lead(self):
+        from unittest import mock
+        from b2b_ads.services import guardian_decision
+        self._link_parent('777')
+        with mock.patch('b2b_ads.services._ask_guardian'):
+            self._minor()
+        lead = StudentLeadSubmission.objects.get()
+        guardian_decision(lead.id, '777', approve=False)
+        lead.refresh_from_db()
+        self.assertEqual((lead.status, lead.guardian_confirmed), ('REJECTED', False))

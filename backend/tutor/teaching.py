@@ -5,6 +5,8 @@ preference. Nothing here writes or calls the LLM; the chosen strategy becomes on
 block. A strategy that did not work for this learner (a failed knowledge check) is skipped
 next time; one that worked is remembered as a visible, deletable 'strategy' note.
 """
+from intelligence.twin import mastery_label
+
 STRATEGIES = {
     'simple': ("Sodda tushuntirish",
                "USLUB — Sodda: kundalik so'zlar bilan, qisqa gaplarda, bitta asosiy fikrni tushuntir. "
@@ -69,7 +71,7 @@ def choose_strategy(p_mastery=None, confidence=None, recall=None, mistake=None, 
         return pick(remembered, "bu mavzuda avval ish bergan usul")
     measured = p_mastery is not None and confidence is not None and confidence >= LOW_CONFIDENCE
     if measured and recall is not None and p_mastery >= FORGOT_FROM and p_mastery - recall >= FORGOT_DROP:
-        return pick('revision', f"avval ~{round(p_mastery * 100)}% bilgan, unutish xavfi bor")
+        return pick('revision', f"avval {mastery_label(p_mastery)} bilgan, unutish xavfi bor")
     if mistake in MISTAKE_STRATEGY:
         return pick(MISTAKE_STRATEGY[mistake], "so'nggi xatoning ehtimoliy sababiga mos")
     if not measured:
@@ -77,14 +79,14 @@ def choose_strategy(p_mastery=None, confidence=None, recall=None, mistake=None, 
             return pick(STYLE_STRATEGY[style], "o'quvchi tanlagan tushuntirish uslubi")
         return pick('simple', "bu mavzu bo'yicha ma'lumot kam")
     if p_mastery < 0.4:
-        return pick('step_by_step', f"o'zlashtirish taxminan {round(p_mastery * 100)}%")
+        return pick('step_by_step', f"o'zlashtirish {mastery_label(p_mastery)}")
     if p_mastery < 0.6:
-        return pick('guided', f"o'zlashtirish taxminan {round(p_mastery * 100)}%")
+        return pick('guided', f"o'zlashtirish {mastery_label(p_mastery)}")
     if p_mastery >= 0.8:
         return pick('socratic', "mavzu yaxshi o'zlashtirilgan — o'zi fikrlashga undash")
     if style in STYLE_STRATEGY:
         return pick(STYLE_STRATEGY[style], "o'quvchi tanlagan tushuntirish uslubi")
-    return pick('example', f"o'zlashtirish taxminan {round(p_mastery * 100)}%")
+    return pick('example', f"o'zlashtirish {mastery_label(p_mastery)}")
 
 
 def remembered_strategy(profile, topic_title):

@@ -64,7 +64,7 @@ def submit_lead_api(request):
     """O'quvchi rozilik oynasida tasdiqlagan ism va telefon bilan lid yuborish.
 
     Body: {campaign_id, full_name, phone_number, weakest_topics?, predicted_dtm_score?}.
-    Bitta kampaniyaga bir marta +50 tanga.
+    Bitta kampaniyaga bir marta (tanga berilmaydi).
     """
     profile = ensure_profile_for_user(request.user)
     data = request.data or {}
@@ -77,6 +77,7 @@ def submit_lead_api(request):
             telegram_username=str(data.get('telegram_username') or ''),
             consent=data.get('consent') is True,
             guardian_confirmed=data.get('guardian_confirmed') is True,
+            age_group=str(data.get('age_group') or ''),
         )
     except LeadError as exc:
         return Response({'success': False, 'error': str(exc)}, status=400)

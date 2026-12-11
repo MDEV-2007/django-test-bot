@@ -296,7 +296,8 @@ class Profile(models.Model):
         accounts -> shop -> accounts import cycle.
         """
         today = timezone.localdate()
-        if self.last_active_date is None:
+        if self.last_active_date is None or not self.streak:
+            # streak 0 = already broken (decay_stale_streaks); restart without spending freezes
             self.streak = 1
         elif self.last_active_date == today:
             pass  # already counted today

@@ -1,4 +1,6 @@
 """Feature 2 — DTM ball bashorati testlari."""
+from unittest import mock
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
@@ -79,6 +81,7 @@ class ScorePredictionTests(TestCase):
         self.assertGreater(data['confidence'], 0)
         self.assertIn(data['confidence_label'], ('low', 'medium', 'high'))
 
+    @mock.patch.object(prediction, 'SHOW_TO_LEARNERS', True)
     def test_api_saves_history_once_per_day(self):
         for _ in range(60):
             self._answer(self.topics[0], correct=True)
@@ -90,6 +93,7 @@ class ScorePredictionTests(TestCase):
         self.assertTrue(first.json()['ready'])
         self.assertEqual(ScorePrediction.objects.filter(profile=self.profile).count(), 1)
 
+    @mock.patch.object(prediction, 'SHOW_TO_LEARNERS', True)
     def test_history_endpoint_returns_points(self):
         for _ in range(60):
             self._answer(self.topics[0], correct=True)
@@ -99,6 +103,19 @@ class ScorePredictionTests(TestCase):
 
         self.assertEqual(len(data['history']), 1)
         self.assertIn('predicted_dtm', data['history'][0])
+
+    def test_hidden_from_learners_but_history_still_saved(self):
+        for _ in range(60):
+            self._answer(self.topics[0], correct=True)
+        data = self.client.get('/api/analytics/predicted-score/').json()
+        self.assertEqual((data['ready'], data['predicted_dtm']), (False, None))
+        self.assertEqual(ScorePrediction.objects.filter(profile=self.profile).count(), 1)
+        self.assertEqual(self.client.get('/api/analytics/score-history/').json()['history'], [])
+        from accounts.models import Profile
+        Profile.objects.filter(pk=self.profile.pk).update(estimated_dtm_score=120.0)
+        from accounts.serializers import ProfileSerializer
+        self.profile.refresh_from_db()
+        self.assertIsNone(ProfileSerializer(self.profile).data['estimated_dtm_score'])
 
     def test_tagging_status_requires_admin(self):
         response = self.client.get('/api/analytics/tagging-status/')

@@ -12,6 +12,21 @@ from telegrambot.mascot import send_mascot_message
 
 logger = logging.getLogger(__name__)
 
+BLOCKED_KEY = 'tg_blocked:{chat_id}'
+BLOCKED_TTL = 90 * 86400
+REENGAGE_DAYS = (3, 7, 21)  # one nudge on each of these inactive days, then silence
+ACTIVATION_WINDOW = timedelta(days=7)
+
+
+def _is_blocked(profile):
+    return bool(cache.get(BLOCKED_KEY.format(chat_id=profile.telegram_id)))
+
+
+def _note_failure(profile, res):
+    # 403 = the user blocked the bot; stop messaging them instead of retrying every night.
+    if res.get('error_code') == 403:
+        cache.set(BLOCKED_KEY.format(chat_id=profile.telegram_id), '1', BLOCKED_TTL)
+
 
 def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limit: int = 500, stdout=None):
     """
@@ -27,7 +42,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
     today = timezone.localdate()
     now = timezone.now()
     yesterday_cutoff = now - timedelta(hours=18)
-    three_days_ago = today - timedelta(days=3)
+    yesterday = today - timedelta(days=1)
 
     site_url = getattr(settings, 'NEXT_PUBLIC_SITE_URL', 'https://ilmildizi.uz').rstrip('/')
 
@@ -36,14 +51,19 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
     sent_reengage = 0
     failed_count = 0
 
-    # 1. STREAK SAVER: Olovi bor, lekin bugun hali kirmaganlar
+    # 0. Uzilgan seriyalarni 0 ga tushirish — aks holda ketganlarga "xavfda" deyilardi.
+    if not dry_run:
+        from shop.services import decay_stale_streaks
+        log(f"[Streak decay] {decay_stale_streaks(today)} ta uzilgan seriya 0 ga tushirildi.\n")
+
+    # 1. STREAK SAVER: kecha faol bo'lib, bugun hali kirmaganlar (seriya haqiqatan bugun uziladi)
     if mode in ('all', 'streak'):
         streak_candidates = (
             Profile.objects.filter(
                 telegram_id__isnull=False,
                 streak__gt=0,
+                last_active_date=yesterday,
             )
-            .exclude(last_active_date=today)
             .exclude(streak_reminders__date=today)
             .select_related('user')[:limit]
         )
@@ -53,7 +73,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
         if not dry_run:
             for profile in streak_candidates:
                 # DB logi mavjudligini qayta tekshiramiz
-                if StreakReminderLog.objects.filter(profile=profile, date=today).exists():
+                if StreakReminderLog.objects.filter(profile=profile, date=today).exists() or _is_blocked(profile):
                     continue
 
                 name = profile.user.first_name or profile.user.username or "O'quvchi"
@@ -85,6 +105,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                         pass
                 else:
                     failed_count += 1
+                    _note_failure(profile, res)
                 time.sleep(0.04)
 
     # 2. D1 ACTIVATION: 18+ soat oldin ro'yxatdan o'tgan, lekin 0 ta test tugatganlar
@@ -94,6 +115,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                 telegram_id__isnull=False,
                 role='student',
                 user__date_joined__lte=yesterday_cutoff,
+                user__date_joined__gte=now - ACTIVATION_WINDOW,
             )
             .exclude(attempts__is_completed=True)
             .select_related('user')
@@ -105,7 +127,7 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
         if not dry_run:
             for profile in activation_candidates:
                 cache_key = f"retention:d1_act:{profile.id}"
-                if cache.get(cache_key):
+                if cache.get(cache_key) or _is_blocked(profile):
                     continue
 
                 name = profile.user.first_name or profile.user.username or "Do'stim"
@@ -142,37 +164,37 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                     cache.set(cache_key, '1', 86400 * 3)
                 else:
                     failed_count += 1
+                    _note_failure(profile, res)
                 time.sleep(0.04)
 
-    # 3. RE-ENGAGEMENT: 3+ kundan beri kirmagan o'quvchilarni qaytarish
+    # 3. RE-ENGAGEMENT: 3, 7 va 21 kun kirmaganlarga bittadan xabar, keyin jim.
     if mode in ('all', 'reengage'):
         reengage_candidates = (
             Profile.objects.filter(
                 telegram_id__isnull=False,
                 role='student',
-                streak=0,
-                last_active_date__lt=three_days_ago,
+                last_active_date__in=[today - timedelta(days=d) for d in REENGAGE_DAYS],
                 attempts__is_completed=True,
             )
             .select_related('user')
             .distinct()[:limit]
         )
         total_re = reengage_candidates.count()
-        log(f"[Re-engagement] 3+ kundan beri kirmagan {total_re} ta o'quvchi topildi.\n")
+        log(f"[Re-engagement] 3/7/21 kun kirmagan {total_re} ta o'quvchi topildi.\n")
 
         if not dry_run:
             for profile in reengage_candidates:
-                cache_key = f"retention:reengage:{profile.id}"
-                if cache.get(cache_key):
+                cache_key = f"retention:reengage:{profile.id}:{profile.last_active_date}"
+                if cache.get(cache_key) or _is_blocked(profile):
                     continue
 
                 name = profile.user.first_name or profile.user.username or "O'quvchi"
 
                 text = (
                     f"Salom, <b>{name}</b>! ⚡️\n\n"
-                    f"Sizni sog'indik! Bu orada umumiy reytingda raqiblaringiz ancha oldinga o'tib ketishdi.\n\n"
+                    f"Sizni sog'indik! Bugun 5 daqiqalik mashq bilan bilimingizni yangilab oling.\n\n"
                     f"Yangi Milliy sertifikat savollari va 1v1 Battle Arena sizni kutmoqda. "
-                    f"O'z o'rningizni qaytarib olish vaqti keldi! 🏆"
+                    f"Davom etamizmi? 🌱"
                 )
 
                 reply_markup = {
@@ -189,9 +211,10 @@ def send_unified_streak_reminders(mode: str = 'all', dry_run: bool = False, limi
                 res = send_mascot_message(profile.telegram_id, 'comeback', text, reply_markup=reply_markup)
                 if res.get('ok'):
                     sent_reengage += 1
-                    cache.set(cache_key, '1', 86400 * 7)
+                    cache.set(cache_key, '1', 86400 * 2)
                 else:
                     failed_count += 1
+                    _note_failure(profile, res)
                 time.sleep(0.04)
 
     result_summary = {

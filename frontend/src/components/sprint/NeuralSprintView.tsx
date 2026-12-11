@@ -180,7 +180,7 @@ export default function NeuralSprintView({
           </div>
 
           {/* KPI Kartochkalari */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className={cn('grid grid-cols-2 gap-2.5', scorePredictor.currentScore != null ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60">
               <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">To&apos;g&apos;ri</span>
               <p className="text-xl font-bold text-emerald-500 mt-0.5">{stats.correct}</p>
@@ -189,10 +189,12 @@ export default function NeuralSprintView({
               <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">Qasos G&apos;alabasi</span>
               <p className="text-xl font-bold text-amber-500 mt-0.5">+{stats.revengeSolved}</p>
             </div>
-            <div className="p-3 rounded-2xl bg-muted/40 border border-border/60">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">DTM prognoz</span>
-              <p className="text-xl font-bold text-primary mt-0.5">{scorePredictor.currentScore ?? '—'}</p>
-            </div>
+            {scorePredictor.currentScore != null && (
+              <div className="p-3 rounded-2xl bg-muted/40 border border-border/60">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">DTM prognoz</span>
+                <p className="text-xl font-bold text-primary mt-0.5">{scorePredictor.currentScore}</p>
+              </div>
+            )}
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60">
               <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">Aniqlik</span>
               <p className="text-xl font-bold text-amber-400 mt-0.5">{scorePredictor.topicMasteryPercentage}%</p>
@@ -307,7 +309,8 @@ export default function NeuralSprintView({
 
           {/* Markaziy Barometr Pillslari */}
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            {/* 1. DTM Kutilayotgan Ball */}
+            {/* 1. DTM Kutilayotgan Ball — faqat server bashoratni ko'rsatsa (hozir yashirin) */}
+            {scorePredictor.currentScore != null && (
             <div className="ps-runner-chip relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold">
               <Award className="size-3.5 text-primary" />
               <span title="Yakunlangan testlaringiz asosidagi prognoz">Prognoz: <b className="font-mono">{scorePredictor.currentScore ?? '—'}</b> / {scorePredictor.maxScore}</span>
@@ -320,6 +323,7 @@ export default function NeuralSprintView({
                 </span>
               )}
             </div>
+            )}
 
             {/* 2. Combo Multiplier */}
             <div className={cn(

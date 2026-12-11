@@ -215,7 +215,7 @@ function CheckoutPageInner() {
 
         <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-[#8E8E93]">
           <ShieldCheck className="size-4 text-[#34C759]" />
-          <span>Moderatorlar 5–15 daqiqa ichida obunangizni faollashtiradi</span>
+          <span>Moderator chekni tekshirgach, obunangiz darhol faollashadi</span>
         </p>
       </main>
     </>

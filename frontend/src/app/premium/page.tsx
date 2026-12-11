@@ -168,10 +168,10 @@ export default function PremiumPage() {
             {/* Ishonch plitkalari */}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1792px]:grid-cols-2">
               {[
-                { icon: ShieldCheck, title: '100% rasmiy format', sub: 'Milliy Sertifikat va BBA', tone: 'bg-[var(--ps-green)] text-white' },
+                { icon: ShieldCheck, title: 'Rasmiy formatga yaqin', sub: 'Milliy Sertifikat va BMB tuzilishida', tone: 'bg-[var(--ps-green)] text-white' },
                 { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
-                { icon: Zap, title: 'Tezkor faollashuv', sub: "To'lovdan so'ng 5 daqiqada", tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
-                { icon: Award, title: 'QR sertifikat', sub: 'Tasdiqlangan natija hujjati', tone: 'bg-[var(--ps-purple)] text-white' },
+                { icon: Zap, title: 'Chek orqali faollashuv', sub: "Moderator tekshirgach darhol", tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
+                { icon: Award, title: 'Rasch bo\'yicha ball', sub: 'Taxminiy natija, rasmiy emas', tone: 'bg-[var(--ps-purple)] text-white' },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -456,7 +456,7 @@ export default function PremiumPage() {
               {[
                 {
                   q: "To'lov qilgandan keyin obuna qachon faollashadi?",
-                  a: "To'lov chekini (skrinshot) yuklaganingizdan so'ng moderatorlarimiz 5–15 daqiqa ichida tekshirib, hisobingizni to'liq faollashtiradi.",
+                  a: "To'lov chekini (skrinshot) yuklaganingizdan so'ng moderatorlarimiz uni tekshiradi va tasdiqlangan zahoti hisobingiz faollashadi. Holatni «To'lovlar tarixi» bo'limida ko'rasiz.",
                 },
                 {
                   q: "Bir martalik test bilan PRO obunaning farqi nimada?",

@@ -5,6 +5,7 @@
  * Hamma raqam backend'da hisoblanadi; bu yerda faqat ko'rsatiladi. Ma'lumot yetarli
  * bo'lmasa qiymat o'rniga sababi chiqadi — hech qachon 0 yoki taxminiy raqam emas.
  */
+import { MASTERY_LABEL, masteryLevel } from '@/lib/mastery';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -247,7 +248,7 @@ function MistakesPanel({ m }: { m: Mistakes }) {
                 {m.focus_topics.map((t) => (
                   <li key={t.topic_id} className="flex justify-between gap-2">
                     <span className="truncate">{t.topic}</span>
-                    <span className="shrink-0 tabular-nums text-[var(--text-muted)]">~{t.mastery}% · {t.attempts} javob</span>
+                    <span className="shrink-0 tabular-nums text-[var(--text-muted)]">{MASTERY_LABEL[masteryLevel(t.mastery)]} · {t.attempts} javob</span>
                   </li>
                 ))}
               </ul>

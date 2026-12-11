@@ -110,3 +110,6 @@ class AnalyticsAndProfileApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.profile.refresh_from_db()
         self.assertTrue(self.profile.has_seen_onboarding)
+        self.client.post('/api/auth/onboarding-complete/')
+        from analytics.models import ProductEvent
+        self.assertEqual(ProductEvent.objects.filter(profile=self.profile, name='onboarding_completed').count(), 1)

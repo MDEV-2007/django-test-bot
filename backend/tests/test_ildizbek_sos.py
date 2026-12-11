@@ -56,6 +56,15 @@ class SosBase(TestCase):
         self.post.refresh_from_db()
 
 
+class ManualSosTests(SosBase):
+    def test_manual_sos_is_never_explained(self):
+        poll = dict(self.post.poll_data)
+        poll.pop('source_question_id')
+        CommunityPost.objects.filter(pk=self.post.pk).update(poll_data=poll)
+        self.post.refresh_from_db()
+        self.assertFalse(sos.eligible(self.post))
+
+
 class VisibilityTests(SosBase):
     def test_voter_sees_explanation_others_see_lock(self):
         self.answered()

@@ -30,6 +30,15 @@ class RuleTests(NBATestBase):
         a = nba.decide(self.profile, self.subject)
         self.assertEqual((a['action_type'], a['context']['due_count']), ('revision', 1))
 
+    def test_daily_revision_cap_hands_over_to_other_rules(self):
+        from tests_app.models import RevisionAttempt
+        from tests_app.revision import DAILY_REVISION_CAP
+        item = RevisionItem.objects.create(profile=self.profile, question=self.q[0], subject=self.subject)
+        RevisionAttempt.objects.bulk_create([
+            RevisionAttempt(profile=self.profile, revision_item=item, question=self.q[0],
+                            is_correct=False, box_before=0) for _ in range(DAILY_REVISION_CAP)])
+        self.assertNotEqual(nba.decide(self.profile, self.subject)['action_type'], 'revision')
+
     def test_not_yet_due_revision_is_ignored(self):
         RevisionItem.objects.create(profile=self.profile, question=self.q[0], subject=self.subject,
                                     box=1, due_at=timezone.now() + timedelta(days=1))
@@ -40,6 +49,14 @@ class RuleTests(NBATestBase):
         self.state(self.other_topic, 0.2, 0.7)
         a = nba.decide(self.profile, self.subject)
         self.assertEqual((a['action_type'], a['target_topic']), ('diagnostic', self.topic))
+
+    def test_forgotten_topic_gets_practice(self):
+        st = self.state(self.topic, 0.9, 0.8)
+        LearnerSkillState.objects.filter(pk=st.pk).update(last_practiced_at=timezone.now() - timedelta(days=90))
+        self.state(self.other_topic, 0.85, 0.8)
+        a = nba.decide(self.profile, self.subject)
+        self.assertEqual((a['action_type'], a['target_topic']), ('practice', self.topic))
+        self.assertLess(a['context']['recall'], a['context']['p_mastery'])
 
     def test_measured_weak_topic_gets_practice(self):
         self.state(self.topic, 0.5, 0.6)
@@ -153,3 +170,26 @@ class DiagnosisTests(NBATestBase):
         self.assertEqual((hyp[0]['topic_id'], hyp[0]['evidence'], hyp[0]['status']), (self.topic.id, 3, 'hypothesis'))
         a = nba.decide(self.profile, self.subject, revision=False)
         self.assertEqual((a['action_type'], a['target_topic']), ('diagnostic', self.topic))
+
+
+class RecommendationOutcomeReportTests(NBATestBase):
+    def test_accepted_vs_not_accepted_on_target_topic(self):
+        from intelligence.management.commands.intel_recommendation_outcomes import summarize
+        from intelligence.models import LearnerSkillEvent
+        now = timezone.now()
+        shown = now - timedelta(days=10)
+        for accepted in (True, False):
+            rec = Recommendation.objects.create(
+                profile=self.profile, action_type='practice', target_topic=self.topic, reason='r', expected_duration_s=300,
+                model_version=nba.MODEL_VERSION, accepted_at=shown if accepted else None)
+            Recommendation.objects.filter(pk=rec.pk).update(shown_at=shown)
+        for i, ok in enumerate([False, True, True]):
+            LearnerSkillEvent.objects.create(
+                profile=self.profile, topic=self.topic, model_version=twin.TWIN_VERSION, source='test',
+                source_id=i + 1, question_id=self.q[0].id, is_correct=ok, p_before=0.3 + i * 0.1,
+                p_after=0.4 + i * 0.1, observed_at=shown + timedelta(days=1))
+        data = summarize(days=30, horizon=7, now=now)
+        row = data[('practice', True)]
+        self.assertEqual((row['recs'], row['answers'], row['correct']), (1, 3, 2))
+        self.assertAlmostEqual(row['deltas'][0], 0.6 - 0.3)
+        self.assertIn(('practice', False), data)

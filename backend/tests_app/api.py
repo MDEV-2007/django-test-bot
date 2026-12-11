@@ -1569,7 +1569,7 @@ def history_api(request):
 @api_view(['GET'])
 def revision_api(request):
     profile = ensure_profile_for_user(request.user)
-    from .revision import due_q
+    from .revision import DAILY_REVISION_CAP, due_q, quota_left
     base = RevisionItem.objects.filter(profile=profile)
     now_dt = timezone.now()
     pending = base.filter(mastered=False)
@@ -1596,7 +1596,7 @@ def revision_api(request):
         active = active.filter(question__topic_id=int(topic_id))
 
     deck = []
-    for item in active[:50]:
+    for item in active[:DAILY_REVISION_CAP]:
         q = item.question
         is_choice = q.question_type in Question.SINGLE_ANSWER_TYPES
         # Bo'shliqli va TRUE/FALSE savollar ham dastada joyida yechiladi: ular AI'siz,
@@ -1619,6 +1619,7 @@ def revision_api(request):
 
     return Response({
         'deck': deck, 'active_count': len(deck), 'total': base.count(),
+        'daily_quota_left': quota_left(profile, now_dt),
         'mastered_count': base.filter(mastered=True).count(),
         'scheduled_count': pending.filter(due_at__gt=now_dt).count(),
         'next_due_at': next_due.isoformat() if next_due else None,

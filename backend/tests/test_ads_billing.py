@@ -323,7 +323,7 @@ class DuplicateLeadNoRewardTests(TestCase):
         kw = dict(full_name='Ali', phone_number='+998901234567', consent=True, guardian_confirmed=True)
 
         r1 = submit_lead(p0, c1.id, **kw)
-        self.assertEqual(r1['coins_earned'], 50)
+        self.assertEqual(r1['coins_earned'], 0)
         p0.refresh_from_db()
         coins_after_first = p0.coins
 

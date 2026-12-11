@@ -8,6 +8,7 @@ Exception, chosen by the owner while no subject experts exist: `autotag` applies
 without review only when two independent runs (topic list in different orders) agree.
 Such rows are marked with AUTO_PREFIX in model_name and `revert_autotags` undoes them all.
 """
+import logging
 import os
 import random
 import time
@@ -31,6 +32,8 @@ SYSTEM_PROMPT = (
     "ro'yxati beriladi. Savol qaysi bitta mavzuga tegishli ekanini aniqlang. Faqat JSON qaytaring: "
     '{"topic": <ro\'yxatdagi raqam>} yoki ishonchingiz komil bo\'lmasa {"topic": null}.'
 )
+
+logger = logging.getLogger(__name__)
 
 
 def umbrella_ids(subject):
@@ -150,8 +153,17 @@ _active = {'index': 0}
 
 
 def _models():
+    """Tagging models, minus those learners' chat/explain fall back to: the nightly job
+    used to drain their daily token quota before morning traffic (audit AI-01). If every
+    listed model is shared, keep the list (tagging still works) and say so in the log."""
     from django.conf import settings
-    return [m.strip() for m in (settings.GROQ_TAGGING_MODEL or '').split(',') if m.strip()]
+    from core.ai_models import text_chain
+    listed = [m.strip() for m in (settings.GROQ_TAGGING_MODEL or '').split(',') if m.strip()]
+    shared = set(text_chain('chat')) | set(text_chain('explain'))
+    own = [m for m in listed if m not in shared]
+    if listed and not own:
+        logger.warning('GROQ_TAGGING_MODEL only lists learner models %s; tagging shares their quota', listed)
+    return own or listed
 
 
 def _current_model():

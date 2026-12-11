@@ -433,6 +433,18 @@ def process_update(update):
         if chat_id is None:
             return
 
+        # Ota-ona farzandining B2B arizasiga rozilik beradi (subscription gate'dan oldin).
+        from b2b_ads.services import GUARDIAN_NO, GUARDIAN_OK, guardian_decision
+        if data.startswith((GUARDIAN_OK, GUARDIAN_NO)):
+            try:
+                lead_id = int(data.rsplit('_', 1)[1])
+            except ValueError:
+                return
+            reply = guardian_decision(lead_id, chat_id, approve=data.startswith(GUARDIAN_OK))
+            answer_callback(cq['id'], reply)
+            send_message(chat_id, reply)
+            return
+
         if data == 'check_subscription':
             handle_check_subscription(chat_id, cq['from'], cq['id'])
             return

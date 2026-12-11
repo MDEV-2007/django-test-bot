@@ -199,7 +199,7 @@ export default async function LandingPage() {
               </h1>
 
               <p className="mx-auto max-w-xl text-[16px] leading-relaxed text-[var(--text-secondary)] sm:text-[18px] lg:mx-0">
-                Rasmiy formatdagi mock testlar, 24/7 AI mentor va har bir savoldan keyingi darslik sahifasi tahlili.{' '}
+                Rasmiy formatdagi mock testlar, 24/7 AI mentor va xatolaringiz bo'yicha takrorlash.{' '}
                 <strong className="font-bold text-[var(--text-primary)]">Kuchsiz mavzuni toping, ildizidan yo&apos;q qiling.</strong>
               </p>
 

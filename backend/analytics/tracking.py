@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 # Klient (brauzer) yuborishi mumkin bo'lgan hodisalar. Server o'zi yozadiganlari ham
 # shu nomlardan foydalanadi, shunda voronka bitta joydan o'qiladi.
-CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view'}
+CLIENT_EVENTS = {'paywall_view', 'premium_view', 'checkout_view', 'result_view'}
 # Learning loop voronkasi: sikl (DailyLearningLoop) bo'yicha bir martalik. Klient bularni
 # /api/analytics/event/ orqali emas, /api/v1/loop/event/ orqali yuboradi — sikl serverda aniqlanadi.
 LOOP_EVENTS = {'loop_open', 'loop_warmup_continue', 'loop_exit', 'loop_completed'}
@@ -22,7 +22,7 @@ INTELLIGENCE_EVENTS = {'recommendation_shown', 'recommendation_accepted', 'recom
                        # Ildiz AI tutor (engagement only, not learning outcomes).
                        'tutor_plan_generated', 'tutor_plan_accepted', 'tutor_task_completed'}
 EVENT_SCHEMA_VERSION = 1
-SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | INTELLIGENCE_EVENTS | {'parent_invoice_sent'}
+SERVER_EVENTS = CLIENT_EVENTS | LOOP_EVENTS | INTELLIGENCE_EVENTS | {'parent_invoice_sent', 'onboarding_completed'}
 ALLOWED_PROP_KEYS = {'feature', 'plan_id', 'source'}
 
 
