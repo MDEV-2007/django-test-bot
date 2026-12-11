@@ -12,6 +12,7 @@ import {
   TrendingUp, ArrowRight, Check, X, Minus,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { trackEvent } from '@/lib/analytics';
 import { canShareToStory, shareToStory, tgHaptic, useIsTelegram } from '@/lib/telegram';
 import SafeHtml from '@/components/SafeHtml';
 import { toast } from 'sonner';
@@ -258,6 +259,10 @@ export default function FeedbackPage() {
   const [chestModalOpen, setChestModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'summary' | 'review'>('summary');
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (access) trackEvent('result_view', { source: attemptId });
+  }, [access, attemptId]);
 
   useEffect(() => {
     if (authReady && !access) {

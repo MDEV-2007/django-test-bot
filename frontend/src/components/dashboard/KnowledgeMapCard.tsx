@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { MASTERY_LABEL, masteryLevel } from '@/lib/mastery';
 
 export type KnowledgeMap = {
   model_version: string;
@@ -18,20 +19,17 @@ export type KnowledgeMap = {
   }[];
 };
 
-const MASTERED_AT = 95;
-
 /* Har bir mavzu — xaritadagi "hudud". Rang o'zlashtirish darajasini bildiradi. */
 const LEVELS = [
-  { key: 'mastered', label: "O'zlashtirilgan", tile: 'bg-[var(--ps-purple)] text-white', dot: 'bg-[var(--ps-purple)]' },
-  { key: 'good', label: 'Yaxshi (70%+)', tile: 'bg-[var(--ps-green)] text-white', dot: 'bg-[var(--ps-green)]' },
-  { key: 'mid', label: "O'rtacha (40–70%)", tile: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dot: 'bg-[var(--ps-orange)]' },
-  { key: 'weak', label: 'Zaif (<40%)', tile: 'bg-[var(--ps-coral)] text-white', dot: 'bg-[var(--ps-coral)]' },
+  { key: 'good', label: MASTERY_LABEL.good, tile: 'bg-[var(--ps-green)] text-white', dot: 'bg-[var(--ps-green)]' },
+  { key: 'mid', label: MASTERY_LABEL.mid, tile: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dot: 'bg-[var(--ps-orange)]' },
+  { key: 'weak', label: MASTERY_LABEL.weak, tile: 'bg-[var(--ps-coral)] text-white', dot: 'bg-[var(--ps-coral)]' },
   { key: 'est', label: 'Taxminiy', tile: 'border-2 border-dashed border-[var(--border-strong)] bg-[var(--ps-paper)] text-[var(--text-secondary)]', dot: 'border-2 border-dashed border-[var(--text-muted)]' },
 ] as const;
 
 type Item = KnowledgeMap['items'][number];
 const levelOf = (t: Item) =>
-  t.is_estimate ? 'est' : t.mastery >= MASTERED_AT ? 'mastered' : t.mastery >= 70 ? 'good' : t.mastery >= 40 ? 'mid' : 'weak';
+  t.is_estimate ? 'est' : masteryLevel(t.mastery);
 
 /** Mavzular bo'yicha bilim xaritasi. Dalil kam bo'lsa foiz aniq ko'rsatilmaydi — "taxminiy". */
 export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeMap; subjectName?: string | null }) {
@@ -88,18 +86,15 @@ export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeM
                   key={t.topic_id}
                   title={t.title}
                   role="img"
-                  aria-label={t.is_estimate ? `${t.title}: ma'lumot hali kam, taxminan ${t.mastery}%` : `${t.title}: o'zlashtirish ${t.mastery}%`}
+                  aria-label={t.is_estimate ? `${t.title}: ma'lumot hali kam` : `${t.title}: o'zlashtirish ${MASTERY_LABEL[masteryLevel(t.mastery)]}`}
                   className={cn('flex min-h-[88px] flex-col justify-between rounded-2xl p-3 transition-transform hover:-translate-y-0.5', lv.tile)}
                 >
                   <span className="line-clamp-2 text-[12.5px] font-bold leading-snug">{t.title}</span>
                   <span className="mt-2 flex items-end justify-between gap-2">
                     {t.is_estimate ? (
                       <span className="text-[11px] font-semibold opacity-80">taxminiy · {t.attempts} javob</span>
-                    ) : t.mastery >= MASTERED_AT ? (
-                      // A rounded "100%" reads as "knows everything"; it is only a high probability.
-                      <span className="text-[11px] font-bold opacity-90">O&apos;zlashtirilgan</span>
                     ) : (
-                      <span className="ps-num text-[22px] leading-none">{t.mastery}<span className="text-[0.55em] opacity-70">%</span></span>
+                      <span className="text-[13px] font-bold">{lv.label}</span>
                     )}
                   </span>
                 </li>

@@ -21,6 +21,11 @@ logger = logging.getLogger(__name__)
 
 
 # ─── 2-MODUL: Lazy AI Cheat-Sheet Generator ─────────────────────────────────
+
+def _show_prediction():
+    from analytics.prediction import SHOW_TO_LEARNERS
+    return SHOW_TO_LEARNERS
+
 def get_or_generate_topic_cheat_sheet(topic: Topic) -> TopicCheatSheet:
     """Agar mavzuda TopicCheatSheet bo'lsa darhol qaytaradi.
     Bo'lmasa, birinchi o'quvchi kirganda Django backend mavzuning savollari va
@@ -191,7 +196,7 @@ def send_parent_weekly_report(conn: ParentConnection):
     # Taxminiy DTM bali — faqat haqiqiy javoblardan hisoblangan bo'lsa (analytics.prediction)
     dtm_line = (
         f"🎯 <b>Taxminiy DTM bali:</b> {student.estimated_dtm_score:.1f} / 189\n"
-        if student.estimated_dtm_score is not None else ""
+        if student.estimated_dtm_score is not None and _show_prediction() else ""
     )
 
     text = (
@@ -225,7 +230,7 @@ def send_parent_honor_certificate(student_profile: Profile) -> int:
     student_name = student_profile.user.get_full_name() or student_profile.user.username
     dtm_now = student_profile.estimated_dtm_score
     dtm_line = (f"📈 Uning hozirgi taxminiy DTM bali: <b>{dtm_now:.1f} / 189</b>.\n\n"
-                if dtm_now is not None else "")
+                if dtm_now is not None and _show_prediction() else "")
     origin = getattr(settings, 'FRONTEND_URL', 'https://ilmildizi.uz')
 
     from premium.models import SubscriptionPlan

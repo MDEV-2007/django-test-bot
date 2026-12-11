@@ -161,6 +161,22 @@ def _forgetting_params():
     return {**defaults, **(row.params if row else {})}
 
 
+def mastery_label(p):
+    """Learner-facing level instead of a BKT percent: the model does not yet beat the
+    base rate (audit LI-07), so a precise number would overstate what we know."""
+    return 'yaxshi' if p >= 0.7 else "o'rta" if p >= 0.4 else 'kam'
+
+
+def successful_review_days(state):
+    """Spaced successful reviews: distinct days with a correct answer, minus the first one.
+    Ten right answers in one sitting are not ten reviews (audit LI-02)."""
+    from django.db.models.functions import TruncDate
+    days = (LearnerSkillEvent.objects.filter(profile_id=state.profile_id, topic_id=state.topic_id,
+                                             model_version=state.model_version, is_correct=True)
+            .annotate(d=TruncDate('observed_at')).values('d').distinct().count())
+    return max(0, days - 1)
+
+
 def recall_mastery(state, now, fparams=None):
     """p_mastery discounted by the forgetting model (unchanged when never practised)."""
     from .models_math import forgetting
@@ -169,7 +185,7 @@ def recall_mastery(state, now, fparams=None):
         return p
     fparams = fparams or _forgetting_params()
     days = max(0.0, (now - state.last_practiced_at).total_seconds() / 86400)
-    rate = forgetting.decay_rate(fparams['base_rate'], state.correct, fparams['spacing_gain'])
+    rate = forgetting.decay_rate(fparams['base_rate'], successful_review_days(state), fparams['spacing_gain'])
     return forgetting.recall_probability(p, days, rate)
 
 

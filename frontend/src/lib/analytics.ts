@@ -2,7 +2,7 @@ import { apiFetch } from '@/lib/api-client';
 
 /** Monetizatsiya voronkasi hodisalari. Backend faqat shu nomlarni qabul qiladi
  *  (backend/analytics/tracking.py → CLIENT_EVENTS). */
-export type ProductEventName = 'paywall_view' | 'premium_view' | 'checkout_view';
+export type ProductEventName = 'paywall_view' | 'premium_view' | 'checkout_view' | 'result_view';
 
 export type ProductEventProps = {
   feature?: string;

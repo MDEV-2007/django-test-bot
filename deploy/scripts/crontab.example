@@ -9,6 +9,9 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Paid classes: mock windows, expired attempts, results (every 5 minutes)
 */5 * * * * flock -n /tmp/ilmildizi-sync_mock_statuses.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web sh -c "python manage.py sync_mock_statuses && python manage.py close_expired_mock_attempts && python manage.py publish_mock_results"' >> /var/log/ilmildizi-classroom.log 2>&1
 
+# Payments waiting for review > 15 min -> ops Telegram chat (at most once an hour)
+*/10 * * * * flock -n /tmp/ilmildizi-remind_pending_payments.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py remind_pending_payments' >> /var/log/ilmildizi-payments.log 2>&1
+
 # Mock reminders and scheduled broadcasts (every minute)
 * * * * * flock -n /tmp/ilmildizi-check_and_notify_mocks.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py check_and_notify_mocks' >> /var/log/mock_notify.log 2>&1
 * * * * * flock -n /tmp/ilmildizi-send_scheduled_broadcasts.lock sh -c 'cd /opt/ilmildizi && docker compose exec -T web python manage.py send_scheduled_broadcasts' >> /var/log/broadcasts.log 2>&1

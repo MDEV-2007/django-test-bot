@@ -24,6 +24,8 @@ def predicted_score_api(request):
     data = prediction.predict(profile)
     if data['ready']:
         prediction.save_prediction(profile)
+    if not prediction.SHOW_TO_LEARNERS:
+        return Response({'ready': False, 'hidden': True, 'predicted_dtm': None, 'note': prediction.HIDDEN_NOTE})
     return Response(data)
 
 
@@ -31,6 +33,8 @@ def predicted_score_api(request):
 def score_history_api(request):
     """Bashorat tarixi — progress grafigi uchun (so'nggi 30 ta nuqta)."""
     profile = ensure_profile_for_user(request.user)
+    if not prediction.SHOW_TO_LEARNERS:
+        return Response({'history': []})
     rows = profile.score_predictions.all()[:30]
     return Response({'history': [{
         'predicted_percent': r.predicted_percent,

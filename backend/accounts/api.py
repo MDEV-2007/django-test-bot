@@ -540,6 +540,9 @@ def profile_api(request):
 @permission_classes([IsAuthenticated])
 def onboarding_complete_api(request):
     profile = ensure_profile_for_user(request.user)
+    if not profile.has_seen_onboarding:  # funnel timestamp: has_seen_onboarding alone has none
+        from analytics.tracking import track_event
+        track_event(profile, 'onboarding_completed')
     profile.has_seen_onboarding = True
     update_fields = ['has_seen_onboarding']
 

@@ -23,6 +23,12 @@ Chegara: `MIN_ANSWERS` tadan kam javob bo'lsa, bashorat umuman berilmaydi —
 from django.db.models import Count, Q
 from django.utils import timezone
 
+# Owner decision 2026-12-11 (audit PR-01): the score is not shown to learners or parents
+# anywhere until it is validated against real DTM results. Still computed and stored, so
+# history exists for validation; B2B lead diagnostics are unaffected.
+SHOW_TO_LEARNERS = False
+HIDDEN_NOTE = "Ball bashorati ko'rsatilmaydi: model real imtihon natijalari bilan hali tekshirilmagan."
+
 from tests_app.models import AttemptAnswer
 
 # Bashorat uchun minimal javoblar soni (spec: 50–100).

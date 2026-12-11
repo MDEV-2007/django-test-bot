@@ -383,3 +383,31 @@ class ReportTests(TwinTestBase):
         self.assertEqual(len(data['items']), 2)
         self.assertEqual(len(data['history']), 2)
         self.assertEqual(data['history'][0]['source'], 'test')
+
+
+class SpacedReviewCountTests(TwinTestBase):
+    """Forgetting slows only with correct answers on separate days (audit LI-02)."""
+
+    def _events(self, days_ago_list):
+        now = timezone.now()
+        for i, d in enumerate(days_ago_list):
+            LearnerSkillEvent.objects.create(
+                profile=self.profile, topic=self.topic, model_version=twin.TWIN_VERSION, source='test',
+                source_id=i + 1, question_id=self.q[0].id, is_correct=True, p_before=0.5, p_after=0.6,
+                observed_at=now - timezone.timedelta(days=d))
+        return LearnerSkillState.objects.create(
+            profile=self.profile, topic=self.topic, model_version=twin.TWIN_VERSION, p_mastery=0.9,
+            confidence=0.8, attempts=len(days_ago_list), correct=len(days_ago_list),
+            last_practiced_at=now - timezone.timedelta(days=5))
+
+    def test_same_day_answers_are_not_reviews(self):
+        self.assertEqual(twin.successful_review_days(self._events([5] * 10)), 0)
+
+    def test_spaced_days_count_and_slow_forgetting(self):
+        crammed = self._events([5] * 4)
+        crammed_recall = twin.recall_mastery(crammed, timezone.now())
+        LearnerSkillEvent.objects.all().delete()
+        crammed.delete()
+        spaced = self._events([20, 12, 8, 5])
+        self.assertEqual(twin.successful_review_days(spaced), 3)
+        self.assertGreater(twin.recall_mastery(spaced, timezone.now()), crammed_recall)

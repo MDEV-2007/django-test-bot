@@ -17,7 +17,8 @@ from b2b_ads.models import EduCenterCampaign, StudentLeadSubmission
 
 logger = logging.getLogger(__name__)
 
-LEAD_REWARD_COINS = 50
+# 0: voyaga yetmaganlar telefon raqamini tanga evaziga reklama beruvchiga bermasin (audit ET-01).
+LEAD_REWARD_COINS = 0
 DEFAULT_LOGO = "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=120&auto=format&fit=crop&q=80"
 _ANY_REGION = ('ALL', 'Onlayn', 'Barchasi')
 
@@ -272,6 +273,7 @@ def submit_lead(
     predicted_dtm_score: str = '',
     consent: bool = False,
     guardian_confirmed: bool = False,
+    age_group: str = '',
 ) -> dict:
     """O'quvchi tasdiqlagan ism va telefon bilan lid yaratadi.
 
@@ -280,13 +282,24 @@ def submit_lead(
       (`weakest_topics`/`predicted_dtm_score` argumentlari e'tiborsiz — eski klientlar uchun).
     - Kampaniya qatori qulflanadi: parallel lidlar lid limitidan (byudjetdan) oshmaydi.
 
-    Bitta kampaniyaga bitta lid va bir marta +50 tanga. Profil qatori qulflanadi, shuning
+    Bitta kampaniyaga bitta lid (lid uchun tanga berilmaydi). Profil qatori qulflanadi, shuning
     uchun bir vaqtda kelgan ikki so'rov ikkinchi lid / ikkinchi mukofot yarata olmaydi.
     """
     if consent is not True:
         raise LeadError("Ma'lumotlaringizni markazga yuborishga rozilik bering.")
-    if guardian_confirmed is not True:
-        raise LeadError("18 yoshdan kattaligingizni yoki ota-onangiz (vasiyingiz) roziligi borligini tasdiqlang.")
+    # Audit ET-01: o'quvchi o'zi "ota-onam rozi" deb belgilashi rozilik emas. Voyaga yetmagan
+    # o'quvchining lidi ota-onasi Telegram orqali tasdiqlaguncha markazga ko'rinmaydi va
+    # pullik emas. Eski klient (age_group yo'q) belgilagan katakcha 18+ deb qabul qilinadi.
+    if age_group not in ('adult', 'minor'):
+        age_group = 'adult' if guardian_confirmed is True else ''
+    if not age_group:
+        raise LeadError("Yoshingizni belgilang: 18 yoshdan kattami yoki yo'qmi.")
+    parent = None
+    if age_group == 'minor':
+        parent = guardian_channel(profile)
+        if parent is None:
+            raise LeadError("18 yoshga to'lmagan o'quvchilar uchun ota-ona roziligi kerak: avval ota-onangizni "
+                            "IlmIldizi botiga ulang, so'ng arizani qayta yuboring.")
     phone = normalize_uz_phone(phone_number)
     if phone is None:
         raise LeadError("Telefon raqamini +998 XX XXX XX XX formatida kiriting.")
@@ -329,7 +342,7 @@ def submit_lead(
             weakest_topics=(weakest_topics or '')[:1000],
             coins_rewarded=0,
             consent_at=timezone.now(),
-            guardian_confirmed=True,
+            guardian_confirmed=age_group == 'adult',
         )
 
         # Shu markazga shu telefon bilan avval lid kelgan bo'lsa — takroriy, pul va tanga yechilmaydi.
@@ -343,15 +356,18 @@ def submit_lead(
             StudentLeadSubmission.objects.filter(pk=lead.pk).update(coins_rewarded=LEAD_REWARD_COINS)
             Profile.objects.filter(pk=locked.pk).update(coins=F('coins') + LEAD_REWARD_COINS)
             coins_earned = LEAD_REWARD_COINS
-            from b2b_ads.billing import charge, is_self_traffic
-            if not is_self_traffic(campaign, locked.user_id):
-                charge(campaign, 'lead', f'lead:{lead.pk}')
+            if age_group == 'adult':
+                _charge_lead(campaign, lead, locked.user_id)
 
         locked.refresh_from_db(fields=['coins'])
 
         from core import background
         lead_id = lead.id
-        transaction.on_commit(lambda: background.submit(_notify_center, lead_id))
+        if age_group == 'adult':
+            transaction.on_commit(lambda: background.submit(_notify_center, lead_id))
+        elif not is_duplicate:
+            chat_id = parent.parent_chat_id
+            transaction.on_commit(lambda: background.submit(_ask_guardian, lead_id, chat_id))
 
     return {
         'success': True,
@@ -359,6 +375,62 @@ def submit_lead(
         'coins_earned': coins_earned,
         'total_coins': locked.coins,
         'lead_id': lead.id,
-        'message': (f"✅ Arizangiz qabul qilindi! +{coins_earned} 🪙 hisobingizga qo'shildi"
-                    if coins_earned else "✅ Arizangiz qabul qilindi."),
+        'guardian_pending': age_group == 'minor',
+        'message': ("📨 Ota-onangizga Telegram orqali tasdiqlash so'rovi yuborildi. Ular rozi bo'lsa, "
+                    "markaz siz bilan bog'lanadi." if age_group == 'minor' else "✅ Arizangiz qabul qilindi."),
     }
+
+
+def guardian_channel(profile):
+    """The parent's Telegram link that can approve a minor's lead, or None."""
+    from core.models import ParentConnection
+    return (ParentConnection.objects.filter(student=profile, is_active=True)
+            .exclude(parent_chat_id__isnull=True).exclude(parent_chat_id='').first())
+
+
+def _charge_lead(campaign, lead, student_user_id):
+    from b2b_ads.billing import charge, is_self_traffic
+    if campaign is not None and not is_self_traffic(campaign, student_user_id):
+        charge(campaign, 'lead', f'lead:{lead.pk}')
+
+
+GUARDIAN_OK, GUARDIAN_NO = 'lead_guard_ok_', 'lead_guard_no_'
+
+
+def _ask_guardian(lead_id, chat_id):
+    from telegrambot.client import send_message
+    lead = StudentLeadSubmission.objects.select_related('campaign').filter(pk=lead_id).first()
+    if lead is None or lead.campaign is None:
+        return
+    text = (f"👨‍👩‍👧 <b>Rozilik so'rovi</b>\n\n"
+            f"Farzandingiz <b>{lead.full_name}</b> «{lead.campaign.center_name}» o'quv markazining "
+            f"bepul sinov darsiga yozilmoqchi. Markaz shu raqamga qo'ng'iroq qiladi: "
+            f"<code>{lead.phone_number}</code>.\n\nRozimisiz?")
+    kb = {'inline_keyboard': [[{'text': '✅ Roziman', 'callback_data': f'{GUARDIAN_OK}{lead.pk}'},
+                               {'text': '❌ Rozi emasman', 'callback_data': f'{GUARDIAN_NO}{lead.pk}'}]]}
+    send_message(chat_id, text, reply_markup=kb)
+
+
+def guardian_decision(lead_id, chat_id, approve):
+    """Parent pressed a button. Only a linked parent of this student can decide, once.
+    Returns a short reply for the parent."""
+    from core.models import ParentConnection
+    with transaction.atomic():
+        lead = (StudentLeadSubmission.objects.select_for_update().select_related('campaign')
+                .filter(pk=lead_id).first())
+        if lead is None or not ParentConnection.objects.filter(
+                student_id=lead.student_profile_id, parent_chat_id=str(chat_id), is_active=True).exists():
+            return "Bu so'rov topilmadi."
+        if lead.guardian_confirmed or lead.status == 'REJECTED':
+            return "Bu so'rov bo'yicha qaror allaqachon qabul qilingan."
+        if not approve:
+            StudentLeadSubmission.objects.filter(pk=lead.pk).update(
+                status='REJECTED', note="Ota-ona rozilik bermadi", status_changed_at=timezone.now())
+            return "Rad etildi. Markazga ma'lumot yuborilmaydi."
+        StudentLeadSubmission.objects.filter(pk=lead.pk).update(guardian_confirmed=True)
+        if lead.status != 'DUPLICATE':
+            _charge_lead(lead.campaign, lead, lead.student_profile.user_id)
+            from core import background
+            transaction.on_commit(lambda: background.submit(_notify_center, lead.pk))
+    return "Rahmat! Markaz farzandingiz bilan bog'lanadi."
+

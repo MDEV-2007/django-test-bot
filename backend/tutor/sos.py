@@ -98,6 +98,8 @@ def public_view(post, user):
 def eligible(post):
     return (post.post_type == 'sos_question' and not post.is_hidden
             and bool((post.poll_data or {}).get('correct_option'))
+            # manual SOS (create-auto) carries a client-written key: never explain it as truth
+            and bool((post.poll_data or {}).get('source_question_id'))
             and not post.reports.exists())
 
 

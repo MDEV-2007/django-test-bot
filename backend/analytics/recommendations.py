@@ -35,14 +35,14 @@ def _subjects(profile):
 
 def _gap(profile, topic, action_type):
     from intelligence.models import LearnerSkillState
-    from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, recall_mastery
+    from intelligence.twin import LOW_CONFIDENCE, TWIN_VERSION, mastery_label, recall_mastery
     s = LearnerSkillState.objects.filter(profile=profile, topic=topic, model_version=TWIN_VERSION).first()
     if s is None:
         return {'text': "Bu mavzu hali boshlanmagan", 'mastery': None, 'confidence': None, 'is_estimate': True}
     m = round(recall_mastery(s, timezone.now()) * 100)
     estimate = s.confidence < LOW_CONFIDENCE
     text = (f"Ma'lumot kam ({s.attempts} ta javob) — bilim darajasi hali aniq emas" if estimate
-            else f"O'zlashtirish taxminan {m}% ({s.attempts} ta javob asosida)")
+            else f"O'zlashtirish {mastery_label(m / 100)} ({s.attempts} ta javob asosida)")
     return {'text': text, 'mastery': m, 'confidence': round(s.confidence, 2), 'is_estimate': estimate}
 
 

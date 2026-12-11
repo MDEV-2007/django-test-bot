@@ -264,7 +264,7 @@ class RecommendationTests(Base):
         item = self.first()
         self.assertEqual((item['subject']['id'], item['topic']['id']), (self.subject.pk, self.topic.pk))
         self.assertEqual(item['action_type'], 'practice')
-        self.assertIn('30%', item['gap']['text'])
+        self.assertIn("O'zlashtirish kam", item['gap']['text'])
         self.assertTrue(item['reason'])
         self.assertGreater(item['duration_min'], 0)
         self.assertIn(f'topic_id={self.topic.pk}', item['practice_href'])

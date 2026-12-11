@@ -47,12 +47,12 @@ class LeadCoinFarmTests(TestCase):
         }, content_type='application/json')
 
     def test_coins_are_granted_only_for_the_first_lead_per_campaign(self):
-        self.assertEqual(self._submit().json()['coins_earned'], 50)
+        self.assertEqual(self._submit().json()['coins_earned'], 0)
         second = self._submit().json()
         self.assertEqual(second['coins_earned'], 0)
         self.assertTrue(second['already_submitted'])
         self.profile.refresh_from_db()
-        self.assertEqual(self.profile.coins, 50)
+        self.assertEqual(self.profile.coins, 0)
         self.assertEqual(StudentLeadSubmission.objects.filter(student_profile=self.profile).count(), 1)
 
 

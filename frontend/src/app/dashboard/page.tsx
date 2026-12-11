@@ -30,6 +30,7 @@ import { useFeatureFlags } from '@/lib/features';
 import { TUTOR_FLAG } from '@/lib/tutor';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { greeting } from '@/components/design/kit';
@@ -41,6 +42,7 @@ import {
   UpcomingCard,
   TestModes,
   ChestReadyBanner,
+  NextSteps,
   type Recommendation,
 } from '@/components/dashboard/pastel/PastelSections';
 
@@ -195,6 +197,8 @@ export default function DashboardPage() {
   const [chestStatus, setChestStatus] = useState<DailyChestStatus | null>(null);
   const [buddyRequest, setBuddyRequest] = useState<{ code?: string } | null>(null);
   const [startingMistakesTest, setStartingMistakesTest] = useState(false);
+  // Mobilda birinchi ekranda faqat salom + bitta asosiy qadam (audit UX-01); qolgani shu tugma ortida.
+  const [showMore, setShowMore] = useState(false);
   // Tavsiya natijasi bir marta yuboriladi (backend ham faqat birinchisini saqlaydi).
   const feedbackSent = useRef<number | null>(null);
 
@@ -362,13 +366,34 @@ export default function DashboardPage() {
           elo={p.elo_rating}
         />
 
+        {/* 2. Asosiy qadam: Next Best Action (u har yuklanishda "ko'rsatildi" deb yoziladi) */}
+        <InView>
+          <NextSteps
+            items={recommendations}
+            busy={startingMistakesTest}
+            lastAttempt={recentAttempts[0] ?? null}
+          />
+        </InView>
+
         {chestStatus?.can_claim && (
           <InView>
             <ChestReadyBanner onOpenChest={() => setChestModalOpen(true)} />
           </InView>
         )}
 
-        {/* 2. Barcha test turlari */}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setShowMore((v) => !v)}
+          aria-expanded={showMore}
+          aria-controls="dashboard-more"
+          className="h-11 w-full rounded-full xl:hidden"
+        >
+          {showMore ? "Kamroq ko'rsatish" : "Testlar, statistika va vazifalar"}
+        </Button>
+
+        <div id="dashboard-more" className={cn(showMore ? 'block' : 'hidden', 'space-y-5 sm:space-y-6 xl:block')}>
+        {/* 3. Barcha test turlari */}
         <InView>
           <TestModes />
         </InView>
@@ -422,6 +447,7 @@ export default function DashboardPage() {
           <InView className="col-span-5" delay={0.08}>
             <UpcomingCard mocks={data.upcoming_mocks || []} />
           </InView>
+        </div>
         </div>
       </div>
 

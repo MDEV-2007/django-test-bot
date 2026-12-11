@@ -66,7 +66,6 @@ type SubmitLeadResponse = {
 
 type SubmitState = 'idle' | 'submitted' | 'already';
 
-const REWARD_COINS = 50;
 
 /** "+998 90 123-45-67" yoki "901234567" -> "+998901234567"; noto'g'ri bo'lsa null (backend bilan bir xil qoida). */
 function normalizeUzPhone(raw: string): string | null {
@@ -101,7 +100,8 @@ export default function SmartB2BSuggestionCard() {
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
-  const [guardianConfirmed, setGuardianConfirmed] = useState(false);
+  const [ageGroup, setAgeGroup] = useState<'' | 'adult' | 'minor'>('');
+  const [doneMessage, setDoneMessage] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -158,8 +158,8 @@ export default function SmartB2BSuggestionCard() {
       toast.error(t('Ism-familiyangizni kiriting'));
       return;
     }
-    if (!guardianConfirmed) {
-      toast.error(t("18 yoshdan kattaligingizni yoki ota-onangiz roziligi borligini tasdiqlang"));
+    if (!ageGroup) {
+      toast.error(t('Yoshingizni belgilang'));
       return;
     }
 
@@ -176,7 +176,7 @@ export default function SmartB2BSuggestionCard() {
           // Rozilik oynasidagi tasdiqlash — aniq rozilik. Zaif mavzu/prognoz ball
           // klientdan yuborilmaydi: server haqiqiy natijalardan oladi.
           consent: true,
-          guardian_confirmed: guardianConfirmed,
+          age_group: ageGroup,
         }),
       });
 
@@ -196,9 +196,10 @@ export default function SmartB2BSuggestionCard() {
         toast.info(t(res.message));
       } else {
         setSubmitState('submitted');
+        setDoneMessage(res.message || '');
         soundFX.success();
         tgHaptic('success');
-        toast.success(t(`✅ Arizangiz qabul qilindi! +${res.coins_earned} 🪙 hisobingizga qo'shildi`));
+        toast.success(t(res.message || "✅ Arizangiz qabul qilindi! Markaz siz bilan bog'lanadi."));
       }
     } catch (err: unknown) {
       // Xatoda muvaffaqiyat ko'rsatilmaydi: o'quvchi qayta urinishi kerak.
@@ -253,7 +254,6 @@ export default function SmartB2BSuggestionCard() {
               <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">
                 🎁 {t('1-dars bepul')}
               </span>
-              <span className="rounded-full bg-[var(--ps-green)] px-2.5 py-0.5 text-[11px] font-bold text-white">+{REWARD_COINS} 🪙</span>
               {campaign.target_region && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F4EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5868] dark:bg-white/10 dark:text-white/70">
                   <MapPin className="size-3" />
@@ -270,7 +270,7 @@ export default function SmartB2BSuggestionCard() {
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
             <span>
               {submitState === 'submitted'
-                ? t(`Arizangiz qabul qilindi! +${REWARD_COINS} 🪙 hisobingizga qo'shildi`)
+                ? t(doneMessage || "Arizangiz qabul qilindi! Markaz siz bilan bog'lanadi.")
                 : t("Arizangiz allaqachon yuborilgan — markaz siz bilan bog'lanadi.")}
             </span>
           </div>
@@ -364,15 +364,25 @@ export default function SmartB2BSuggestionCard() {
               )}
             </div>
 
-            <label className="flex items-start gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={guardianConfirmed}
-                onChange={(e) => setGuardianConfirmed(e.target.checked)}
-                className="mt-0.5 size-4 accent-amber-500"
-              />
-              <span>{t("Men 18 yoshdan kattaman yoki ota-onam (vasiyim) roziligi bor.")}</span>
-            </label>
+            <fieldset className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+              <legend className="sr-only">{t('Yoshingiz')}</legend>
+              {([
+                ['adult', t('Men 18 yoshdan kattaman')],
+                ['minor', t("18 yoshga to'lmaganman — ota-onam Telegram orqali tasdiqlaydi")],
+              ] as const).map(([value, label]) => (
+                <label key={value} className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="b2b-age-group"
+                    value={value}
+                    checked={ageGroup === value}
+                    onChange={() => setAgeGroup(value)}
+                    className="mt-0.5 size-4 accent-amber-500"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </fieldset>
             <p className="rounded-tile bg-[var(--ps-neutral)] p-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
               {t("Tasdiqlash orqali o'quv markaz mutaxassisi siz bilan bog'lanib, bepul dars vaqtini belgilashiga rozilik bildirasiz.")}
             </p>
@@ -398,7 +408,7 @@ export default function SmartB2BSuggestionCard() {
                     {t('Yuborilmoqda...')}
                   </span>
                 ) : (
-                  t(`Tasdiqlash va +${REWARD_COINS} 🪙 olish`)
+                  t('Tasdiqlash va yuborish')
                 )}
               </Button>
             </div>

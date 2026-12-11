@@ -174,12 +174,20 @@ class SocialXpCapTests(_Base):
         self.assertEqual(earned, [15] * cap + [0, 0])
         self.assertEqual(_balance(self.profile)[0] - xp0, 15 * cap)
 
-    def _sos_post(self, author):
+    def _sos_post(self, author, source_question_id=1):
+        poll = {'options': ['A', 'B'], 'correct_option': 'A', 'votes': {'A': 0, 'B': 0},
+                'voted_users': {}, 'explanation': ''}
+        if source_question_id:
+            poll['source_question_id'] = source_question_id
         return CommunityPost.objects.create(
-            author=author, post_type='sos_question', title='SOS', caption='?',
-            poll_data={'options': ['A', 'B'], 'correct_option': 'A', 'votes': {'A': 0, 'B': 0},
-                       'voted_users': {}, 'explanation': ''},
-        )
+            author=author, post_type='sos_question', title='SOS', caption='?', poll_data=poll)
+
+    def test_manual_sos_key_pays_no_xp(self):
+        author, _ = make_user('muallif2')
+        post = self._sos_post(author, source_question_id=None)  # key typed by the client
+        xp0, _ = _balance(self.profile)
+        self.client.post(f'/api/learning/feed/{post.id}/vote-poll/', {'selected_option': 'A'}, format='json')
+        self.assertEqual(_balance(self.profile)[0], xp0)
 
     def test_author_gets_no_xp_for_own_poll(self):
         post = self._sos_post(self.user)

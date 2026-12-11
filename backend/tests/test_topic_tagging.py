@@ -344,3 +344,19 @@ class IntelligenceStatsTests(TestCase):
         data = client.get('/api/panel/intelligence/stats/').json()
         for key in ('twin', 'recommendations', 'learning_gain', 'revision', 'experiments', 'tagging', 'models'):
             self.assertIn(key, data)
+
+
+class TaggingQuotaIsolationTests(TestCase):
+    """Nightly tagging must not spend the daily quota of models learners fall back to (AI-01)."""
+
+    def test_learner_models_are_skipped_when_others_exist(self):
+        from intelligence import topic_suggest
+        with self.settings(GROQ_TAGGING_MODEL='qwen/qwen3.8-27b,openai/gpt-oss-20b', GROQ_MODEL='openai/gpt-oss-120b',
+                           GROQ_FALLBACK_MODELS=['qwen/qwen3.8-27b', 'openai/gpt-oss-120b']):
+            self.assertEqual(topic_suggest._models(), ['openai/gpt-oss-20b'])
+
+    def test_all_shared_keeps_list(self):
+        from intelligence import topic_suggest
+        with self.settings(GROQ_TAGGING_MODEL='openai/gpt-oss-120b', GROQ_MODEL='openai/gpt-oss-120b',
+                           GROQ_FALLBACK_MODELS=['openai/gpt-oss-120b']):
+            self.assertEqual(topic_suggest._models(), ['openai/gpt-oss-120b'])

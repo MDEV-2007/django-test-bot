@@ -35,6 +35,13 @@ class ProfileSerializer(serializers.ModelSerializer):
             'tree_stage', 'tree_health', 'target_subject',
         ]
 
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        from analytics.prediction import SHOW_TO_LEARNERS
+        if not SHOW_TO_LEARNERS:
+            data['estimated_dtm_score'] = None  # audit PR-01: hidden until validated
+        return data
+
     def get_league_info(self, obj):
         return obj.league_info
 

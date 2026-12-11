@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from learning.models import Topic
 from tests_app.models import RevisionItem
-from tests_app.revision import due_q
+from tests_app.revision import due_q, quota_left
 
 from .models import LearnerSkillState, Recommendation
 from .twin import LOW_CONFIDENCE, TWIN_VERSION
@@ -27,6 +27,7 @@ SKIP_COOLDOWN = timedelta(hours=24)
 REUSE_WINDOW = timedelta(hours=24)
 
 # Seconds; rough: ~30 s per question in Sprint, ~40 s per revision item.
+WEAK_SCAN_LIMIT = 80  # states checked for forgetting per decision (one query each)
 DURATION = {'revision': 300, 'diagnostic': 210, 'practice': 300, 'new_topic': 600, 'mixed': 300}
 DIAGNOSTIC_COUNT = 7
 PRACTICE_COUNT = 10
@@ -49,7 +50,9 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
     due = RevisionItem.objects.filter(due_q(now), profile=profile, mastered=False)
     if subject is not None:
         due = due.filter(Q(subject=subject) | Q(question__subject=subject))
-    due_count = due.count() if revision else 0
+    # Bugungi me'yor bajarilgan bo'lsa takrorlash yutmaydi: aks holda katta navbatda
+    # tavsiya har doim faqat takrorlash bo'lib qolardi.
+    due_count = min(due.count(), quota_left(profile, now)) if revision else 0
     if due_count:
         candidates.append({'action_type': 'revision', 'score': due_count, 'rule': 1})
         return _action('revision', None, None, '',
@@ -83,16 +86,22 @@ def decide(profile, subject=None, now=None, exclude_topic_ids=(), revision=True)
 
     from .adapters import adapter_for
     low_mastery = adapter_for(subject)['mastery'].get('low_mastery', LOW_MASTERY) if subject else LOW_MASTERY
-    weak = states.filter(p_mastery__lt=low_mastery).order_by('p_mastery', 'topic_id').first()
+    # Forgetting-adjusted (audit LI-02): a topic mastered weeks ago can be weak again today.
+    from .twin import _forgetting_params, mastery_label, recall_mastery
+    fparams = _forgetting_params()
+    scored = sorted(((recall_mastery(st, now, fparams), st.topic_id, st)
+                     for st in states.order_by('p_mastery', 'topic_id')[:WEAK_SCAN_LIMIT]),
+                    key=lambda t: (t[0], t[1]))
+    weak_p, _, weak = scored[0] if scored and scored[0][0] < low_mastery else (None, None, None)
     if weak:
         candidates.append({'action_type': 'practice', 'topic_id': weak.topic_id,
-                           'score': 1 - weak.p_mastery, 'rule': 3})
+                           'score': 1 - weak_p, 'rule': 3})
         return _action('practice', weak.topic, weak.confidence,
-                       _difficulty(weak.p_mastery),
-                       f"O'zlashtirish taxminan {round(weak.p_mastery * 100)}% — mustahkamlash kerak",
-                       {'p_mastery': weak.p_mastery, 'confidence': weak.confidence},
+                       _difficulty(weak_p),
+                       f"O'zlashtirish {mastery_label(weak_p)} — mustahkamlash kerak",
+                       {'p_mastery': weak.p_mastery, 'recall': weak_p, 'confidence': weak.confidence},
                        {'reason_key': 'low_mastery', 'variables': {
-                        'p_mastery': round(weak.p_mastery, 2), 'threshold': low_mastery}},
+                        'p_mastery': round(weak_p, 2), 'threshold': low_mastery}},
                        candidates)
 
     practised = LearnerSkillState.objects.filter(profile=profile, model_version=TWIN_VERSION) \
