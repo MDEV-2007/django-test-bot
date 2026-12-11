@@ -789,17 +789,17 @@ export default function StudyRoomPage() {
                       soundFX.click();
                     }}
                     className={cn(
-                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-card p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
-                      tab.tone,
-                      active && 'ps-mode-active',
+                      'relative flex cursor-pointer flex-col items-start gap-3 rounded-card border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:p-5',
+                      active
+                        ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                        : 'border-[var(--border-card)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]',
                     )}
                   >
-                    <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/15" />
                     <span className="relative flex w-full items-center justify-between">
-                      <span className="inline-flex size-10 items-center justify-center rounded-full bg-black/15">
+                      <span className={cn('inline-flex size-10 items-center justify-center rounded-tile', active ? 'bg-white/15' : 'bg-[var(--brand-soft)] text-[var(--brand-text)]')}>
                         <tab.icon className="size-5" />
                       </span>
-                      <span className="rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold">{tab.badge}</span>
+                      <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold', active ? 'bg-white/15' : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]')}>{tab.badge}</span>
                     </span>
                     <span className="ps-display relative text-[18px] sm:text-[21px]">{t(tab.label)}</span>
                   </button>
@@ -836,12 +836,10 @@ export default function StudyRoomPage() {
                     { id: 1, title: studySubject === 'Tarix' ? "Qadimgi davlatlar va ilk sivilizatsiyalar" : `${studySubject}: Asosiy qoidalar va formulalar`, traps: "Inkor savollari va davrlar chalkashishi", bullets: 3, mins: 1 },
                     { id: 2, title: studySubject === 'Tarix' ? "Amir Temur va Temuriylar saltanati" : `${studySubject}: Imtihon qopqonlari`, traps: "Yillar va jang maydonlari nozik farqlari", bullets: 4, mins: 1 },
                     { id: 3, title: studySubject === 'Tarix' ? "O'zbek xonliklari va mustaqillik sari" : `${studySubject}: Test tahlili va formulalar`, traps: "Shaxslar va asarlar mualliflari", bullets: 3, mins: 1 },
-                  ].map((topicItem, i) => (
+                  ].map((topicItem) => (
                     <div key={topicItem.id} className="ps-card ps-lift relative flex flex-col overflow-hidden p-5 sm:p-6">
-                      <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-20', ['bg-[var(--ps-purple)]', 'bg-[var(--ps-orange)]', 'bg-[var(--ps-green)]'][i % 3])} />
-                      <div className="relative flex items-center justify-between">
-                        <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-ink-solid)]">⚡ 60s shpargalka</span>
-                        <span className="ps-num text-[30px] text-[var(--text-faint)] opacity-50">{String(i + 1).padStart(2, '0')}</span>
+                      <div className="relative flex items-center">
+                        <span className="rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-bold text-[var(--brand-text)]">60s shpargalka</span>
                       </div>
                       <h3 className="ps-display relative mt-4 line-clamp-2 text-[21px]">{topicItem.title}</h3>
                       <p className="relative mt-2 rounded-2xl bg-[var(--ps-coral)]/12 px-3 py-2 text-[12px] font-semibold text-[var(--ps-coral)]">
@@ -907,7 +905,6 @@ export default function StudyRoomPage() {
                       href={game.href}
                       className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1 sm:p-6', game.tone)}
                     >
-                      <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
                       <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-black/15">
                         <game.icon className="size-6" />
                       </span>
@@ -945,7 +942,6 @@ export default function StudyRoomPage() {
                     { title: 'Bilim Reels: 60s video darslar', desc: "Eng qiyin savollarning 60 soniyalik qisqa video tahlillari va sirlari", href: '/reels', cta: 'Reels tomosha qilish', icon: Flame, tone: '', accent: 'bg-[var(--ps-coral)] text-white' },
                   ].map((it) => (
                     <div key={it.title} className={cn('ps-card ps-lift relative flex flex-col overflow-hidden p-6', it.tone && `${it.tone} !border-0`)}>
-                      <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-25', it.accent)} />
                       <span className={cn('relative inline-flex size-12 items-center justify-center rounded-2xl', it.accent)}>
                         <it.icon className="size-6" />
                       </span>

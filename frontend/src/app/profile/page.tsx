@@ -501,7 +501,6 @@ export default function ProfilePage() {
         {/* ── 2. Ko'rsatkichlar bento ── */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
           <div className="ps-ink relative col-span-2 overflow-hidden rounded-card p-6 lg:col-span-4">
-            <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
             <p className="ps-eyebrow relative text-white/60">Tajriba</p>
             <p className="ps-num relative mt-2 text-[52px] sm:text-[64px]"><span title={p.xp.toLocaleString('uz-UZ')}>{formatCompact(p.xp)}</span></p>
             <p className="relative text-[12px] text-white/60">XP · {p.level + 1}-darajagacha {xpProgress}%</p>
@@ -509,34 +508,30 @@ export default function ProfilePage() {
               <div className="h-full rounded-full bg-gradient-to-r from-[var(--ps-orange)] to-[var(--ps-coral)]" style={{ width: `${Math.max(2, xpProgress)}%` }} />
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
-            <CheckCircle2 className="size-5" />
-            <p className="ps-num mt-4 text-[44px]">{data.solved_today || 0}</p>
-            <p className="text-[12px] font-semibold text-white/75">Bugun yechildi</p>
+          <div className="ps-card p-5 lg:col-span-2">
+            <CheckCircle2 className="size-5 text-[var(--brand-text)]" />
+            <p className="ps-num mt-4 text-[36px]">{data.solved_today || 0}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">Bugun yechildi</p>
           </div>
-          <div className="relative overflow-hidden rounded-card bg-[var(--ps-coral)] p-5 text-white lg:col-span-2">
-            <Flame className="size-5" />
-            <p className="ps-num mt-4 text-[44px]">{p.streak || 0}</p>
-            <p className="text-[12px] font-semibold text-white/75">Kunlik seriya</p>
+          <div className="ps-card p-5 lg:col-span-2">
+            <Flame className="size-5 text-[var(--reward-text)]" />
+            <p className="ps-num mt-4 text-[36px]">{p.streak || 0}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">Kunlik seriya</p>
           </div>
-          <Link href="/shop" className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] transition-transform hover:-translate-y-1 lg:col-span-2">
-            <Coins className="size-5" />
-            <p className="ps-num mt-4 text-[44px]" title={(p.coins || 0).toLocaleString('uz-UZ')}>{formatCompact(p.coins)}</p>
-            <p className="text-[12px] font-semibold text-black/65">Tanga</p>
+          <Link href="/shop" className="ps-card ps-lift block p-5 lg:col-span-2">
+            <Coins className="size-5 text-[var(--reward-text)]" />
+            <p className="ps-num mt-4 text-[36px]" title={(p.coins || 0).toLocaleString('uz-UZ')}>{formatCompact(p.coins)}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">Tanga</p>
           </Link>
-          <Link href="/battles" className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white transition-transform hover:-translate-y-1 lg:col-span-2">
-            <Swords className="size-5" />
-            <p className="ps-num mt-4 text-[44px]">{formatCompact(p.elo_rating || 1000)}</p>
-            <p className="text-[12px] font-semibold text-white/75">ELO · {rankInfo.title}</p>
+          <Link href="/battles" className="ps-card ps-lift block p-5 lg:col-span-2">
+            <Swords className="size-5 text-[var(--brand-text)]" />
+            <p className="ps-num mt-4 text-[36px]">{formatCompact(p.elo_rating || 1000)}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">ELO · {rankInfo.title}</p>
           </Link>
         </div>
 
         {/* ── Taklif dasturi (har doim ko'rinadi) ── */}
         <section className="relative overflow-hidden rounded-hero bg-[var(--ps-purple)] p-6 text-white sm:p-8">
-          <span aria-hidden className="absolute -right-14 -top-14 size-48 rounded-full bg-white/15" />
-          <span aria-hidden className="absolute -bottom-10 right-40 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
-          <span aria-hidden className="ps-dots absolute bottom-0 left-0 h-24 w-48 opacity-20" />
-
           <div className="relative grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
               <p className="ps-eyebrow text-white/70">Taklif dasturi</p>
@@ -648,8 +643,6 @@ export default function ProfilePage() {
                   const Icon = k.icon;
                   return (
                     <div key={k.label} className={cn('relative flex min-h-[170px] flex-col justify-between overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1', k.tone)}>
-                      <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
-                      <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-16 w-24 opacity-25" />
                       <div className="relative flex items-center justify-between gap-2">
                         <span className="inline-flex size-10 items-center justify-center rounded-full bg-black/15">
                           <Icon className="size-5" />

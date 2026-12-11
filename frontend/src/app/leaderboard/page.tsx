@@ -336,11 +336,10 @@ export default function LeaderboardPage() {
               {/* Hero */}
               <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
                 <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-                  <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
                   <span className="ps-chip relative">
                     <Crown className="size-3.5 text-[var(--ps-orange)]" /> Respublika reytingi
                   </span>
-                  <h1 className="ps-display relative mt-5 text-[40px] sm:text-[56px]">
+                  <h1 className="ps-display relative mt-5 text-[32px] sm:text-[44px]">
                     Liderlar{' '}
                     <span className="text-[var(--ps-purple)]">ligasi</span>
                     <span className="text-[var(--ps-coral)]">.</span>
@@ -351,8 +350,6 @@ export default function LeaderboardPage() {
                 </div>
 
                 <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
-                  <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-purple)] opacity-50" />
-                  <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
                   <p className="ps-eyebrow relative opacity-60">Sizning o&apos;rningiz</p>
                   <p className="ps-num relative mt-3 text-[64px] leading-none sm:text-[80px]">
                     {data && data.my_rank > 0 ? <>#{data.my_rank}</> : '—'}

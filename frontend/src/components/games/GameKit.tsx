@@ -66,8 +66,6 @@ export function GameHero({
       {/* Rangli kompozitsiya */}
       <div aria-hidden className="relative mx-auto hidden aspect-square w-full max-w-[260px] lg:block">
         <div className={cn('absolute inset-[8%] rounded-full', t.bg)} />
-        <div className="absolute -left-1 bottom-[6%] size-[30%] rounded-tl-full bg-[var(--ps-coral)]" />
-        <div className="ps-dots absolute right-0 top-0 size-[30%] rounded-2xl opacity-25" />
         <div className="absolute inset-[26%] grid place-items-center rounded-full border-[7px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
           <Icon className={cn('size-[44%]', t.soft)} strokeWidth={1.7} />
         </div>
@@ -141,7 +139,6 @@ export function ResultBanner({
 }) {
   return (
     <div className={cn('relative overflow-hidden rounded-card p-5 text-white', correct ? 'bg-[var(--ps-green)]' : 'bg-[var(--ps-coral)]')}>
-      <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/15" />
       <div className="relative flex items-start gap-3">
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
           {correct ? <Check className="size-5 stroke-[3] text-[var(--ps-green)]" /> : <X className="size-5 stroke-[3] text-[var(--ps-coral)]" />}

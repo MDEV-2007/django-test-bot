@@ -169,7 +169,7 @@ export default function LibraryPage() {
     return (
       <>
         <AppShell />
-        <main className="page-shell flex-1 p-4 sm:p-6 bg-[#F2F2F7] dark:bg-[#000000]">
+        <main className="page-shell flex-1 p-4 sm:p-6 bg-background">
           <ComingSoonFeature featureKey="library" />
         </main>
       </>
@@ -179,19 +179,17 @@ export default function LibraryPage() {
   return (
     <>
       <AppShell />
-      <main className="page-shell flex-1 space-y-6 bg-[#F2F2F7] dark:bg-[#000000] p-4 pb-20 sm:p-6">
+      <main className="page-shell flex-1 space-y-6 bg-background p-4 pb-20 sm:p-6">
         <div className="max-w-7xl mx-auto space-y-6">
         
         {/* ── 1. APPLE BOOKS HERO CARD ──────────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
-          <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#FF9500]/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#007AFF]/10 blur-3xl" />
+        <div className="relative overflow-hidden rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] p-6 text-foreground shadow-[var(--shadow-card)] sm:p-8">
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="inline-flex items-center gap-2">
                 <PremiumIcon icon={BookOpen} tone="amber" size="xs" solid />
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#FF9500]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--brand-text)]">
                   Raqamli Kutubxona & Konspektlar
                 </span>
               </div>
@@ -207,7 +205,7 @@ export default function LibraryPage() {
             {stats && (
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 self-stretch lg:self-auto shrink-0">
                 <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#007AFF]">
+                  <div className="font-sans text-[20px] sm:text-[22px] font-bold text-foreground">
                     {stats.total_books}
                   </div>
                   <div className="text-[12px] font-semibold text-[#8E8E93]">
@@ -216,7 +214,7 @@ export default function LibraryPage() {
                 </div>
 
                 <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#34C759]">
+                  <div className="font-sans text-[20px] sm:text-[22px] font-bold text-foreground">
                     {stats.total_reads.toLocaleString()}
                   </div>
                   <div className="text-[12px] font-semibold text-[#8E8E93]">
@@ -225,7 +223,7 @@ export default function LibraryPage() {
                 </div>
 
                 <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#5856D6]">
+                  <div className="font-sans text-[20px] sm:text-[22px] font-bold text-foreground">
                     {stats.total_downloads.toLocaleString()}
                   </div>
                   <div className="text-[12px] font-semibold text-[#8E8E93]">
@@ -242,14 +240,16 @@ export default function LibraryPage() {
               <Search className="absolute left-4 size-4.5 text-[#8E8E93] pointer-events-none" />
               <input
                 type="text"
+                aria-label="Kutubxonadan qidirish"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob, muallif yoki mavzu nomini qidiring (masalan: 7-sinf tarixi, xronologiya)..."
-                className="w-full pl-11 pr-10 h-12 rounded-full text-[14px] font-medium bg-[#767680]/[0.08] dark:bg-[#767680]/[0.20] border border-transparent focus:border-[#007AFF] focus:bg-white dark:focus:bg-[#2C2C2E] text-slate-900 dark:text-white placeholder:text-[#8E8E93] transition-all focus:outline-none focus:ring-3 focus:ring-[#007AFF]/15"
+                className="h-12 w-full rounded-tile border border-transparent bg-[var(--surface-input)] pl-11 pr-10 text-[14px] font-medium text-foreground placeholder:text-muted-foreground transition-colors focus:border-[var(--brand)] focus:bg-[var(--surface-card)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-border)]"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
+                  aria-label="Qidiruvni tozalash"
                   className="absolute right-3.5 p-1 rounded-full bg-[#8E8E93]/20 hover:bg-[#8E8E93]/30 text-[#8E8E93]"
                 >
                   <X className="size-3.5" />
@@ -269,8 +269,8 @@ export default function LibraryPage() {
               className={cn(
                 "px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 transition-all border active:scale-95",
                 selectedSubject === 'all'
-                  ? "bg-[#007AFF] text-white border-[#007AFF] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
-                  : "bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40"
+                  ? "bg-[var(--brand)] text-[var(--on-brand)] border-[var(--brand)]"
+                  : "bg-[var(--surface-card)] text-foreground border-[var(--border-card)] hover:border-[var(--brand-border)]"
               )}
             >
               Barcha fanlar ({stats?.total_books ?? 0})
@@ -285,8 +285,8 @@ export default function LibraryPage() {
                   className={cn(
                     "px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 transition-all border flex items-center gap-2 active:scale-95",
                     active
-                      ? "bg-[#007AFF] text-white border-[#007AFF] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
-                      : "bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40"
+                      ? "bg-[var(--brand)] text-[var(--on-brand)] border-[var(--brand)]"
+                      : "bg-[var(--surface-card)] text-foreground border-[var(--border-card)] hover:border-[var(--brand-border)]"
                   )}
                 >
                   <span>{s.name}</span>
@@ -405,7 +405,7 @@ export default function LibraryPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22 }}
                 onClick={() => handleOpenReader(book)}
-                className="group relative flex flex-col rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_34px_rgba(0,122,255,0.09)] transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden"
+                className="group relative flex cursor-pointer flex-col overflow-hidden rounded-card border border-[var(--border-card)] bg-[var(--surface-card)] text-foreground shadow-[var(--shadow-card)] transition-colors hover:border-[var(--brand-border)]"
               >
                 {/* ── 3D APPLE BOOKS COVER HEADER ────────────────────── */}
                 <div className={cn(

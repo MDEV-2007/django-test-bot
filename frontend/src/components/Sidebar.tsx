@@ -62,7 +62,6 @@ export default function Sidebar({
       data-active={activeId === 'premium' ? 'true' : undefined}
       className="ps-sb-vip ios-spring group relative block overflow-hidden rounded-xl border border-[#FF9500]/30 bg-[#FF9500]/10 p-3.5"
     >
-      <span aria-hidden className="ps-sb-vip-ring" />
       <span className="relative flex items-center gap-3">
         <span className="ps-sb-vip-icon flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FF9500] text-white">
           <Crown className="size-5" />

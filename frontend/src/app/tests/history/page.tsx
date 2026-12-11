@@ -44,7 +44,7 @@ export default function HistoryPage() {
               <ChevronLeft className="size-4" /> Testlar
             </Link>
             <p className="ps-eyebrow mt-6 text-[var(--text-muted)]">Arxiv va natijalar</p>
-            <h1 className="ps-display mt-3 text-[44px] sm:text-[64px]">
+            <h1 className="ps-display mt-3 text-[32px] sm:text-[44px]">
               Testlar <span className="text-[var(--ps-purple)]">tarixi</span>
               <span className="text-[var(--ps-coral)]">.</span>
             </h1>

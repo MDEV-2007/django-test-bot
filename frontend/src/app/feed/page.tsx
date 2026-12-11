@@ -615,7 +615,7 @@ export default function CommunityFeedPage() {
           {/* 1. Sarlavha */}
           <section className="pt-2">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h1 className="ps-display text-[38px] sm:text-[52px]">
+              <h1 className="ps-display text-[32px] sm:text-[44px]">
                 Nima{' '}
                 <span className="relative inline-block text-[var(--ps-purple)]">
                   gap
@@ -649,7 +649,7 @@ export default function CommunityFeedPage() {
               setActiveModalTab('result');
               setIsCreateModalOpen(true);
             }}
-            className="ps-card ps-lift flex cursor-pointer items-center justify-between gap-3 !rounded-full p-2.5 pl-3 sm:p-3 sm:pl-3.5"
+            className="ps-card ps-lift flex cursor-pointer items-center justify-between gap-3 p-3 sm:p-4"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <Avatar className="size-10 border border-border shrink-0">
@@ -664,8 +664,8 @@ export default function CommunityFeedPage() {
                 <p className="text-xs sm:text-sm font-semibold text-muted-foreground truncate">
                   Natijangiz, sertifikatingiz yoki fikringizni ulashing...
                 </p>
-                <p className="text-[12px] font-medium text-primary mt-0.5">
-                  Har bir foydali post uchun +15 XP bonus ✨
+                <p className="mt-0.5 text-xs font-medium text-[var(--brand-text)]">
+                  Har bir foydali post uchun +15 XP bonus
                 </p>
               </div>
             </div>

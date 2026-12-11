@@ -497,7 +497,6 @@ export default function BattlesPage() {
               return (
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
                   <div className="ps-ink col-span-2 relative overflow-hidden rounded-card p-6 lg:col-span-6">
-                    <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
                     <p className="ps-eyebrow relative text-white/60">Joriy unvon</p>
                     <p className="ps-display relative mt-2 text-[32px] sm:text-[40px]">{rk.title}</p>
                     <p className="relative mt-2 text-[13px] text-white/70">
@@ -519,20 +518,20 @@ export default function BattlesPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
-                    <Trophy className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{arena.wins}</p>
-                    <p className="text-[12px] font-semibold text-white/75">G&apos;alaba</p>
+                  <div className="ps-card p-5 lg:col-span-2">
+                    <Trophy className="size-5 text-[var(--reward-text)]" />
+                    <p className="ps-num mt-4 text-[36px]">{arena.wins}</p>
+                    <p className="mt-1 text-sm text-[var(--text-muted)]">G&apos;alaba</p>
                   </div>
-                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] lg:col-span-2">
-                    <Target className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{winRate}%</p>
-                    <p className="text-[12px] font-semibold text-black/65">G&apos;alaba ulushi</p>
+                  <div className="ps-card p-5 lg:col-span-2">
+                    <Target className="size-5 text-[var(--brand-text)]" />
+                    <p className="ps-num mt-4 text-[36px]">{winRate}%</p>
+                    <p className="mt-1 text-sm text-[var(--text-muted)]">G&apos;alaba ulushi</p>
                   </div>
-                  <div className="col-span-2 relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white lg:col-span-2">
-                    <Flame className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{arena.total_battles}</p>
-                    <p className="text-[12px] font-semibold text-white/75">Janglar</p>
+                  <div className="ps-card col-span-2 p-5 lg:col-span-2">
+                    <Flame className="size-5 text-[var(--reward-text)]" />
+                    <p className="ps-num mt-4 text-[36px]">{arena.total_battles}</p>
+                    <p className="mt-1 text-sm text-[var(--text-muted)]">Janglar</p>
                   </div>
                 </div>
               );
@@ -574,13 +573,13 @@ export default function BattlesPage() {
                       setActiveBattleTab(tab.value as '1v1' | 'class' | 'leaderboard');
                     }}
                     className={cn(
-                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-card p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
-                      tab.tone,
-                      active && 'ps-mode-active',
+                      'relative flex cursor-pointer flex-col items-start gap-3 rounded-card border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:p-5',
+                      active
+                        ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                        : 'border-[var(--border-card)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]',
                     )}
                   >
-                    <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/15" />
-                    <span className="relative inline-flex size-10 items-center justify-center rounded-full bg-black/15">
+                    <span className={cn('relative inline-flex size-10 items-center justify-center rounded-tile', active ? 'bg-white/15' : 'bg-[var(--brand-soft)] text-[var(--brand-text)]')}>
                       <tab.icon className="size-5" />
                     </span>
                     <span className="ps-display relative text-[16px] sm:text-[22px]">{tab.label}</span>
@@ -659,7 +658,7 @@ export default function BattlesPage() {
                     { onClick: () => startAiBattle(), icon: Bot, title: "AI bilan mashg'ulot jangi", desc: "AI bilan tezkor savollarda mashq qiling. Xavf yo'q, bilimlarni mustahkamlang.", cta: 'Boshlash', tone: 'bg-[var(--ps-purple)]' },
                     { onClick: startLiveMatch, icon: Swords, title: 'Jonli abituriyent bilan duel', desc: "Onlayn o'quvchilar bilan real vaqtda bellashing va ELO reyting to'plang.", cta: 'Raqib topish', tone: 'bg-[var(--ps-coral)]' },
                     { onClick: inviteFriend, icon: Share2, title: "Do'stni jangga chorlash", desc: "Sinfdoshingizga Telegram orqali duel havolasini yuborib bellashing.", cta: 'Telegramda ulashish', tone: 'bg-[var(--ps-orange)]', copy: true },
-                  ].map((c, i) => (
+                  ].map((c) => (
                     <div
                       key={c.title}
                       role="button"
@@ -668,12 +667,10 @@ export default function BattlesPage() {
                       onKeyDown={(e) => { if (e.key === 'Enter') c.onClick(); }}
                       className="ps-card ps-lift tactile-btn group relative flex cursor-pointer flex-col overflow-hidden p-6"
                     >
-                      <span aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-25', c.tone)} />
                       <div className="relative flex items-start justify-between">
                         <span className={cn('ps-zoom inline-flex size-12 items-center justify-center rounded-2xl', c.tone, c.tone.includes('orange') ? 'text-[var(--ps-ink-solid)]' : 'text-white')}>
                           <c.icon className="size-6" />
                         </span>
-                        <span className="ps-num text-[34px] text-[var(--text-faint)] opacity-50">{String(i + 1).padStart(2, '0')}</span>
                       </div>
                       <h3 className="ps-display relative mt-5 text-[22px]">{c.title}</h3>
                       <p className="relative mt-2 text-[13px] leading-relaxed text-[var(--text-muted)]">{c.desc}</p>

@@ -132,7 +132,7 @@ export default function RevisionPage() {
               <ArrowRight className="size-4 rotate-180" /> Testlar
             </Link>
             <p className="ps-eyebrow mt-6 text-[var(--text-muted)]">Aqlli xatolar daftari</p>
-            <h1 className="ps-display mt-3 text-[44px] sm:text-[64px]">
+            <h1 className="ps-display mt-3 text-[32px] sm:text-[44px]">
               Xatolar ustida <span className="text-[var(--ps-coral)]">ishlash</span>
               <span className="text-[var(--ps-purple)]">.</span>
             </h1>
@@ -141,13 +141,13 @@ export default function RevisionPage() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-card bg-[var(--ps-coral)] px-5 py-4 text-white">
+            <div className="ps-card px-5 py-4">
               <p className="ps-num text-[36px]">{data.total - data.mastered_count}</p>
-              <p className="mt-1 text-[11px] font-semibold text-white/75">Faol xato</p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">Faol xato</p>
             </div>
-            <div className="rounded-card bg-[var(--ps-green)] px-5 py-4 text-white">
+            <div className="ps-card px-5 py-4">
               <p className="ps-num text-[36px]">{data.mastered_count}</p>
-              <p className="mt-1 text-[11px] font-semibold text-white/75">Tuzatilgan</p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">Tuzatilgan</p>
             </div>
           </div>
         </section>

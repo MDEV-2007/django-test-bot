@@ -599,61 +599,25 @@ html[data-theme='dark'] body:has(.theme-pastel) { background: #111A16 !important
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border: 0;
-  border-radius: 24px;
-  background: var(--ps-orange);
-  color: var(--ps-ink-solid);
-  box-shadow: 0 16px 30px -18px rgba(200, 120, 0, 0.75);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--ps-neutral);
+  color: var(--text-primary);
+  box-shadow: none;
+  transition: border-color 0.2s ease;
 }
-.ps-shell .ps-sb-vip:hover { transform: translateY(-2px); box-shadow: 0 20px 34px -18px rgba(200, 120, 0, 0.85); }
-.ps-shell .ps-sb-vip[data-active='true'] { box-shadow: 0 0 0 2px var(--ps-ink-solid), 0 16px 30px -18px rgba(200, 120, 0, 0.75); }
-.dark .ps-shell .ps-sb-vip[data-active='true'] { box-shadow: 0 0 0 2px var(--ps-on-ink), 0 16px 30px -18px rgba(0, 0, 0, 0.8); }
-/* Rangli burchak — profil kartasidagi binafsha doiraning juftligi (marjon) */
-.ps-shell .ps-sb-vip::before {
-  content: '';
-  position: absolute;
-  right: -34px;
-  top: -34px;
-  width: 104px;
-  height: 104px;
-  border-radius: 9999px;
-  background: var(--ps-coral);
-  opacity: 0.85;
-  z-index: -1;
-}
-.ps-shell .ps-sb-vip-ring {
-  position: absolute;
-  right: -10px;
-  top: -10px;
-  width: 52px;
-  height: 52px;
-  border-radius: 9999px;
-  border: 2px dashed rgba(255, 252, 247, 0.55);
-  z-index: -1;
-}
-.ps-shell .ps-sb-vip::after {
-  content: '';
-  position: absolute;
-  left: -20px;
-  bottom: -26px;
-  width: 64px;
-  height: 64px;
-  border-radius: 9999px;
-  background: var(--ps-on-ink);
-  opacity: 0.22;
-  z-index: -1;
-}
-.ps-shell .ps-sb-vip-icon { background: var(--ps-ink-solid); color: var(--ps-orange); box-shadow: 0 0 0 2px var(--ps-orange), 0 0 0 4px var(--ps-ink-solid); }
+.ps-shell .ps-sb-vip:hover { border-color: var(--brand-border); }
+.ps-shell .ps-sb-vip[data-active='true'] { border-color: var(--brand); }
+.ps-shell .ps-sb-vip-icon { background: var(--reward-soft); color: var(--reward-text); box-shadow: none; }
 .ps-shell .ps-sb-vip-title {
   font-family: var(--font-grotesk), var(--font-sans), sans-serif;
   font-size: 15px;
   letter-spacing: -0.03em;
-  color: var(--ps-ink-solid);
+  color: var(--text-primary);
 }
-.ps-shell .ps-sb-vip-sub { background: rgba(8, 8, 8, 0.12); color: var(--ps-ink-solid); }
-.ps-shell .ps-sb-vip-cta { background: var(--ps-ink-solid); color: var(--ps-on-ink); }
-.ps-shell .ps-sb-vip-go { background: var(--ps-orange); color: var(--ps-ink-solid); }
+.ps-shell .ps-sb-vip-sub { background: var(--reward-soft); color: var(--reward-text); }
+.ps-shell .ps-sb-vip-cta { background: var(--brand); color: var(--on-brand); }
+.ps-shell .ps-sb-vip-go { background: var(--on-brand); color: var(--brand); }
 
 /* Dashboard: o'ng tomondagi sahifa scrollbar'i ko'rinmaydi (aylantirish ishlayveradi). */
 html:has(.theme-pastel) { scrollbar-width: none; }
@@ -1102,7 +1066,7 @@ html body:has(.ps-landing) { background: #F6F8F9 !important; }
    Binolar o'ngda (maskot halqasi orqasida), chap tomonda matn uchun parda. */
 .ps-dash-hero {
   overflow: hidden;
-  border-radius: 36px;
+  border-radius: var(--radius-hero);
   padding: 28px 20px 24px;
   border: 1px solid var(--border-soft);
 }

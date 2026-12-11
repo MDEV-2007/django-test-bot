@@ -198,13 +198,8 @@ export default function SprintPage() {
     const displayTitle = customTopicTitle || "Fokus Sprinti";
     return (
       <div className="theme-pastel min-h-screen flex flex-col items-center justify-center p-6 text-center text-foreground relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.08)_0%,transparent_70%)] pointer-events-none" />
-        
-        <div className="relative size-24 mb-6 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-600 animate-spin blur-md opacity-60" />
-          <div className="relative size-20 rounded-full bg-[var(--ps-ink-solid)] flex items-center justify-center shadow-2xl">
-            <Zap className="size-9 text-amber-400 animate-pulse" />
-          </div>
+        <div className="relative mb-6 flex size-20 items-center justify-center rounded-card bg-[var(--brand-soft)] text-[var(--brand-text)]">
+          <Zap className="size-9" />
         </div>
 
         <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 mb-3 px-3 py-1 font-bold text-xs uppercase tracking-wider">

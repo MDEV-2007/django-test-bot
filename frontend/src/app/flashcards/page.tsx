@@ -335,7 +335,7 @@ export default function FlashcardsPage() {
               <div className="mt-2.5 px-1">
                 <div className="ps-runner-track h-2 overflow-hidden rounded-full">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--ps-purple)] to-[var(--ps-coral)] transition-[width] duration-500"
+                    className="h-full rounded-full bg-[var(--brand)] transition-[width] duration-500"
                     style={{ width: `${Math.max(2, (currentIndex / Math.max(1, total)) * 100)}%` }}
                   />
                 </div>
@@ -359,7 +359,6 @@ export default function FlashcardsPage() {
                       isFlipped ? 'bg-[var(--ps-purple)] text-white' : 'bg-[var(--ps-paper)] text-[var(--text-primary)]',
                     )}
                   >
-                    <span aria-hidden className={cn('absolute -right-14 -top-14 size-44 rounded-full', isFlipped ? 'bg-white/15' : 'bg-[var(--ps-purple)] opacity-15')} />
                     <span className="relative flex w-full items-center justify-between text-xs">
                       <span className={cn('rounded-full px-3 py-1 font-bold', isFlipped ? 'bg-white/20' : 'bg-[var(--ps-neutral)]')}>
                         {isFlipped ? t("Orqa tomon · javob") : t("Old tomon · savol")}
@@ -418,7 +417,6 @@ export default function FlashcardsPage() {
             ) : (
               /* Yakuniy natija */
               <section className="ps-card relative flex flex-col items-center gap-5 overflow-hidden !rounded-hero p-8 text-center sm:p-10">
-                <span aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-20" />
                 <div className="relative size-40">
                   <div className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
                   <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">

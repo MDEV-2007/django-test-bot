@@ -107,14 +107,14 @@ function StatTile({
   tone?: 'brand' | 'gold' | 'sky' | 'rose';
 }) {
   const tones = {
-    brand: 'from-emerald-500/15 to-emerald-600/5 text-emerald-700',
-    gold: 'from-amber-400/15 to-amber-500/5 text-amber-700',
-    sky: 'from-sky-400/15 to-sky-500/5 text-sky-700',
-    rose: 'from-rose-400/15 to-rose-500/5 text-rose-700',
+    brand: 'bg-[var(--brand-soft)] text-[var(--brand-text)]',
+    gold: 'bg-[var(--reward-soft)] text-[var(--reward-text)]',
+    sky: 'bg-[var(--brand-soft)] text-[var(--brand-text)]',
+    rose: 'bg-[var(--brand-soft)] text-[var(--brand-text)]',
   };
   return (
     <div className={cn('ds-panel flex flex-col gap-1.5 p-4')}>
-      <div className={cn('flex size-9 items-center justify-center rounded-xl bg-gradient-to-br', tones[tone])}>
+      <div className={cn('flex size-9 items-center justify-center rounded-tile', tones[tone])}>
         <Icon className="size-[18px]" strokeWidth={2.2} />
       </div>
       <p className="mt-1 text-xl font-extrabold tracking-tight text-foreground tabular-nums">{value}</p>
@@ -173,7 +173,7 @@ function MonthlyChart({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
             <div className="w-full flex flex-col items-center justify-end" style={{ height: '100%' }}>
               <span className="text-[10px] font-semibold tabular-nums text-foreground">{m.avg}%</span>
               <div
-                className="w-full rounded-t-lg bg-gradient-to-t from-[var(--brand)] to-[var(--brand)]/60 mt-1"
+                className="mt-1 w-full rounded-t-lg bg-[var(--brand)]"
                 style={{ height: `${h}%` }}
                 title={`${m.label}: ${m.tests} test, o'rtacha ${m.avg}%`}
               />

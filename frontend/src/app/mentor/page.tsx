@@ -154,10 +154,9 @@ export default function MentorPage() {
         {/* Top Header Card (iOS 18 Apple Intelligence Pill Header) */}
         <div className="ios-card shrink-0 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-b from-[#007AFF] to-[#5856D6] text-white font-bold shadow-[0_6px_16px_rgba(0,122,255,0.28)]">
+            <div className="relative flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] font-bold text-[var(--brand-text)]">
               <Bot className="size-5" />
               <span className="absolute -top-0.5 -right-0.5 flex size-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34C759] opacity-75" />
                 <span className="relative inline-flex size-2.5 rounded-full bg-[#34C759]" />
               </span>
             </div>
