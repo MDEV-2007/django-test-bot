@@ -471,8 +471,8 @@ export default function MockLobbyPage() {
       <main className="ps-scope mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24 pt-4">
         {/* Navigation Breadcrumb */}
         <div className="mb-5 flex items-center justify-between">
-          <Link href="/tests" className="ps-chip transition-transform hover:-translate-x-0.5">
-            <ChevronLeft className="size-4" /> Barcha testlar
+          <Link href="/tests" aria-label="Barcha testlar" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5">
+            <ChevronLeft className="size-5" />
           </Link>
 
           <Button
@@ -494,53 +494,33 @@ export default function MockLobbyPage() {
               ========================================================= */}
           <div className="lg:col-span-7 xl:col-span-7 space-y-6">
             <Reveal>
-              <div className="relative overflow-hidden ps-card !rounded-hero p-6 sm:p-9">
-                {/* Decorative background ambient glows */}
-                <div className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-[var(--ps-orange)] opacity-30" />
-                <div className="pointer-events-none absolute -left-16 -bottom-16 size-40 rounded-tr-full bg-[var(--ps-purple)] opacity-20" />
-
-                <div className="relative z-10 space-y-6">
-                  {/* Badges */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge className="bg-amber-500/15 text-amber-500 border border-amber-500/30 gap-1.5 px-3 py-1 font-bold text-xs">
-                      <Flame className="size-3.5 text-amber-500 animate-pulse" /> Jonli Mock Imtihon
-                    </Badge>
-                    <Badge variant="outline" className="border-sky-500/30 bg-sky-500/10 text-sky-400 font-semibold text-xs">
-                      {data.subject}
-                    </Badge>
-                    <Badge variant="outline" className={isCefr ? "border-violet-500/30 bg-violet-500/10 text-violet-400 font-semibold text-xs" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-semibold text-xs"}>
-                      {isCefr ? 'CEFR / Multi-Level' : 'Milliy Sertifikat'}
-                    </Badge>
-                  </div>
-
-                  {/* Title & Description */}
-                  <div className="space-y-2">
-                    <h1 className="text-2xl sm:text-3xl xl:text-4xl font-bold tracking-tight text-foreground leading-tight">
-                      {data.title}
-                    </h1>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">
-                      {data.description || (isCefr ? "Rasmiy CEFR (BMB Multi-Level) formati bo'yicha katta sinov imtihoni. Barcha o'quvchilar bir vaqtda topshiradi." : "Rasmiy Milliy Sertifikat formati bo'yicha katta sinov imtihoni. Barcha o'quvchilar bir vaqtda topshiradi.")}
-                    </p>
-                  </div>
-
-                  {/* 3 Quick Stat Cards */}
-                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                    <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--surface-hover)]/40 p-3 sm:p-3.5 text-center">
-                      <span className="text-[12px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Savollar</span>
-                      <span className="text-sm sm:text-lg font-bold text-foreground mt-0.5 block">{data.questions_count || (isCefr ? 73 : 45)} ta</span>
+              <div className="space-y-4">
+              <div className="rounded-[32px] bg-ink p-5 text-white sm:p-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-butter px-3 py-1 text-xs font-bold text-[#17171C]">Jonli mock imtihon</span>
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">{data.subject}</span>
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">{isCefr ? 'CEFR / Multi-Level' : 'Milliy Sertifikat'}</span>
+                </div>
+                <h1 className="ps-display mt-4 text-white">{data.title}</h1>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  {data.description || (isCefr ? "Rasmiy CEFR (BMB Multi-Level) formati bo'yicha katta sinov imtihoni. Barcha o'quvchilar bir vaqtda topshiradi." : "Rasmiy Milliy Sertifikat formati bo'yicha katta sinov imtihoni. Barcha o'quvchilar bir vaqtda topshiradi.")}
+                </p>
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {[
+                    { value: data.questions_count || (isCefr ? 73 : 45), label: 'savol' },
+                    { value: data.duration_minutes || (isCefr ? 150 : 90), label: 'daqiqa' },
+                    { value: isCefr ? 'C1–A2' : 'A+ – C+', label: 'baholash' },
+                  ].map((x) => (
+                    <div key={x.label} className="rounded-3xl bg-white/10 px-1 py-3 text-center">
+                      <p className="ps-num text-xl">{x.value}</p>
+                      <p className="text-xs text-white/70">{x.label}</p>
                     </div>
-                    <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--surface-hover)]/40 p-3 sm:p-3.5 text-center">
-                      <span className="text-[12px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Vaqt</span>
-                      <span className="text-sm sm:text-lg font-bold text-foreground mt-0.5 block">{data.duration_minutes || (isCefr ? 150 : 90)} daqiqa</span>
-                    </div>
-                    <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--surface-hover)]/40 p-3 sm:p-3.5 text-center">
-                      <span className="text-[12px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Baholash</span>
-                      <span className={`text-sm sm:text-lg font-bold mt-0.5 block ${isCefr ? 'text-violet-500 dark:text-violet-400' : 'text-emerald-500 dark:text-emerald-400'}`}>
-                        {isCefr ? 'C1 dan A2' : 'A+ dan C+'}
-                      </span>
-                    </div>
-                  </div>
+                  ))}
+                </div>
+              </div>
 
+              <div className="ps-card p-4 sm:p-6">
+                <div className="space-y-6">
                   {/* Live Waiting Room Participants Social Proof */}
                   <div className="flex items-center justify-between p-3 sm:p-4 rounded-full bg-[var(--ps-green)]/15">
                     <div className="flex items-center gap-2.5">
@@ -884,6 +864,7 @@ export default function MockLobbyPage() {
                   )}
 
                 </div>
+              </div>
               </div>
             </Reveal>
 
