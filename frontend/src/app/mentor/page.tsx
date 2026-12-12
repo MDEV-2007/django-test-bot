@@ -41,11 +41,11 @@ const SAMPLE_PROMPTS = [
 ];
 
 const TUTOR_PROMPTS = [
-  { text: "Bugun nima o'qisam bo'ladi?", hint: 'Natijalaringizga qarab tavsiya', icon: Target, tone: 'var(--ps-green)' },
-  { text: 'Bugungi kun uchun reja tuz', hint: 'Vaqtingizga mos kunlik reja', icon: CalendarCheck, tone: 'var(--ps-purple)' },
-  { text: "Progressimni ko'rsat", hint: "Ko'rsatkichlar va haftalik o'sish", icon: BarChart3, tone: 'var(--ps-orange)' },
-  { text: 'Xatolarimni tahlil qil', hint: 'Ehtimoliy sabablar va zaif mavzular', icon: BookOpen, tone: 'var(--ps-sky)' },
-  { text: 'Haftalik reja tuz', hint: '7 kunlik yo\'l xaritasi', icon: CalendarRange, tone: 'var(--ps-coral)' },
+  { text: "Bugun nima o'qisam bo'ladi?", hint: 'Natijalaringizga qarab tavsiya', icon: Target, tone: 'bg-lilac' },
+  { text: 'Bugungi kun uchun reja tuz', hint: 'Vaqtingizga mos kunlik reja', icon: CalendarCheck, tone: 'bg-mint' },
+  { text: "Progressimni ko'rsat", hint: "Ko'rsatkichlar va haftalik o'sish", icon: BarChart3, tone: 'bg-[var(--surface-card)]' },
+  { text: 'Xatolarimni tahlil qil', hint: 'Ehtimoliy sabablar va zaif mavzular', icon: BookOpen, tone: 'bg-peach' },
+  { text: 'Haftalik reja tuz', hint: '7 kunlik yo\'l xaritasi', icon: CalendarRange, tone: 'bg-butter' },
 ];
 
 const INTENT_MESSAGES: Record<string, { text: string; send: boolean }> = {
@@ -713,7 +713,7 @@ export default function MentorPage() {
           )}
 
           {/* Suhbat */}
-          <div className="ps-card @container flex min-h-0 flex-1 flex-col overflow-hidden !rounded-card">
+          <div className="@container flex min-h-0 flex-1 flex-col overflow-hidden">
             <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6">
               {loadingThread ? (
                 <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
@@ -726,13 +726,12 @@ export default function MentorPage() {
                   </div>
                   <h2 className="ps-display mt-5 text-[26px] leading-tight @xl:text-[34px]">
                     Salom{firstName ? `, ${firstName}` : ''}! Bugun nimani{' '}
-                    <span className="text-[var(--ps-purple)]">o&apos;rganamiz</span>
-                    <span className="text-[var(--ps-coral)]">?</span>
+                    o&apos;rganamiz?
                   </h2>
                   <p className="mt-2 max-w-md text-[14px] leading-relaxed text-[var(--text-secondary)]">
                     Men test natijalaringiz va bilim xaritangizni bilaman: tushuntiraman, reja tuzaman, jadval va misollar bilan ko&apos;rsataman.
                   </p>
-                  <div className="mt-6 grid w-full gap-2.5 @lg:grid-cols-2">
+                  <div className="mt-6 grid w-full grid-cols-2 gap-2.5">
                     {TUTOR_PROMPTS.map((p, i) => (
                       <button
                         key={p.text}
@@ -740,17 +739,13 @@ export default function MentorPage() {
                         disabled={sending}
                         onClick={() => send(p.text)}
                         className={cn(
-                          'group flex cursor-pointer items-center gap-3 rounded-2xl bg-black/[0.03] p-3 text-left ring-1 ring-black/[0.05] transition hover:-translate-y-0.5 hover:bg-black/[0.05] dark:bg-white/[0.04] dark:ring-white/10 dark:hover:bg-white/[0.07]',
-                          i === TUTOR_PROMPTS.length - 1 && '@lg:col-span-2',
+                          'cursor-pointer rounded-[22px] p-3.5 text-left transition hover:-translate-y-0.5',
+                          p.tone,
+                          i === TUTOR_PROMPTS.length - 1 && 'col-span-2',
                         )}
                       >
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in srgb, ${p.tone} 22%, transparent)` }}>
-                          <p.icon className="size-[18px]" style={{ color: p.tone }} aria-hidden />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[13.5px] font-semibold text-foreground">{p.text}</span>
-                          <span className="block text-[12px] text-[var(--text-muted)]">{p.hint}</span>
-                        </span>
+                        <span className="block text-[13.5px] font-bold text-foreground">{p.text}</span>
+                        <span className="mt-1 block text-[12px] text-[var(--text-secondary)]">{p.hint}</span>
                       </button>
                     ))}
                   </div>
@@ -867,10 +862,10 @@ export default function MentorPage() {
                   e.preventDefault();
                   send();
                 }}
-                className="mx-auto flex max-w-3xl flex-wrap items-end gap-2 rounded-[22px] bg-black/[0.035] p-1.5 pl-4 ring-1 ring-black/[0.06] transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40 dark:bg-white/[0.05] dark:ring-white/10"
+                className="mx-auto flex max-w-3xl flex-wrap items-end gap-2 rounded-[28px] bg-ink p-1.5 pl-5 text-white transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40"
               >
                 {image && (
-                  <span className="flex w-full items-center gap-2 pt-1 text-[12px] text-[var(--text-secondary)]">
+                  <span className="flex w-full items-center gap-2 pt-1 text-[12px] text-white/70">
                     <ImagePlus className="size-3.5" aria-hidden />
                     <span className="truncate">{image.name}</span>
                     <button type="button" onClick={() => setImage(null)} aria-label="Rasmni olib tashlash" className="flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10">
@@ -892,7 +887,7 @@ export default function MentorPage() {
                   placeholder={`${assistantName}ga savol yozing...`}
                   aria-label={`${assistantName}ga savol`}
                   disabled={sending}
-                  className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-[14px] leading-snug outline-none placeholder:text-[var(--text-muted)]"
+                  className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-[14px] leading-snug outline-none placeholder:text-white/60"
                 />
                 {status?.image && (
                   <>
@@ -908,7 +903,7 @@ export default function MentorPage() {
                         else if (f) setImage(f);
                       }}
                     />
-                    <button type="button" onClick={() => fileRef.current?.click()} disabled={sending} aria-label="Masala rasmini biriktirish" className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10">
+                    <button type="button" onClick={() => fileRef.current?.click()} disabled={sending} aria-label="Masala rasmini biriktirish" className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 disabled:opacity-35">
                       <ImagePlus className="size-5" />
                     </button>
                   </>
@@ -922,7 +917,7 @@ export default function MentorPage() {
                     aria-label={recording ? "Yozishni to'xtatish" : 'Ovoz bilan yozish'}
                     className={cn(
                       'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:opacity-35',
-                      recording ? 'animate-pulse bg-[var(--ps-coral)] text-white' : 'text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10',
+                      recording ? 'animate-pulse bg-[var(--ps-coral)] text-white' : 'text-white/70 hover:bg-white/10',
                     )}
                   >
                     {transcribing ? <Loader2 className="size-4 animate-spin" /> : <Mic className="size-5" />}
@@ -932,7 +927,7 @@ export default function MentorPage() {
                   <button
                     type="button"
                     onClick={() => abortRef.current?.abort()}
-                    className="ps-btn-ink flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
+                    className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-lilac text-[var(--text-primary)] transition"
                     aria-label="Javobni to'xtatish"
                   >
                     <Square className="size-3.5 fill-current" />
@@ -941,7 +936,7 @@ export default function MentorPage() {
                   <button
                     type="submit"
                     disabled={sending || (!input.trim() && !image)}
-                    className="ps-btn-ink flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition disabled:opacity-35"
+                    className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-lilac text-[var(--text-primary)] transition disabled:opacity-35"
                     aria-label="Yuborish"
                   >
                     {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-5 stroke-[2.5]" />}

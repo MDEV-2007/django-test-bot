@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Gauge, CheckCircle2, XCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { Gauge, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
+import { useApiQuery } from '@/lib/api-cache';
+import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,6 +36,10 @@ export default function DiagnosticPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [result, setResult] = useState<ScoreResult | null>(null);
   const [scoring, setScoring] = useState(false);
+
+  const { data: knowledge } = useApiQuery<{ enabled: boolean } & Partial<KnowledgeMap>>(
+    access && !subjectId ? '/api/dashboard/knowledge/' : null
+  );
 
   const startDiagnostic = useCallback(async () => {
     if (!subjectId) return;
@@ -92,17 +98,33 @@ export default function DiagnosticPage() {
   }, [selected, items, current, answers, questionIds]);
 
   if (!subjectId) {
+    const weak = knowledge?.items?.filter((t) => t.mastery < 50).length ?? 0;
     return (
       <ModernAppLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Card className="max-w-sm">
-            <CardContent className="py-8 text-center">
-              <Gauge className="mx-auto mb-3 size-10 text-muted-foreground" />
-              <p className="font-medium">Fan tanlanmagan</p>
-              <p className="mt-1 text-sm text-muted-foreground">Diagnostika uchun fanni tanlang.</p>
-              <Button className="mt-4" onClick={() => router.push('/dashboard')}>Bosh sahifa</Button>
-            </CardContent>
-          </Card>
+        <div className="mx-auto max-w-2xl space-y-4 py-4">
+          <section className="rounded-[32px] bg-lilac p-6">
+            <p className="text-xs font-bold uppercase tracking-wider">Diagnostika</p>
+            <h1 className="ps-display mt-1 text-[1.75rem]">
+              {weak > 0 ? `${weak} ta mavzu takrorlashni kutyapti` : 'Bilim xaritasi'}
+            </h1>
+          </section>
+          {knowledge?.items?.length ? (
+            <KnowledgeMapCard map={knowledge as KnowledgeMap} />
+          ) : (
+            <p className="rounded-[28px] bg-card p-5 text-sm text-muted-foreground">
+              {knowledge ? "Xarita hali bo'sh: bir nechta test yeching, mavzular shu yerda ko'rinadi." : 'Yuklanmoqda…'}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => router.push('/tests/revision')}
+            className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-ink p-2 pl-6 font-bold text-white"
+          >
+            Zaif mavzulardan test
+            <span className="flex size-12 items-center justify-center rounded-full bg-lilac text-[var(--text-primary)]">
+              <ArrowRight className="size-5" />
+            </span>
+          </button>
         </div>
       </ModernAppLayout>
     );
@@ -198,7 +220,7 @@ export default function DiagnosticPage() {
           />
         </div>
 
-        <Card>
+        <Card className="rounded-[32px]">
           <CardContent className="py-6">
             <p className="text-lg font-medium leading-relaxed" dangerouslySetInnerHTML={{ __html: item.body }} />
           </CardContent>
@@ -211,15 +233,15 @@ export default function DiagnosticPage() {
               type="button"
               onClick={() => handleAnswer(option.id)}
               className={cn(
-                'flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left transition-all',
+                'flex w-full cursor-pointer items-center gap-3 rounded-3xl border-2 p-4 text-left',
                 selected === option.id
-                  ? 'border-[var(--tone-ai-text)] bg-[var(--tone-ai-soft)] shadow-sm'
-                  : 'border-border hover:border-border/80 hover:bg-muted/50',
+                  ? 'border-[var(--text-primary)] bg-lilac'
+                  : 'border-transparent bg-card',
               )}
             >
               <div className={cn(
                 'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
-                selected === option.id ? 'border-[var(--tone-ai-text)] bg-[var(--tone-ai-text)] text-white' : 'border-muted-foreground/30',
+                selected === option.id ? 'border-transparent bg-ink text-white' : 'border-muted-foreground/30',
               )}>
                 {selected === option.id && <CheckCircle2 className="size-4" />}
               </div>
@@ -229,7 +251,7 @@ export default function DiagnosticPage() {
         </div>
 
         <Button
-          className="w-full"
+          className="h-14 w-full rounded-full bg-ink text-base font-bold text-white"
           disabled={selected === null}
           onClick={handleNext}
         >
