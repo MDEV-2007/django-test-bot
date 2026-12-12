@@ -5,8 +5,7 @@ import Link from 'next/link';
 import {
   Layers, ArrowLeft, ArrowRight, RotateCw, Check, X, Sparkles, Trophy,
   Flame, BookOpen, Zap, RefreshCcw, HelpCircle,
-  ChevronRight, Brain, Swords, Users, Home, FlaskConical, Award
-} from 'lucide-react';
+  ChevronRight, Brain, Swords, Users, Home, FlaskConical, Award } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 
@@ -178,56 +177,25 @@ export default function FlashcardsPage() {
         {!activeDeck && (
           <>
             {/* ── Hero ── */}
-            <section className="relative grid items-center gap-8 pt-2 lg:grid-cols-[1.3fr_0.7fr] xl:grid-cols-1 2xl:grid-cols-[1.3fr_0.7fr]">
-              <div className="min-w-0">
-                <span className="ps-chip">
-                  <Brain className="size-3.5 text-[var(--ps-purple)]" /> {t("Interaktiv xotira kartalari")}
-                </span>
-                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
-                  Flash
-                  <span className="relative inline-block text-[var(--ps-purple)]">
-                    cards
-                    <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">
-                      <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                    </svg>
-                  </span>
-                  <span className="text-[var(--ps-coral)]">.</span>
-                </h1>
-                <p className="mt-7 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                  {t("Qisqa muddatli xotiradan uzoq muddatli xotiraga o'tkazuvchi intervalli takrorlash. Har bir kartani o'zlashtirib, DTM va CEFR imtihonlariga tayyorlaning.")}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href="/tests/revision" className="ps-btn ps-btn-ink">
-                    <Flame className="size-4 text-[var(--ps-orange)]" /> {t("Mening xatolarim")}
-                    <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                  </Link>
+            <section className="space-y-4">
+              <Link href="/study" aria-label="O'rganish" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5">
+                <ArrowLeft className="size-5" />
+              </Link>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h1 className="ps-display">Flashcards</h1>
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">
+                    {t("Intervalli takrorlash: qisqa xotiradan uzoq xotiraga.")}
+                  </p>
                 </div>
-              </div>
-
-              {/* Kartalar to'plami kompozitsiyasi */}
-              <div className="relative mx-auto h-[220px] w-[220px] sm:h-[280px] sm:w-[280px]" aria-hidden>
-                <div className="absolute inset-[6%] rounded-full bg-[var(--ps-orange)]" />
-                <div className="absolute left-[14%] top-[16%] h-[58%] w-[48%] -rotate-12 rounded-tile bg-[var(--ps-green)] shadow-xl" />
-                <div className="absolute left-[28%] top-[12%] h-[62%] w-[50%] rotate-6 rounded-tile bg-[var(--ps-purple)] shadow-xl" />
-                <div className="absolute left-[24%] top-[20%] flex h-[60%] w-[50%] flex-col items-center justify-center rounded-tile bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-2xl">
-                  <Layers className="size-7 text-[var(--ps-purple)]" />
-                  <span className="ps-num mt-2 text-[40px]">{decks.length}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/50">koloda</span>
-                </div>
-                <div className="ps-spin absolute -right-1 bottom-[6%] size-14 text-[var(--ps-ink)]">
-                  <svg viewBox="0 0 100 100" className="size-full"><path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" /></svg>
-                </div>
+                <Link href="/tests/revision" className="ps-btn ps-btn-ink">
+                  <Flame className="size-4 text-[var(--ps-orange)]" /> {t("Mening xatolarim")}
+                </Link>
               </div>
             </section>
 
             {/* ── Fanlar filtri ── */}
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="ps-eyebrow text-[var(--text-muted)]">Kolodani tanlang</p>
-                <h2 className="ps-display mt-2 text-[28px] sm:text-[36px]">Fanlar bo&apos;yicha <span className="text-[var(--ps-purple)]">kolodalar</span></h2>
-              </div>
-              <span className="ps-chip">{filteredDecks.length} ta koloda</span>
-            </div>
+            <h2 className="ps-display text-xl">Kolodalar · {filteredDecks.length} ta</h2>
             <div className="ds-seg flex max-w-full gap-1 overflow-x-auto no-scrollbar sm:w-fit">
               <button
                 type="button"
@@ -268,7 +236,7 @@ export default function FlashcardsPage() {
                 <p className="ps-display mt-4 text-[24px]">{t("Ushbu fan bo'yicha hozircha kolodalar yo'q")}</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredDecks.map((deck, i) => (
                   <SubjectCard
                     key={deck.id}

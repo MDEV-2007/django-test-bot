@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Coins, Zap, Check, X, type LucideIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Coins, Zap, Check, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /* ─────────────────────────────────────────────────────────────
@@ -38,39 +39,24 @@ export function GameHero({
   xp: number;
   coins: number;
 }) {
-  const t = TONE[tone];
+  const router = useRouter();
+  const tint = { purple: 'bg-lilac', orange: 'bg-butter', blue: 'bg-lilac', green: 'bg-mint', coral: 'bg-peach' }[tone];
   return (
-    <section className="relative grid items-center gap-6 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
-      <div>
-        <span className="ps-chip">
-          <Icon className={cn('size-3.5', t.soft)} /> {eyebrow}
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={() => router.back()} aria-label="Orqaga" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-card)]">
+          <ArrowLeft className="size-5" />
+        </button>
+        <span className="rounded-full bg-butter px-3 py-1.5 text-xs font-bold">
+          +{xp} XP · {coins} tanga <span className="font-medium">/ to&apos;g&apos;ri javob</span>
         </span>
-        <h1 className="ps-display mt-4 text-[34px] sm:text-[48px]">
-          {title} <span className={t.soft}>{accent}</span>
-          <span className="text-[var(--ps-coral)]">.</span>
-        </h1>
-        <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{description}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] px-3.5 py-1.5 text-[12.5px] font-bold text-white">
-            <Zap className="size-3.5 fill-current" /> +{xp} XP
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--ps-ink-solid)]">
-            <Coins className="size-3.5" /> +{coins} tanga
-          </span>
-          <span className="inline-flex items-center rounded-full bg-[var(--ps-paper)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--text-secondary)] shadow-sm">
-            har to&apos;g&apos;ri javob uchun
-          </span>
-        </div>
       </div>
-
-      {/* Rangli kompozitsiya */}
-      <div aria-hidden className="relative mx-auto hidden aspect-square w-full max-w-[260px] lg:block">
-        <div className={cn('absolute inset-[8%] rounded-full', t.bg)} />
-        <div className="absolute -left-1 bottom-[6%] size-[30%] rounded-tl-full bg-[var(--ps-coral)]" />
-        <div className="ps-dots absolute right-0 top-0 size-[30%] rounded-2xl opacity-25" />
-        <div className="absolute inset-[26%] grid place-items-center rounded-full border-[7px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-          <Icon className={cn('size-[44%]', t.soft)} strokeWidth={1.7} />
-        </div>
+      <div className={cn('rounded-[32px] p-5 sm:p-6', tint)}>
+        <span className="flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase text-white">
+          <Icon className="size-3.5" /> {eyebrow}
+        </span>
+        <h1 className="ps-display mt-3 text-[2rem]">{title} {accent}</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
       </div>
     </section>
   );

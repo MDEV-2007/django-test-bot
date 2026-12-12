@@ -630,7 +630,7 @@ export default function MentorPage() {
                   className={cn(
                     'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60',
                     mode === m.id
-                      ? 'bg-[var(--ps-green-deep)] text-white'
+                      ? 'bg-ink text-white'
                       : 'border border-[var(--border)] bg-[var(--ps-paper)] text-[var(--text-secondary)] hover:text-foreground',
                   )}
                 >

@@ -183,22 +183,13 @@ export default function LibraryPage() {
         <div className="max-w-7xl xl:max-w-none mx-auto space-y-6">
         
         {/* ── 1. APPLE BOOKS HERO CARD ──────────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
-          <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#E0A81B]/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#6A55D6]/10 blur-3xl" />
-
+        <div className="rounded-[32px] bg-lilac p-5 sm:p-8">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2">
-                <PremiumIcon icon={BookOpen} tone="amber" size="xs" solid />
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#E0A81B]">
-                  Raqamli Kutubxona & Konspektlar
-                </span>
-              </div>
-              <h1 className="text-[24px] sm:text-[32px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
+              <h1 className="ps-display text-[2rem]">
                 Darsliklar va Spravochniklar
               </h1>
-              <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#6A6878]">
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 5–11-sinf maktab darsliklari, Milliy sertifikat va BBA tayyorgarlik qo‘llanmalari, xronologiya jadvallari va test tahlillari bitta qulay platformada.
               </p>
             </div>
@@ -206,8 +197,8 @@ export default function LibraryPage() {
             {/* Quick stats widgets */}
             {stats && (
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 self-stretch lg:self-auto shrink-0">
-                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#6A55D6]">
+                <div className="rounded-3xl bg-[var(--surface-card)] px-4 py-3 text-center">
+                  <div className="ps-num text-[22px]">
                     {stats.total_books}
                   </div>
                   <div className="text-[12px] font-semibold text-[#6A6878]">
@@ -215,8 +206,8 @@ export default function LibraryPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#0F9D7E]">
+                <div className="rounded-3xl bg-[var(--surface-card)] px-4 py-3 text-center">
+                  <div className="ps-num text-[22px]">
                     {stats.total_reads.toLocaleString()}
                   </div>
                   <div className="text-[12px] font-semibold text-[#6A6878]">
@@ -224,8 +215,8 @@ export default function LibraryPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#4B3BB0]">
+                <div className="rounded-3xl bg-[var(--surface-card)] px-4 py-3 text-center">
+                  <div className="ps-num text-[22px]">
                     {stats.total_downloads.toLocaleString()}
                   </div>
                   <div className="text-[12px] font-semibold text-[#6A6878]">
@@ -245,7 +236,7 @@ export default function LibraryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob, muallif yoki mavzu nomini qidiring (masalan: 7-sinf tarixi, xronologiya)..."
-                className="w-full pl-11 pr-10 h-12 rounded-full text-[14px] font-medium bg-[#8E8C9C]/[0.08] dark:bg-[#8E8C9C]/[0.20] border border-transparent focus:border-[#6A55D6] focus:bg-white dark:focus:bg-[#23232D] text-slate-900 dark:text-white placeholder:text-[#6A6878] transition-all focus:outline-none focus:ring-3 focus:ring-[#6A55D6]/15"
+                className="w-full pl-11 pr-10 h-12 rounded-full text-[14px] font-medium bg-[var(--surface-card)] border border-transparent focus:border-[#6A55D6] text-[var(--text-primary)] placeholder:text-[#6A6878] transition-all focus:outline-none focus:ring-3 focus:ring-[#6A55D6]/15"
               />
               {searchQuery && (
                 <button
