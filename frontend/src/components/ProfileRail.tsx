@@ -33,6 +33,8 @@ type ProfileData = {
     role?: 'superadmin' | 'teacher' | 'student'; is_superadmin?: boolean; is_teacher?: boolean; elo_rating?: number;
   };
   solved_today?: number;
+  followers_count?: number;
+  following_count?: number;
   referral_code: string;
   referral_stats: { referral_count: number; coins_earned: number };
   recent_attempts: { id: number; test_title: string; score: number | null; started_at: string }[];
@@ -227,6 +229,10 @@ export default function ProfileRail() {
           <VerifiedBadge role={p.role} isSuperadmin={p.is_superadmin} isTeacher={p.is_teacher} size="xs" />
         </div>
         <p className="font-mono text-[11px] text-muted-foreground">@{p.username}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+          <span className="rounded-full bg-[var(--surface-card)] px-3 py-1.5"><b className="text-foreground tabular-nums">{data.followers_count ?? 0}</b> kuzatuvchi</span>
+          <span className="rounded-full bg-[var(--surface-card)] px-3 py-1.5"><b className="text-foreground tabular-nums">{data.following_count ?? 0}</b> kuzatilmoqda</span>
+        </div>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold">
           <span className="rounded-full bg-[var(--surface-card)] px-2 py-0.5">{p.level}-daraja</span>
           <span className="rounded-full bg-[var(--surface-card)] px-2 py-0.5">{rank.title}</span>

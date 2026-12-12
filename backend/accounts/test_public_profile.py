@@ -37,6 +37,8 @@ class PublicProfileTests(TestCase):
         client.post(url)
         self.assertEqual(client.post(url).data, {'is_following': True, 'followers_count': 1})
         self.assertTrue(client.get(f'/api/auth/users/{target.id}/').data['is_following'])
+        own = client.get('/api/auth/profile/').data
+        self.assertEqual((own['followers_count'], own['following_count']), (0, 1))
         self.assertEqual(client.delete(url).data, {'is_following': False, 'followers_count': 0})
         self.assertEqual(client.post(f'/api/auth/users/{me.id}/follow/').status_code, 400)
         self.assertEqual(client.post('/api/auth/users/999999/follow/').status_code, 404)

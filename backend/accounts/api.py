@@ -506,6 +506,8 @@ def profile_api(request):
         'region_reward': REGION_REWARD_COINS if region_rewarded else 0,
         'profile': ProfileSerializer(profile).data,
         'solved_today': solved_today,
+        'followers_count': profile.follower_links.filter(follower__user__is_active=True).count(),
+        'following_count': profile.following_links.filter(following__user__is_active=True).count(),
         'referral_code': ensure_referral_code(profile),
         # Telegram Mini App ichidan ulashish uchun: oddiy veb-havola brauzerni ochib,
         # odamni Telegramdan chiqarib yuboradi; deep link esa botning /start handler'ini
