@@ -859,7 +859,7 @@ export default function TestsPage() {
               ? Qo&apos;llanma
             </button>
             </div>
-            {!subject && <CatalogTitle>
+            {!subject && heroMode !== 'standard' && <CatalogTitle>
               {heroMode === 'blitz' ? 'Blits testlari' : heroMode === 'stress' ? 'Stress zallari' : 'Standart testlar'}
             </CatalogTitle>}
           </div>
@@ -1126,14 +1126,16 @@ export default function TestsPage() {
         ) : (
           /* ── STANDART KATALOG ───────────────────────────────────────── */
           subject === null ? (
-          <div className="space-y-8">
-            <SectionHead
-              eyebrow="Fanni tanlang"
-              title={<>Fanlar <span className="text-[var(--ps-purple)]">to&apos;plami</span></>}
-              right={<CountChip>{data?.subjects?.length || 0} ta yo&apos;nalish faol</CountChip>}
-            />
+          <div className="space-y-5">
+            <div data-tour="tests-section">
+              <h1 className="ps-display">Fanni tanlang</h1>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Standart testlar katalogi · {data?.subjects?.length || 0} ta yo&apos;nalish
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            <div className="grid items-start gap-5 xl:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               {(data?.subjects || []).map((s, i) => {
                 const visual = getSubjectVisual(s.slug, s.name);
                 const testsCount = s.tests_count ?? 0;
@@ -1153,7 +1155,7 @@ export default function TestsPage() {
                 );
               })}
               {!data &&
-                Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-60 w-full rounded-card bg-white/40" />)}
+                Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-3xl bg-white/40" />)}
             </div>
 
             <PromoBand
@@ -1168,6 +1170,7 @@ export default function TestsPage() {
               disabled={starting !== null}
               onClick={() => startRandom()}
             />
+            </div>
           </div>
         ) : (
           /* ── TANLANGAN FAN: TESTLAR RO'YXATI ────────────────────────── */

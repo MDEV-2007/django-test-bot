@@ -23,6 +23,9 @@ export const TONE: Record<PsTone, { bg: string; dark: boolean }> = {
   ink: { bg: 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]', dark: true },
 };
 
+/** Fan plitkalari: to'rtta brend rangi, keyin oq. */
+const TILE_TINTS = ['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach', 'bg-[var(--surface-card)]', 'bg-[var(--surface-card)]'];
+
 /** Fan kartalari uchun aylanma rang ritmi. */
 export const TONE_CYCLE: PsTone[] = ['purple', 'orange', 'green', 'coral', 'blue', 'ink'];
 
@@ -98,8 +101,6 @@ export function CountChip({ children }: { children: React.ReactNode }) {
 
 export function SubjectCard({
   index,
-  tone,
-  icon: Icon,
   title,
   subtitle,
   desc,
@@ -125,61 +126,52 @@ export function SubjectCard({
   disabled?: boolean;
   wholeCardClick?: boolean;
 }) {
-  const t = TONE[tone];
+  const tint = TILE_TINTS[index % TILE_TINTS.length];
+  const clickable = wholeCardClick && !disabled;
   return (
     <InViewItem index={index} className="h-full">
       <div
         data-tour={index === 0 ? 'tests-subject' : undefined}
-        onClick={wholeCardClick && !disabled ? onClick : undefined}
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : undefined}
+        onClick={clickable ? onClick : undefined}
+        onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
         className={cn(
-          'ps-card ps-lift group relative flex h-full flex-col overflow-hidden p-5 sm:p-6',
-          wholeCardClick && 'cursor-pointer',
+          'flex h-full min-h-40 flex-col rounded-3xl p-4 transition-transform',
+          tint,
+          clickable && 'cursor-pointer hover:-translate-y-0.5',
         )}
       >
-        <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-20', t.bg)} />
-
-        <div className="relative flex items-start justify-between gap-3">
-          <span className={cn('ps-zoom inline-flex size-12 shrink-0 items-center justify-center rounded-2xl', t.bg)}>
-            <Icon className="size-6" />
-          </span>
-          <span className="ps-num text-[34px] text-[var(--text-faint)] opacity-50">{String(index + 1).padStart(2, '0')}</span>
-        </div>
-
-        {badges.length > 0 && (
-          <div className="relative mt-4 flex flex-wrap gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {badges.map((b) => (
-              <span key={b} className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
+              <span key={b} className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', index % TILE_TINTS.length >= 4 ? 'bg-soft' : 'bg-white/70 dark:bg-white/10')}>
                 {b}
               </span>
             ))}
           </div>
-        )}
+          <span className="ps-num text-xl opacity-25">{String(index + 1).padStart(2, '0')}</span>
+        </div>
 
-        <h3 className="ps-display relative mt-3 text-[22px] sm:text-[24px]">{title}</h3>
-        {subtitle && <p className="relative mt-1 text-[12px] font-semibold text-[var(--text-muted)]">{subtitle}</p>}
-        {desc && <p className="relative mt-2 line-clamp-2 text-[13px] leading-relaxed text-[var(--text-muted)]">{desc}</p>}
+        <div className="mt-auto pt-6">
+          <h3 className="ps-display text-xl leading-tight">{title}</h3>
+          {subtitle && <p className="mt-1 text-xs text-[var(--text-secondary)]">{subtitle}</p>}
+          {desc && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>}
+        </div>
 
         {meta.length > 0 && (
-          <div className="relative mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2">
             {meta.map((m) => (
-              <div key={m.label} className="min-w-0 rounded-2xl bg-[var(--ps-neutral)] px-3 py-2.5">
-                <p className="truncate text-[13px] font-bold text-[var(--text-primary)]">{m.value}</p>
-                <p className="mt-0.5 truncate text-[11px] font-semibold text-[var(--text-muted)]">{m.label}</p>
+              <div key={m.label} className="min-w-0 rounded-2xl bg-white/70 px-3 py-2 dark:bg-white/10">
+                <p className="truncate text-[13px] font-bold">{m.value}</p>
+                <p className="truncate text-[11px] text-[var(--text-secondary)]">{m.label}</p>
               </div>
             ))}
           </div>
         )}
 
-        <div className="relative mt-auto pt-5">
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
-            className="ps-btn ps-btn-ink w-full justify-between"
-          >
+        {!wholeCardClick && (
+          <button type="button" disabled={disabled} onClick={onClick} className="ps-btn ps-btn-ink mt-3 w-full justify-between">
             <span className="inline-flex items-center gap-2">
               {busy && <Loader2 className="size-4 animate-spin" />}
               {cta}
@@ -188,16 +180,15 @@ export function SubjectCard({
               <ArrowUpRight className="size-4" />
             </span>
           </button>
-        </div>
+        )}
       </div>
     </InViewItem>
   );
 }
 
-/* ── Katta rangli banner (Super blits, Blok zal, Tezkor test) ─────────── */
+/* ── Qora qator-banner (Super blits, Blok zal, Tezkor test) ───────────── */
 
 export function PromoBand({
-  tone,
   icon: Icon,
   eyebrow,
   title,
@@ -219,53 +210,29 @@ export function PromoBand({
   busy?: boolean;
   disabled?: boolean;
 }) {
-  const t = TONE[tone];
   return (
     <InViewItem>
-      <section className={cn('relative overflow-hidden rounded-hero p-6 shadow-[0_24px_50px_-30px_rgba(60,30,110,0.6)] sm:p-9', t.bg)}>
-        <div aria-hidden className="absolute -right-16 -top-20 size-64 rounded-full bg-white/15" />
-        <div aria-hidden className="ps-dots absolute bottom-6 right-[30%] hidden size-24 opacity-30 sm:block" />
-        <div aria-hidden className="ps-spin absolute right-8 bottom-8 hidden size-16 sm:block">
-          <svg viewBox="0 0 100 100" className="size-full">
-            <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" opacity="0.9" />
-          </svg>
-        </div>
-
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  'inline-flex size-11 items-center justify-center rounded-full',
-                  t.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
-                )}
-              >
-                <Icon className="size-5" />
-              </span>
-              <span className={cn('ps-eyebrow', t.dark ? 'text-white/70' : 'text-black/60')}>{eyebrow}</span>
-              {badge && (
-                <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', t.dark ? 'bg-white/15' : 'bg-black/10')}>
-                  {badge}
-                </span>
-              )}
-            </div>
-            <h3 className="ps-display mt-4 text-[32px] sm:text-[44px]">{title}</h3>
-            <p className={cn('mt-3 max-w-xl text-sm leading-relaxed', t.dark ? 'text-white/75' : 'text-black/70')}>{text}</p>
-          </div>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={onClick}
-            className={cn('ps-btn shrink-0', t.dark ? 'ps-btn-light' : 'ps-btn-ink')}
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {cta}
-            <span className="ps-btn-arrow">
-              <ArrowUpRight className="size-4" />
-            </span>
-          </button>
-        </div>
-      </section>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        aria-label={`${title}: ${cta}`}
+        className="flex w-full cursor-pointer items-center gap-3.5 rounded-[28px] bg-ink p-4 text-left text-white transition-transform hover:-translate-y-0.5 disabled:opacity-70 sm:p-5"
+      >
+        <span className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-butter text-[#17171C]">
+          <Icon className="size-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold uppercase text-gold">
+            {eyebrow}{badge ? ` · ${badge}` : ''}
+          </span>
+          <span className="ps-display block text-lg">{title}</span>
+          <span className="block text-xs leading-relaxed text-white/70">{text}</span>
+        </span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lilac text-[var(--text-primary)]">
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}
+        </span>
+      </button>
     </InViewItem>
   );
 }

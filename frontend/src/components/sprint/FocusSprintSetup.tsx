@@ -301,34 +301,34 @@ export default function FocusSprintSetup({
 
       {/* ── 3 ta mashq quroli ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="ps-mode-active relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] sm:p-6">
+        <div className="ps-mode-active relative overflow-hidden rounded-card bg-lilac p-5 ring-2 ring-inset ring-ink sm:p-6">
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/25" />
           <div className="relative flex items-center justify-between">
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
+            <span className="inline-flex size-11 items-center justify-center rounded-full bg-ink text-white">
               <Zap className="size-5" />
             </span>
             <span className="rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-white">Faol mashq</span>
           </div>
           <h4 className="ps-display relative mt-5 text-[22px]">Fokus &amp; qasos sprinti</h4>
-          <p className="relative mt-1.5 text-[12px] leading-snug text-black/65">Neyron zanjiri, 3 qadamli qasos savollari va 2.0x combo.</p>
+          <p className="relative mt-1.5 text-[12px] leading-snug text-[var(--text-secondary)]">Neyron zanjiri, 3 qadamli qasos savollari va 2.0x combo.</p>
         </div>
 
         <Link
           href="/learning"
           onClick={() => { soundFX.click(); tgHaptic('medium'); }}
-          className="group relative block overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white transition-transform hover:-translate-y-1 sm:p-6"
+          className="group relative block overflow-hidden rounded-card bg-mint p-5 transition-transform hover:-translate-y-1 sm:p-6"
         >
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
           <div className="relative flex items-center justify-between">
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-black/15">
+            <span className="inline-flex size-11 items-center justify-center rounded-full bg-white/70 dark:bg-white/10">
               <FileSpreadsheet className="size-5" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
+            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45 text-white">
               <ArrowRight className="size-4" />
             </span>
           </div>
           <h4 className="ps-display relative mt-5 text-[22px]">60s anti-darslik</h4>
-          <p className="relative mt-1.5 text-[12px] leading-snug text-white/75">800 betlik kitob o&apos;rniga 15 ta BMB qopqoni va shpargalkasi.</p>
+          <p className="relative mt-1.5 text-[12px] leading-snug text-[var(--text-secondary)]">800 betlik kitob o&apos;rniga 15 ta BMB qopqoni va shpargalkasi.</p>
         </Link>
 
         <button
@@ -342,19 +342,19 @@ export default function FocusSprintSetup({
               router.push('/sprint?tab=arena');
             }
           }}
-          className="group relative block w-full cursor-pointer overflow-hidden rounded-card bg-[var(--ps-coral)] p-5 text-left text-white transition-transform hover:-translate-y-1 sm:p-6"
+          className="group relative block w-full cursor-pointer overflow-hidden rounded-card bg-peach p-5 text-left transition-transform hover:-translate-y-1 sm:p-6"
         >
           <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
           <div className="relative flex items-center justify-between">
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-black/15">
+            <span className="inline-flex size-11 items-center justify-center rounded-full bg-white/70 dark:bg-white/10">
               <Swords className="size-5" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
+            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45 text-white">
               <ArrowRight className="size-4" />
             </span>
           </div>
           <h4 className="ps-display relative mt-5 text-[22px]">1v1 Ghost arena</h4>
-          <p className="relative mt-1.5 text-[12px] leading-snug text-white/75">Jonli bilimdon yoki ghost replika bilan 60s duel va ELO reyting.</p>
+          <p className="relative mt-1.5 text-[12px] leading-snug text-[var(--text-secondary)]">Jonli bilimdon yoki ghost replika bilan 60s duel va ELO reyting.</p>
         </button>
       </div>
 
@@ -375,7 +375,7 @@ export default function FocusSprintSetup({
           onClick={() => handleSubjectClick(heroSubject.id, true, heroSubject.name)}
           className={cn(
             'relative flex w-full cursor-pointer select-none items-center justify-between gap-4 overflow-hidden rounded-card p-5 text-left transition-all sm:p-6',
-            isHeroSelected ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]' : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
+            isHeroSelected ? 'bg-lilac ring-2 ring-inset ring-ink' : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
           )}
         >
           <span aria-hidden className={cn('absolute -right-10 -top-10 size-36 rounded-full', isHeroSelected ? 'bg-[var(--ps-purple)] opacity-60' : 'bg-[var(--ps-purple)] opacity-15')} />
@@ -388,12 +388,12 @@ export default function FocusSprintSetup({
                 <span className="ps-display text-[22px] sm:text-[26px]">Barcha fanlar (aralash)</span>
                 <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">AI smart mix</span>
               </span>
-              <span className={cn('mt-1 block truncate text-[12px]', isHeroSelected ? 'text-white/65' : 'text-[var(--text-muted)]')}>
+              <span className={cn('mt-1 block truncate text-[12px]', isHeroSelected ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]')}>
                 AI zaif mavzularingizni avtomatik tanlaydi • {heroSubject.questions_count || 1671} ta test
               </span>
             </span>
           </span>
-          <span className={cn('relative flex size-7 shrink-0 items-center justify-center rounded-full', isHeroSelected ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'ring-2 ring-[var(--border-strong)]')}>
+          <span className={cn('relative flex size-7 shrink-0 items-center justify-center rounded-full', isHeroSelected ? 'bg-ink text-white' : 'ring-2 ring-[var(--border-strong)]')}>
             {isHeroSelected && <Check className="size-4 stroke-[3]" />}
           </span>
         </motion.button>
@@ -453,7 +453,7 @@ export default function FocusSprintSetup({
                 onClick={() => handleCountClick(item.count)}
                 className={cn(
                   'relative flex cursor-pointer select-none flex-col items-center rounded-card p-4 text-center transition-all sm:p-5',
-                  isSelected ? 'bg-[var(--ps-purple)] text-white shadow-[0_18px_34px_-20px_rgba(118,89,199,0.9)]' : 'bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
+                  isSelected ? 'bg-butter ring-2 ring-inset ring-ink' : 'bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] hover:-translate-y-0.5',
                 )}
               >
                 {item.isPopular && (
@@ -462,11 +462,11 @@ export default function FocusSprintSetup({
                   </span>
                 )}
                 <span className="ps-num text-[34px] sm:text-[44px]">{item.count}</span>
-                <span className={cn('text-[11px] font-semibold', isSelected ? 'text-white/75' : 'text-[var(--text-muted)]')}>ta savol · {item.time}</span>
-                <span className={cn('mt-2 max-w-full truncate rounded-full px-2.5 py-0.5 text-[10.5px] font-bold', isSelected ? 'bg-white/20' : 'bg-[var(--ps-neutral)] text-[var(--text-secondary)]')}>
+                <span className={cn('text-[11px] font-semibold', isSelected ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]')}>ta savol · {item.time}</span>
+                <span className={cn('mt-2 max-w-full truncate rounded-full px-2.5 py-0.5 text-[10.5px] font-bold', isSelected ? 'bg-white/70 dark:bg-white/10' : 'bg-[var(--ps-neutral)] text-[var(--text-secondary)]')}>
                   {item.badge}
                 </span>
-                <span className={cn('mt-1.5 text-[12px] font-bold', isSelected ? 'text-[var(--ps-orange)]' : 'text-[var(--ps-green)]')}>{item.xpText}</span>
+                <span className={cn('mt-1.5 text-[12px] font-bold', isSelected ? 'text-[var(--text-primary)]' : 'text-teal-ink')}>{item.xpText}</span>
               </button>
             );
           })}
