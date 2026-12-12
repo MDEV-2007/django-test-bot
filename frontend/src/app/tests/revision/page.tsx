@@ -126,31 +126,26 @@ export default function RevisionPage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 space-y-6 p-4 pb-16 sm:p-6">
-        <section className="relative grid items-end gap-6 pt-2 sm:grid-cols-[1fr_auto]">
-          <div>
-            <Link href="/tests" className="ps-chip w-fit transition-transform hover:-translate-x-0.5">
-              <ArrowRight className="size-4 rotate-180" /> Testlar
-            </Link>
-            <p className="ps-eyebrow mt-6 text-[var(--text-muted)]">Aqlli xatolar daftari</p>
-            <h1 className="ps-display mt-3 text-[44px] sm:text-[64px]">
-              Xatolar ustida <span className="text-[var(--ps-coral)]">ishlash</span>
-              <span className="text-[var(--ps-purple)]">.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-[15px] text-[var(--text-secondary)]">
-              Imtihonlarda adashgan savollaringizni to&apos;liq o&apos;zlashtirmaguningizcha takrorlash tizimi.
-            </p>
+        <Link href="/tests" aria-label="Testlarga qaytish" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
+          <ArrowRight className="size-5 rotate-180" />
+        </Link>
+        <div>
+          <h1 className="text-[32px] font-bold">Xatolar daftari</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Adashgan savollaringizni to&apos;liq o&apos;zlashtirmaguningizcha takrorlaymiz.</p>
+        </div>
+
+        <div className="grid items-start gap-4 xl:grid-cols-2 xl:gap-6">
+        <div className="min-w-0 space-y-4">
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-3xl bg-peach px-5 py-4">
+            <p className="ps-num text-[32px] leading-none">{data.total - data.mastered_count}</p>
+            <p className="mt-1.5 text-xs opacity-65">faol xato</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-card bg-[var(--ps-coral)] px-5 py-4 text-white">
-              <p className="ps-num text-[36px]">{data.total - data.mastered_count}</p>
-              <p className="mt-1 text-[11px] font-semibold text-white/75">Faol xato</p>
-            </div>
-            <div className="rounded-card bg-[var(--ps-green)] px-5 py-4 text-white">
-              <p className="ps-num text-[36px]">{data.mastered_count}</p>
-              <p className="mt-1 text-[11px] font-semibold text-white/75">Tuzatilgan</p>
-            </div>
+          <div className="rounded-3xl bg-mint px-5 py-4">
+            <p className="ps-num text-[32px] leading-none">{data.mastered_count}</p>
+            <p className="mt-1.5 text-xs opacity-65">tuzatilgan</p>
           </div>
-        </section>
+        </div>
 
         <DailyChainBar deckDone={!item} />
 
@@ -230,6 +225,8 @@ export default function RevisionPage() {
           </div>
         )}
 
+        </div>
+        <div className="min-w-0 space-y-4">
         {!item && (
           <div className="ps-card py-16 px-6 text-center space-y-2">
             {topic ? (
@@ -275,12 +272,13 @@ export default function RevisionPage() {
             }
             transition={{ duration: dur.base, ease: easeOut }}
           >
-            <div className="ps-card !rounded-hero p-5 sm:p-9 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-card)]">
-                <span className="rounded-full bg-[var(--ps-orange)]/12 border border-[var(--ps-orange)]/25 px-3 py-1 font-mono text-[12px] font-bold text-[var(--ps-orange)]">
+            <div className="space-y-3">
+              <div className="space-y-3 rounded-[28px] bg-lilac p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full bg-[var(--surface-card)] px-3 py-1 text-[12px] font-bold">
                   {item.topic}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-coral)]/10 px-3 py-1 font-mono text-[12px] font-bold text-[var(--ps-coral)]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1 text-[12px] font-bold text-white">
                   <AlertTriangle className="size-3.5" /> {item.times_wrong} marta xato qilingan
                 </span>
               </div>
@@ -293,6 +291,8 @@ export default function RevisionPage() {
               {item.image && (
                 <img src={item.image} alt="" className="max-h-60 rounded-xl border border-[var(--border-card)] object-contain" />
               )}
+
+              </div>
 
               {item.inline && item.answer_mode === 'text' && (
                 <TextAnswerBlock
@@ -381,6 +381,8 @@ export default function RevisionPage() {
           </motion.div>
         )}
 
+        </div>
+        </div>
       </main>
     </div>
   );
@@ -393,10 +395,10 @@ function DailyChainBar({ deckDone }: { deckDone: boolean }) {
     { label: '3. 1v1 Arena', state: deckDone ? 'current' : 'next' },
   ];
   return (
-    <div className="ps-card p-4 sm:p-5 space-y-3">
+    <div className="space-y-3 rounded-3xl bg-butter p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--ps-orange)]">Kunlik Marafon: 2/3-Qadam</span>
-        <Link href="/battles" className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--ps-purple)] hover:underline">
+        <span className="text-[12px] font-bold">Kunlik Marafon: 2/3-Qadam</span>
+        <Link href="/battles" className="inline-flex items-center gap-1 text-[12px] font-bold hover:underline">
           3-Qadam <ArrowRight className="size-3.5" />
         </Link>
       </div>
@@ -406,9 +408,9 @@ function DailyChainBar({ deckDone }: { deckDone: boolean }) {
             key={s.label}
             className={cn(
               'flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-semibold',
-              s.state === 'done' && 'bg-[var(--ps-green)]/12 text-[var(--ps-green)]',
-              s.state === 'current' && 'bg-[var(--ps-orange)]/12 text-[var(--ps-orange)] ring-1 ring-[var(--ps-orange)]/40',
-              s.state === 'next' && 'bg-[var(--ps-neutral)] text-[var(--text-muted)]'
+              s.state === 'done' && 'bg-[var(--surface-card)] text-teal-ink',
+              s.state === 'current' && 'bg-primary text-primary-foreground',
+              s.state === 'next' && 'bg-[var(--surface-card)]/60'
             )}
           >
             {s.state === 'done' ? <CheckCircle2 className="size-3.5 shrink-0" /> : <span className="size-1.5 shrink-0 rounded-full bg-current" />}

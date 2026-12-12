@@ -20,12 +20,11 @@ import { cn } from '@/lib/utils';
 import Reveal from '@/components/motion/Reveal';
 import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 import { TestsHero, ModeBento, CatalogTitle, type PastelMode } from '@/components/tests/TestsPastelHero';
-import { FeatureStrip, SectionHead, CountChip, SubjectCard, PromoBand, InViewItem, TONE, TONE_CYCLE } from '@/components/tests/PastelCatalog';
+import { FeatureStrip, SectionHead, CountChip, SubjectCard, PromoBand, InViewItem, TONE_CYCLE } from '@/components/tests/PastelCatalog';
 import { Panel, PanelLabel, PanelLink, Pill } from '@/components/design/kit';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import VerifiedBadge from '@/components/ui/verified-badge';
 import BmbStressLaunchModal from '@/components/stress/BmbStressLaunchModal';
 import { useTransliterate } from '@/lib/transliterate';
@@ -527,6 +526,12 @@ const CATALOG_TOUR: TourStep[] = [
 
 type RecentRow = { id: number; test__title: string | null; score: number | null; completed_at: string };
 
+const pill = (active: boolean) =>
+  cn(
+    'shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-colors active:scale-95',
+    active ? 'bg-ink text-white' : 'bg-[var(--surface-card)] text-[var(--text-primary)]',
+  );
+
 function RecentTestHistory() {
   const { data } = useApiQuery<{ recent: RecentRow[] }>('/api/analytics/');
   const rows = (data?.recent || []).slice(0, 4);
@@ -854,9 +859,9 @@ export default function TestsPage() {
               ? Qo&apos;llanma
             </button>
             </div>
-            <CatalogTitle>
+            {!subject && <CatalogTitle>
               {heroMode === 'blitz' ? 'Blits testlari' : heroMode === 'stress' ? 'Stress zallari' : 'Standart testlar'}
-            </CatalogTitle>
+            </CatalogTitle>}
           </div>
         )}
 
@@ -1167,115 +1172,71 @@ export default function TestsPage() {
         ) : (
           /* ── TANLANGAN FAN: TESTLAR RO'YXATI ────────────────────────── */
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleBackToAllSubjects}
-                className="ps-chip cursor-pointer transition-transform hover:-translate-x-0.5"
+                aria-label="Barcha fanlar"
+                className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5"
               >
-                <ArrowLeft className="size-4" /> Barcha fanlar
+                <ArrowLeft className="size-5" />
               </button>
-              <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto py-1">
-                {data?.subjects.map((s) => {
-                  const active = subject === s.slug;
-                  return (
-                    <button
-                      key={s.slug}
-                      type="button"
-                      onClick={() => handleSelectSubject(s.slug)}
-                      className={cn(
-                        'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95',
-                        active
-                          ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                          : 'bg-[var(--ps-paper)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                      )}
-                    >
-                      {s.name}
-                    </button>
-                  );
-                })}
+              <div className="no-scrollbar ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto py-1">
+                {data?.subjects.map((s) => (
+                  <button
+                    key={s.slug}
+                    type="button"
+                    onClick={() => handleSelectSubject(s.slug)}
+                    className={pill(subject === s.slug)}
+                  >
+                    {s.name}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Fan banneri */}
-            {currentSubjectObj && (() => {
-              const visual = getSubjectVisual(currentSubjectObj.slug, currentSubjectObj.name);
-              const IconComponent = visual.icon;
-              const idx = Math.max(0, (data?.subjects || []).findIndex((x) => x.slug === currentSubjectObj.slug));
-              const tone = TONE[TONE_CYCLE[idx % TONE_CYCLE.length]];
-              return (
-                <InViewItem>
-                  <section className="ps-card ps-ink relative overflow-hidden !border-0 !rounded-hero p-6 sm:p-8">
-                    <div aria-hidden className={cn('absolute -right-16 -top-16 size-64 rounded-full opacity-90', tone.bg)} />
-                    <div aria-hidden className="ps-stripes absolute -bottom-10 right-1/3 size-32 rounded-full text-white/15" />
-                    <div className="relative flex flex-wrap items-end justify-between gap-6">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={cn('inline-flex size-12 items-center justify-center rounded-2xl', tone.bg)}>
-                            <IconComponent className="size-6" />
-                          </span>
-                          <span className="rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold">{visual.tag}</span>
-                        </div>
-                        <h1 className="ps-display mt-4 text-[36px] sm:text-[52px]">
-                          {currentSubjectObj.name} <span className="text-[var(--ps-orange)]">testlari</span>
-                        </h1>
-                        <p className="mt-2 max-w-xl text-sm text-white/65">
-                          {visual.subtitle} · Rasmiy DTM me&apos;yori va Rasch modeli baholash standarti
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="ps-num text-[56px] sm:text-[72px]">{data?.tests?.length || 0}</p>
-                        <p className="text-xs font-semibold text-white/60">ta test mavjud</p>
-                      </div>
+            {currentSubjectObj && (
+              <section className="rounded-[32px] bg-lilac p-5 sm:p-6">
+                <p className="rounded-full bg-ink px-4 py-1 text-xs font-bold text-white">
+                  {getSubjectVisual(currentSubjectObj.slug, currentSubjectObj.name).tag}
+                </p>
+                <h1 className="ps-display mt-3">{currentSubjectObj.name} testlari</h1>
+                <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                  {getSubjectVisual(currentSubjectObj.slug, currentSubjectObj.name).subtitle} · DTM me&apos;yori va Rasch baholash
+                </p>
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {[
+                    { value: data ? data.tests.length : '—', label: 'test' },
+                    { value: data ? data.total_attempts : '—', label: 'urinishlar' },
+                    { value: data ? `${data.avg_score.toFixed(0)}%` : '—', label: "o'rtacha" },
+                  ].map((x) => (
+                    <div key={x.label} className="rounded-3xl bg-[var(--surface-card)] px-2 py-3 text-center">
+                      <p className="ps-num text-2xl">{x.value}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{x.label}</p>
                     </div>
-                  </section>
-                </InViewItem>
-              );
-            })()}
+                  ))}
+                </div>
+              </section>
+            )}
 
-            {/* Filtrlar */}
-            <div className="ps-card space-y-4 p-5 sm:p-6">
+            <div className="space-y-3">
               {visibleCategories.length > 1 && (
-                <div className="space-y-2.5">
-                  <p className="ps-eyebrow text-[var(--text-muted)]">Imtihon formati</p>
-                  <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-1">
-                    {visibleCategories.map((c) => {
-                      const active = category === c.value;
-                      return (
-                        <button
-                          key={c.value}
-                          type="button"
-                          onClick={() => setCategory(c.value)}
-                          className={cn(
-                            'shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-all active:scale-95 sm:text-[13px]',
-                            active
-                              ? 'bg-[var(--ps-purple)] text-white shadow-[0_8px_18px_-10px_rgba(118,89,199,0.9)]'
-                              : 'bg-[var(--ps-neutral)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                          )}
-                        >
-                          {c.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                  {visibleCategories.map((c) => (
+                    <button key={c.value} type="button" onClick={() => setCategory(c.value)} className={pill(category === c.value)}>
+                      {c.label}
+                    </button>
+                  ))}
                 </div>
               )}
-
-              <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-card)] pt-4 sm:flex-row sm:items-center">
-                <Tabs value={answerMode} onValueChange={setAnswerMode}>
-                  <TabsList className="h-auto rounded-full bg-[var(--ps-neutral)] p-1">
-                    {ANSWER_MODES.map((m) => (
-                      <TabsTrigger
-                        key={m.value}
-                        value={m.value}
-                        className="rounded-full px-3.5 py-1.5 text-xs font-bold data-[state=active]:bg-[var(--ps-ink-solid)] data-[state=active]:text-[var(--ps-on-ink)] dark:data-[state=active]:bg-[var(--ps-on-ink)] dark:data-[state=active]:text-[var(--ps-ink-solid)]"
-                      >
-                        {t(m.label)}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                </Tabs>
-
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                  {ANSWER_MODES.map((m) => (
+                    <button key={m.value} type="button" onClick={() => setAnswerMode(m.value)} className={pill(answerMode === m.value)}>
+                      {t(m.label)}
+                    </button>
+                  ))}
+                </div>
                 <div className="relative w-full sm:w-80">
                   <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
                   <Input
@@ -1288,24 +1249,14 @@ export default function TestsPage() {
               </div>
             </div>
 
-            {data && (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
-                  <span className="ps-chip">Jami urinishlar: <b className="tabular-nums">{data.total_attempts}</b></span>
-                  <span className="ps-chip">O&apos;rtacha natija: <b className="tabular-nums text-[var(--ps-purple)]">{data.avg_score.toFixed(0)}%</b></span>
-                </div>
-                <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">{data.tests.length} ta test topildi</span>
-              </div>
-            )}
-
             {!data && !errorMessage && (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2">
                 {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-card bg-white/40" />)}
               </div>
             )}
 
             {/* Test kartalari */}
-            <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
               {data?.tests.map((t, tIdx) => {
                 const locked = t.is_premium && !t.is_unlocked;
                 const isLiveMock = Boolean(t.is_live_mock);
@@ -1321,57 +1272,39 @@ export default function TestsPage() {
 
                 return (
                   <InViewItem key={t.id} index={tIdx} className="h-full">
-                    <div
-                      className={cn(
-                        'ps-card ps-lift relative flex h-full flex-col overflow-hidden p-5 sm:p-6',
-                        isLiveMock && 'ring-2 ring-[var(--ps-purple)]',
-                        !isLiveMock && isNew && 'ring-2 ring-[var(--ps-orange)]',
-                      )}
-                    >
-                      <div
-                        aria-hidden
-                        className={cn(
-                          'absolute -right-10 -top-10 size-28 rounded-full opacity-15',
-                          isLiveMock ? 'bg-[var(--ps-purple)]' : isNew ? 'bg-[var(--ps-orange)]' : 'bg-[var(--ps-blue)]',
+                    <div className={cn('ps-card flex h-full flex-col p-4 sm:p-5', isLiveMock && 'ring-2 ring-indigo-ink')}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isLiveMock ? (
+                          <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-white">Jonli mock</span>
+                        ) : (
+                          <span className="rounded-full bg-lilac px-3 py-1 text-[11px] font-bold">{CATEGORY_BADGE[t.category] || t.category}</span>
                         )}
-                      />
-
-                      {/* Belgilar va davomiylik */}
-                      <div className="relative flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {isNew && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-ink-solid)]">
-                              <Sparkles className="size-3" /> Yangi
-                            </span>
-                          )}
-                          {isLiveMock ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] px-2.5 py-1 text-[11px] font-bold text-white">
-                              <span className="size-1.5 animate-ping rounded-full bg-white" /> Jonli mock
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
-                              {CATEGORY_BADGE[t.category] || t.category}
-                            </span>
-                          )}
-                          {t.answer_mode && ANSWER_MODE_BADGE[t.answer_mode] && (
-                            <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-secondary)]">
-                              {ANSWER_MODE_BADGE[t.answer_mode].label}
-                            </span>
-                          )}
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
-                          <Clock className="size-3" />
-                          {isLiveMock && t.scheduled_at ? formatScheduledTime(t.scheduled_at) : `${t.duration_minutes} daq`}
-                        </span>
+                        {t.answer_mode && ANSWER_MODE_BADGE[t.answer_mode] && (
+                          <span className="rounded-full bg-soft px-3 py-1 text-[11px] font-bold">{ANSWER_MODE_BADGE[t.answer_mode].label}</span>
+                        )}
+                        {isNew && <span className="rounded-full bg-mint px-3 py-1 text-[11px] font-bold">Yangi</span>}
+                        {isLiveMock && t.scheduled_at && <span className="rounded-full bg-soft px-3 py-1 text-[11px] font-bold">{formatScheduledTime(t.scheduled_at)}</span>}
                       </div>
 
-                      <h3 className="ps-display relative mt-4 text-[21px] leading-tight sm:text-[23px]">{t.title}</h3>
-                      <p className="relative mt-2 line-clamp-2 flex-1 text-[13px] leading-relaxed text-[var(--text-muted)]">
-                        {t.description}
-                      </p>
+                      <h3 className="ps-display mt-3 text-lg leading-snug sm:text-xl">{t.title}</h3>
+                      <p className="mt-1 line-clamp-2 flex-1 text-[13px] leading-relaxed text-[var(--text-muted)]">{t.description}</p>
 
+                      <div className="mt-3 grid grid-cols-3 gap-2">
+                        {[
+                          { value: t.questions_count, label: 'savol' },
+                          { value: `${t.duration_minutes} daq`, label: 'vaqt' },
+                          { value: t.recent_avg_score == null ? '—' : `${Math.round(t.recent_avg_score)}%`, label: "o'rtacha" },
+                        ].map((x) => (
+                          <div key={x.label} className="rounded-2xl bg-soft px-1 py-2.5 text-center">
+                            <p className="ps-num text-lg">{x.value}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">{x.label}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                       {t.author && (
-                        <div className="relative mt-4 flex items-center gap-2 text-[12px]">
+                        <div className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--text-muted)]">
                           {t.author.avatar ? (
                             <img src={t.author.avatar} alt="" className="size-6 rounded-full object-cover ring-2 ring-[var(--ps-orange)]" />
                           ) : (
@@ -1384,19 +1317,8 @@ export default function TestsPage() {
                         </div>
                       )}
 
-                      <div className="relative mt-4 grid grid-cols-2 gap-2">
-                        <div className="rounded-2xl bg-[var(--ps-neutral)] px-3 py-2.5">
-                          <p className="ps-num text-[22px]">{t.questions_count}</p>
-                          <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">ta savol</p>
-                        </div>
-                        <div className="min-w-0 rounded-2xl bg-[var(--ps-neutral)] px-3 py-2.5">
-                          <p className="truncate text-[13px] font-bold">{currentSubjectObj?.name || t.subject || '—'}</p>
-                          <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">fan</p>
-                        </div>
-                      </div>
-
                       {/* Harakat */}
-                      <div className="relative mt-5">
+                      <div className={cn('flex min-w-0 justify-end', (locked || isLiveMock) && 'w-full')}>
                         {locked ? (
                           <Link href={buyHref} className="ps-btn w-full justify-between bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
                             <span className="inline-flex items-center gap-2">
@@ -1429,13 +1351,13 @@ export default function TestsPage() {
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              className="ps-btn ps-btn-ink flex-1 justify-between"
+                              className="ps-btn ps-btn-ink justify-between gap-4"
                               onClick={() => start(t.id)}
                               disabled={starting !== null}
                             >
                               <span className="inline-flex items-center gap-2">
                                 {starting === t.id && <Loader2 className="size-4 animate-spin" />}
-                                {starting === t.id ? 'Boshlanmoqda...' : 'Testni boshlash'}
+                                {starting === t.id ? 'Boshlanmoqda...' : 'Boshlash'}
                               </span>
                               <span className="ps-btn-arrow"><ArrowUpRight className="size-4" /></span>
                             </button>
@@ -1453,6 +1375,7 @@ export default function TestsPage() {
                             </button>
                           </div>
                         )}
+                      </div>
                       </div>
                     </div>
                   </InViewItem>

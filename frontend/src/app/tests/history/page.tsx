@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { History, ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { History, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
@@ -33,36 +33,38 @@ export default function HistoryPage() {
       .catch((e) => toast.error(e instanceof Error ? e.message : "Yuklashda xatolik yuz berdi"));
   }, [access, page]);
 
+  const scores = (data?.results || []).flatMap((e) => (e.score === null ? [] : [e.score]));
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const best = scores.length ? Math.round(Math.max(...scores)) : null;
+
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="page-shell flex-1 space-y-8 p-4 pb-12 sm:p-6">
-        {/* Sarlavha */}
-        <section className="relative grid items-end gap-6 pt-2 sm:grid-cols-[1fr_auto]">
-          <div>
-            <Link href="/tests" className="ps-chip w-fit transition-transform hover:-translate-x-0.5">
-              <ChevronLeft className="size-4" /> Testlar
-            </Link>
-            <p className="ps-eyebrow mt-6 text-[var(--text-muted)]">Arxiv va natijalar</p>
-            <h1 className="ps-display mt-3 text-[44px] sm:text-[64px]">
-              Testlar <span className="text-[var(--ps-purple)]">tarixi</span>
-              <span className="text-[var(--ps-coral)]">.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-[15px] text-[var(--text-secondary)]">
-              Barcha topshirilgan imtihonlaringiz, natijalari va ularni hamjamiyatga ulashish.
-            </p>
-          </div>
-          {data && (
-            <div className="flex items-center gap-3 rounded-card bg-[var(--ps-ink-solid)] px-6 py-5 text-[var(--ps-on-ink)]">
-              <History className="size-6 text-[var(--ps-orange)]" />
-              <div>
-                <p className="ps-num text-[40px]">{data.results.length}</p>
-                <p className="text-[11px] font-semibold text-white/60">shu sahifada</p>
-              </div>
-            </div>
-          )}
-        </section>
+      <main className="page-shell flex-1 space-y-4 p-4 pb-28 sm:p-6">
+        <Link href="/tests" aria-label="Testlarga qaytish" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
+          <ChevronLeft className="size-5" />
+        </Link>
+        <div>
+          <h1 className="text-[32px] font-bold">Testlar tarixi</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Barcha topshirilgan imtihonlar, natijalar va ulashish.</p>
+        </div>
 
+        <div className="grid items-start gap-4 xl:grid-cols-2 xl:gap-6">
+        {data && data.results.length > 0 && (
+          <div className="grid grid-cols-3 gap-2.5">
+            {[
+              { value: data.results.length, label: data.num_pages > 1 ? 'shu sahifada' : 'test', tone: 'bg-lilac' },
+              { value: avg == null ? '—' : `${avg}%`, label: "o'rtacha", tone: 'bg-butter' },
+              { value: best == null ? '—' : `${best}%`, label: 'eng yaxshi', tone: 'bg-mint' },
+            ].map((k) => (
+              <div key={k.label} className={cn('rounded-3xl px-2 py-4 text-center', k.tone)}>
+                <p className="ps-num text-[28px] leading-none">{k.value}</p>
+                <p className="mt-1.5 text-xs opacity-65">{k.label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="min-w-0 space-y-3">
         {!data && (
           <div className="space-y-3">
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px] w-full rounded-card bg-white/40" />)}
@@ -82,46 +84,34 @@ export default function HistoryPage() {
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {data?.results.map((e) => {
             const score = e.score;
-            const tone =
-              score === null ? 'bg-[var(--ps-neutral)] text-[var(--text-primary)]' :
-              score >= 80 ? 'bg-[var(--ps-green)] text-white' :
-              score >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
+            const tone = score === null ? 'bg-soft' : score >= 80 ? 'bg-mint' : score >= 50 ? 'bg-butter' : 'bg-peach';
+            const href = `/tests/${e.id}/feedback`;
             return (
-              <div key={e.id} className="ps-card ps-lift group flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-                <Link href={`/tests/${e.id}/feedback`} className="flex min-w-0 flex-1 items-center gap-4">
-                  <span className={cn('flex size-16 shrink-0 flex-col items-center justify-center rounded-tile', tone)}>
-                    <span className="ps-num text-[22px]">{score !== null ? `${score.toFixed(0)}%` : '—'}</span>
-                  </span>
-                  <span className="min-w-0 space-y-1.5">
-                    <span className="ps-display block truncate text-[18px] sm:text-[20px]">{e.test_title}</span>
-                    <span className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                      <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[var(--text-muted)]">
-                        {new Date(e.completed_at).toLocaleString('uz-UZ')}
-                      </span>
-                      <span className="rounded-full bg-[var(--ps-green)]/15 px-2.5 py-1 text-[var(--ps-green)]">{e.correct_answers} to&apos;g&apos;ri</span>
-                      <span className="rounded-full bg-[var(--ps-coral)]/15 px-2.5 py-1 text-[var(--ps-coral)]">{e.wrong_answers} xato</span>
-                      <span className="rounded-full bg-[var(--ps-neutral)] px-2.5 py-1 text-[var(--text-muted)]">{e.skipped_answers} javobsiz</span>
+              <div key={e.id} className="ps-card !rounded-[24px] p-3.5">
+                <div className="flex items-center gap-3">
+                  <Link href={href} className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className={cn('ps-num flex size-[52px] shrink-0 items-center justify-center rounded-2xl text-[15px]', tone)}>
+                      {score !== null ? `${score.toFixed(0)}%` : '—'}
                     </span>
-                  </span>
-                </Link>
-                <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setSharingAttempt(e)}
-                    className="ps-chip cursor-pointer !bg-[var(--ps-purple)] !text-white"
-                  >
-                    <Sparkles className="size-3.5" /> Hamjamiyatga qo&apos;yish
-                  </button>
-                  <Link
-                    href={`/tests/${e.id}/feedback`}
-                    aria-label="Natijani ko'rish"
-                    className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
-                  >
-                    <ArrowRight className="size-4" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold">{e.test_title}</span>
+                      <span className="block text-xs text-[var(--text-muted)]">{new Date(e.completed_at).toLocaleString('uz-UZ')}</span>
+                    </span>
                   </Link>
+                  <Link href={href} aria-label="Natijani ko'rish" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <ArrowUpRight className="size-4" />
+                  </Link>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                  <span className="rounded-full bg-mint px-2.5 py-1">{e.correct_answers} to&apos;g&apos;ri</span>
+                  <span className="rounded-full bg-peach px-2.5 py-1">{e.wrong_answers} xato</span>
+                  <span className="rounded-full bg-soft px-2.5 py-1">{e.skipped_answers} javobsiz</span>
+                  <button type="button" onClick={() => setSharingAttempt(e)} className="ml-auto cursor-pointer text-xs font-bold text-indigo-ink">
+                    Ulashish
+                  </button>
                 </div>
               </div>
             );
@@ -139,6 +129,9 @@ export default function HistoryPage() {
             </button>
           </div>
         )}
+
+        </div>
+        </div>
 
         {sharingAttempt && (
           <ShareToCommunityModal
