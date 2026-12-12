@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   FileCheck2, Bot, Swords, BarChart3, ArrowUpRight,
   Sprout, Send, Sparkles, CheckCircle2,
-  Star, Film
+  Film
 } from 'lucide-react';
 import LandingNav from '@/components/landing/LandingNav';
 import RevealOnScroll from '@/components/landing/RevealOnScroll';
@@ -152,18 +151,6 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero foni: Registon manzarasi. Chap tomoni ochiq osmon — matn o'sha yerda turadi. */}
-      <div aria-hidden className="ps-hero-backdrop">
-        <Image
-          src="/images/landing/registon-hero.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-      </div>
-
       <LandingNav />
       <MobileStickyCta />
       <LandingAiChatWidget />
@@ -173,7 +160,7 @@ export default async function LandingPage() {
             HERO — dashboard uslubidagi editorial kompozitsiya
             ========================================================= */}
         <section className="relative mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="grid grid-cols-1 items-center gap-8 rounded-[36px] bg-lilac p-5 sm:p-10 lg:grid-cols-12">
             {/* Chap: matn */}
             <div className="space-y-7 text-center lg:col-span-7 lg:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
@@ -187,15 +174,10 @@ export default async function LandingPage() {
                 <span className="ps-chip !bg-[var(--ps-ink)] !text-[var(--ps-paper)]">Bepul boshlash</span>
               </div>
 
-              <h1 className="ps-display text-[44px] sm:text-[64px] lg:text-[76px]">
+              <h1 className="ps-display text-[40px] sm:text-[56px] lg:text-[64px]">
                 Milliy sertifikat va DTMga{' '}
-                <span className="relative inline-block text-[var(--ps-purple)]">
-                  AI bilan
-                  <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">
-                    <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                  </svg>
-                </span>{' '}
-                tayyorlaning<span className="text-[var(--ps-orange)]">.</span>
+                <span className="inline-block rounded-2xl bg-butter px-3">AI bilan</span>{' '}
+                tayyorlaning
               </h1>
 
               <p className="mx-auto max-w-xl text-[16px] leading-relaxed text-[var(--text-secondary)] sm:text-[18px] lg:mx-0">
@@ -243,20 +225,9 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* O'ng: Ildizbek kompozitsiyasi (dashboard hero bilan bir xil) */}
-            <div className="relative mx-auto aspect-square w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
-              {/* Naqshli oltin halqa — ichida maskot */}
-              <div aria-hidden className="ps-heritage-ring absolute inset-[7%]" />
-              <div className="absolute inset-[13%] overflow-hidden rounded-full border-[5px] border-[var(--ps-paper)] bg-[var(--ps-sky)]">
-                <IldizbekHeroVideo className="absolute inset-0 size-full object-cover" />
-              </div>
-              {/* Sakkiz qirrali yulduz (xotam) — sekin aylanadi */}
-              <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute left-[3%] top-[5%] size-[15%] text-[var(--ps-purple)]">
-                <path d="M50 4 L61 27 L85 15 L73 39 L96 50 L73 61 L85 85 L61 73 L50 96 L39 73 L15 85 L27 61 L4 50 L27 39 L15 15 L39 27 Z" fill="currentColor" />
-              </svg>
-              <span className="ps-chip ps-float absolute left-0 top-[44%]"><Star className="size-3.5 fill-[var(--ps-orange)] text-[var(--ps-orange)]" /> Rasmiy format</span>
-              <span className="ps-chip ps-float-slow absolute right-0 top-[10%] !bg-[var(--ps-ink)] !text-[var(--ps-paper)]"><Bot className="size-3.5 text-[var(--ps-orange)]" /> 24/7 AI mentor</span>
-              <span className="ps-chip ps-float absolute bottom-[4%] right-[10%]"><Swords className="size-3.5 text-[var(--ps-purple)]" /> 1v1 Arena</span>
+            {/* O'ng: Ildizbek ravoq ichida (dizayn 51/52-ekran) */}
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[360px] self-end overflow-hidden rounded-t-full rounded-b-[32px] bg-[var(--surface-card)] lg:col-span-5">
+              <IldizbekHeroVideo className="absolute inset-0 size-full object-cover" />
             </div>
           </div>
         </section>
