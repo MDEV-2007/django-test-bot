@@ -335,3 +335,8 @@ html:root[data-surface='student'] .ps-card > [aria-hidden].pointer-events-none.a
 
 /* Card titles: small eyebrow, as on the design boards. */
 html:root[data-surface='student'] .ds-label.ds-section-title { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); }
+
+/* Page titles: one calm size, no coloured words or squiggles (design boards). */
+html:root[data-surface='student'] .theme-pastel h1.ps-display { font-size: 2rem; }
+html:root[data-surface='student'] .theme-pastel .ps-display :is(span, svg) { color: inherit; }
+html:root[data-surface='student'] .theme-pastel .ps-display svg:has(.ps-draw) { display: none; }

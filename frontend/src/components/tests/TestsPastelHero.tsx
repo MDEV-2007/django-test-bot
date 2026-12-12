@@ -6,7 +6,6 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 import { startTour } from '@/components/tour/GuidedTour';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -22,115 +21,68 @@ export type PastelMode = {
   stats: { value: React.ReactNode; label: string }[];
 };
 
-/* Har bir rejim — o'z rangi va o'lchami (bir xil kartalar qatori emas). */
-const MODE_LOOK: Record<PastelMode['key'], { card: string; span: string; dark: boolean }> = {
-  standard: { card: 'ps-ink', span: 'lg:col-span-7', dark: true },
-  blitz: { card: 'ps-orange', span: 'lg:col-span-5', dark: false },
-  stress: { card: 'ps-coral', span: 'lg:col-span-5', dark: true },
-  sprint: { card: 'ps-purple', span: 'lg:col-span-7', dark: true },
+/* Har bir rejim o'z rangida (dizayn 05-ekran). */
+const MODE_LOOK: Record<PastelMode['key'], { card: string; dark: boolean }> = {
+  standard: { card: 'bg-ink text-white', dark: true },
+  blitz: { card: 'bg-butter', dark: false },
+  stress: { card: 'bg-peach', dark: false },
+  sprint: { card: 'bg-mint', dark: false },
 };
 
 export function TestsHero({
   eyebrow,
   testsCount,
+  subjectsCount,
   attempts,
   avgScore,
 }: {
   eyebrow: string;
   testsCount?: number;
+  subjectsCount?: number;
   attempts?: number;
   avgScore?: number;
 }) {
   const fmt = (n?: number) => (n == null ? '—' : n.toLocaleString('uz-UZ'));
+  const pct = avgScore == null ? 0 : Math.max(0, Math.min(100, Math.round(avgScore)));
   return (
-    <section data-tour="tests-hero" className="ps-dash-hero relative isolate grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] xl:grid-cols-1 2xl:grid-cols-[1.25fr_0.75fr]">
-      <HeritageBackdrop src="/images/tests/tests-hero.webp" />
-      <div className="relative z-10 min-w-0">
-        <motion.div
-          className="flex flex-wrap items-center gap-2"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: EASE }}
-        >
-          <span className="ps-chip">
-            <span className="size-2 rounded-full bg-[var(--ps-coral)]" /> {eyebrow}
-          </span>
-          {attempts != null && attempts > 0 && <span className="ps-chip">{fmt(attempts)} ta urinish</span>}
-          <button type="button" onClick={() => startTour('tests')} className="ps-chip cursor-pointer">
-            ? Qo&apos;llanma
-          </button>
-        </motion.div>
-
-        <motion.h1
-          className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}
-        >
-          Test rejimini{' '}
-          <span className="relative inline-block text-[var(--ps-purple)]">
-            tanlang
-            <svg
-              aria-hidden
-              viewBox="0 0 300 24"
-              preserveAspectRatio="none"
-              className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4"
-            >
-              <path
-                className="ps-draw"
-                d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="7"
-                strokeLinecap="round"
-                pathLength={1}
-              />
-            </svg>
-          </span>
-          <span className="text-[var(--ps-coral)]">.</span>
-        </motion.h1>
-
-        <motion.p
-          className="mt-7 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.15 }}
-        >
-          Har bir rejim turli maqsad uchun: to&apos;liq baholash, tezkor sinov, real zal bosimi yoki kundalik sprint.
-        </motion.p>
+    <section data-tour="tests-hero" className="rounded-[32px] bg-lilac p-5 sm:p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white">{eyebrow}</span>
+        <button type="button" onClick={() => startTour('tests')} className="cursor-pointer rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold">
+          ? Qo&apos;llanma
+        </button>
       </div>
 
-      {/* Raqamli kompozitsiya: o'rtacha ball — katta doira, atrofida real ko'rsatkichlar */}
-      <motion.div
-        className="relative mx-auto aspect-square w-full max-w-[230px] sm:max-w-[340px]"
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-      >
-        <div aria-hidden className="absolute inset-[4%] rounded-full bg-[var(--ps-orange)]" />
-        <div aria-hidden className="absolute -left-3 bottom-[2%] size-[34%] rounded-tr-full bg-[var(--ps-purple)]" />
-        <div aria-hidden className="ps-dots absolute right-0 top-0 size-[28%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-        <div aria-hidden className="ps-spin absolute -right-1 bottom-[10%] size-[20%] text-[var(--ps-ink)]">
-          <svg viewBox="0 0 100 100" className="size-full">
-            <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
-          </svg>
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[28px] font-bold sm:text-[32px]">Test rejimini tanlang</h1>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            To&apos;liq baholash, tezkor sinov, real zal bosimi yoki kundalik sprint.
+          </p>
         </div>
+        <div
+          className="hidden size-24 shrink-0 place-items-center rounded-full sm:grid"
+          style={{ background: `conic-gradient(var(--text-primary) ${pct}%, var(--surface-card) 0)` }}
+        >
+          <div className="grid size-[76px] place-content-center rounded-full bg-lilac text-center">
+            <span className="ps-num text-[22px] leading-none">{avgScore == null ? '—' : `${pct}%`}</span>
+            <span className="text-[10px] font-semibold">o&apos;rtacha ball</span>
+          </div>
+        </div>
+      </div>
 
-        <div className="absolute inset-[16%] flex flex-col items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-          <span className="ps-eyebrow text-[var(--ps-on-ink)]/60">O&apos;rtacha ball</span>
-          <span className="ps-num mt-1 text-[56px] sm:text-[68px]">
-            {avgScore == null ? '—' : Math.round(avgScore)}
-            {avgScore != null && <span className="text-[0.45em] text-[var(--ps-orange)]">%</span>}
-          </span>
-        </div>
-
-        <div className="ps-float absolute -left-2 top-[14%] sm:-left-6">
-          <span className="ps-chip text-[13px]">{fmt(testsCount)} ta test</span>
-        </div>
-        <div className="ps-float-slow absolute -right-1 top-[46%] sm:-right-5">
-          <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)] text-[13px]">{fmt(attempts)} urinish</span>
-        </div>
-      </motion.div>
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[
+          { value: fmt(testsCount), label: 'test' },
+          { value: fmt(attempts), label: 'urinish' },
+          { value: fmt(subjectsCount), label: 'fan' },
+        ].map((k) => (
+          <div key={k.label} className="rounded-2xl bg-[var(--surface-card)] px-2 py-3 text-center">
+            <p className="ps-num text-[22px] leading-none">{k.value}</p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">{k.label}</p>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -149,20 +101,20 @@ export function ModeBento({
   t: (s: string) => string;
 }) {
   return (
-    <section aria-label="Test rejimlari" className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+    <section aria-label="Test rejimlari" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {modes.map((m, i) => {
         const look = MODE_LOOK[m.key];
-        const Icon = m.icon;
-        const active = m.key === activeKey;
+        const active = m.key === activeKey && m.key !== 'sprint';
+        const soft = look.dark ? 'bg-white/10' : 'bg-white/60 dark:bg-white/10';
         return (
           <motion.article
             key={m.key}
             data-tour={`mode-${m.key}`}
-            className={cn('min-w-0', look.span)}
-            initial={{ opacity: 0, y: 22 }}
+            className="min-w-0"
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.6, ease: EASE, delay: (i % 2) * 0.08 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.45, ease: EASE, delay: (i % 2) * 0.06 }}
           >
             <div
               role="button"
@@ -176,72 +128,37 @@ export function ModeBento({
                 }
               }}
               className={cn(
-                'ps-card ps-lift relative flex h-full cursor-pointer flex-col overflow-hidden !border-0 p-6 outline-none focus-visible:ring-4 focus-visible:ring-white/60 sm:p-7',
+                'flex h-full cursor-pointer flex-col rounded-[28px] p-5 outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[var(--ring)]',
                 look.card,
-                active && m.key !== 'sprint' && 'ps-mode-active',
+                active && 'ring-4 ring-[#8E7CE8]',
               )}
             >
-              {/* Dekor */}
-              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-white/15" />
-              {i % 2 === 0 ? (
-                <div aria-hidden className="ps-stripes absolute -bottom-8 right-10 size-28 rounded-full text-white/20" />
-              ) : (
-                <div aria-hidden className="ps-dots absolute bottom-6 right-6 size-20 text-black/20" />
-              )}
-
-              <div className="relative flex items-start justify-between gap-3">
-                <span
-                  className={cn(
-                    'inline-flex size-14 items-center justify-center rounded-2xl',
-                    look.dark ? 'bg-white/15' : 'bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]',
-                  )}
-                >
-                  <Icon className="size-7" />
-                </span>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-70">{t(m.subtitle)}</p>
                 <span className="flex items-center gap-2">
-                  {active && m.key !== 'sprint' && (
-                    <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold', look.dark ? 'bg-white text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-ink-solid)] text-white')}>
-                      Tanlangan
-                    </span>
-                  )}
-                  <span className="ps-num text-[44px] opacity-30">{String(i + 1).padStart(2, '0')}</span>
+                  {active && <span className={cn('rounded-full px-2.5 py-0.5 text-[11px] font-bold', soft)}>Tanlangan</span>}
+                  <span className="ps-num text-[24px] leading-none opacity-30">{String(i + 1).padStart(2, '0')}</span>
                 </span>
               </div>
+              <h2 className="mt-2 text-[22px] font-bold">{t(m.title)}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed opacity-75">{m.description}</p>
 
-              <div className="relative mt-5">
-                <p className={cn('ps-eyebrow', look.dark ? 'text-white/65' : 'text-black/60')}>{t(m.subtitle)}</p>
-                <h2 className="ps-display mt-2 text-[34px] sm:text-[42px]">{t(m.title)}</h2>
-                <p className={cn('mt-3 max-w-md text-sm leading-relaxed', look.dark ? 'text-white/75' : 'text-black/70')}>
-                  {m.description}
-                </p>
-              </div>
-
-              <div className="relative mt-6 grid grid-cols-3 gap-2">
+              <div className="mt-4 grid grid-cols-3 gap-2">
                 {m.stats.map((st) => (
-                  <div key={st.label} className={cn('rounded-2xl p-3', look.dark ? 'bg-white/10' : 'bg-black/10')}>
-                    <p className="ps-num truncate text-[22px] sm:text-[26px]">{st.value}</p>
-                    <p className={cn('mt-1 truncate text-[11px] font-semibold', look.dark ? 'text-white/60' : 'text-black/60')}>
-                      {st.label}
-                    </p>
+                  <div key={st.label} className={cn('rounded-2xl px-3 py-2.5', soft)}>
+                    <p className="ps-num truncate text-[20px] leading-tight">{st.value}</p>
+                    <p className="truncate text-[11px] opacity-65">{st.label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="relative mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {m.chips.map((c) => (
-                  <span
-                    key={c}
-                    className={cn(
-                      'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                      look.dark ? 'bg-white/10 text-white/80' : 'bg-black/10 text-black/75',
-                    )}
-                  >
-                    {c}
-                  </span>
+                  <span key={c} className={cn('rounded-full px-2.5 py-1 text-[11px] font-semibold', soft)}>{c}</span>
                 ))}
               </div>
 
-              <div className="relative mt-auto pt-6">
+              <div className="mt-auto pt-4">
                 <button
                   type="button"
                   disabled={busyKey === m.key}
@@ -249,10 +166,13 @@ export function ModeBento({
                     e.stopPropagation();
                     onAction(m.key);
                   }}
-                  className={cn('ps-btn w-full justify-between sm:w-auto', look.dark ? 'ps-btn-light' : 'ps-btn-ink')}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between rounded-full py-1.5 pl-5 pr-1.5 text-[13px] font-bold disabled:opacity-60',
+                    look.dark ? 'bg-white text-ink' : 'bg-ink text-white',
+                  )}
                 >
                   {t(m.cta)}
-                  <span className="ps-btn-arrow">
+                  <span className={cn('grid size-8 place-items-center rounded-full text-ink', look.dark ? 'bg-butter' : 'bg-lilac')}>
                     <ArrowUpRight className="size-4" />
                   </span>
                 </button>
@@ -270,7 +190,7 @@ export function CatalogTitle({ children, right }: { children: React.ReactNode; r
     <div className="flex flex-wrap items-end justify-between gap-4 pt-4">
       <div>
         <p className="ps-eyebrow text-[var(--text-muted)]">Katalog</p>
-        <h2 className="ps-display mt-2 text-[34px] sm:text-[44px]">{children}</h2>
+        <h2 className="ps-display mt-1 text-[22px]">{children}</h2>
       </div>
       {right}
     </div>

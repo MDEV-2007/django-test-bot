@@ -800,6 +800,7 @@ export default function TestsPage() {
         <TestsHero
           eyebrow={t("Imtihon portali")}
           testsCount={data ? (data.subjects || []).reduce((n, s) => n + (s.tests_count || 0), 0) : undefined}
+          subjectsCount={data ? (data.subjects || []).length : undefined}
           attempts={data?.total_attempts}
           avgScore={data ? data.avg_score || 0 : undefined}
         />
