@@ -5,47 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>IlmIldizi — Internet aloqasi yo'q</title>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light dark; --bg: #F2F0FA; --card: #FFFFFF; --ink: #16161D; --muted: #6A6878; --btn: #16161D; --on-btn: #FFFFFF; --icon: #FBD5C6; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #101015; --card: #1B1B23; --ink: #F2F0FA; --muted: #A9A7B8; --btn: #DCD5FB; --on-btn: #16161D; --icon: #4E2B22; }
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh;
       display: flex; align-items: center; justify-content: center;
       padding: 1.5rem 1.25rem;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #e9eaeb; text-align: center;
-      background: radial-gradient(circle at top, rgba(47,179,163,0.08), transparent 45%), #17181a;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink); background: var(--bg); text-align: center;
     }
     .wrap { width: 100%; max-width: 26rem; }
-    .icon {
-      width: 96px; height: 96px; margin: 0 auto 1.5rem;
-      border-radius: 30px; display: flex; align-items: center; justify-content: center;
-      background: rgba(201,100,92,0.14); border: 1px solid rgba(201,100,92,0.3);
-      animation: pulse 2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%,100% { transform: scale(1);    opacity: 1; }
-      50%     { transform: scale(0.94); opacity: 0.75; }
-    }
-    svg { width: 44px; height: 44px; stroke: #c9645c; fill: none;
-          stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    h1 { font-size: 1.5rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
-    p  { color: #b7b9bc; font-size: 0.9rem; line-height: 1.7; margin: 0.75rem 0 0; }
-    .tips {
-      margin-top: 1.75rem; padding: 1rem 1.25rem; text-align: left;
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 20px;
-    }
-    .tips b { font-size: 0.78rem; color: #e9eaeb; display: block; margin-bottom: 0.5rem; }
-    .tips ul { margin: 0; padding-left: 1.1rem; color: #b7b9bc; font-size: 0.8rem; line-height: 1.9; }
-    button {
-      margin-top: 1.5rem; width: 100%; padding: 0.9rem 1.5rem;
-      border: none; border-radius: 1rem; cursor: pointer; font-family: inherit;
-      background: linear-gradient(90deg, #2fb3a3, #5cc4b6); color: #0d1416;
-      font-weight: 700; font-size: 0.9rem;
-    }
+    .icon { width: 96px; height: 96px; margin: 0 auto 1.5rem; border-radius: 32px; display: flex; align-items: center; justify-content: center; background: var(--icon); }
+    svg { width: 44px; height: 44px; stroke: #E8664A; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    h1 { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.03em; }
+    p  { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin: 0.75rem 0 0; }
+    .tips { margin-top: 1.75rem; padding: 1rem 1.25rem; text-align: left; background: var(--card); border-radius: 24px; }
+    .tips b { font-size: 0.78rem; display: block; margin-bottom: 0.5rem; }
+    .tips ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.8rem; line-height: 1.9; }
+    button { margin-top: 1.5rem; width: 100%; padding: 0.95rem 1.5rem; border: none; border-radius: 999px; cursor: pointer; font-family: inherit; background: var(--btn); color: var(--on-btn); font-weight: 700; font-size: 0.9rem; }
     button:disabled { opacity: 0.6; cursor: default; }
-    .status { margin-top: 0.9rem; font-size: 0.75rem; color: #8d9094; }
-    .online { color: #6b9b6f; font-weight: 600; }
+    .status { margin-top: 0.9rem; font-size: 0.75rem; }
+    .online { color: #0F9D7E; font-weight: 600; }
   </style>
 </head>
 <body>

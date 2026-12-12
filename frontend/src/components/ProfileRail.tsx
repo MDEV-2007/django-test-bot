@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   Flame, Coins, Swords, CheckCircle2, Pencil, Camera, Trash2, Loader2, Check, Copy, Gift, LogOut,
   ChevronRight, Crown, Lock, Moon, Sun, Medal, Newspaper, ShoppingBag, History, Award,
@@ -58,26 +58,12 @@ type TabId = (typeof TABS)[number]['id'];
 
 const ACTIVITY_PREVIEW = 3;
 
-/** Desktop (xl+) o'ng ustun: butun profil sahifasi shu yerda.
- *  `inline` — mobil /profile sahifasi: xuddi shu kontent oddiy oqimda. */
-
-export default function ProfileRail({ inline = false }: { inline?: boolean }) {
-  const pathname = usePathname();
+/** /profile sahifasi mazmuni: keng ekranda ikki ustun, mobil'da bitta oqim. */
+export default function ProfileRail() {
   const router = useRouter();
   const { access } = useAuthStore();
   const { isDark, toggleTheme } = useTheme();
-
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1280px)');
-    const on = () => setDesktop(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-
-  const hidden = pathname.startsWith('/teacher') || pathname.startsWith('/panel');
-  const enabled = (inline || desktop) && !hidden && !!access;
+  const enabled = !!access;
 
   const { data, refresh } = useApiQuery<ProfileData>(enabled ? '/api/auth/profile/' : null);
   const { data: inv, refresh: refreshInv } = useApiQuery<{ items: InventoryItem[] }>(enabled ? '/api/shop/inventory/' : null);
@@ -111,16 +97,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
     if (data?.profile) useAuthStore.getState().setUser(data.profile as any);
   }, [data]);
 
-  if (!enabled) return null;
-
-  if (!data) {
-    if (inline) return <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-primary" /></div>;
-    return (
-      <aside className="ilm-rail fixed right-0 top-[5.75rem] z-10 hidden h-[calc(100vh-5.75rem)] w-[26rem] 2xl:w-[30rem] items-center justify-center xl:flex">
-        <Loader2 className="size-6 animate-spin text-primary" />
-      </aside>
-    );
-  }
+  if (!data) return <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-primary" /></div>;
 
   const p = data.profile;
   const rank = getRankInfo(p.elo_rating || 0);
@@ -209,16 +186,13 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
   }
 
   const empty = (text: string) => <p className="rounded-xl bg-muted/60 px-3 py-4 text-center text-xs text-muted-foreground">{text}</p>;
-  const card = 'rounded-2xl border border-border bg-card/85 shadow-2xs ios-glass';
+  const card = 'rounded-[28px] bg-[var(--surface-card)]';
 
   return (
-    <aside
-      className={inline
-        ? 'mx-auto flex w-full max-w-xl flex-col gap-3'
-        : 'ilm-rail fixed right-0 top-[5.75rem] z-10 hidden h-[calc(100vh-5.75rem)] w-[26rem] 2xl:w-[30rem] flex-col gap-3 overflow-y-auto pb-6 pl-0 pr-6 pt-0 scrollbar-none xl:flex'}
-    >
+    <div className="mx-auto grid w-full max-w-xl items-start gap-4 xl:max-w-[1180px] xl:grid-cols-2 xl:gap-6">
+      <div className="flex min-w-0 flex-col gap-3">
       {/* Hero */}
-      <section data-tour="profile-rail" className={cn(card, 'p-5 text-center')}>
+      <section data-tour="profile-rail" className="rounded-[32px] bg-lilac p-5 text-center">
         <button type="button" onClick={openEdit} title="Profilni tahrirlash" className="group relative mx-auto block size-24 cursor-pointer rounded-full">
           <CosmeticAvatar
             className="size-full border border-border shadow-2xs"
@@ -242,23 +216,23 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
         </div>
         <p className="font-mono text-[11px] text-muted-foreground">@{p.username}</p>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold">
-          <span className="rounded-full bg-primary/12 px-2 py-0.5 text-primary">{p.level}-daraja</span>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{rank.title}</span>
+          <span className="rounded-full bg-[var(--surface-card)] px-2 py-0.5">{p.level}-daraja</span>
+          <span className="rounded-full bg-[var(--surface-card)] px-2 py-0.5">{rank.title}</span>
         </div>
         <div className="mt-4">
           <div className="flex items-baseline justify-between text-[11px] font-semibold text-muted-foreground">
             <span className="tabular-nums">{p.xp.toLocaleString('uz-UZ')} XP · {p.level + 1}-darajagacha</span>
             <span className="font-bold tabular-nums text-primary">{pct}%</span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--surface-card)]">
             <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${Math.max(3, pct)}%` }} />
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <button type="button" onClick={openEdit} className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-bold text-white">
+          <button type="button" onClick={openEdit} className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary text-xs font-bold text-primary-foreground">
             <Pencil className="size-3.5" /> Tahrirlash
           </button>
-          <Link href="/premium" className={cn('h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-xs font-bold text-foreground hover:bg-muted/70', inline ? 'flex' : 'hidden')}>
+          <Link href="/premium" className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-card)] text-xs font-bold text-foreground">
             {p.is_premium ? <Crown className="size-3.5 text-[#B23A1E]" /> : <Lock className="size-3.5" />}
             {p.is_premium ? 'PRO faol' : "PRO-ga o'tish"}
           </Link>
@@ -317,6 +291,9 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
         </div>
       </section>
 
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
       {/* Bo'limlar */}
       <section className={cn(card, 'p-3')}>
         <div className="grid grid-cols-4 gap-1 rounded-xl bg-muted/60 p-1">
@@ -455,7 +432,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
       </section>
 
       {/* Hisob amallari — Sozlamalar kartasi bilan bir xil qatorlar */}
-      <section className={cn(card, 'mt-auto divide-y divide-border px-4')}>
+      <section className={cn(card, 'divide-y divide-border px-4')}>
         <div className="flex min-h-[4.25rem] items-center justify-between gap-3 py-4">
           <span className="min-w-0">
             <span className="block text-xs font-semibold text-foreground">Akkauntdan chiqish</span>
@@ -504,6 +481,8 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
         )}
       </section>
 
+      </div>
+
       {/* Tahrirlash modali */}
       <Dialog open={editOpen} onOpenChange={(o) => { if (!saving) setEditOpen(o); }}>
         <DialogContent className="max-w-sm">
@@ -549,6 +528,6 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
           </form>
         </DialogContent>
       </Dialog>
-    </aside>
+    </div>
   );
 }

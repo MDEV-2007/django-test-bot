@@ -60,7 +60,7 @@ export default function ReviewPage() {
   const skip = (key: string) => setHidden((h) => [...h, key]);
 
   return (
-    <div className="theme-pastel flex min-h-screen">
+    <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 space-y-5 p-4 pb-12 sm:p-6">
         <h1 className="ps-display text-[28px]">Tekshirish navbati</h1>

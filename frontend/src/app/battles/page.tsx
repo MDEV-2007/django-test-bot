@@ -34,7 +34,6 @@ import ArenaStage from '@/components/arena/ArenaStage';
 import ViralDuelModal from '@/components/growth/ViralDuelModal';
 import ClassBattleStudentModal from '@/components/arena/ClassBattleStudentModal';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
-import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 import CommunityTabs from '@/components/feed/CommunityTabs';
 import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 
@@ -424,7 +423,6 @@ export default function BattlesPage() {
             <GuidedTour id="arena" steps={ARENA_TOUR} />
             {/* ── Hero ── */}
             <section className="ps-dash-hero relative isolate">
-              <HeritageBackdrop src="/images/arena/arena-hero.webp" mirror />
               <div className="min-w-0" data-tour="arena-hero">
                 <span className="ps-chip">
                   <Swords className="size-3.5 text-[var(--ps-coral)]" /> Raqobatli o&apos;rganish

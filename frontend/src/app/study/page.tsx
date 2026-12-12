@@ -32,7 +32,6 @@ import { cn } from '@/lib/utils';
 import { useTransliterate } from '@/lib/transliterate';
 import { useApiQuery } from '@/lib/api-cache';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
-import { HeritageBackdrop } from '@/components/design/HeritageBackdrop';
 import GuidedTour, { startTour, type TourStep } from '@/components/tour/GuidedTour';
 
 // Ambient Sound Presets
@@ -706,7 +705,6 @@ export default function StudyRoomPage() {
           <>
             {/* ── Hero ── */}
             <section data-tour="study-hero" className="ps-dash-hero relative isolate">
-              <HeritageBackdrop src="/images/study/study-room.webp" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="ps-chip">

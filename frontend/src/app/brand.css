@@ -331,7 +331,8 @@ html:root[data-surface='student'].dark .ilm-mobile-tabbar > nav { background: #2
 html:root[data-surface='student'] ::selection { background: var(--lilac); }
 
 /* The brand is flat: drop the old decorative blobs and dot grids inside cards. */
-html:root[data-surface='student'] .ps-card > [aria-hidden].pointer-events-none.absolute:is(.rounded-full, .ps-dots) { display: none; }
+html:root[data-surface='student'] .ps-card > [aria-hidden].pointer-events-none.absolute:is(.rounded-full, .ps-dots),
+html:root[data-surface='student'] .theme-pastel [aria-hidden].pointer-events-none.absolute.rounded-full { display: none; }
 
 /* Card titles: small eyebrow, as on the design boards. */
 html:root[data-surface='student'] .ds-label.ds-section-title { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); }
@@ -340,3 +341,10 @@ html:root[data-surface='student'] .ds-label.ds-section-title { font-size: 0.6875
 html:root[data-surface='student'] .theme-pastel h1.ps-display { font-size: 2rem; }
 html:root[data-surface='student'] .theme-pastel .ps-display :is(span, svg) { color: inherit; }
 html:root[data-surface='student'] .theme-pastel .ps-display svg:has(.ps-draw) { display: none; }
+
+/* Page heroes are flat lilac cards, not photo banners. */
+html:root[data-surface='student'] .theme-pastel .ps-dash-hero { background: var(--lilac); box-shadow: none; border-radius: 32px; }
+
+/* ui/ primitives are shared with the staff panels, so their iOS blue is repainted for students only. */
+html:root[data-surface='student'] .bg-\[\#007AFF\] { background-color: #6A55D6; }
+html:root[data-surface='student'] .theme-pastel .ps-dash-hero { padding: 1.5rem; }
