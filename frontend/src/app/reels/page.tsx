@@ -630,15 +630,15 @@ function ReelsInner() {
       <AppShell hideTopbarOnMobile />
       <main className="page-shell flex-1 w-full h-[var(--tg-viewport,100dvh)] lg:h-[calc(100dvh-3.75rem)] overflow-hidden flex items-stretch lg:items-center justify-center !p-0 sm:!p-3 !pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:!pb-4 select-none font-sans min-h-0">
         {/* Main iOS 18 Device Frame Container */}
-        <div className="w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#16161D] dark:text-[#F2F0FA] sm:rounded-hero lg:my-auto">
+        <div className="dark w-full h-full lg:h-[86vh] sm:max-w-[490px] md:max-w-[510px] relative flex flex-col overflow-hidden rounded-none border-0 bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] shadow-[0_30px_60px_-30px_rgba(60,30,110,0.55)] transition-all dark:bg-[#17161D] dark:text-[#F2F0FA] sm:rounded-hero lg:my-auto">
           
           {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
           <div className="shrink-0 px-3.5 pt-3">
-            <CommunityTabs active="reels" className="w-full" />
+            <CommunityTabs active="reels" className="w-full !bg-white/10" />
           </div>
 
           {/* ── TOP HORIZONTAL iOS NAVIGATION & CAPSULES ── */}
-          <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b border-black/[0.06] bg-[var(--ps-on-ink)]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#16161D]/90">
+          <header className="shrink-0 z-20 flex items-center justify-between px-3.5 pt-3.5 pb-2.5 border-b-0 border-black/[0.06] bg-[var(--ps-on-ink)]/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#17161D]/90">
             <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               {displayCategories.map((subj) => {
                 const isSel = selectedSubject === subj.slug;
@@ -669,7 +669,7 @@ function ReelsInner() {
               )}
               <button
                 onClick={() => { tgHaptic('medium'); setIsCreateModalOpen(true); }}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-[var(--ps-purple)] px-3 py-1.5 text-[12px] font-bold text-white transition-all hover:-translate-y-0.5 active:scale-95"
+                className="flex cursor-pointer items-center gap-1 rounded-full bg-[#FCE7A8] px-3 py-1.5 text-[12px] font-bold !text-[#17161D] transition-all hover:-translate-y-0.5 active:scale-95"
                 title="O'z qiyin savolingizni qo'shing va +20 XP oling"
               >
                 <Plus className="size-3.5 stroke-[2.5]" />
@@ -745,7 +745,7 @@ function ReelsInner() {
                     key={reel.id}
                     ref={(el) => { reelRefs.current[index] = el; }}
                     data-index={index}
-                    className="h-full w-full snap-start snap-always shrink-0 relative flex flex-col justify-between p-4 sm:p-5 overflow-y-auto no-scrollbar select-none bg-[var(--ps-on-ink)] text-[var(--ps-ink-solid)] dark:bg-[#16161D] dark:text-[#F2F0FA]"
+                    className="h-full w-full snap-start snap-always shrink-0 relative flex flex-col justify-between p-4 pr-16 sm:p-5 sm:pr-[4.5rem] overflow-y-auto no-scrollbar select-none rounded-[28px] bg-[#3A2C97] text-white"
                   >
                     {/* ── TOP SECTION: iOS Callout Card & Dynamic Island Timer ── */}
                     <div className="space-y-2.5 shrink-0">
@@ -889,19 +889,19 @@ function ReelsInner() {
                           const isSelected = quizAnswer?.selectedIndex === optIdx;
                           const isCorrectOption = quizAnswer?.correctIndex === optIdx;
 
-                          let cardStyle = "border-black/[0.06] dark:border-white/[0.08] bg-[#F2F0FA]/75 dark:bg-[#23232D] hover:border-[var(--ps-purple)]/50 text-slate-900 dark:text-white";
-                          let badgeStyle = "bg-white dark:bg-[#16161D] text-slate-800 dark:text-slate-200 shadow-xs";
+                          let cardStyle = "border-transparent bg-white/10 hover:bg-white/[0.16] text-white";
+                          let badgeStyle = "bg-white/15 text-white";
 
                           if (hasAnswered) {
                             if (isCorrectOption) {
-                              cardStyle = "border-2 border-[var(--ps-green)] bg-[var(--ps-green)]/12 text-[#3A6654] dark:text-[var(--ps-green)]";
+                              cardStyle = "border-2 border-[#7FE0B4] bg-[#7FE0B4]/20 text-white";
                               badgeStyle = "bg-[var(--ps-green)] text-white";
                             } else if (isSelected && !quizAnswer.isCorrect) {
-                              cardStyle = "border-2 border-[var(--ps-coral)] bg-[var(--ps-coral)]/12 text-[#B23A1E] dark:text-[#F08A6E]";
+                              cardStyle = "border-2 border-[#FF9D85] bg-[#FF9D85]/20 text-white";
                               badgeStyle = "bg-[var(--ps-coral)] text-white";
                             } else {
-                              cardStyle = "border-black/[0.04] dark:border-white/[0.04] bg-[#F2F0FA]/40 dark:bg-[#23232D]/40 text-[#8E8C9C] opacity-60";
-                              badgeStyle = "bg-white/60 dark:bg-[#16161D]/60 text-[#8E8C9C]";
+                              cardStyle = "border-transparent bg-white/5 text-white/60";
+                              badgeStyle = "bg-white/10 text-white/60";
                             }
                           }
 
@@ -934,7 +934,7 @@ function ReelsInner() {
 
                       {/* Explanation Card when Answered */}
                       {quizAnswer && (
-                        <div className="p-3.5 rounded-tile bg-[#F2F0FA] dark:bg-[#23232D] border border-black/[0.06] dark:border-white/[0.08] space-y-1.5 animate-in fade-in duration-300 shrink-0">
+                        <div className="p-3.5 rounded-tile bg-white/10 space-y-1.5 animate-in fade-in duration-300 shrink-0">
                           <div className="flex items-center justify-between text-[12px] font-bold">
                             <span className={quizAnswer.isCorrect ? "text-[var(--ps-green)] flex items-center gap-1" : "text-[var(--ps-coral)] flex items-center gap-1"}>
                               {quizAnswer.isCorrect ? "✅ To'g'ri javob! (+5 XP)" : "❌ Noto'g'ri javob"}
@@ -960,8 +960,8 @@ function ReelsInner() {
                     </div>
 
                     {/* ── BOTTOM iOS ENGAGEMENT BAR ── */}
-                    <div className="pt-3 pb-1 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[#8E8C9C] text-[12px] sm:text-[13px] font-semibold shrink-0">
-                      <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="absolute bottom-4 right-2 flex flex-col items-center gap-2.5 text-[12px] font-semibold text-white [&_button]:flex-col [&_button]:justify-center [&_button]:gap-0.5 [&_button]:size-12 [&_button]:p-0 [&_button]:border-0 [&_button]:bg-white/15 [&_button]:text-white [&_svg]:text-current">
+                      <div className="contents">
                         {/* Heart / Like */}
                         <button
                           onClick={(e) => handleLike(reel.id, e)}
@@ -1000,14 +1000,14 @@ function ReelsInner() {
                       </div>
 
                       {/* Action buttons: Challenge & Share */}
-                      <div className="flex items-center gap-2">
+                      <div className="contents">
                         <button
                           onClick={() => handleChallengeFriend(reel)}
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ps-orange)]/12 hover:bg-[var(--ps-orange)]/20 text-[var(--ps-orange)] border border-[var(--ps-orange)]/25 transition-all cursor-pointer font-bold text-[12px] active:scale-95"
                           title="Do'stga Telegram chaqiriq yuborish"
                         >
                           <Swords className="size-3.5" />
-                          <span>Chaqiriq ⚔️</span>
+                          <span className="text-[10px]">Duel</span>
                         </button>
 
                         <button
@@ -1016,7 +1016,7 @@ function ReelsInner() {
                           title="Telegram'ga ulashish"
                         >
                           <Share2 className="size-3.5" />
-                          <span className="hidden xs:inline">Ulashish</span>
+                          <span className="sr-only">Ulashish</span>
                         </button>
                       </div>
                     </div>
