@@ -313,8 +313,10 @@ export default function MentorPage() {
   useEffect(() => {
     // Faqat chat oynasining o'zi: scrollIntoView karta va sahifani ham surib, inputni tepaga chiqarib yuborardi.
     const el = scrollRef.current;
-    el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [messages, sending]);
+    // Salomlashuv ekrani tepadan ko'rinadi; pastga faqat suhbat boshlanganda suramiz.
+    const greeting = messages.length === 0 && !lesson;
+    el?.scrollTo({ top: greeting ? 0 : el.scrollHeight, behavior: 'smooth' });
+  }, [messages, sending, lesson]);
 
   // Yangi dars chat tepasida ochiladi: unga qaytamiz.
   useEffect(() => {
@@ -549,7 +551,7 @@ export default function MentorPage() {
 
   return (
     <ModernAppLayout user={user} variant="pastel">
-      <div className="flex h-[calc(var(--tg-viewport,100dvh)-9.75rem)] w-full gap-4 md:h-[calc(100dvh-6.5rem)]">
+      <div className="flex h-[calc(var(--tg-viewport,100dvh)-9.75rem)] w-full gap-4 md:h-[calc(100dvh-6rem)] lg:-mb-6">
         {/* Suhbatlar tarixi (desktop) */}
         {tutor && <aside className="ps-card hidden w-64 shrink-0 overflow-hidden !rounded-card min-[1800px]:block">{list}</aside>}
 
@@ -569,9 +571,9 @@ export default function MentorPage() {
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           {/* Sarlavha */}
-          <header className="ps-card relative shrink-0 overflow-hidden !rounded-card px-3 py-2.5 sm:px-4">
+          <header className="ps-card relative shrink-0 overflow-hidden !rounded-card px-3 py-1.5 sm:px-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 {tutor && (
@@ -585,11 +587,11 @@ export default function MentorPage() {
                   </button>
                 )}
                 <div className="relative shrink-0 rounded-2xl bg-[var(--ps-green)]/15 p-0.5">
-                  <Ildizbek mood={sending ? 'reading' : 'happy'} size={44} />
+                  <Ildizbek mood={sending ? 'reading' : 'happy'} size={36} />
                   <span className="absolute bottom-0.5 right-0.5 size-2.5 rounded-full border-2 border-[var(--ps-paper)] bg-[var(--ps-green-deep)]" aria-hidden />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="ps-display truncate text-[20px] sm:text-[22px]">
+                  <h1 className="ps-display truncate text-[18px] leading-tight sm:text-[19px]">
                     {assistantName}
                     <span className="text-[var(--ps-coral)]">.</span>
                   </h1>
@@ -714,24 +716,24 @@ export default function MentorPage() {
 
           {/* Suhbat */}
           <div className="@container flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6">
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-3 sm:px-6 sm:py-3">
               {loadingThread ? (
                 <div className="flex h-full items-center justify-center text-[var(--text-muted)]">
                   <Loader2 className="size-5 animate-spin" aria-label="Yuklanmoqda" />
                 </div>
               ) : empty ? (
-                <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-6 text-center">
-                  <div className="rounded-full bg-[var(--ps-green)]/15 p-3">
-                    <Ildizbek mood="happy" size={112} />
+                <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-2 text-center">
+                  <div className="rounded-full bg-[var(--ps-green)]/15 p-2">
+                    <Ildizbek mood="happy" size={72} />
                   </div>
-                  <h2 className="ps-display mt-5 text-[26px] leading-tight @xl:text-[34px]">
+                  <h2 className="ps-display mt-3 text-[24px] leading-tight @xl:text-[30px]">
                     Salom{firstName ? `, ${firstName}` : ''}! Bugun nimani{' '}
                     o&apos;rganamiz?
                   </h2>
-                  <p className="mt-2 max-w-md text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1.5 max-w-md text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
                     Men test natijalaringiz va bilim xaritangizni bilaman: tushuntiraman, reja tuzaman, jadval va misollar bilan ko&apos;rsataman.
                   </p>
-                  <div className="mt-6 grid w-full grid-cols-2 gap-2.5">
+                  <div className="mt-4 grid w-full grid-cols-2 gap-2.5 @2xl:grid-cols-3">
                     {TUTOR_PROMPTS.map((p, i) => (
                       <button
                         key={p.text}
@@ -856,7 +858,7 @@ export default function MentorPage() {
             </div>
 
             {/* Yozish maydoni */}
-            <div className="shrink-0 px-3 pb-3 pt-1 sm:px-6 sm:pb-4">
+            <div className="shrink-0 px-3 pb-1 pt-1 sm:px-6">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
