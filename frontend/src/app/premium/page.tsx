@@ -128,65 +128,48 @@ export default function PremiumPage() {
       <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
         <div className="mx-auto max-w-6xl space-y-6">
           {/* 2. Hero */}
-          <section className="grid gap-4 min-[1792px]:grid-cols-[1.35fr_1fr]">
-            <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
-              <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-orange)] opacity-20" />
+          <section className="space-y-3">
+            <div className="relative overflow-hidden rounded-[32px] bg-ink p-6 text-white sm:p-8">
+              <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-butter" />
               {/* Ildizbek: PRO bilan "uddalaysan" */}
               <Ildizbek
                 mood="proud"
                 size={170}
-                className="pointer-events-none absolute -bottom-2 right-6 hidden md:block min-[1792px]:hidden"
+                className="pointer-events-none absolute -bottom-2 right-6 hidden md:block"
               />
-              <span className="ps-chip relative">
-                <Crown className="size-3.5 text-[var(--ps-orange)]" />
+              <span className="relative inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1 text-xs font-bold text-[var(--text-primary)]">
+                <Crown className="size-3.5" />
                 IlmIldizi One PRO
               </span>
-              <h1 className="ps-display relative mt-5 text-[40px] sm:text-[56px]">
-                Maksimal ball uchun{' '}
-                <span className="relative inline-block text-[var(--ps-purple)]">
-                  to&apos;liq
-                  <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)]">
-                    <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                  </svg>
-                </span>{' '}
-                ekotizim<span className="text-[var(--ps-coral)]">.</span>
+              <h1 className="ps-display relative mt-4 max-w-md text-[2rem] text-white">
+                Maksimal ball uchun to&apos;liq ekotizim
               </h1>
-              <p className="relative mt-5 max-w-lg text-[14.5px] md:pr-40 min-[1792px]:pr-0 leading-relaxed text-[var(--text-secondary)]">
+              <p className="relative mt-3 max-w-lg text-sm leading-relaxed text-white/70 md:pr-40">
                 PRO — kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvi.{proMaxPlan ? ` ${proMaxPlan.name.split(' — ')[0]} — shularga qo'shimcha har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihon.` : ' Mock imtihonlar alohida sotib olinadi.'}
               </p>
               <div className="relative mt-6 flex flex-wrap items-center gap-3">
-                <a href="#tariflar" className="ps-btn ps-btn-ink">
-                  Tarifni tanlash
-                  <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
+                <a href="#tariflar" className="flex items-center gap-2 rounded-full bg-lilac px-5 py-3 text-[13px] font-bold text-[var(--text-primary)]">
+                  Tarifni tanlash <ArrowRight className="size-4" />
                 </a>
-                <Link href="/premium/payments" className="ps-btn ps-btn-ghost">
+                <Link href="/premium/payments" className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-[13px] font-bold text-white">
                   <Receipt className="size-4" /> To&apos;lovlar tarixi
                 </Link>
               </div>
             </div>
 
             {/* Ishonch plitkalari */}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1792px]:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
               {[
-                { icon: ShieldCheck, title: 'Rasmiy formatga yaqin', sub: 'Milliy Sertifikat va BMB tuzilishida', tone: 'bg-[var(--ps-green)] text-white' },
-                { icon: Users, title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' },
-                { icon: Zap, title: 'Chek orqali faollashuv', sub: "Moderator tekshirgach darhol", tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' },
-                { icon: Award, title: 'Rasch bo\'yicha ball', sub: 'Taxminiy natija, rasmiy emas', tone: 'bg-[var(--ps-purple)] text-white' },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className={cn('relative flex flex-col justify-between overflow-hidden rounded-card p-5 transition-transform hover:-translate-y-1', item.tone)}>
-                    <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/20" />
-                    <span className="relative inline-flex size-10 items-center justify-center rounded-full bg-black/15">
-                      <Icon className="size-5" />
-                    </span>
-                    <div className="relative mt-6">
-                      <p className="text-[15px] font-bold leading-tight">{item.title}</p>
-                      <p className="mt-1 text-[12px] font-semibold opacity-75">{item.sub}</p>
-                    </div>
-                  </div>
-                );
-              })}
+                { title: 'Rasmiy formatga yaqin', sub: 'Milliy Sertifikat va BMB tuzilishida' },
+                { title: data?.students_total ? `${data.students_total.toLocaleString('uz-UZ')}+ o'quvchi` : "O'quvchilar", sub: "Platformada ro'yxatdan o'tgan" },
+                { title: 'Chek orqali faollashuv', sub: 'Moderator tekshirgach darhol' },
+                { title: "Rasch bo'yicha ball", sub: 'Taxminiy natija, rasmiy emas' },
+              ].map((item) => (
+                <div key={item.title} className="ps-card p-3.5">
+                  <p className="text-[13px] font-bold leading-tight">{item.title}</p>
+                  <p className="mt-1 text-[11px] text-[var(--text-muted)]">{item.sub}</p>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -241,10 +224,7 @@ export default function PremiumPage() {
           <section id="tariflar" className="scroll-mt-24 space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-3 px-1">
               <div>
-                <p className="ps-eyebrow text-[var(--text-muted)]">Tariflar</p>
-                <h2 className="ps-display mt-2 text-[30px] sm:text-[40px]">
-                  O&apos;zingizga mos <span className="text-[var(--ps-orange)]">tarif</span>
-                </h2>
+                <h2 className="ps-display text-2xl">Tarifni tanlang</h2>
               </div>
               <span className="ps-chip">
                 <ShieldCheck className="size-3.5 text-[var(--ps-green)]" /> Kartaga o&apos;tkazma · chek orqali tasdiqlanadi
@@ -260,73 +240,67 @@ export default function PremiumPage() {
             )}
 
             <div className={cn('grid grid-cols-1 items-stretch gap-4', planGridCols)}>
-              {data?.plans.map((p) => {
+              {data?.plans.map((p, planIdx) => {
                 const isSelected = selectedPlanId === p.id;
                 const active = isPlanActive(p);
                 const mConfig = cardStyle(p, data.plans);
                 const isSingleTestPlan = p.plan_type === 'mock_test' || p.duration_days === 0;
-                const dark = mConfig.isSuper;
 
                 return (
                   <div
                     key={p.id}
                     onClick={() => setSelectedPlanId(p.id)}
                     className={cn(
-                      'relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-6 transition-all duration-300 hover:-translate-y-1',
-                      dark
-                        ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(8,8,8,0.8)] lg:-translate-y-2 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                        : 'bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]',
-                      isSelected && 'ring-[3px] ring-[var(--ps-purple)] ring-offset-4 ring-offset-transparent'
+                      'flex cursor-pointer flex-col justify-between rounded-3xl p-5 transition-transform hover:-translate-y-0.5',
+                      ['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach'][planIdx % 4],
+                      isSelected && 'ring-2 ring-[var(--text-primary)]'
                     )}
                   >
-                    {dark && <span aria-hidden className="absolute -right-12 -top-12 size-40 rounded-full bg-[var(--ps-purple)] opacity-50" />}
-                    {!dark && <span aria-hidden className="absolute -right-10 -top-10 size-32 rounded-full bg-[var(--ps-orange)] opacity-15" />}
-
                     <div className="relative space-y-4">
                       {/* Yorliqlar */}
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={cn(
                             'rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider',
-                            dark ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : isSingleTestPlan ? 'bg-[var(--ps-neutral)] text-[var(--text-muted)]' : 'bg-[var(--ps-lilac)] text-[var(--ps-ink-solid)]'
+                            'bg-white/70 dark:bg-white/10'
                           )}
                         >
                           {mConfig.ribbon}
                         </span>
                         {mConfig.discountPercent && (
-                          <span className="rounded-full bg-[var(--ps-green)] px-2.5 py-1 font-mono text-[12px] font-bold text-white">
+                          <span className="rounded-full bg-ink px-2.5 py-1 font-mono text-[12px] font-bold text-white">
                             {mConfig.discountPercent}
                           </span>
                         )}
                       </div>
 
                       <div>
-                        <h3 className="ps-display text-[24px]">{p.name}</h3>
-                        <p className={cn('mt-1.5 text-[13px] leading-relaxed', dark ? 'opacity-70' : 'text-[var(--text-muted)]')}>{p.description}</p>
+                        <h3 className="text-[15px] font-bold">{p.name}</h3>
+                        <p className={'mt-1 text-xs leading-relaxed text-[var(--text-secondary)]'}>{p.description}</p>
                       </div>
 
                       {/* Narx */}
                       <div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="ps-num text-[40px] leading-none">{Number(p.price).toLocaleString()}</span>
-                          <span className={cn('text-[12.5px] font-semibold', dark ? 'opacity-65' : 'text-[var(--text-muted)]')}>
+                          <span className="ps-num text-[32px] leading-none">{Number(p.price).toLocaleString()}</span>
+                          <span className={'text-xs text-[var(--text-secondary)]'}>
                             so&apos;m{p.duration_days > 0 ? ` / ${p.duration_days} kun` : ' (1 ta test)'}
                           </span>
                         </div>
                         {mConfig.perMonthText && (
-                          <p className={cn('mt-2 inline-block rounded-full px-3 py-1 text-[12px] font-bold', dark ? 'bg-white/10 text-[var(--ps-orange)] dark:bg-black/10' : 'bg-[var(--ps-neutral)] text-[var(--ps-purple)]')}>
+                          <p className={'mt-2 inline-block rounded-full bg-white/70 px-3 py-1 text-xs font-bold dark:bg-white/10'}>
                             {mConfig.perMonthText}
                           </p>
                         )}
                       </div>
 
                       {isSingleTestPlan && (
-                        <p className="rounded-tile bg-[var(--ps-orange)] p-3 text-[12px] font-semibold leading-snug text-[var(--ps-ink-solid)]">
+                        <p className="rounded-2xl bg-white/70 p-3 text-xs font-semibold leading-snug dark:bg-white/10">
                           <strong>Eslatma:</strong> bu tarif faqat siz tanlagan 1 ta mock imtihonni ochadi.
                         </p>
                       )}
 
-                      <div className={cn('h-px w-full', dark ? 'bg-white/10 dark:bg-black/10' : 'bg-[var(--border-card)]')} />
+                      <div className={'h-px w-full bg-black/10 dark:bg-white/10'} />
 
                       {/* Imkoniyatlar */}
                       <ul className="space-y-2.5 text-[13px]">
@@ -337,7 +311,7 @@ export default function PremiumPage() {
                               <span
                                 className={cn(
                                   'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-full',
-                                  isNegative ? (dark ? 'bg-white/10 dark:bg-black/10' : 'bg-[var(--ps-neutral)]') : 'bg-[var(--ps-green)] text-white'
+                                  isNegative ? 'bg-white/70 dark:bg-white/10' : 'bg-ink text-white'
                                 )}
                               >
                                 {isNegative ? <XCircle className="size-3 opacity-50" /> : <CheckCircle2 className="size-3" />}
@@ -352,7 +326,7 @@ export default function PremiumPage() {
                     {/* Tugma */}
                     <div className="relative mt-6 pt-2">
                       {active ? (
-                        <button disabled className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--ps-green)] text-[13.5px] font-bold text-white">
+                        <button disabled className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white/70 text-[13.5px] font-bold text-teal-ink dark:bg-white/10">
                           <CheckCircle2 className="size-4" /> Sizda faol
                         </button>
                       ) : isSingleTestPlan ? (
@@ -370,7 +344,7 @@ export default function PremiumPage() {
                       ) : (
                         <Link
                           href={`/premium/checkout/${p.id}`}
-                          className={cn('ps-btn w-full', dark ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : isSelected ? 'ps-btn-ink' : 'ps-btn-ghost')}
+                          className={cn('ps-btn w-full', isSelected ? 'ps-btn-ink' : 'ps-btn-ghost')}
                         >
                           Obunani boshlash
                           <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
