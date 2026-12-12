@@ -49,7 +49,7 @@ export default function HistoryPage() {
           <p className="mt-1 text-sm text-[var(--text-muted)]">Barcha topshirilgan imtihonlar, natijalar va ulashish.</p>
         </div>
 
-        <div className="grid items-start gap-4 xl:grid-cols-2 xl:gap-6">
+        <div className={cn('grid items-start gap-4 xl:gap-6', !!data?.results.length && 'xl:grid-cols-2')}>
         {data && data.results.length > 0 && (
           <div className="grid grid-cols-3 gap-2.5">
             {[

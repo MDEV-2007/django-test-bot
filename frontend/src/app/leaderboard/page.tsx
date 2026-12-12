@@ -263,7 +263,7 @@ export default function LeaderboardPage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-28 sm:p-6">
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-6">
           <CommunityTabs active="leaderboard" className="w-full sm:w-auto" />
 
           {/* 1. Asosiy Bo'limlar Tab Boshqaruvi */}

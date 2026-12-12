@@ -549,7 +549,7 @@ export default function MentorPage() {
 
   return (
     <ModernAppLayout user={user} variant="pastel">
-      <div className="mx-auto flex h-[calc(var(--tg-viewport,100dvh)-9.75rem)] w-full max-w-6xl gap-4 md:h-[calc(100dvh-6.5rem)]">
+      <div className="flex h-[calc(var(--tg-viewport,100dvh)-9.75rem)] w-full gap-4 md:h-[calc(100dvh-6.5rem)]">
         {/* Suhbatlar tarixi (desktop) */}
         {tutor && <aside className="ps-card hidden w-64 shrink-0 overflow-hidden !rounded-card min-[1800px]:block">{list}</aside>}
 

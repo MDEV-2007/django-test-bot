@@ -468,7 +468,7 @@ export default function MockLobbyPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="ps-scope mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24 pt-4">
+      <main className="ps-scope page-shell px-4 sm:px-6 pb-24 pt-4">
         {/* Navigation Breadcrumb */}
         <div className="mb-5 flex items-center justify-between">
           <Link href="/tests" aria-label="Barcha testlar" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5">

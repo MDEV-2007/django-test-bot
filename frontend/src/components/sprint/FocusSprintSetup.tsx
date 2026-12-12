@@ -254,7 +254,7 @@ export default function FocusSprintSetup({
   const isHeroSelected = selectedSubjectId === 0 || selectedSubjectId === heroSubject.id;
 
   return (
-    <div className="relative mx-auto flex w-full max-w-5xl flex-col space-y-8 pb-36 sm:pb-40 lg:pb-6">
+    <div className="relative flex w-full flex-col space-y-8 pb-36 sm:pb-40 lg:pb-6">
       {/* ── Yuqori qator ── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button

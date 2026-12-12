@@ -797,7 +797,7 @@ export default function TestsPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="page-shell flex-1 space-y-6 sm:space-y-8 text-foreground p-3.5 sm:p-6 lg:p-8 pb-32 sm:pb-28 max-w-7xl mx-auto w-full overflow-x-clip">
+      <main className="page-shell flex-1 space-y-6 sm:space-y-8 text-foreground p-3.5 sm:p-6 pb-32 sm:pb-28 max-w-7xl mx-auto w-full overflow-x-clip">
         <GuidedTour id="tests" steps={TESTS_TOUR} enabled={!isCatalog} />
         <GuidedTour id="tests-catalog" steps={CATALOG_TOUR} enabled={isCatalog} />
         {!isCatalog && (

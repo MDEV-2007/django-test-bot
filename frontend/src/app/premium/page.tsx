@@ -121,7 +121,7 @@ export default function PremiumPage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="space-y-6">
           {/* 2. Hero */}
           <section className="space-y-3">
             <div className="relative overflow-hidden rounded-[32px] bg-ink p-6 text-white sm:p-8">

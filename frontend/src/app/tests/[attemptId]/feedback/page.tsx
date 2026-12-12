@@ -381,7 +381,7 @@ export default function FeedbackPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="mx-auto w-full max-w-[1152px] flex-1 space-y-5 p-4 pb-12 sm:p-6">
+      <main className="page-shell flex-1 space-y-5 p-4 pb-12 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <Link href="/tests" aria-label="Testlar ro'yxati" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5">
             <ChevronLeft className="size-5" />

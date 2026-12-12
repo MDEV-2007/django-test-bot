@@ -101,7 +101,7 @@ export default function DiagnosticPage() {
     const weak = knowledge?.items?.filter((t) => t.mastery < 50).length ?? 0;
     return (
       <ModernAppLayout>
-        <div className="mx-auto max-w-2xl space-y-4 py-4">
+        <div className="space-y-4 py-4">
           <section className="rounded-[32px] bg-lilac p-6">
             <p className="text-xs font-bold uppercase tracking-wider">Diagnostika</p>
             <h1 className="ps-display mt-1 text-[1.75rem]">
@@ -134,7 +134,7 @@ export default function DiagnosticPage() {
     const masteryEntries = Object.entries(result.mastery_map || {});
     return (
       <ModernAppLayout>
-        <div className="mx-auto max-w-lg space-y-6 py-8">
+        <div className="space-y-6 py-4">
           <div className="text-center">
             <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-[var(--success-soft)]">
               <CheckCircle2 className="size-8 text-[var(--success-text)]" />
@@ -202,7 +202,7 @@ export default function DiagnosticPage() {
 
   return (
     <ModernAppLayout>
-      <div className="mx-auto max-w-2xl space-y-6 py-8">
+      <div className="space-y-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Gauge className="size-5 text-[var(--tone-ai-text)]" />

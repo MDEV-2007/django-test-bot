@@ -159,11 +159,10 @@ function WeeklyLeaders({ limit }: { limit: number }) {
   );
 }
 
-/* Yon panel faqat 1792px+ (undan torroqda AppShell'ning o'ng ustuni joyni egallaydi),
-   shuning uchun boshqa ekranlarda yetakchilar lentaning ichida chiqadi. */
+/* Yon panel xl (1280px) dan boshlab; torroq ekranda yetakchilar lentaning ichida chiqadi. */
 function InlineLeaders() {
   return (
-    <div className="mb-4 min-[1792px]:hidden">
+    <div className="mb-4 xl:hidden">
       <Panel>
         <PanelLabel icon={Trophy} right={<PanelLink href="/leaderboard">Reyting</PanelLink>}>
           Hafta yetakchilari
@@ -187,7 +186,7 @@ function FeedSidebar({ posts, onPickSubject }: { posts: PostItem[]; onPickSubjec
   }, [posts]);
 
   return (
-    <aside className="hidden min-[1792px]:block space-y-4 min-[1792px]:sticky min-[1792px]:top-20 self-start">
+    <aside className="hidden xl:block space-y-4 xl:sticky xl:top-20 self-start">
       <Panel>
         <PanelLabel icon={TrendingUp}>Trendda</PanelLabel>
         {trending.length === 0 ? (
@@ -637,7 +636,7 @@ export default function CommunityFeedPage() {
       <AppShell />
       <GuidedTour id="feed" steps={FEED_TOUR} />
       <main className="page-shell flex-1 w-full max-w-full min-w-0 overflow-x-hidden p-4 sm:p-6 pb-28">
-        <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:max-w-none min-[1792px]:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-6 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="mx-auto max-w-2xl space-y-5 w-full min-w-0 xl:max-w-none">
           {/* Hamjamiyat ichidagi o'tish: Lenta ↔ Reels */}
           <div data-tour="feed-tabs"><CommunityTabs active="feed" className="w-full sm:w-auto" /></div>

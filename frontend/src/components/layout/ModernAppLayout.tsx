@@ -8,6 +8,7 @@ import MobileTabBar from '@/components/MobileTabBar';
 import StreakModal from '@/components/student/StreakModal';
 import CosmeticTheme from '@/components/student/CosmeticTheme';
 import CommandPalette from '@/components/CommandPalette';
+import { useAuthStore } from '@/lib/auth-store';
 
 interface ModernAppLayoutProps {
   children: React.ReactNode;
@@ -24,12 +25,14 @@ interface ModernAppLayoutProps {
 
 export default function ModernAppLayout({
   children,
-  user,
+  user: userProp,
   unreadCount = 0,
   onNotificationsClick,
   variant = 'default',
   buddyRequest,
 }: ModernAppLayoutProps) {
+  const storeUser = useAuthStore((s) => s.user);
+  const user = userProp ?? storeUser;
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [buddyModalOpen, setBuddyModalOpen] = useState(false);
 
@@ -51,11 +54,11 @@ export default function ModernAppLayout({
 
       <div className="relative flex min-h-[var(--tg-viewport,100dvh)]">
         {/* Main Content Column with safe-area bottom spacing for MobileTabBar */}
-        <div className="flex flex-1 flex-col min-w-0 lg:pl-[17.75rem] pb-28 lg:pb-6">
+        <div className="flex flex-1 flex-col min-w-0 lg:pl-[19.25rem] pb-28 lg:pb-6">
           {/* Topbar */}
           <ModernTopbar
             // Header to'liq kenglikda (sidebar ostidan o'tadi), kontent esa sidebar'dan keyin boshlanadi.
-            className="lg:-ml-[17.75rem] lg:w-[calc(100%+17.75rem)] lg:pl-[19.25rem]!"
+            className="lg:-ml-[19.25rem] lg:w-[calc(100%+19.25rem)] lg:pl-[19.25rem]!"
             user={user}
             unreadCount={unreadCount}
             onNotificationsClick={onNotificationsClick}
@@ -66,7 +69,7 @@ export default function ModernAppLayout({
           />
 
           {/* Page Main Content Area */}
-          <main className="flex-1 w-full max-w-7xl mx-auto px-[18px] pt-1 pb-4 sm:px-6 space-y-4 lg:space-y-6 min-w-0 xl:max-w-[1180px] xl:mx-0">
+          <main className="flex-1 w-full max-w-[1180px] mx-auto px-[18px] pt-1 pb-4 sm:px-6 lg:pl-0 space-y-4 lg:space-y-6 min-w-0">
             {children}
           </main>
         </div>

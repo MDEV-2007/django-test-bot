@@ -159,7 +159,7 @@ const ONE_SHOT_PARAMS = ['buddy', 'open_buddy', 'open_chest', 'notifications'];
 function DashboardSkeleton() {
   return (
     <div className="theme-pastel min-h-screen p-[18px] sm:p-6 lg:pl-[19.25rem]">
-      <div className="grid max-w-[1180px] gap-4 pt-20 lg:gap-6 xl:grid-cols-2">
+      <div className="mx-auto grid max-w-[1132px] gap-4 pt-20 lg:gap-6 xl:grid-cols-2">
         <div className="space-y-4">
           <Skeleton className="h-64 rounded-[32px] bg-card" />
           <Skeleton className="h-56 rounded-3xl bg-card" />

@@ -91,7 +91,7 @@ type ScoreHistoryItem = {
 
 function ProgressSkeleton() {
   return (
-    <div className="mx-auto max-w-[1180px] space-y-6 p-4 sm:p-8 lg:pl-72">
+    <div className="page-shell space-y-6 p-4 sm:p-6 lg:pl-[19.25rem]">
       <Skeleton className="h-8 w-48 rounded-lg" />
       <Skeleton className="h-5 w-72 rounded-lg" />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -273,7 +273,7 @@ export default function ProgressPage() {
   return (
     <ModernAppLayout variant="pastel">
       <GuidedTour id="progress" steps={PROGRESS_TOUR} />
-      <div className="mx-auto w-full max-w-[1180px] space-y-6 px-4 py-4 sm:px-6 sm:py-6 xl:max-w-none xl:px-0">
+      <div className="w-full space-y-6 py-4">
         <HomeTabs active="progress" className="w-full sm:w-auto" />
         <div data-tour="progress-header" className="flex flex-wrap items-start justify-between gap-3">
         <div>

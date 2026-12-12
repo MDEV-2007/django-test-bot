@@ -183,7 +183,7 @@ export default function LibraryPage() {
       <>
         <AppShell />
         <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
-          <section className="mx-auto flex max-w-2xl flex-col items-center rounded-[32px] bg-lilac px-6 py-10 text-center">
+          <section className="flex flex-col items-center rounded-[32px] bg-lilac px-6 py-10 text-center">
             <Ildizbek mood="reading" size={150} />
             <span className="mt-4 rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Tez kunda</span>
             <h1 className="ps-display mt-4 text-[1.75rem] leading-tight">5–11-sinf elektron kutubxona</h1>

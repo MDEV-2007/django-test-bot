@@ -101,7 +101,7 @@ export default function ShopPage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-28 sm:p-6">
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="space-y-6">
           <div className="flex items-center justify-between gap-3">
             <Link href="/dashboard" aria-label="Orqaga" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
               <ArrowLeft className="size-5" />

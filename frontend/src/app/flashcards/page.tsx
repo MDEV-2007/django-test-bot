@@ -161,7 +161,7 @@ export default function FlashcardsPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="page-shell flex-1 space-y-8 p-4 pb-24 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full overflow-x-clip">
+      <main className="page-shell flex-1 space-y-8 p-4 pb-24 sm:p-6 max-w-6xl mx-auto w-full overflow-x-clip">
         {!activeDeck && (
           <>
             {/* ── Hero ── */}

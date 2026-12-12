@@ -524,7 +524,7 @@ export default function StudyRoomPage() {
       <GuidedTour id="study" steps={STUDY_TOUR} enabled={!isFullscreen} />
 
       <main className={cn(
-        "ps-scope flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-8 pb-24 overflow-x-clip",
+        "ps-scope page-shell flex-1 p-4 sm:p-6 space-y-8 pb-24 overflow-x-clip",
         isFullscreen && "max-w-none p-4 sm:p-8 flex flex-col justify-center min-h-screen"
       )}>
         {/* ============================================================ */}
