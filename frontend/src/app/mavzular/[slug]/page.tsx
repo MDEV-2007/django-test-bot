@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LandingNav from '@/components/landing/LandingNav';
+import PublicCta from '@/components/landing/PublicCta';
 import { loadPublicTopic, plainText, SITE_URL } from '@/lib/publicTopics';
 import SafeHtml from '@/components/SafeHtml';
 
@@ -49,14 +50,14 @@ export default async function TopicPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <LandingNav />
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <nav className="text-sm text-slate-500">
           <Link href="/mavzular" className="hover:underline">Mavzular</Link> · {topic.subject}
         </nav>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{topic.title}: test savollari va javoblar</h1>
+        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{topic.title}: test savollari va javoblar</h1>
         {topic.description && <p className="mt-3 text-slate-600">{plainText(topic.description, 600)}</p>}
 
         {topic.facts.length > 0 && (
@@ -88,20 +89,20 @@ export default async function TopicPage({ params }: Props) {
           <h2 className="text-xl font-semibold">Namunaviy test savollari</h2>
           <ol className="mt-4 space-y-5">
             {topic.questions.map((q, i) => (
-              <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
+              <li key={q.id} className="rounded-3xl bg-white p-5">
                 <div className="flex gap-2 font-medium">
                   <span>{i + 1}.</span>
                   <SafeHtml className="[&_p]:m-0" html={q.body} />
                 </div>
-                <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                <ul className="mt-3 space-y-1.5 text-sm">
                   {q.options.map((o) => (
-                    <li key={o} className={o === q.correct ? 'font-semibold text-emerald-700' : ''}>
-                      {o === q.correct ? '✓ ' : '• '}{o}
+                    <li key={o} className={o === q.correct ? 'rounded-2xl bg-[#CFEFE0] px-3 py-2 font-bold' : 'rounded-2xl bg-[#F2F0FA] px-3 py-2'}>
+                      {o === q.correct ? '✓ ' : ''}{o}
                     </li>
                   ))}
                 </ul>
                 {q.explanation && (
-                  <SafeHtml className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" html={q.explanation} />
+                  <SafeHtml className="mt-3 rounded-2xl bg-[#FCE7A8] p-3 text-sm [&_p]:m-0" html={q.explanation} />
                 )}
                 {q.source && <p className="mt-2 text-xs text-slate-400">Manba: {q.source}</p>}
               </li>
@@ -109,15 +110,7 @@ export default async function TopicPage({ params }: Props) {
           </ol>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-emerald-600 p-6 text-white">
-          <h2 className="text-xl font-semibold">Bu mavzudan {topic.question_count} ta savolni yeching</h2>
-          <p className="mt-2 text-emerald-50">
-            Xatolaringiz tahlil qilinadi, takrorlash rejasi tuziladi va ball prognozingiz ko&apos;rsatiladi. Bepul.
-          </p>
-          <Link href="/register?src=geo_topic" className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-emerald-700">
-            Bepul boshlash
-          </Link>
-        </section>
+        <PublicCta title={`Bu mavzudan ${topic.question_count} ta savolni yeching`} note="Xatolaringiz tahlil qilinadi, takrorlash rejasi tuziladi va ball prognozingiz ko'rsatiladi. Bepul." src="geo_topic" />
       </main>
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import LandingNav from '@/components/landing/LandingNav';
+import PublicCta from '@/components/landing/PublicCta';
 import { loadPublicTestSet, plainText, SITE_URL } from '@/lib/publicTopics';
 import SafeHtml from '@/components/SafeHtml';
 
@@ -57,15 +58,15 @@ export default async function TestSetPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <LandingNav />
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <nav className="text-sm text-slate-500">
           <Link href="/testlar" className="hover:underline">Testlar</Link>
           {ts.subject_slug && (<> · <Link href={`/fanlar/${ts.subject_slug}`} className="hover:underline">{ts.subject}</Link></>)}
         </nav>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{ts.title}</h1>
+        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{ts.title}</h1>
         <p className="mt-3 text-slate-600">
           {ts.question_count} ta savol · {ts.duration_minutes} daqiqa. Quyida {ts.questions.length} ta namunaviy savol javobi
           bilan; to&apos;liq testni vaqt bilan yechib, natija va xatolar tahlilini oling.
@@ -76,33 +77,27 @@ export default async function TestSetPage({ params }: Props) {
           <h2 className="text-xl font-semibold">Namunaviy savollar</h2>
           <ol className="mt-4 space-y-5">
             {ts.questions.map((q, i) => (
-              <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
+              <li key={q.id} className="rounded-3xl bg-white p-5">
                 <div className="flex gap-2 font-medium">
                   <span>{i + 1}.</span>
                   <SafeHtml className="[&_p]:m-0" html={q.body} />
                 </div>
-                <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                <ul className="mt-3 space-y-1.5 text-sm">
                   {q.options.map((o, j) => (
-                    <li key={`${j}-${o}`} className={o === q.correct ? 'font-semibold text-emerald-700' : ''}>
-                      {o === q.correct ? '✓ ' : '• '}{o}
+                    <li key={`${j}-${o}`} className={o === q.correct ? 'rounded-2xl bg-[#CFEFE0] px-3 py-2 font-bold' : 'rounded-2xl bg-[#F2F0FA] px-3 py-2'}>
+                      {o === q.correct ? '✓ ' : ''}{o}
                     </li>
                   ))}
                 </ul>
                 {q.explanation && (
-                  <SafeHtml className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" html={q.explanation} />
+                  <SafeHtml className="mt-3 rounded-2xl bg-[#FCE7A8] p-3 text-sm [&_p]:m-0" html={q.explanation} />
                 )}
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-emerald-600 p-6 text-white">
-          <h2 className="text-xl font-semibold">To&apos;liq testni yeching — {ts.question_count} savol</h2>
-          <p className="mt-2 text-emerald-50">Natija, xatolar tahlili va takrorlash rejasi. Ro&apos;yxatdan o&apos;tish bepul.</p>
-          <Link href="/register?src=seo_testset" className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-emerald-700">
-            Bepul boshlash
-          </Link>
-        </section>
+        <PublicCta title={`To'liq testni yeching — ${ts.question_count} savol`} note="Natija, xatolar tahlili va takrorlash rejasi. Ro'yxatdan o'tish bepul." src="seo_testset" />
       </main>
     </div>
   );

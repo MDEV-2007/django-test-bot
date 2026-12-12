@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LandingNav from '@/components/landing/LandingNav';
+import PublicCta from '@/components/landing/PublicCta';
 import { loadPublicSubject, loadPublicTestSets, plainText, SITE_URL } from '@/lib/publicTopics';
 import SafeHtml from '@/components/SafeHtml';
 
@@ -80,14 +81,14 @@ export default async function SubjectPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <LandingNav />
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <nav className="text-sm text-slate-500">
           <Link href="/fanlar" className="hover:underline">Fanlar</Link> · {subject.name}
         </nav>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{subject.name} testlari onlayn: DTM va Milliy sertifikat</h1>
+        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{subject.name} testlari onlayn: DTM va Milliy sertifikat</h1>
         <p className="mt-3 text-slate-600">
           {subject.name} fanidan {subject.question_count} ta ochiq mashq savoli. Quyida namunaviy savollar, to&apos;g&apos;ri
           javoblar va izohlar.
@@ -99,7 +100,7 @@ export default async function SubjectPage({ params }: Props) {
             <ul className="mt-3 space-y-2">
               {testSets.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/testlar/${t.slug}`} className="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-emerald-400">
+                  <Link href={`/testlar/${t.slug}`} className="block rounded-3xl bg-white px-4 py-3 hover:-translate-y-0.5">
                     {t.title} <span className="text-sm text-slate-500">· {t.question_count} savol</span>
                   </Link>
                 </li>
@@ -114,7 +115,7 @@ export default async function SubjectPage({ params }: Props) {
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {subject.topics.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/mavzular/${t.slug}`} className="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-emerald-400">
+                  <Link href={`/mavzular/${t.slug}`} className="block rounded-3xl bg-white px-4 py-3 hover:-translate-y-0.5">
                     {t.title} <span className="text-sm text-slate-500">· {t.question_count} savol</span>
                   </Link>
                 </li>
@@ -127,20 +128,20 @@ export default async function SubjectPage({ params }: Props) {
           <h2 className="text-xl font-semibold">Namunaviy test savollari</h2>
           <ol className="mt-4 space-y-5">
             {subject.questions.map((q, i) => (
-              <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
+              <li key={q.id} className="rounded-3xl bg-white p-5">
                 <div className="flex gap-2 font-medium">
                   <span>{i + 1}.</span>
                   <SafeHtml className="[&_p]:m-0" html={q.body} />
                 </div>
-                <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                <ul className="mt-3 space-y-1.5 text-sm">
                   {q.options.map((o) => (
-                    <li key={o} className={o === q.correct ? 'font-semibold text-emerald-700' : ''}>
-                      {o === q.correct ? '✓ ' : '• '}{o}
+                    <li key={o} className={o === q.correct ? 'rounded-2xl bg-[#CFEFE0] px-3 py-2 font-bold' : 'rounded-2xl bg-[#F2F0FA] px-3 py-2'}>
+                      {o === q.correct ? '✓ ' : ''}{o}
                     </li>
                   ))}
                 </ul>
                 {q.explanation && (
-                  <SafeHtml className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600 [&_p]:m-0" html={q.explanation} />
+                  <SafeHtml className="mt-3 rounded-2xl bg-[#FCE7A8] p-3 text-sm [&_p]:m-0" html={q.explanation} />
                 )}
               </li>
             ))}
@@ -159,13 +160,7 @@ export default async function SubjectPage({ params }: Props) {
           </dl>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-emerald-600 p-6 text-white">
-          <h2 className="text-xl font-semibold">{subject.name} testlarini yeching</h2>
-          <p className="mt-2 text-emerald-50">Xatolar tahlili, takrorlash rejasi va ball prognozi. Ro&apos;yxatdan o&apos;tish bepul.</p>
-          <Link href={`/register?src=seo_fan_${subject.slug}`} className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-emerald-700">
-            Bepul boshlash
-          </Link>
-        </section>
+        <PublicCta title={`${subject.name} testlarini yeching`} note="Xatolar tahlili, takrorlash rejasi va ball prognozi. Ro'yxatdan o'tish bepul." src={`seo_fan_${subject.slug}`} />
       </main>
     </div>
   );

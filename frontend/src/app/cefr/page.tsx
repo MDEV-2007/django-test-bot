@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
+import PublicCta from '@/components/landing/PublicCta';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ilmildizi.uz';
 
@@ -59,15 +60,21 @@ export default function CefrPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-bold sm:text-4xl">CEFR mock test online: Listening, Reading, Writing</h1>
-        <p className="mt-4 text-lg text-slate-600">
-          Ingliz tili bo&apos;yicha CEFR imtihoni formatidagi mock testlarni onlayn yeching, xatolaringiz izohini
-          o&apos;qing va taxminiy darajangizni bilib oling.
-        </p>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <section className="rounded-[32px] bg-[#FCE7A8] p-6 sm:p-8">
+          <span className="inline-block rounded-full bg-[#17161D] px-3 py-1 text-xs font-bold text-white">CEFR Multi-Level</span>
+          <h1 className="ps-display mt-4 text-[2rem] leading-tight sm:text-[2.75rem]">CEFR mock test online: Listening, Reading, Writing</h1>
+          <p className="mt-3 text-sm leading-relaxed">
+            Ingliz tili bo&apos;yicha CEFR imtihoni formatidagi mock testlarni onlayn yeching, xatolaringiz izohini
+            o&apos;qing va taxminiy darajangizni bilib oling.
+          </p>
+          <Link href="/register?src=seo_cefr" className="mt-5 block rounded-full bg-[#17161D] px-5 py-4 text-center text-sm font-bold text-white sm:max-w-xs">
+            CEFR mockni boshlash
+          </Link>
+        </section>
 
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Mock test tarkibi</h2>
@@ -76,8 +83,8 @@ export default function CefrPage() {
               ['Listening', "Audio yozuvlar asosidagi savollar, vaqt bilan."],
               ['Reading', "Matnlar: bo'sh joyni to'ldirish, True/False/Not Given, moslashtirish."],
               ['Writing', "Yozma topshiriq; AI tekshiruvi Premium'da."],
-            ].map(([t, d]) => (
-              <li key={t} className="rounded-xl border border-slate-200 bg-white p-4">
+            ].map(([t, d], i) => (
+              <li key={t} className={`rounded-3xl p-4 ${['bg-[#DBD5FB]', 'bg-[#CFEFE0]', 'bg-[#FCE7A8]'][i]}`}>
                 <span className="font-semibold">{t}</span>
                 <span className="mt-1 block text-sm text-slate-600">{d}</span>
               </li>
@@ -87,7 +94,7 @@ export default function CefrPage() {
 
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Qanday ishlaydi</h2>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-slate-700">
+          <ol className="mt-3 list-decimal space-y-2 rounded-3xl bg-white p-5 pl-10 text-sm font-medium">
             <li>Ro&apos;yxatdan o&apos;ting (sayt yoki Telegram bot orqali).</li>
             <li>Testlar bo&apos;limida ingliz tili / CEFR mock testini tanlang.</li>
             <li>Testni vaqt bilan yeching — natija va xatolar tahlili darhol chiqadi.</li>
@@ -107,13 +114,7 @@ export default function CefrPage() {
           </dl>
         </section>
 
-        <section className="mt-12 rounded-2xl bg-indigo-600 p-6 text-white">
-          <h2 className="text-xl font-semibold">CEFR mock testni boshlang</h2>
-          <p className="mt-2 text-indigo-50">Ro&apos;yxatdan o&apos;tish bepul.</p>
-          <Link href="/register?src=seo_cefr" className="mt-4 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-indigo-700">
-            Bepul boshlash
-          </Link>
-        </section>
+        <PublicCta title="CEFR mock testni boshlang" note="Ro'yxatdan o'tish bepul." src="seo_cefr" />
 
         <p className="mt-8 text-sm text-slate-500">
           Boshqa imtihonlar: <Link href="/milliy-sertifikat" className="underline">Milliy sertifikat</Link> ·{' '}
