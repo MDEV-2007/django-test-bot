@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { BrandMark } from '@/components/BrandMark';
 import { Copy, Check, Upload, ShieldCheck, CheckCircle2, Loader2 } from 'lucide-react';
 
 type ParentCheckout = {
@@ -73,7 +74,9 @@ export default function ParentPayPage() {
     <main className="min-h-screen bg-[var(--bg-page)] px-4 py-10">
       <div className="mx-auto max-w-md space-y-5">
         <div className="text-center">
-          <p className="text-sm font-semibold text-[var(--brand-text)]">IlmIldizi</p>
+          <p className="flex items-center justify-center gap-2 text-lg font-bold">
+            <BrandMark size={40} rounded="rounded-full" /> IlmIldizi
+          </p>
           <h1 className="mt-1 ps-display text-[2rem]">Farzandingiz uchun to&apos;lov</h1>
         </div>
 
@@ -101,12 +104,14 @@ export default function ParentPayPage() {
 
         {info && !done && (
           <>
-            <section className="space-y-1 rounded-3xl border border-border bg-card p-5">
-              <p className="text-sm text-muted-foreground">O&apos;quvchi</p>
-              <p className="text-lg font-bold text-foreground">{info.student_name}</p>
-              <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
-                <span className="text-sm text-[var(--text-secondary)]">{info.plan.name}</span>
-                <span className="text-xl font-bold tabular-nums text-foreground">{price} so&apos;m</span>
+            <section className="rounded-[32px] bg-card p-5">
+              <p className="text-sm text-muted-foreground">O&apos;quvchi: <strong className="text-foreground">{info.student_name}</strong></p>
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-3xl bg-mint p-4">
+                <div>
+                  <p className="text-sm font-bold">{info.plan.name}</p>
+                  <p className="text-xs">{info.plan.duration_days} kun</p>
+                </div>
+                <p className="ps-num text-2xl">{price} <span className="text-sm">so&apos;m</span></p>
               </div>
             </section>
 

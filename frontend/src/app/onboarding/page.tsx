@@ -2,23 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, ArrowRight, ArrowLeft, Sprout, Swords, Target, Sparkles, type LucideIcon } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import { motion } from 'motion/react';
 import { apiFetch } from '@/lib/api-client';
 import { REGIONS, REGION_REWARD_COINS } from '@/lib/regions';
-import { BrandMark } from '@/components/BrandMark';
 import type { SprintSubject } from '@/types/sprint';
 import { cn } from '@/lib/utils';
 import DopamineOnboarding from '@/components/growth/DopamineOnboarding';
 import Ildizbek from '@/components/ildizbek/Ildizbek';
 import type { IldizbekMood } from '@/lib/ildizbek';
 
-const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: string; description: string; points: string[] }[] = [
+const STEPS: { badge: string; chip: string; mood: IldizbekMood; title: string; mark: string; description: string; points: string[] }[] = [
   {
     badge: 'ILMIY GAMIFIKATSIYA',
-    icon: Sprout,
+    chip: 'DTM · Milliy sertifikat',
     mood: 'hero',
     title: "Har bir to'g'ri javob — bilim ildizingizni mustahkamlaydi",
+    mark: 'bilim ildizingizni',
     description:
       "Tarix, Milliy Sertifikat va BBA imtihonlariga tayyorlanishda XP to'plang, darajalarni oching, streak (ketma-ketlik) saqlang va do'stlar bilan bellashing.",
     points: [
@@ -28,9 +28,10 @@ const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: strin
   },
   {
     badge: 'BATTLE ARENA & MENTOR',
-    icon: Swords,
+    chip: '1v1 Arena',
     mood: 'proud',
     title: 'Jonli duellar va 24/7 shaxsiy AI Mentor',
+    mark: 'AI Mentor',
     description:
       "Boshqa abituriyentlar bilan 1v1 intellektual janglarda kuch sinashing, tangalar yuting va avatar ramkalarini kolleksiya qiling.",
     points: [
@@ -40,9 +41,10 @@ const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: strin
   },
   {
     badge: '3 DAQIQALIK ILK SINOV',
-    icon: Target,
+    chip: '7 ta savol',
     mood: 'reading',
     title: 'Fanni tanlang va darajangizni aniqlang',
+    mark: 'darajangizni',
     description:
       "Qaysi fandan imtihon topshirasiz? Tanlang — o'sha fan bo'yicha 7 ta savollik ekspress diagnostikadan o'tib, qaysi mavzularni takrorlash kerakligini bilib oling.",
     points: [
@@ -51,13 +53,6 @@ const STEPS: { badge: string; icon: LucideIcon; mood: IldizbekMood; title: strin
       'Kuchli va zaif mavzularingizning lahzalik tahlili',
     ],
   },
-];
-
-/* Har bir qadam — o'z rangi */
-const STEP_TONES = [
-  { bg: 'bg-[var(--ps-purple)]', onBg: 'text-white', accent: 'bg-[var(--ps-orange)]', icon: 'text-[var(--ps-purple)]' },
-  { bg: 'bg-[var(--ps-coral)]', onBg: 'text-white', accent: 'bg-[var(--ps-purple)]', icon: 'text-[var(--ps-coral)]' },
-  { bg: 'bg-[var(--ps-orange)]', onBg: 'text-[var(--ps-ink-solid)]', accent: 'bg-[var(--ps-green)]', icon: 'text-[#B87A00]' },
 ];
 
 export default function OnboardingPage() {
@@ -129,177 +124,119 @@ export default function OnboardingPage() {
   }
 
   const step = STEPS[currentStep];
-  const tone = STEP_TONES[currentStep % STEP_TONES.length];
   const isLast = currentStep === STEPS.length - 1;
+  const [before, after] = step.title.split(step.mark);
 
   return (
-    <div className="theme-pastel relative flex min-h-[100svh] w-full flex-col overflow-x-clip p-4 sm:p-6">
-      {/* Yuqori qator */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-        <span className="ps-chip">
-          <BrandMark size={22} rounded="rounded-full" />
-          <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
-        </span>
-        <button type="button" onClick={complete} className="ps-chip cursor-pointer transition-transform hover:-translate-y-0.5">
-          O&apos;tkazib yuborish <ArrowRight className="size-3.5" />
+    <div className="theme-pastel flex min-h-[100svh] w-full flex-col overflow-x-clip !bg-lilac p-5">
+      <header className="mx-auto flex w-full max-w-md items-center justify-between gap-3 lg:max-w-5xl">
+        <div className="flex items-center gap-1.5">
+          {STEPS.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              aria-label={`${idx + 1}-qadam`}
+              onClick={() => setCurrentStep(idx)}
+              className={cn('h-1.5 cursor-pointer rounded-full transition-all', idx === currentStep ? 'w-7 bg-ink' : 'w-2.5 bg-black/20 dark:bg-white/25')}
+            />
+          ))}
+        </div>
+        <button type="button" onClick={complete} className="cursor-pointer py-2 text-sm font-bold">
+          O&apos;tkazib yuborish
         </button>
       </header>
 
-      <div className="mx-auto my-auto grid w-full max-w-6xl items-center gap-8 py-8 lg:grid-cols-2 lg:gap-14">
-        {/* Chap: rangli kompozitsiya */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`art-${currentStep}`}
-            initial={{ opacity: 0, x: -24, rotate: -2 }}
-            animate={{ opacity: 1, x: 0, rotate: 0 }}
-            exit={{ opacity: 0, x: 24, rotate: 2 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-            className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[420px]"
-          >
-            <div aria-hidden className={cn('absolute inset-[6%] rounded-full', tone.bg)} />
-            <div aria-hidden className={cn('absolute -left-2 bottom-[4%] size-[32%] rounded-tl-full', tone.accent)} />
-            <div aria-hidden className="ps-dots absolute right-[2%] top-[2%] size-[26%] rounded-2xl text-[var(--ps-ink)] opacity-25" />
-            <svg aria-hidden viewBox="0 0 100 100" className="ps-spin absolute right-[8%] bottom-[10%] size-[16%] text-[var(--ps-ink-solid)] dark:text-[var(--ps-on-ink)]">
-              <path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor" />
-            </svg>
-            <div className="absolute inset-[18%] grid place-items-center overflow-hidden rounded-full border-[8px] border-[var(--ps-on-ink)] bg-[var(--ps-on-ink)] shadow-[0_30px_60px_-30px_rgba(40,20,80,0.7)]">
-              <Ildizbek mood={step.mood} size={260} className="!size-[88%] translate-y-[6%]" />
-            </div>
-            <span className="ps-display absolute left-[2%] top-[4%] text-[64px] leading-none text-[var(--ps-ink-solid)]/90 dark:text-[var(--ps-on-ink)]/90 sm:text-[84px]">
-              0{currentStep + 1}
-            </span>
-            <span className="ps-chip ps-float absolute bottom-[14%] left-0">
-              <Sparkles className="size-3.5 text-[var(--ps-orange)]" /> {step.badge.toLowerCase()}
-            </span>
-          </motion.div>
-        </AnimatePresence>
+      <div className="mx-auto my-auto grid w-full max-w-md items-center gap-6 py-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-14">
+        <div className="relative mx-auto w-full max-w-[300px] lg:max-w-[360px]">
+          <div className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-t-full rounded-b-[40px] border-[20px] border-white/90 bg-white/50 dark:border-white/10 dark:bg-white/5">
+            <Ildizbek key={step.mood} mood={step.mood} size={260} className="!size-[92%]" />
+          </div>
+          <span className="absolute -left-2 top-[18%] -rotate-6 rounded-2xl bg-butter px-3.5 py-2 text-[13px] font-bold">{step.chip}</span>
+          <span className="absolute -right-2 bottom-[14%] rotate-3 rounded-2xl bg-mint px-3.5 py-2 text-[13px] font-bold lowercase">{step.badge}</span>
+        </div>
 
-        {/* O'ng: matn kartasi */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`card-${currentStep}`}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9"
-          >
-            <span aria-hidden className={cn('pointer-events-none absolute -right-14 -top-14 size-44 rounded-full opacity-20', tone.bg)} />
+        <motion.div key={currentStep} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+          <h1 className="ps-display text-[2.25rem] leading-[1.08]">
+            {before}
+            <mark className="rounded-xl bg-butter px-1.5 text-inherit">{step.mark}</mark>
+            {after}
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">{step.description}</p>
 
-            {/* Progress */}
-            <div className="relative flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5">
-                {STEPS.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    aria-label={`${idx + 1}-qadam`}
-                    onClick={() => setCurrentStep(idx)}
-                    className={cn(
-                      'h-2.5 cursor-pointer rounded-full transition-all duration-300',
-                      idx === currentStep ? 'w-10 bg-[var(--ps-ink-solid)] dark:bg-[var(--ps-on-ink)]' : idx < currentStep ? 'w-2.5 bg-[var(--ps-purple)]' : 'w-2.5 bg-[var(--ds-track)]'
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="text-[12px] font-bold text-[var(--text-muted)]">{currentStep + 1} / {STEPS.length}</span>
-            </div>
+          <ul className="mt-4 space-y-2">
+            {step.points.map((pt) => (
+              <li key={pt} className="flex items-center gap-3 rounded-2xl bg-[var(--surface-card)] p-2.5 pr-4">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                  <Check className="size-4 stroke-[3]" />
+                </span>
+                <span className="text-[13px] font-semibold">{pt}</span>
+              </li>
+            ))}
+          </ul>
 
-            <p className="ps-eyebrow relative mt-6 text-[var(--text-muted)]">{step.badge}</p>
-            <h1 className="ps-display relative mt-3 text-[32px] sm:text-[42px]">{step.title}</h1>
-            <p className="relative mt-4 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{step.description}</p>
-
-            <ul className="relative mt-6 space-y-2">
-              {step.points.map((pt) => (
-                <li key={pt} className="flex items-center gap-3 rounded-tile bg-[var(--ps-neutral)] p-2.5 pr-4">
-                  <span className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-full', tone.bg, tone.onBg)}>
-                    <Check className="size-4 stroke-[3]" />
-                  </span>
-                  <span className="text-[13.5px] font-semibold">{pt}</span>
-                </li>
-              ))}
-            </ul>
-
-            {isLast && (
-              <div className="relative mt-6">
-                <p className="text-[12px] font-black uppercase tracking-wider text-[var(--text-muted)]">Qaysi fandan boshlaysiz?</p>
-                {subjects.length === 0 ? (
-                  <p className="mt-3 rounded-tile bg-[var(--ps-neutral)] px-4 py-3 text-[13px] text-[var(--text-muted)]">Fanlar yuklanmoqda…</p>
-                ) : (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {subjects.map((sub) => {
-                      const active = chosenSubject === sub.slug;
-                      const disabled = !sub.is_available;
-                      return (
-                        <button
-                          key={sub.slug}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => setChosenSubject(sub.slug)}
-                          className={cn(
-                            'inline-flex cursor-pointer items-center gap-2 rounded-full py-2 pl-4 pr-2 text-[13.5px] font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
-                            active
-                              ? 'bg-[var(--ps-purple)] text-white shadow-[0_10px_22px_-12px_rgba(118,89,199,0.9)]'
-                              : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5'
-                          )}
-                        >
-                          {sub.name}
-                          <span className={cn('rounded-full px-2 py-0.5 text-[11px] tabular-nums', active ? 'bg-white/25' : 'bg-[var(--ps-paper)] text-[var(--text-muted)]')}>
-                            {active ? <Check className="inline size-3 stroke-[3]" /> : sub.questions_count}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                <p className="mt-6 text-[12px] font-black uppercase tracking-wider text-[var(--text-muted)]">
-                  Qaysi viloyatdansiz? <span className="normal-case tracking-normal">(ixtiyoriy · +{REGION_REWARD_COINS} tanga)</span>
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {REGIONS.map((r) => (
+          {isLast && (
+            <div className="mt-5">
+              <p className="text-[13px] font-bold">Qaysi fandan boshlaysiz?</p>
+              {subjects.length === 0 ? (
+                <p className="mt-2 rounded-2xl bg-[var(--surface-card)] px-4 py-3 text-[13px] text-[var(--text-muted)]">Fanlar yuklanmoqda…</p>
+              ) : (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {subjects.map((sub) => (
                     <button
-                      key={r}
+                      key={sub.slug}
                       type="button"
-                      onClick={() => setChosenRegion(chosenRegion === r ? '' : r)}
+                      disabled={!sub.is_available}
+                      onClick={() => setChosenSubject(sub.slug)}
                       className={cn(
-                        'cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-bold transition-all',
-                        chosenRegion === r
-                          ? 'bg-[var(--ps-green)] text-white'
-                          : 'bg-[var(--ps-neutral)] text-[var(--text-primary)] hover:-translate-y-0.5'
+                        'cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold disabled:cursor-not-allowed disabled:opacity-40',
+                        chosenSubject === sub.slug ? 'bg-ink text-white' : 'bg-[var(--surface-card)]'
                       )}
                     >
-                      {r}
+                      {sub.name} · {sub.questions_count}
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-
-            <div className="relative mt-8 flex items-center gap-3">
-              {currentStep > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setCurrentStep(currentStep - 1)}
-                  aria-label="Orqaga"
-                  className="ps-btn ps-btn-ghost !min-h-12 !px-4"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
               )}
-              <button type="button" onClick={handleNext} disabled={isLast && !chosenSubject} className="ps-btn ps-btn-ink flex-1">
-                {isLast
-                  ? `${subjects.find((x) => x.slug === chosenSubject)?.name ?? ''} bo'yicha diagnostikani boshlash`.trim()
-                  : 'Keyingisi'}
-                <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-              </button>
-            </div>
-            {isLast && (
-              <p className="relative mt-3 text-center text-[12px] font-semibold text-[var(--text-muted)]">
-                Taxminan 3 daqiqa · natija darhol chiqadi
+              <p className="mt-4 text-[13px] font-bold">
+                Qaysi viloyatdansiz? <span className="font-medium">(ixtiyoriy · +{REGION_REWARD_COINS} tanga)</span>
               </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {REGIONS.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setChosenRegion(chosenRegion === r ? '' : r)}
+                    className={cn('cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-bold', chosenRegion === r ? 'bg-ink text-white' : 'bg-[var(--surface-card)]')}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 flex items-center gap-3">
+            {currentStep > 0 && (
+              <button type="button" onClick={() => setCurrentStep(currentStep - 1)} aria-label="Orqaga" className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-card)]">
+                <ArrowLeft className="size-5" />
+              </button>
             )}
-          </motion.div>
-        </AnimatePresence>
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={isLast && !chosenSubject}
+              className="flex min-h-16 flex-1 cursor-pointer items-center gap-3 rounded-full bg-ink p-2 pr-5 text-left text-[15px] font-bold text-white disabled:opacity-60"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-lilac text-[var(--text-primary)]">
+                <ArrowRight className="size-5" />
+              </span>
+              {isLast
+                ? `${subjects.find((x) => x.slug === chosenSubject)?.name ?? ''} bo'yicha diagnostikani boshlash`.trim()
+                : 'Keyingisi'}
+            </button>
+          </div>
+          {isLast && <p className="mt-3 text-center text-xs font-semibold">Taxminan 3 daqiqa · natija darhol chiqadi</p>}
+        </motion.div>
       </div>
     </div>
   );
