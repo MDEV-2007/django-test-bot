@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Award, Flame, GraduationCap, MapPin, Swords, Target, Trophy, Zap } from 'lucide-react';
+import { ArrowLeft, Award, MapPin } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import CosmeticAvatar from '@/components/student/CosmeticAvatar';
 import KnowledgeTree from '@/components/student/KnowledgeTree';
@@ -37,97 +37,92 @@ export default function PublicProfilePage() {
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
       <main className="page-shell flex-1 p-4 pb-28 sm:p-6">
-        <div className="mx-auto w-full max-w-3xl space-y-4">
-          <Link href="/leaderboard" className="ps-chip"><ArrowLeft className="size-3.5" /> Reyting</Link>
+        <div className="mx-auto w-full max-w-6xl space-y-5">
+          <Link href="/leaderboard" aria-label="Reytingga qaytish" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
+            <ArrowLeft className="size-5" />
+          </Link>
 
-          {loading && !p && <div className="ps-card h-64 animate-pulse !rounded-hero" />}
+          {loading && !p && <div className="ps-card h-64 animate-pulse" />}
           {error && !p && (
-            <div className="ps-card !rounded-hero p-8 text-center text-[14px] font-semibold text-[var(--text-muted)]">
+            <div className="ps-card p-8 text-center text-sm font-semibold text-[var(--text-muted)]">
               Foydalanuvchi topilmadi.
             </div>
           )}
 
           {p && (
-            <>
-              {/* Sarlavha: avatar, ism, liga */}
-              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-                <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
-                <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-                  <div className="size-24 shrink-0">
-                    <CosmeticAvatar className="size-full border border-border" src={p.avatar_url} name={name} cosmetics={p.cosmetics} fallbackClassName="text-3xl font-bold" />
+            <div className="grid items-start gap-5 xl:grid-cols-2">
+              <div className="min-w-0 space-y-3">
+                <section className="rounded-[32px] bg-mint p-5 text-center sm:p-6">
+                  <div className="mx-auto size-24">
+                    <CosmeticAvatar className="size-full border-4 border-white/80" src={p.avatar_url} name={name} cosmetics={p.cosmetics} fallbackClassName="text-3xl font-bold" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h1 data-no-translit className="ps-display truncate text-[28px] sm:text-[34px]">{name}</h1>
-                    <p className="text-[13px] text-[var(--text-muted)]">@{p.username}</p>
-                    <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
-                      <span className="ps-chip"><Zap className="size-3.5 text-[var(--ps-orange)]" /> {p.level}-daraja</span>
-                      {p.league_info && <span className="ps-chip"><Trophy className="size-3.5 text-[var(--ps-purple)]" /> {p.league_info.name}</span>}
-                      {p.is_premium && <span className="ps-chip">PRO</span>}
-                      {p.region && <span className="ps-chip"><MapPin className="size-3.5 text-[var(--ps-coral)]" /> {p.region}</span>}
+                  <h1 data-no-translit className="ps-display mt-3 truncate text-2xl">{name}</h1>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    @{p.username} · {p.level}-daraja{p.league_info ? ` · ${p.league_info.name}` : ''}
+                  </p>
+                  {(p.is_premium || p.region) && (
+                    <div className="mt-2 flex flex-wrap justify-center gap-2 text-xs font-bold">
+                      {p.is_premium && <span className="rounded-full bg-ink px-3 py-1 text-white">PRO</span>}
+                      {p.region && <span className="flex items-center gap-1 rounded-full bg-[var(--surface-card)] px-3 py-1"><MapPin className="size-3.5" /> {p.region}</span>}
                     </div>
+                  )}
+                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/70 dark:bg-white/10">
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
-                </div>
-                <div className="relative mt-6">
-                  <div className="flex justify-between text-[12px] font-semibold text-[var(--text-muted)]">
-                    <span>{formatCompact(p.xp)} XP</span><span>{p.level + 1}-darajagacha {pct}%</span>
-                  </div>
-                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[var(--ds-track)]">
-                    <div className="h-full rounded-full bg-[var(--ps-green)]" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              </section>
+                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{p.level + 1}-darajagacha {pct}%</p>
+                </section>
 
-              {/* Asosiy ko'rsatkichlar */}
-              <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { icon: Flame, label: 'Seriya', value: `${p.streak} kun`, tone: 'text-[var(--ps-orange)]' },
-                  { icon: Target, label: 'Testlar', value: p.tests_total, tone: 'text-[var(--ps-green)]' },
-                  { icon: GraduationCap, label: "O'rtacha ball", value: `${p.tests_avg}%`, tone: 'text-[var(--ps-purple)]' },
-                  { icon: Swords, label: 'Arena g‘alabasi', value: p.battles_total ? `${winRate}%` : '—', tone: 'text-[var(--ps-coral)]' },
-                ].map((s) => (
-                  <div key={s.label} className="ps-card !rounded-card p-4">
-                    <s.icon className={cn('size-5', s.tone)} />
-                    <p className="ps-num mt-2 text-[26px] leading-none">{s.value}</p>
-                    <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">{s.label}</p>
-                  </div>
-                ))}
-              </section>
+                <section className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { label: 'XP', value: formatCompact(p.xp), tint: 'bg-lilac' },
+                    { label: 'testlar', value: p.tests_total, tint: 'bg-butter' },
+                    { label: "o'rtacha ball", value: `${p.tests_avg}%`, tint: 'bg-peach' },
+                    { label: "arena g'alabasi", value: p.battles_total ? `${winRate}%` : '—', tint: 'bg-[var(--surface-card)]' },
+                  ].map((x) => (
+                    <div key={x.label} className={cn('rounded-3xl p-3 text-center', x.tint)}>
+                      <p className="ps-num text-2xl">{x.value}</p>
+                      <p className="text-xs text-[var(--text-secondary)]">{x.label}</p>
+                    </div>
+                  ))}
+                </section>
 
-              <section className="grid gap-4 sm:grid-cols-2">
-                <div className="ps-card !rounded-hero p-5">
-                  <p className="ps-eyebrow text-[var(--text-muted)]">Bilim daraxti</p>
+                <section className="ps-card p-5">
+                  <p className="text-[15px] font-bold">Bilim daraxti</p>
                   <KnowledgeTree level={p.level} xpProgress={pct} streak={p.streak} badges={p.badges.length} />
-                </div>
-                <div className="ps-card space-y-3 !rounded-hero p-5 text-[13.5px]">
-                  <p className="ps-eyebrow text-[var(--text-muted)]">Ma&apos;lumot</p>
-                  <Row label="Eng yuqori ball" value={`${p.tests_best}%`} />
-                  <Row label="Reyting (ELO)" value={p.elo_rating} />
-                  <Row label="Duellar" value={`${p.battles_won} / ${p.battles_total} g‘alaba`} />
-                  {p.target_subject && <Row label="Asosiy fan" value={p.target_subject} />}
-                  {p.target_university && <Row label="Maqsad OTM" value={p.target_university} />}
-                  <Row label="Qo'shilgan" value={new Date(p.joined_at).toLocaleDateString('uz-UZ')} />
-                </div>
-              </section>
+                </section>
+              </div>
 
-              <section className="ps-card !rounded-hero p-5 sm:p-6">
-                <p className="ps-eyebrow text-[var(--text-muted)]">Nishonlar · {p.badges.length}</p>
-                {p.badges.length === 0 ? (
-                  <p className="mt-3 text-[13px] text-[var(--text-muted)]">Hali nishon yo&apos;q.</p>
-                ) : (
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {p.badges.map((b) => (
-                      <div key={b.name} className="flex items-start gap-3 rounded-2xl bg-[var(--ps-neutral)] p-3">
-                        <Award className="mt-0.5 size-5 shrink-0 text-[var(--ps-orange)]" />
-                        <div className="min-w-0">
-                          <p className="truncate text-[13.5px] font-bold">{b.name}</p>
-                          <p className="text-[12px] text-[var(--text-muted)]">{b.description}</p>
-                        </div>
-                      </div>
-                    ))}
+              <div className="min-w-0 space-y-4">
+                <section className="ps-card p-4 text-sm">
+                  <p className="mb-1 text-[15px] font-bold">Ma&apos;lumot</p>
+                  <div className="divide-y divide-[var(--border-card)]">
+                    <Row label="Seriya" value={`${p.streak} kun`} />
+                    <Row label="Eng yuqori ball" value={`${p.tests_best}%`} />
+                    <Row label="Reyting (ELO)" value={p.elo_rating} />
+                    <Row label="Duellar" value={`${p.battles_won} / ${p.battles_total} g'alaba`} />
+                    {p.target_subject && <Row label="Asosiy fan" value={p.target_subject} />}
+                    {p.target_university && <Row label="Maqsad OTM" value={p.target_university} />}
+                    <Row label="Qo'shilgan" value={new Date(p.joined_at).toLocaleDateString('uz-UZ')} />
                   </div>
-                )}
-              </section>
-            </>
+                </section>
+
+                <section className="space-y-2.5">
+                  <p className="text-[15px] font-bold">Nishonlar · {p.badges.length}</p>
+                  {p.badges.length === 0 ? (
+                    <p className="ps-card p-4 text-[13px] text-[var(--text-muted)]">Hali nishon yo&apos;q.</p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                      {p.badges.map((x, i) => (
+                        <div key={x.name} title={x.description} className={cn('flex flex-col items-center gap-2 rounded-3xl p-3 text-center', ['bg-butter', 'bg-mint', 'bg-lilac', 'bg-peach'][i % 4])}>
+                          <Award className="size-5" />
+                          <p className="text-[11px] font-bold leading-tight">{x.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
           )}
         </div>
       </main>
@@ -137,7 +132,7 @@ export default function PublicProfilePage() {
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 py-2.5">
       <span className="text-[var(--text-muted)]">{label}</span>
       <span className="truncate font-bold">{value}</span>
     </div>
