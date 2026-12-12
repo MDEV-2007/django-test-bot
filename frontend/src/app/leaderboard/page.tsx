@@ -268,18 +268,17 @@ export default function LeaderboardPage() {
 
           {/* 1. Asosiy Bo'limlar Tab Boshqaruvi */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="grid w-full grid-cols-2 gap-1 rounded-[1.6rem] bg-[var(--ps-paper)] p-1.5 shadow-[var(--ds-panel-shadow)] sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center sm:rounded-full">
+            <div className="flex w-full gap-2 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab('republic')}
                 className={cn(
-                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
+                  'inline-flex shrink-0 cursor-pointer items-center rounded-full px-4 py-2 text-[12.5px] font-bold',
                   activeTab === 'republic'
-                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-ink text-white'
+                    : 'bg-[var(--surface-card)]'
                 )}
               >
-                <Trophy className="size-4 text-[var(--ps-orange)]" />
                 Respublika
               </button>
 
@@ -287,13 +286,12 @@ export default function LeaderboardPage() {
                 type="button"
                 onClick={() => setActiveTab('micro_league')}
                 className={cn(
-                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
+                  'inline-flex shrink-0 cursor-pointer items-center rounded-full px-4 py-2 text-[12.5px] font-bold',
                   activeTab === 'micro_league'
-                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-ink text-white'
+                    : 'bg-[var(--surface-card)]'
                 )}
               >
-                <Crown className="size-4 text-amber-400" />
                 <span className="sm:hidden">Haftalik liga</span>
                 <span className="hidden sm:inline">Haftalik Ligalar (30)</span>
               </button>
@@ -302,13 +300,12 @@ export default function LeaderboardPage() {
                 type="button"
                 onClick={() => setActiveTab('otm_simulator')}
                 className={cn(
-                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
+                  'inline-flex shrink-0 cursor-pointer items-center rounded-full px-4 py-2 text-[12.5px] font-bold',
                   activeTab === 'otm_simulator'
-                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-ink text-white'
+                    : 'bg-[var(--surface-card)]'
                 )}
               >
-                <GraduationCap className="size-4 text-[var(--ps-purple)]" />
                 <span className="sm:hidden">OTM simulyator</span>
                 <span className="hidden sm:inline">OTM Mandat Simulyatori</span>
               </button>
@@ -317,13 +314,12 @@ export default function LeaderboardPage() {
                 type="button"
                 onClick={() => setActiveTab('clans')}
                 className={cn(
-                  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-bold transition-all sm:min-h-0 sm:px-3.5',
+                  'inline-flex shrink-0 cursor-pointer items-center rounded-full px-4 py-2 text-[12.5px] font-bold',
                   activeTab === 'clans'
-                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-ink text-white'
+                    : 'bg-[var(--surface-card)]'
                 )}
               >
-                <Swords className="size-4 text-[var(--ps-coral)]" />
                 <span className="sm:hidden">Maktablar</span>
                 <span className="hidden sm:inline">Maktablar & Hududlar</span>
               </button>

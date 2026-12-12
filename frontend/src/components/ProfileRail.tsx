@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Flame, Coins, Swords, CheckCircle2, Pencil, Camera, Trash2, Loader2, Check, Copy, Gift, LogOut,
-  ChevronRight, Crown, Lock, Moon, Sun, Medal, Newspaper, ShoppingBag, History, Award,
+  ChevronRight, Crown, Lock, Sun, Languages, Medal, Newspaper, ShoppingBag, History, Award,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, apiUpload, fetchMe } from '@/lib/api-client';
@@ -59,6 +59,18 @@ type TabId = (typeof TABS)[number]['id'];
 const ACTIVITY_PREVIEW = 3;
 
 /** /profile sahifasi mazmuni: keng ekranda ikki ustun, mobil'da bitta oqim. */
+function SettingLabel({ icon: Icon, title, note }: { icon: typeof Sun; title: string; note: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft"><Icon className="size-4" /></span>
+      <span className="min-w-0">
+        <span className="block text-[13px] font-bold">{title}</span>
+        <span className="block truncate text-[11px] text-muted-foreground">{note}</span>
+      </span>
+    </span>
+  );
+}
+
 export default function ProfileRail() {
   const router = useRouter();
   const { access } = useAuthStore();
@@ -410,21 +422,26 @@ export default function ProfileRail() {
 
       {/* Sozlamalar */}
       <section className={cn(card, 'divide-y divide-border px-4')}>
-        <div className="flex items-center justify-between py-3">
-          <span className="text-xs font-semibold text-foreground">Yozuv</span>
+        <h2 className="ps-display py-3 text-base">Sozlamalar</h2>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <SettingLabel icon={Languages} title="Yozuv" note="Yangi lotin yoki kirill" />
           <ScriptToggle />
         </div>
-        <div className="flex items-center justify-between py-3">
-          <span className="text-xs font-semibold text-foreground">Rejim</span>
-          <button
-            type="button"
-            onClick={() => { tgHaptic('light'); toggleTheme(); }}
-            className="ios-spring flex h-8.5 min-w-[5.5rem] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-bold text-foreground shadow-2xs"
-            aria-label={isDark ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
-          >
-            {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-            {isDark ? "Yorug'" : 'Tungi'}
-          </button>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <SettingLabel icon={Sun} title="Rejim" note="Yorug' yoki tungi" />
+          <span className="flex shrink-0 rounded-full bg-soft p-1">
+            {[false, true].map((dark) => (
+              <button
+                key={String(dark)}
+                type="button"
+                aria-pressed={isDark === dark}
+                onClick={() => { if (isDark !== dark) { tgHaptic('light'); toggleTheme(); } }}
+                className={cn('cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold', isDark === dark && 'bg-ink text-white')}
+              >
+                {dark ? 'Tungi' : "Yorug'"}
+              </button>
+            ))}
+          </span>
         </div>
         <div className="-mx-4">
           <AudioToggle />

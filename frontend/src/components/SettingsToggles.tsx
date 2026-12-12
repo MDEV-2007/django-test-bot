@@ -71,7 +71,7 @@ export function AudioToggle() {
       className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03] cursor-pointer"
     >
       <div className="flex items-center gap-3">
-        <PremiumIcon icon={Volume2} tone="rose" size="xs" solid />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft"><Volume2 className="size-4" /></span>
         <div>
           <p className="text-[14px] font-semibold text-foreground">Ovozli effektlar</p>
           <p className="text-[11.5px] text-[#6A6878]">
