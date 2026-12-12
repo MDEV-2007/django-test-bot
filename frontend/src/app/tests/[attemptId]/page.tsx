@@ -679,17 +679,33 @@ export default function TestScreenPage() {
             </div>
           </div>
 
-          {/* Jarayon */}
+          {/* Jarayon va savol raqamlari */}
           <div className="mt-2.5 flex items-center gap-3 px-1">
-            <div className="ps-runner-track h-2 flex-1 overflow-hidden rounded-full">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[var(--ps-purple)] to-[var(--ps-coral)] transition-[width] duration-500"
-                style={{ width: `${Math.max(2, progress)}%` }}
-              />
+            <div className="ps-runner-track h-1.5 flex-1 overflow-hidden rounded-full">
+              <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${Math.max(2, progress)}%` }} />
             </div>
             <span className="shrink-0 text-[11px] font-bold tabular-nums opacity-70">
               {answeredIdxs.size}/{data.total_questions} yechildi
             </span>
+          </div>
+          <div className="mt-2.5 flex justify-between gap-1">
+            {Array.from({ length: Math.min(10, data.total_questions) }, (_, i) =>
+              Math.max(1, Math.min(data.q_idx - 3, data.total_questions - 9)) + i
+            ).map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => load(n)}
+                aria-label={`${n}-savol`}
+                aria-current={n === data.q_idx}
+                className={cn(
+                  'h-8 flex-1 cursor-pointer rounded-xl text-xs font-bold tabular-nums',
+                  n === data.q_idx ? 'bg-ink text-white' : answeredIdxs.has(n) ? 'bg-lilac' : 'bg-[var(--surface-card)]'
+                )}
+              >
+                {n}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -734,43 +750,20 @@ export default function TestScreenPage() {
         {/* ── Savol ────────────────────────────────────────────────── */}
         <div className={cn("space-y-6", isStressMode && "lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0")}>
           <div className={cn(isStressMode ? "lg:col-span-8 space-y-6" : "space-y-6")}>
-            <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-9">
-              <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-purple)] opacity-20" />
-              <div aria-hidden className="ps-dots pointer-events-none absolute right-8 top-8 hidden size-16 text-[var(--ps-purple)] opacity-30 sm:block" />
-
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="flex items-end gap-3">
-                  <span className="ps-num text-[56px] text-[var(--ps-purple)] sm:text-[72px]">
-                    {String(data.q_idx).padStart(2, '0')}
-                  </span>
-                  <span className="mb-2 sm:mb-3">
-                    <span className="ps-eyebrow block text-[var(--text-muted)]">Savol</span>
-                    <span className="text-sm font-bold text-[var(--text-muted)]">/ {data.total_questions}</span>
-                  </span>
-                </div>
-                <div className="flex flex-col items-end gap-1.5">
-                  <SosAskButton questionId={q.id} source={isStressMode ? 'stress' : 'test'} />
-                  <span
-                    className={cn(
-                      'rounded-full px-3 py-1 text-[11px] font-bold',
-                      q.difficulty === 'easy'
-                        ? 'bg-[var(--ps-green)] text-white'
-                        : q.difficulty === 'hard'
-                          ? 'bg-[var(--ps-coral)] text-white'
-                          : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
-                    )}
-                  >
-                    {DIFFICULTY_LABEL[q.difficulty] || q.difficulty}
+            <section className="ps-card relative !rounded-hero p-5 sm:p-8">
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-lilac px-3 py-1 text-[11px] font-bold">
+                    {data.q_idx}-savol · {DIFFICULTY_LABEL[q.difficulty] || q.difficulty}
                   </span>
                   {data.q_idx >= 36 && (
-                    <span className="rounded-full bg-[var(--ps-ink-solid)] px-3 py-1 text-[11px] font-bold text-[var(--ps-orange)]">
-                      ⚡ AI BMB ekspert tekshiruvi
-                    </span>
+                    <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-white">AI BMB ekspert tekshiruvi</span>
                   )}
                 </div>
+                <SosAskButton questionId={q.id} source={isStressMode ? 'stress' : 'test'} />
               </div>
 
-              <div className="relative mt-6 space-y-6">
+              <div className="relative mt-4 space-y-5">
                 {/* reading-block: 70ch o'lchov + A-/A/A+ boshqaradigan --reading-size.
                     Teg <div>: PDF dan kelgan savol matnida <table> bo'lishi mumkin. */}
                 <SafeHtml
@@ -852,9 +845,10 @@ export default function TestScreenPage() {
             type="button"
             disabled={!data.has_prev}
             onClick={() => load(data.prev_idx)}
-            className="ps-btn ps-btn-ghost disabled:opacity-40"
+            aria-label="Oldingi savol"
+            className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-card)] disabled:opacity-40"
           >
-            <ArrowLeft className="size-4" /> Oldingi
+            <ArrowLeft className="size-5" />
           </button>
 
           {isStressMode && (
@@ -874,8 +868,8 @@ export default function TestScreenPage() {
           )}
 
           {data.has_next ? (
-            <button type="button" onClick={() => load(data.next_idx)} className="ps-btn ps-btn-ink">
-              Keyingi
+            <button type="button" onClick={() => load(data.next_idx)} className="ps-btn ps-btn-ink flex-1 !min-h-14 !justify-between sm:max-w-sm">
+              Keyingi savol
               <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
             </button>
           ) : inTelegram ? (
@@ -886,7 +880,7 @@ export default function TestScreenPage() {
               type="button"
               onClick={requestFinish}
               disabled={finishing}
-              className="ps-btn bg-[var(--ps-green)] text-white shadow-[0_12px_24px_-12px_rgba(76,128,107,0.9)]"
+              className="ps-btn !min-h-14 flex-1 bg-[var(--ps-coral)] text-white sm:max-w-sm"
             >
               <CheckCircle2 className="size-4" /> {finishing ? 'Yakunlanmoqda...' : 'Yakunlash'}
             </button>

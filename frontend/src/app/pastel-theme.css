@@ -613,39 +613,35 @@ html:has(.theme-pastel) body { scrollbar-width: none; }
   color: var(--text-primary);
 }
 
-/* Variantlar: qog'oz pill, tanlangani — binafsha */
+/* Variantlar: qog'oz pill, tanlangani — lilac fon, ink chegara */
 .theme-pastel .ps-choice {
   border: 1.5px solid transparent;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--ps-neutral);
   color: var(--text-primary);
   box-shadow: none;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 .theme-pastel .ps-choice:hover {
-  background: var(--ps-paper);
-  border-color: var(--ps-purple);
+  border-color: var(--ps-ink-solid);
   color: var(--text-primary);
-  transform: translateX(4px);
 }
 .theme-pastel .ps-choice-letter {
   width: 36px;
   height: 36px;
-  border-radius: 9999px;
-  background: var(--ps-paper);
+  border-radius: 12px;
+  background: var(--ps-neutral);
   color: var(--text-primary);
   font-size: 13px;
-  box-shadow: 0 0 0 1px var(--border-card);
+  box-shadow: none;
 }
-.theme-pastel .ps-choice:hover .ps-choice-letter { background: var(--ps-purple); color: #fff; box-shadow: none; }
 .theme-pastel .ps-choice[data-selected='true'] {
-  background: var(--ps-purple);
-  border-color: var(--ps-purple);
-  color: #fff;
-  box-shadow: 0 16px 30px -18px rgba(11, 138, 120, 0.9);
+  background: var(--color-lilac);
+  border-color: var(--ps-ink-solid);
+  color: var(--ps-ink-solid);
 }
-.theme-pastel .ps-choice[data-selected='true'] .ps-choice-letter { background: #fff; color: var(--ps-purple); box-shadow: none; }
-.theme-pastel .ps-choice[data-selected='true'] .ps-choice-check { color: var(--ps-orange); }
+.theme-pastel .ps-choice[data-selected='true'] .ps-choice-letter { background: var(--ps-ink-solid); color: #fff; }
+.theme-pastel .ps-choice[data-selected='true'] .ps-choice-check { color: var(--ps-ink-solid); }
 
 /* Mobil pastki navigatsiya paneli */
 .theme-pastel .ps-runner-nav {
