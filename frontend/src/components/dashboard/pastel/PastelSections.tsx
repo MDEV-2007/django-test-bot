@@ -13,7 +13,6 @@ import {
   Flame,
   Gauge,
   Gift,
-  History,
   Target,
   Trophy,
   Brain,
@@ -373,11 +372,9 @@ const REC_TONES = [
 export function NextSteps({
   items,
   busy,
-  lastAttempt,
 }: {
   items: Recommendation[];
   busy: boolean;
-  lastAttempt: { id: number; test_title: string; score: number | null } | null;
 }) {
   return (
     <div>
@@ -386,16 +383,6 @@ export function NextSteps({
         {items.map((r, i) => (
           <RecCard key={r.title} rec={r} busy={busy} tone={REC_TONES[i % REC_TONES.length]} />
         ))}
-        {lastAttempt && (
-          <Link href={`/tests/${lastAttempt.id}/feedback`} className="flex items-center gap-2.5 rounded-[20px] bg-card py-2.5 pl-4 pr-2.5 text-[13px]">
-            <History className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              Oxirgi test: <b className="text-foreground">{lastAttempt.test_title}</b>
-              {lastAttempt.score != null && ` · ${Math.round(lastAttempt.score)}%`}
-            </span>
-            <span className="shrink-0 rounded-full bg-butter px-3 py-1.5 text-xs font-bold">Tahlil</span>
-          </Link>
-        )}
       </div>
     </div>
   );

@@ -6,7 +6,6 @@ import { Trophy, BookOpen, Brain, RotateCcw, Gauge, Target, Sparkles, Shuffle, t
 import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
 import { useApiQuery } from '@/lib/api-cache';
-import ScoreTrendCard, { type RecentTest } from '@/components/dashboard/ScoreTrendCard';
 import { apiFetch } from '@/lib/api-client';
 import Celebration from '@/components/student/Celebration';
 import DailyChestModal, { DailyChestStatus } from '@/components/student/DailyChestModal';
@@ -19,7 +18,6 @@ const HOME_TOUR: TourStep[] = [
   { target: 'home-hero', title: 'IlmIldizi ga xush kelibsiz!', body: "Bu — bosh sahifa. Bu yerda darajangiz, kunlik seriyangiz va asosiy harakatlar bir joyda ko'rinadi. Keling, tez aylanib chiqamiz." },
   { target: 'nav-menu', title: 'Asosiy menyu', body: "Sayt bo'limlari shu yerda: Sinovlar (testlar), O'rganish va Hamjamiyat (Arena va reyting ham shu yerda). Istalgan paytda shu yerdan o'tasiz." },
   { target: 'home-tests', title: 'Test turini tanlang', body: "Boshlash uchun shu yerdan test turini tanlang: to'liq imtihon, 3 daqiqalik tezkor test, imtihon mashqi yoki kunlik musobaqa." },
-  { target: 'home-trend', title: 'Natijalaringiz grafigi', body: "Oxirgi 10 ta testingiz balli chiziq bo'lib chiziladi. O'sayotganingizni shu yerdan kuzatasiz." },
   { target: 'home-tasks', title: 'Kunlik vazifalar', body: "Har kuni 3 ta vazifa beriladi. Bajarsangiz qo'shimcha XP olasiz va seriyangiz uzilmaydi." },
   { target: 'home-upcoming', title: 'Kelayotgan mock testlar', body: "Respublika miqyosidagi jonli mock testlar jadvali. Ro'yxatdan o'ting va barcha o'quvchilar bilan birga topshiring." },
 ];
@@ -148,7 +146,7 @@ function nextActionHref(a: NextAction, subjectId?: number | null): string {
   }
 }
 
-type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number; recent?: RecentTest[] };
+type AnalyticsData = { accuracy: number; total_tests: number; avg_score: number };
 
 type LeaderboardData = { my_rank: number };
 
@@ -381,7 +379,6 @@ export default function DashboardPage() {
               <NextSteps
                 items={recommendations}
                 busy={startingMistakesTest}
-                lastAttempt={recentAttempts[0] ?? null}
               />
             </InView>
 
@@ -394,13 +391,10 @@ export default function DashboardPage() {
             {/* Ildiz AI: bugungi shaxsiy reja (feature flag bilan) */}
             {tutorEnabled && <DailyPlanCard />}
             <InView>
-              <ScoreTrendCard recent={stats?.recent} />
+              <UpcomingCard mocks={data.upcoming_mocks || []} />
             </InView>
             <InView>
               <MissionsCard missions={missions} />
-            </InView>
-            <InView>
-              <UpcomingCard mocks={data.upcoming_mocks || []} />
             </InView>
           </div>
         </div>
