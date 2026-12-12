@@ -15,11 +15,11 @@ export default function DailyResultsCard({ daily }: { daily: DailyPoint[] }) {
 
   return (
     <section data-tour="progress-daily" className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-7">
-      <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-purple)] opacity-10" />
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[#8E7CE8] opacity-10" />
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="ps-eyebrow text-[var(--text-muted)]">Kunlik natijalar</p>
-          <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">Oxirgi 14 kun</h2>
+          <h2 className="ps-display mt-1 text-[20px]">Oxirgi 14 kun</h2>
         </div>
       </div>
 
@@ -45,8 +45,8 @@ export default function DailyResultsCard({ daily }: { daily: DailyPoint[] }) {
       <>
 
       <div className="relative mt-5 flex items-center gap-4 text-[12px] font-semibold text-[var(--text-muted)]">
-        <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-[var(--ps-purple)]" /> Topilgan savollar, %</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[var(--ps-orange)]" /> Yechilgan testlar</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-[#8E7CE8]" /> Topilgan savollar, %</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[var(--text-primary)]" /> Yechilgan testlar</span>
       </div>
 
       <div className="relative mt-3 h-56 w-full sm:h-64">
@@ -61,16 +61,16 @@ export default function DailyResultsCard({ daily }: { daily: DailyPoint[] }) {
               contentStyle={{ borderRadius: 12, border: '1px solid var(--border-card)', fontSize: 12 }}
               formatter={(v, name) => (name === 'accuracy' ? [v == null ? '—' : `${v}%`, 'Topilgan savollar'] : [v, 'Yechilgan testlar'])}
             />
-            <Bar yAxisId="cnt" dataKey="count" name="count" fill="var(--ps-orange)" fillOpacity={0.85} radius={[6, 6, 0, 0]} maxBarSize={22} />
+            <Bar yAxisId="cnt" dataKey="count" name="count" fill="var(--text-primary)" fillOpacity={0.85} radius={8} maxBarSize={22} />
             <Line
               yAxisId="acc"
               type="monotone"
               dataKey="accuracy"
               name="accuracy"
-              stroke="var(--ps-purple)"
+              stroke="#8E7CE8"
               strokeWidth={3}
               connectNulls
-              dot={{ r: 4, fill: 'var(--ps-purple)', strokeWidth: 0 }}
+              dot={{ r: 4, fill: '#8E7CE8', strokeWidth: 0 }}
               activeDot={{ r: 6 }}
             />
           </ComposedChart>

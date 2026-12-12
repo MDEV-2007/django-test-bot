@@ -26,7 +26,7 @@ function getGradeLetter(pct: number) {
 
 export function StrongWeakCards({ data }: { data: MasteryData }) {
   return (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1">
                 {/* A. Kuchli mavzular */}
                 <section className="ps-card relative overflow-hidden !rounded-hero p-6">
                   <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-[var(--ps-green)] opacity-15" />
@@ -108,13 +108,13 @@ export function StrongWeakCards({ data }: { data: MasteryData }) {
 
 export function SubjectsGrowthCard({ data }: { data: MasteryData }) {
   return (
-              <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+              <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-6">
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-blue)] opacity-20" />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p className="ps-eyebrow text-[var(--text-muted)]">Fanlar</p>
-                    <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
-                      Fanlar bo&apos;yicha <span className="text-[var(--ps-purple)]">o&apos;sish</span>
+                    <h3 className="ps-display mt-1 text-[20px]">
+                      Fanlar bo&apos;yicha o&apos;sish
                     </h3>
                     <p className="mt-2 text-[13px] text-[var(--text-muted)]">Har bir fan bo&apos;yicha o&apos;zlashtirish foizi va yechilgan savollar.</p>
                   </div>
@@ -202,13 +202,13 @@ export function AnswerBalanceCard({ data }: { data: MasteryData }) {
                 const skippedPct = Math.max(0, 100 - correctPct - wrongPct);
 
                 return (
-                  <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+                  <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-6">
                     <div aria-hidden className="pointer-events-none absolute -left-12 -bottom-12 size-40 rounded-full bg-[var(--ps-green)] opacity-15" />
                     <div className="relative flex flex-wrap items-end justify-between gap-4">
                       <div>
                         <p className="ps-eyebrow text-[var(--text-muted)]">Javoblar</p>
-                        <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
-                          To&apos;g&apos;rilik <span className="text-[var(--ps-green)]">balansi</span>
+                        <h3 className="ps-display mt-1 text-[20px]">
+                          To&apos;g&apos;rilik balansi
                         </h3>
                       </div>
                       <div className="text-right">

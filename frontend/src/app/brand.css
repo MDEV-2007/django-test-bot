@@ -329,3 +329,9 @@ html:root[data-surface='student'].dark .ilm-mobile-tabbar > nav { background: #2
 
 /* Option letter chips and selected answers follow the brand lilac. */
 html:root[data-surface='student'] ::selection { background: var(--lilac); }
+
+/* The brand is flat: drop the old decorative blobs and dot grids inside cards. */
+html:root[data-surface='student'] .ps-card > [aria-hidden].pointer-events-none.absolute:is(.rounded-full, .ps-dots) { display: none; }
+
+/* Card titles: small eyebrow, as on the design boards. */
+html:root[data-surface='student'] .ds-label.ds-section-title { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); }

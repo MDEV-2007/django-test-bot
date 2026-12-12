@@ -4,24 +4,16 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  BarChart3,
   BookOpen,
-  Brain,
-  CheckCircle2,
-  Clock,
-  Flame,
   GraduationCap,
   Target,
-  TrendingUp,
-  Trophy,
-  Zap,
   AlertTriangle,
   ChevronRight,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth-store';
 import { useApiQuery } from '@/lib/api-cache';
 import ModernAppLayout from '@/components/layout/ModernAppLayout';
-import { PageHeader, Panel, PanelLabel, formatMinutes } from '@/components/design/kit';
+import { Panel, PanelLabel, formatMinutes } from '@/components/design/kit';
 import StudentSpiderRadar, { type SkillRadar } from '@/components/student/StudentSpiderRadar';
 import DailyResultsCard from '@/components/dashboard/DailyResultsCard';
 import KnowledgeMapCard, { type KnowledgeMap } from '@/components/dashboard/KnowledgeMapCard';
@@ -113,30 +105,11 @@ function ProgressSkeleton() {
   );
 }
 
-function StatTile({
-  icon: Icon,
-  value,
-  label,
-  tone = 'brand',
-}: {
-  icon: React.ElementType;
-  value: React.ReactNode;
-  label: string;
-  tone?: 'brand' | 'gold' | 'sky' | 'rose';
-}) {
-  const tones = {
-    brand: 'from-emerald-500/15 to-emerald-600/5 text-emerald-700',
-    gold: 'from-amber-400/15 to-amber-500/5 text-amber-700',
-    sky: 'from-sky-400/15 to-sky-500/5 text-sky-700',
-    rose: 'from-rose-400/15 to-rose-500/5 text-rose-700',
-  };
+function StatTile({ value, label, tone = 'bg-[var(--surface-card)]' }: { value: React.ReactNode; label: string; tone?: string }) {
   return (
-    <div className={cn('ds-panel flex flex-col gap-1.5 p-4')}>
-      <div className={cn('flex size-9 items-center justify-center rounded-xl bg-gradient-to-br', tones[tone])}>
-        <Icon className="size-[18px]" strokeWidth={2.2} />
-      </div>
-      <p className="mt-1 text-xl font-extrabold tracking-tight text-foreground tabular-nums">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div className={cn('rounded-3xl px-3 py-4 text-center', tone)}>
+      <p className="ps-num text-[28px] leading-none">{value}</p>
+      <p className="mt-1.5 text-xs font-medium opacity-65">{label}</p>
     </div>
   );
 }
@@ -185,13 +158,13 @@ function MonthlyCard({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
   const total = monthly.reduce((n, m) => n + m.tests, 0);
   const best = monthly.reduce((b, m) => (m.tests > b.tests ? m : b), monthly[0] || { label: '', tests: 0, avg: 0, cum_xp: 0 });
   return (
-    <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+    <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-6">
       <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-orange)] opacity-15" />
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="ps-eyebrow text-[var(--text-muted)]">Oylik progress</p>
-          <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
-            So&apos;nggi <span className="text-[var(--ps-orange)]">6 oy</span>
+          <h3 className="ps-display mt-1 text-[20px]">
+            So&apos;nggi 6 oy
           </h3>
         </div>
         <div className="text-right">
@@ -208,11 +181,11 @@ function MonthlyCard({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
             <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2" title={`${m.label}: ${m.tests} test, o'rtacha ${m.avg}%`}>
               <span className="text-[11px] font-bold tabular-nums text-[var(--text-secondary)]">{m.tests > 0 ? `${m.avg}%` : ''}</span>
               <div
-                className={cn('relative w-full max-w-16 rounded-2xl transition-[height] duration-700', top ? 'bg-[var(--ps-orange)]' : m.tests ? 'bg-[var(--ps-green)]' : 'bg-[var(--ds-track)]')}
+                className={cn('relative w-full max-w-16 rounded-2xl transition-[height] duration-700', top ? 'bg-butter' : 'bg-soft')}
                 style={{ height: `${h}%` }}
               >
                 {m.tests > 0 && (
-                  <span className={cn('absolute inset-x-0 top-1.5 text-center text-[12px] font-black', top ? 'text-[var(--ps-ink-solid)]' : 'text-white')}>{m.tests}</span>
+                  <span className={"absolute inset-x-0 top-1.5 text-center text-[12px] font-black"}>{m.tests}</span>
                 )}
               </div>
               <span className="text-[11px] font-semibold text-[var(--text-muted)]">{m.label}</span>
@@ -227,13 +200,13 @@ function MonthlyCard({ monthly }: { monthly: AnalyticsDashboard['monthly'] }) {
 
 function RecentCard({ recent }: { recent: AnalyticsDashboard['recent'] }) {
   return (
-    <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
+    <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-6">
       <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="ps-eyebrow text-[var(--text-muted)]">Tarix</p>
-          <h3 className="ps-display mt-2 text-[28px] sm:text-[36px]">
-            So&apos;nggi <span className="text-[var(--ps-purple)]">testlar</span>
+          <h3 className="ps-display mt-1 text-[20px]">
+            So&apos;nggi testlar
           </h3>
         </div>
         <Link href="/tests/history" className="ps-chip">Hammasi</Link>
@@ -241,14 +214,14 @@ function RecentCard({ recent }: { recent: AnalyticsDashboard['recent'] }) {
       <div className="relative mt-5 space-y-2">
         {recent.map((r) => {
           const score = Math.round(r.score ?? 0);
-          const tone = score >= 80 ? 'bg-[var(--ps-green)] text-white' : score >= 50 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-coral)] text-white';
+          const tone = score >= 80 ? 'bg-mint' : score >= 50 ? 'bg-butter' : 'bg-peach';
           return (
             <Link
               key={r.id}
               href={`/tests/${r.id}/feedback`}
-              className="group flex items-center gap-3 rounded-2xl bg-[var(--ps-neutral)] p-3 transition-transform hover:-translate-y-0.5"
+              className="group flex items-center gap-3 rounded-2xl p-2 hover:bg-[var(--surface-hover)] transition-transform hover:-translate-y-0.5"
             >
-              <span className={cn('ps-num inline-flex size-12 shrink-0 items-center justify-center rounded-full text-[15px]', tone)}>{score}%</span>
+              <span className={cn('ps-num inline-flex size-12 shrink-0 items-center justify-center rounded-2xl text-[14px]', tone)}>{score}%</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-bold">{r.test__title || 'Test'}</span>
                 <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] font-semibold">
@@ -303,45 +276,36 @@ export default function ProgressPage() {
       <div className="mx-auto w-full max-w-[1180px] space-y-6 px-4 py-4 sm:px-6 sm:py-6 xl:max-w-none xl:px-0">
         <HomeTabs active="progress" className="w-full sm:w-auto" />
         <div data-tour="progress-header" className="flex flex-wrap items-start justify-between gap-3">
-        <PageHeader
-          icon={BarChart3}
-          eyebrow="STATISTIKA"
-          title="O'quv progressi"
-          subtitle="Barcha natijalar, kuchli va zaif tomonlaringiz bir joyda"
-        />
+        <div>
+          <h1 className="text-[32px] font-bold">O&apos;quv progressi</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Barcha natijalar, kuchli va zaif tomonlaringiz bir joyda</p>
+        </div>
         <button type="button" onClick={() => startTour('progress')} className="ps-chip cursor-pointer">
           ? Qo&apos;llanma
         </button>
         </div>
 
+        <div className={cn('grid items-start gap-6', hasData && 'xl:grid-cols-2')}>
+        <div className="min-w-0 space-y-6">
         <DailyResultsCard daily={data.daily || []} />
 
         {/* Ildizbek tahlili: `learning_analytics` flagi o'chiq bo'lsa hech narsa chizmaydi */}
         <LearningAnalytics />
 
-        {!hasData ? (
-          // Bo'sh holat xabari DailyResultsCard ichida ("Test yechish" tugmasi bilan).
-          null
-        ) : (
-          <>
-            {/* Overview stats */}
-            <div data-tour="progress-stats" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              <StatTile icon={Target} value={`${data.accuracy}%`} label="Aniqlik" tone="brand" />
-              <StatTile icon={CheckCircle2} value={data.total_tests} label="Testlar soni" tone="sky" />
-              <StatTile icon={Clock} value={formatMinutes(data.time_minutes)} label="Umumiy vaqt" tone="gold" />
-              <StatTile icon={Flame} value={`${data.streak} kun`} label="Seriya" tone="rose" />
-            </div>
+        </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              <StatTile icon={TrendingUp} value={`${data.avg_score}%`} label="O'rtacha ball" tone="brand" />
-              <StatTile icon={Zap} value={data.xp} label="Tajriba (XP)" tone="gold" />
-              <StatTile icon={GraduationCap} value={data.level} label="Daraja" tone="sky" />
-              <StatTile
-                icon={Trophy}
-                value={`${data.readiness_estimate}%`}
-                label="Tayyorlik bahosi"
-                tone={data.readiness_estimate >= 70 ? 'brand' : data.readiness_estimate >= 40 ? 'gold' : 'rose'}
-              />
+        {/* Bo'sh holat xabari DailyResultsCard ichida ("Test yechish" tugmasi bilan). */}
+        {hasData && (
+          <div className="min-w-0 space-y-6">
+            <div data-tour="progress-stats" className="grid grid-cols-2 gap-2.5">
+              <StatTile value={`${data.accuracy}%`} label="aniqlik" tone="bg-lilac" />
+              <StatTile value={data.total_tests} label="testlar" tone="bg-mint" />
+              <StatTile value={formatMinutes(data.time_minutes)} label="umumiy vaqt" tone="bg-butter" />
+              <StatTile value={`${data.streak} kun`} label="seriya" tone="bg-peach" />
+              <StatTile value={`${data.avg_score}%`} label="o'rtacha ball" />
+              <StatTile value={data.xp} label="tajriba (XP)" />
+              <StatTile value={data.level} label="daraja" />
+              <StatTile value={`${data.readiness_estimate}%`} label="tayyorlik bahosi" tone="bg-ink text-white" />
             </div>
 
             {/* DTM prediction */}
@@ -390,10 +354,7 @@ export default function ProgressPage() {
             <div data-tour="progress-subjects" className="space-y-4">
               <SubjectsGrowthCard data={data} />
               {data.skill_radar?.has_data && (
-                <Panel>
-                  <PanelLabel icon={Brain}>KO&apos;NIKMA RADARI</PanelLabel>
-                  <StudentSpiderRadar radar={data.skill_radar} />
-                </Panel>
+                <StudentSpiderRadar radar={data.skill_radar} />
               )}
             </div>
 
@@ -419,7 +380,7 @@ export default function ProgressPage() {
             {data.cefr?.has_data && (
               <Panel>
                 <PanelLabel icon={GraduationCap}>CEFR KO&apos;NIKMALARI</PanelLabel>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-2">
                   {data.cefr.skills.map((s) => (
                     <div key={s.skill} className="space-y-1.5">
                       <div className="flex justify-between text-sm">
@@ -453,8 +414,9 @@ export default function ProgressPage() {
                 <RecentCard recent={data.recent} />
               </div>
             )}
-          </>
+          </div>
         )}
+        </div>
       </div>
     </ModernAppLayout>
   );

@@ -138,10 +138,10 @@ function WeeklyChart({ weeks, minN }: { weeks: Week[]; minN: number }) {
             {w.accuracy != null ? (
               <>
                 <span className="text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">{Math.round(w.accuracy)}%</span>
-                <div className="w-full max-w-10 rounded-t bg-[var(--brand)]" style={{ height: `${Math.max(2, w.accuracy)}%` }} />
+                <div className="w-full max-w-7 rounded-xl bg-mint" style={{ height: `${Math.max(2, w.accuracy)}%` }} />
               </>
             ) : (
-              <div className="h-full w-full max-w-10 rounded-t border border-dashed border-[var(--border)]" />
+              <div className="h-4 w-full max-w-7 rounded-full border border-dashed border-[var(--border-strong)]" />
             )}
             <span className="text-[9px] tabular-nums text-[var(--text-muted)]">{shortDate(w.start)}</span>
           </div>
@@ -173,7 +173,7 @@ function ActivityStrip({ days }: { days: { date: string; answers: number }[] }) 
           <div
             key={d.date}
             title={`${shortDate(d.date)}: ${d.answers} ta javob`}
-            className={cn('flex-1 rounded-t-sm', d.answers ? 'bg-[var(--reward)]' : 'bg-[var(--ds-track)]')}
+            className={cn('flex-1 rounded-t-sm', d.answers ? 'bg-[#B8ABF7]' : 'bg-[var(--ds-track)]')}
             style={{ height: d.answers ? `${Math.max(12, (d.answers / max) * 100)}%` : '4px' }}
           />
         ))}
@@ -201,7 +201,7 @@ function MistakesPanel({ m }: { m: Mistakes }) {
   return (
     <Panel>
       <PanelLabel icon={AlertTriangle}>XATOLAR TAHLILI · {m.window_days} KUN</PanelLabel>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 @3xl:grid-cols-2">
         <div className="space-y-2.5">
           <p className="text-xs font-semibold text-[var(--text-secondary)]">Ehtimoliy sabablar</p>
           {m.categories.status === 'ok' ? (
@@ -344,7 +344,7 @@ function RecommendationsPanel({ recs, chat = false }: { recs: Recs; chat?: boole
       {recs.items.length === 0 ? (
         <Insufficient>Hozircha tavsiya yo&apos;q — bir nechta test yechsangiz, bilim xaritangiz asosida tavsiyalar paydo bo&apos;ladi.</Insufficient>
       ) : (
-        <ul className={cn('grid gap-3', chat ? 'sm:grid-cols-2' : 'md:grid-cols-3')}>
+        <ul className={cn('grid gap-3', chat ? 'sm:grid-cols-2' : '@3xl:grid-cols-3')}>
           {recs.items.map((r) => <RecCard key={r.id} rec={r} />)}
         </ul>
       )}
@@ -475,9 +475,10 @@ export default function LearningAnalytics() {
   const measured = d.kpis.filter((k) => k.status !== 'unavailable');
   const unavailable = d.kpis.filter((k) => k.status === 'unavailable');
   return (
-    <section className="space-y-4" aria-label="Ildizbek tahlili">
+    <section className="@container space-y-4" aria-label="Ildizbek tahlili">
+      <div className="space-y-3 rounded-[28px] bg-lilac p-4 sm:p-5">
       {header}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 @3xl:grid-cols-3">
         {measured.map((k) => <KpiCard key={k.key} kpi={k} />)}
       </div>
       {unavailable.length > 0 && (
@@ -486,7 +487,8 @@ export default function LearningAnalytics() {
           {unavailable.map((k) => k.label).join(' va ')}: {unavailable[0].reason}
         </p>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
+      </div>
+      <div className="grid gap-4 @3xl:grid-cols-2">
         <Panel>
           <PanelLabel icon={Target}>HAFTALIK PROGRESS</PanelLabel>
           <WeeklyChart weeks={d.series.weekly} minN={d.series.weekly_min_n} />
@@ -497,7 +499,7 @@ export default function LearningAnalytics() {
         </Panel>
       </div>
       {recs.data && <RecommendationsPanel recs={recs.data} />}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 @3xl:grid-cols-2">
         <MistakesPanel m={d.mistakes} />
         <InsightsPanel insights={d.insights} note={d.note} />
       </div>

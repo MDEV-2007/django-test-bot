@@ -21,10 +21,10 @@ export type KnowledgeMap = {
 
 /* Har bir mavzu — xaritadagi "hudud". Rang o'zlashtirish darajasini bildiradi. */
 const LEVELS = [
-  { key: 'good', label: MASTERY_LABEL.good, tile: 'bg-[var(--ps-green)] text-white', dot: 'bg-[var(--ps-green)]' },
-  { key: 'mid', label: MASTERY_LABEL.mid, tile: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', dot: 'bg-[var(--ps-orange)]' },
-  { key: 'weak', label: MASTERY_LABEL.weak, tile: 'bg-[var(--ps-coral)] text-white', dot: 'bg-[var(--ps-coral)]' },
-  { key: 'est', label: 'Taxminiy', tile: 'border-2 border-dashed border-[var(--border-strong)] bg-[var(--ps-paper)] text-[var(--text-secondary)]', dot: 'border-2 border-dashed border-[var(--text-muted)]' },
+  { key: 'good', label: MASTERY_LABEL.good, tile: 'bg-mint', dot: 'bg-mint' },
+  { key: 'mid', label: MASTERY_LABEL.mid, tile: 'bg-lilac', dot: 'bg-lilac' },
+  { key: 'weak', label: MASTERY_LABEL.weak, tile: 'bg-peach', dot: 'bg-peach' },
+  { key: 'est', label: 'Taxminiy', tile: 'bg-butter', dot: 'bg-butter' },
 ] as const;
 
 type Item = KnowledgeMap['items'][number];
@@ -48,8 +48,8 @@ export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeM
       <div className="relative flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="ps-eyebrow text-[var(--text-muted)]">Bilim xaritasi</p>
-          <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">
-            Mavzular <span className="text-[var(--ps-green)]">xaritasi</span>
+          <h2 className="ps-display mt-1 text-[20px]">
+            Mavzular xaritasi
           </h2>
         </div>
         {items.length > 0 && (
@@ -78,25 +78,17 @@ export default function KnowledgeMapCard({ map, subjectName }: { map: KnowledgeM
           </div>
 
           {/* Hududlar */}
-          <ul className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
+          <ul className="relative mt-4 flex flex-wrap gap-1.5">
             {items.map((t) => {
               const lv = LEVELS.find((l) => l.key === levelOf(t))!;
               return (
                 <li
                   key={t.topic_id}
                   title={t.title}
-                  role="img"
                   aria-label={t.is_estimate ? `${t.title}: ma'lumot hali kam` : `${t.title}: o'zlashtirish ${MASTERY_LABEL[masteryLevel(t.mastery)]}`}
-                  className={cn('flex min-h-[88px] flex-col justify-between rounded-2xl p-3 transition-transform hover:-translate-y-0.5', lv.tile)}
+                  className={cn('rounded-full px-3 py-1.5 text-xs font-semibold', lv.tile)}
                 >
-                  <span className="line-clamp-2 text-[12.5px] font-bold leading-snug">{t.title}</span>
-                  <span className="mt-2 flex items-end justify-between gap-2">
-                    {t.is_estimate ? (
-                      <span className="text-[11px] font-semibold opacity-80">taxminiy · {t.attempts} javob</span>
-                    ) : (
-                      <span className="text-[13px] font-bold">{lv.label}</span>
-                    )}
-                  </span>
+                  {t.title} · {t.is_estimate ? `${t.attempts} javob` : lv.label}
                 </li>
               );
             })}
