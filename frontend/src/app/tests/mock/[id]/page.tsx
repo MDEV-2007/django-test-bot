@@ -870,35 +870,24 @@ export default function MockLobbyPage() {
 
             {/* Imtihon Qoidalari va Yo'riqnoma */}
             <Reveal delay={0.1}>
-              <Card className="border-[var(--border-card)] bg-[var(--surface-card-soft)]/90 shadow-sm">
-                <CardHeader className="pb-3 pt-5 px-5">
-                  <CardTitle className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                    <FileText className="size-4 text-sky-500" /> Imtihon Qoidalari va Muhim Eslatmalar
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2.5 px-5 pb-5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  <div className="flex items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--surface-hover)]/30 p-3">
-                    <Clock className="size-4 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <b className="text-foreground font-semibold">Bir martalik kirish:</b> Imtihon boshlangandan keyin taymer orqaga sanaydi. Sahifani yangilasangiz ham, berilgan {data.duration_minutes} daqiqalik vaqt to&apos;xtamaydi.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--surface-hover)]/30 p-3">
-                    <CheckCircle2 className="size-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <div>
-                      <b className="text-foreground font-semibold">Avtomatik saqlash:</b> Har bir savolga belgilangan javob avtomatik tarzda tizimga saqlanib boradi.
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--surface-hover)]/30 p-3">
-                    <Award className="size-4 text-purple-500 shrink-0 mt-0.5" />
-                    <div>
-                      <b className="text-foreground font-semibold">Natijalar va Sertifikat:</b> Imtihonni topshirganingizdan so&apos;ng darhol natijangiz, to&apos;plagan ballingiz, xatolar tahlili va sertifikat taqdim etiladi.
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <section className="rounded-[28px] bg-[var(--surface-card)] p-5">
+                <h2 className="text-base font-bold">Qoidalar</h2>
+                <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed">
+                  {[
+                    `Umumiy taymer: ${data.duration_minutes} daqiqa, sahifani yangilasangiz ham to'xtamaydi`,
+                    'Imtihonga bir marta kiriladi',
+                    'Har bir javob avtomatik saqlanadi',
+                    "Topshirgach darhol ball, xatolar tahlili va sertifikat ko'rinadi",
+                  ].map((rule) => (
+                    <li key={rule} className="flex gap-2.5">
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                        <Check className="size-3 stroke-[3]" />
+                      </span>
+                      {rule}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </Reveal>
 
             {/* Rasmiy Respublika Mock Reytingi (Leaderboard) */}
