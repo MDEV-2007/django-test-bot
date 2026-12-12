@@ -402,11 +402,13 @@ export default function DashboardPage() {
             <InView>
               <UpcomingCard mocks={data.upcoming_mocks || []} />
             </InView>
-            <InView>
-              <MagneticLoopCard userName={firstName} userStreak={p.streak} />
-            </InView>
           </div>
         </div>
+
+        {/* Marafon kartasining ichi keng: tor ustunda siqilib qoladi, shuning uchun to'liq qatorda. */}
+        <InView>
+          <MagneticLoopCard userName={firstName} userStreak={p.streak} />
+        </InView>
       </div>
 
       <NotificationsPanel open={showNotifications} onClose={closeNotifications} onUnreadChange={setUnreadCount} />
