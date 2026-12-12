@@ -78,13 +78,11 @@ export default function MapGamePage() {
         {loaded && !challenge && <GameEmpty icon={MapPin} text="Bu fanda hozircha challenge yo'q." />}
 
         {challenge && (
-          <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
-            <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-green)] opacity-10" />
-            <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-green)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-white">
-              <MapPin className="size-3.5" /> Joylashuvni toping
-            </span>
-            <h2 className="ps-display relative mt-3 text-[24px] sm:text-[30px]">{challenge.title}</h2>
-            <p className="relative mt-2 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{challenge.description}</p>
+          <section className="space-y-3">
+            <div className="ps-card p-5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Joylashuvni toping</p>
+            <h2 className="ps-display mt-1 text-[22px]">{challenge.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{challenge.description}</p>
 
             {challenge.map_image_url && (
               <div className="relative mt-5 overflow-hidden rounded-card bg-[var(--ps-neutral)]">
@@ -93,7 +91,9 @@ export default function MapGamePage() {
               </div>
             )}
 
-            <div className="relative mt-5 grid gap-2.5 sm:grid-cols-2">
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
               {challenge.options.map((o, i) => {
                 const isCorrect = !!result && o === result.correct_location;
                 const isSelected = selected === o;
@@ -105,7 +105,7 @@ export default function MapGamePage() {
                     disabled={!!selected}
                     onClick={() => answer(o)}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-3 rounded-tile p-2.5 pr-4 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99]',
+                      'flex w-full cursor-pointer items-center gap-2 rounded-2xl p-2 pr-3 text-left text-[14.5px] font-semibold transition-all active:scale-[0.99]',
                       isCorrect
                         ? 'bg-[var(--ps-green)] text-white'
                         : wrong
@@ -114,7 +114,7 @@ export default function MapGamePage() {
                             ? 'bg-[var(--ps-neutral)] opacity-55'
                             : isSelected
                               ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                              : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5',
+                              : 'bg-[var(--surface-card)] hover:-translate-y-0.5',
                     )}
                   >
                     <span

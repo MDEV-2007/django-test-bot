@@ -16,7 +16,6 @@ import { tgHaptic } from '@/lib/telegram';
 import AppShell from '@/components/AppShell';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTransliterate } from '@/lib/transliterate';
-import { SubjectCard, TONE_CYCLE } from '@/components/tests/PastelCatalog';
 import { cn } from '@/lib/utils';
 
 interface FlashcardItem {
@@ -42,17 +41,6 @@ interface Deck {
 interface DeckDetail extends Deck {
   cards: FlashcardItem[];
 }
-
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Users,
-  Home,
-  Crown: Award,
-  BookOpen,
-  FlaskConical,
-  Sparkles,
-  Layers,
-  Zap,
-};
 
 export default function FlashcardsPage() {
   const { t } = useTransliterate();
@@ -238,25 +226,22 @@ export default function FlashcardsPage() {
             ) : (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredDecks.map((deck, i) => (
-                  <SubjectCard
+                  <button
                     key={deck.id}
-                    index={i}
-                    tone={TONE_CYCLE[i % TONE_CYCLE.length]}
-                    icon={ICON_MAP[deck.icon] || Layers}
-                    title={t(deck.title)}
-                    subtitle={deck.subject}
-                    desc={t(deck.description)}
-                    badges={[deck.difficulty]}
-                    meta={[
-                      { label: t('Kartalar'), value: `${deck.total_cards} ta` },
-                      { label: t('Mukofot'), value: `+${deck.xp_reward} XP` },
-                    ]}
-                    cta={loadingDeck ? t('Ochilmoqda…') : t('Kolodani ochish')}
-                    busy={loadingDeck}
+                    type="button"
                     disabled={loadingDeck}
-                    wholeCardClick
                     onClick={() => openDeck(deck.id)}
-                  />
+                    className={cn('flex min-h-32 cursor-pointer flex-col justify-between gap-4 rounded-3xl p-3.5 text-left disabled:opacity-60', ['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach'][i % 4])}
+                  >
+                    <span className="flex justify-between gap-2 text-[11px] font-bold">
+                      <span className="rounded-full bg-[var(--surface-card)] px-2 py-0.5">{deck.total_cards} karta</span>
+                      <span className="rounded-full bg-ink px-2 py-0.5 text-white">+{deck.xp_reward} XP</span>
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold leading-snug">{t(deck.title)}</span>
+                      <span className="mt-0.5 block text-xs">{deck.subject} · {deck.difficulty}</span>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}
@@ -324,15 +309,14 @@ export default function FlashcardsPage() {
                     transition={{ duration: 0.22 }}
                     className={cn(
                       'relative flex min-h-[300px] w-full cursor-pointer select-none flex-col items-center justify-between overflow-hidden rounded-hero p-6 text-center shadow-[0_30px_60px_-34px_rgba(60,30,110,0.7)] sm:min-h-[340px] sm:p-9',
-                      isFlipped ? 'bg-[var(--ps-purple)] text-white' : 'bg-[var(--ps-paper)] text-[var(--text-primary)]',
+                      isFlipped ? 'bg-lilac text-[var(--text-primary)]' : 'bg-ink text-white',
                     )}
                   >
-                    <span aria-hidden className={cn('absolute -right-14 -top-14 size-44 rounded-full', isFlipped ? 'bg-white/15' : 'bg-[var(--ps-purple)] opacity-15')} />
                     <span className="relative flex w-full items-center justify-between text-xs">
-                      <span className={cn('rounded-full px-3 py-1 font-bold', isFlipped ? 'bg-white/20' : 'bg-[var(--ps-neutral)]')}>
+                      <span className={cn('rounded-full px-3 py-1 font-bold', isFlipped ? 'bg-[var(--surface-card)]' : 'bg-white/15')}>
                         {isFlipped ? t("Orqa tomon · javob") : t("Old tomon · savol")}
                       </span>
-                      <span className={cn('flex items-center gap-1 font-semibold', isFlipped ? 'text-white/75' : 'text-[var(--text-muted)]')}>
+                      <span className={cn('flex items-center gap-1 font-semibold', isFlipped ? 'opacity-70' : 'text-white/70')}>
                         <RotateCw className="size-3.5" /> {t("Aylantirish")}
                       </span>
                     </span>
@@ -360,7 +344,7 @@ export default function FlashcardsPage() {
                           <HelpCircle className="size-3.5" /> {t("Maslahat olish")}
                         </span>
                       ) : <span />}
-                      <span className={cn('text-[12px]', isFlipped ? 'text-white/65' : 'text-[var(--text-faint)]')}>{t("Kartani bosib aylantiring")}</span>
+                      <span className={cn('text-[12px]', isFlipped ? 'opacity-60' : 'text-white/60')}>{t("Kartani bosib aylantiring")}</span>
                     </span>
                   </motion.button>
                 </AnimatePresence>
@@ -370,14 +354,14 @@ export default function FlashcardsPage() {
                   <button
                     type="button"
                     onClick={() => handleAnswer(false)}
-                    className="ps-btn h-14 justify-center bg-[var(--ps-coral)] text-white shadow-[0_14px_28px_-16px_rgba(240,82,61,0.9)]"
+                    className="ps-btn h-14 justify-center bg-peach"
                   >
                     <X className="size-5" /> {t("Bilmadim")}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAnswer(true)}
-                    className="ps-btn h-14 justify-center bg-[var(--ps-green)] text-white shadow-[0_14px_28px_-16px_rgba(76,128,107,0.9)]"
+                    className="ps-btn h-14 justify-center bg-mint"
                   >
                     <Check className="size-5" /> {t("Bildim (+5 XP)")}
                   </button>

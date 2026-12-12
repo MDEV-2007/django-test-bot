@@ -16,11 +16,6 @@ type Character = { id: number; clue_1: string; clue_2: string; clue_3: string };
 type Subject = { id: number; name: string; slug: string };
 type Result = { correct: boolean; xp?: number; coins?: number; name: string; avatar_url?: string | null };
 
-const CLUE_TONES = [
-  'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
-  'bg-[var(--ps-purple)] text-white',
-  'bg-[var(--ps-coral)] text-white',
-];
 
 export default function CharacterGamePage() {
   const { access } = useAuthStore();
@@ -88,17 +83,13 @@ export default function CharacterGamePage() {
         {loaded && !character && <GameEmpty icon={HelpCircle} text="Bu fanda hozircha shaxs yo'q." />}
 
         {character && (
-          <section className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-8">
-            <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-orange)] opacity-15" />
-            <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)] px-3 py-1.5 text-[11.5px] font-black uppercase tracking-wider text-[var(--ps-ink-solid)]">
-              <Search className="size-3.5" /> 3 ta maslahat
-            </span>
-            <h2 className="ps-display relative mt-3 text-[26px] sm:text-[32px]">Kim bu tarixiy shaxs?</h2>
+          <section className="space-y-3">
+            <h2 className="sr-only">Kim bu tarixiy shaxs?</h2>
 
-            <ol className="relative mt-5 space-y-2.5">
+            <ol className="space-y-2">
               {[character.clue_1, character.clue_2, character.clue_3].map((clue, idx) => (
-                <li key={idx} className="flex items-start gap-3 rounded-tile bg-[var(--ps-neutral)] p-3 pr-4">
-                  <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-grotesk)] text-[15px] font-bold', CLUE_TONES[idx])}>
+                <li key={idx} className="flex items-start gap-3 rounded-3xl bg-[var(--surface-card)] p-3 pr-4">
+                  <span className={'inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-[15px] font-bold text-white'}>
                     {idx + 1}
                   </span>
                   <span className="pt-1.5 text-[14.5px] leading-relaxed">{clue}</span>
@@ -107,7 +98,7 @@ export default function CharacterGamePage() {
             </ol>
 
             {!result ? (
-              <form onSubmit={submit} className="relative mt-5 flex items-center gap-2 rounded-full bg-[var(--ps-neutral)] p-1.5 pl-5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
+              <form onSubmit={submit} className="relative mt-5 flex items-center gap-2 rounded-full bg-[var(--surface-card)] p-1.5 pl-5 ring-2 ring-transparent transition focus-within:ring-[var(--ps-purple)]">
                 <input
                   value={guess}
                   onChange={(e) => setGuess(e.target.value)}

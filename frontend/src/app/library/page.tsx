@@ -19,6 +19,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import Ildizbek from '@/components/ildizbek/Ildizbek';
 import AppShell from '@/components/AppShell';
 import ComingSoonFeature from '@/components/ui/coming-soon-feature';
 import { useFeatureFlags } from '@/lib/features';
@@ -171,6 +172,28 @@ export default function LibraryPage() {
         <AppShell />
         <main className="page-shell flex-1 p-4 sm:p-6 bg-[#F2F0FA] dark:bg-[#000000]">
           <ComingSoonFeature featureKey="library" />
+        </main>
+      </>
+    );
+  }
+
+  // Katalog hali bo'sh: maketdagi "tez kunda" ekrani.
+  if (stats && stats.total_books === 0) {
+    return (
+      <>
+        <AppShell />
+        <main className="page-shell flex-1 p-4 pb-20 sm:p-6">
+          <section className="mx-auto flex max-w-2xl flex-col items-center rounded-[32px] bg-lilac px-6 py-10 text-center">
+            <Ildizbek mood="reading" size={150} />
+            <span className="mt-4 rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Tez kunda</span>
+            <h1 className="ps-display mt-4 text-[1.75rem] leading-tight">5–11-sinf elektron kutubxona</h1>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed">
+              Darsliklar, konspektlar va audio darslar ustida ishlayapmiz.
+            </p>
+            <a href="https://t.me/ilmildiziuz_bot" className="mt-5 rounded-full bg-ink px-6 py-3.5 text-sm font-bold text-white">
+              Telegram botda kuzatib borish
+            </a>
+          </section>
         </main>
       </>
     );
