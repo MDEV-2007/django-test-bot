@@ -60,7 +60,7 @@ const GRADES = [
   { grade: "A+", pct: "70 ballik shkalada eng yuqori", perk: "100% Maksimal ball imtiyozi", color: "from-amber-500 to-yellow-400", border: "border-amber-400" },
   { grade: "A", pct: "A'lo daraja", perk: "100% Maksimal ball imtiyozi", color: "from-emerald-600 to-teal-500", border: "border-emerald-500" },
   { grade: "B+", pct: "Juda yaxshi", perk: "Tabaqalashtirilgan yuqori ball", color: "from-sky-600 to-blue-500", border: "border-sky-500" },
-  { grade: "B", pct: "Yaxshi", perk: "Proporsional ball imtiyozi", color: "from-indigo-600 to-purple-500", border: "border-indigo-500" },
+  { grade: "B", pct: "Yaxshi", perk: "Proporsional ball imtiyozi", color: "from-slate-800 to-slate-700", border: "border-slate-700" },
 ];
 
 export default function MilliySertifikatLandingPage() {
@@ -200,7 +200,7 @@ export default function MilliySertifikatLandingPage() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-            <span className="text-2xl p-2.5 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 inline-block font-bold">
+            <span className="text-2xl p-2.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 inline-block font-bold">
               📜
             </span>
             <h3 className="text-base font-bold text-slate-900">Elektron Prognoz Sertifikat</h3>
