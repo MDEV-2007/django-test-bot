@@ -128,17 +128,15 @@ export default function NotificationsPanel({
             className="absolute right-3 top-[72px] w-[calc(100vw-1.5rem)] max-w-sm origin-top-right overflow-hidden rounded-card bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[0_30px_60px_-24px_rgba(40,20,80,0.6)] sm:right-8 sm:w-[400px]"
           >
             {/* Sarlavha */}
-            <div className="relative overflow-hidden bg-[var(--ps-purple)] px-5 pb-4 pt-5 text-white">
-              <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
-              <span aria-hidden className="absolute -bottom-8 right-20 size-14 rounded-full bg-[var(--ps-orange)] opacity-80" />
+            <div className="relative bg-lilac px-5 pb-4 pt-5">
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-white text-[var(--ps-purple)]">
+                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-paper)]">
                     <Bell className="size-5" />
                   </span>
                   <div>
-                    <h3 className="ps-display text-[20px] text-white">Bildirishnomalar</h3>
-                    <p className="text-[12px] font-semibold text-white/80">
+                    <h3 className="ps-display text-[20px]">Bildirishnomalar</h3>
+                    <p className="text-[12px] font-semibold text-[var(--text-muted)]">
                       {unread > 0 ? `${unread} ta yangi` : "Hammasi o'qilgan"}
                     </p>
                   </div>
@@ -147,7 +145,7 @@ export default function NotificationsPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Yopish"
-                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/15 transition-colors hover:bg-black/30"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-paper)] transition-transform hover:rotate-90"
                 >
                   <X className="size-4" />
                 </button>
@@ -156,7 +154,7 @@ export default function NotificationsPanel({
                 <button
                   type="button"
                   onClick={markAll}
-                  className="relative mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-[var(--ps-purple)] transition-transform hover:-translate-y-0.5"
+                  className="relative mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ps-paper)] px-3 py-1.5 text-[12px] font-bold transition-transform hover:-translate-y-0.5"
                 >
                   <CheckCheck className="size-3.5" /> Barchasini o&apos;qildi deb belgilash
                 </button>

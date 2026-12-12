@@ -206,7 +206,7 @@ html:root[data-surface='student'] :is(.theme-pastel, .ps-shell) {
   --ps-paper: #FFFFFF;
   --ps-cream: #EDEBF4;
   --ps-neutral: #EDEBF4;
-  --ps-purple: #0F9D7E;
+  --ps-purple: #16161D;
   --ps-orange: #E0A81B;
   --ps-coral: #E8664A;
   --ps-green: #0F9D7E;
@@ -268,6 +268,7 @@ html:root[data-surface='student'][data-theme='dark'] :is(.theme-pastel, .ps-shel
   --ps-cream: #262630;
   --ps-neutral: #262630;
   --ps-ink-solid: #000000;
+  --ps-purple: #6A55D6;
   --surface-hover: rgba(255, 255, 255, 0.06);
   --surface-hover-strong: rgba(255, 255, 255, 0.11);
   --text-primary: #F2F0FA;
@@ -353,6 +354,11 @@ html:root[data-surface='student'] .theme-pastel .ps-dash-hero { padding: 1.5rem;
 @media (max-width: 639px) {
   html:root[data-surface='student']:has(.exam-bottom-bar) .ilm-mobile-tabbar { display: none; }
 }
+
+.dark :is(.theme-pastel, .ps-shell) [class~='text-[var(--ps-purple)]']:not(.bg-white, [class*='bg-[var(--ps-on-ink)]']) { color: #B8ABF7; }
+
+/* Eski bezak doiralari (burchakdan chiqib turgan) va nuqtali naqshlar. */
+html:root[data-surface='student'] :is(.theme-pastel, .ps-shell) span[aria-hidden].absolute:is(.ps-dots, .rounded-full:is([class*='-right-8'], [class*='-right-10'], [class*='-right-12'], [class*='-right-14'], [class*='-right-16'], [class*='-bottom-8'], [class*='-bottom-20'], [class*='-left-8'], [class*='-left-10'])) { display: none; }
 
 /* Ochilish ekrani: faqat o'rnatilgan ilovada, 1 soniyadan keyin yo'qoladi. */
 .ilm-splash { display: none; }

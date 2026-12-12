@@ -175,8 +175,6 @@ export default function MagneticLoopCard({
   return (
     <>
       <section className={`ps-card relative overflow-hidden !rounded-hero p-5 ${compact ? '' : 'sm:p-8'}`}>
-        <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-52 rounded-full bg-[var(--ps-purple)] opacity-10" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-44 rounded-full bg-[var(--ps-orange)] opacity-10" />
 
         {loading && (
           <div className="relative mb-4 inline-flex animate-pulse items-center rounded-full bg-[var(--ps-neutral)] px-4 py-2 text-[12px] font-bold text-[var(--text-secondary)]">
@@ -201,11 +199,11 @@ export default function MagneticLoopCard({
         <div className={`relative grid gap-5 ${compact ? '' : 'lg:grid-cols-[1.4fr_1fr] lg:items-center'}`}>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-coral)] px-3 py-1 text-[11.5px] font-black uppercase text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-peach px-3 py-1 text-[11.5px] font-black uppercase text-coral-ink">
                 <Flame className="size-3.5 fill-current" />
                 {userStreak} {t("kunlik olovli zanjir")}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-orange)] px-3 py-1 text-[11.5px] font-bold text-[var(--ps-ink-solid)]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-butter px-3 py-1 text-[11.5px] font-bold text-gold-ink">
                 {t('Raund')} {cycleNumber}/3 <span className="opacity-70">· {t('60 daqiqalik marafon')}</span>
               </span>
 
@@ -214,7 +212,7 @@ export default function MagneticLoopCard({
                 <button
                   type="button"
                   onClick={() => setSubjectDropdownOpen(!subjectDropdownOpen)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-[11.5px] font-bold text-[var(--ps-ink-solid)] shadow-sm backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-black/60 dark:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-neutral)] px-3 py-1 text-[11.5px] font-bold transition hover:bg-lilac"
                   title={t("Marafon fanini o'zgartirish")}
                 >
                   <span className="size-2 rounded-full bg-[var(--ps-purple)] animate-pulse" />
@@ -273,18 +271,16 @@ export default function MagneticLoopCard({
           </div>
 
           {/* Eco-daraxt vidjeti */}
-          <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
-            <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
-            <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-14 w-28 opacity-20" />
+          <div className="relative overflow-hidden rounded-card bg-mint p-5">
             <div className="relative flex items-center gap-3">
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/brand/gamification/${TREE_ART[Math.min(completedRounds, 3)]}`} alt="" className="size-11 object-contain" />
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[12px] font-bold text-white/80">{t('Ilm Ildizi')}:</span>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11.5px] font-black uppercase">{t(displayStageName)}</span>
+                  <span className="text-[12px] font-bold opacity-70">{t('Ilm Ildizi')}:</span>
+                  <span className="rounded-full bg-[var(--ps-paper)] px-2.5 py-0.5 text-[11.5px] font-black uppercase">{t(displayStageName)}</span>
                 </div>
                 <p className="mt-1 font-[family-name:var(--font-grotesk)] text-[26px] font-bold leading-none">
                   {displayWater}%<span className="ml-1 text-[13px] font-semibold opacity-80">suv · Raund {cycleNumber}/3</span>
@@ -300,10 +296,10 @@ export default function MagneticLoopCard({
                     key={d.label}
                     className={`inline-flex items-center justify-center gap-1 rounded-full py-1.5 text-[12px] font-bold ${
                       d.done
-                        ? 'bg-[var(--ps-on-ink)] text-[var(--ps-green)]'
+                        ? 'bg-ink text-white dark:bg-[#DCD5FB] dark:text-[#16161D]'
                         : d.current
-                          ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]'
-                          : 'bg-white/15 text-white/80'
+                          ? 'bg-butter text-gold-ink'
+                          : 'bg-[var(--ps-paper)] opacity-70'
                     }`}
                   >
                     <Icon className={`size-3.5 ${d.done ? 'fill-current' : ''}`} />
@@ -312,7 +308,7 @@ export default function MagneticLoopCard({
                 );
               })}
             </div>
-            <p className="relative mt-2.5 text-center text-[11.5px] font-semibold leading-snug text-white/85">{dropletsText}</p>
+            <p className="relative mt-2.5 text-center text-[11.5px] font-semibold leading-snug opacity-75">{dropletsText}</p>
           </div>
         </div>
 
@@ -325,20 +321,23 @@ export default function MagneticLoopCard({
                 key={step.id}
                 className={`relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-card p-4 transition-transform hover:-translate-y-0.5 ${
                   step.isCurrent
-                    ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
+                    ? 'bg-ink text-white dark:bg-[#DCD5FB] dark:text-[#16161D]'
                     : step.isDone
-                      ? 'bg-[var(--ps-green)] text-white'
+                      ? 'bg-mint'
                       : 'bg-[var(--ps-neutral)] text-[var(--text-primary)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`inline-flex size-10 items-center justify-center rounded-full ${
-                      step.isDone ? 'bg-white/25' : step.isCurrent ? STEP_TONES[idx] : 'bg-[var(--ps-paper)] text-[var(--text-secondary)]'
+                      step.isDone ? 'bg-[var(--ps-paper)]' : step.isCurrent ? STEP_TONES[idx] : 'bg-[var(--ps-paper)] text-[var(--text-secondary)]'
                     }`}
                   >
                     {step.isDone ? <CheckCircle2 className="size-5" /> : <StepIcon className="size-[18px]" />}
                   </span>
+                  {step.isCurrent && (
+                    <span className="rounded-full bg-butter px-2 py-0.5 text-[10px] font-black uppercase text-gold-ink">Hozir</span>
+                  )}
                   <span className={`font-[family-name:var(--font-grotesk)] text-[22px] font-bold leading-none ${step.isCurrent || step.isDone ? 'opacity-50' : 'text-[var(--text-faint)]'}`}>
                     0{idx + 1}
                   </span>
@@ -347,11 +346,6 @@ export default function MagneticLoopCard({
                   <h4 className="text-[14px] font-bold leading-tight">{t(step.title.replace(/^\d+\.\s*/, ''))}</h4>
                   <p className={`mt-1 line-clamp-2 text-[12px] leading-snug ${step.isCurrent || step.isDone ? 'opacity-75' : 'text-[var(--text-muted)]'}`}>{t(step.desc)}</p>
                 </div>
-                {step.isCurrent && (
-                  <span className="absolute right-3 top-14 rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[10px] font-black uppercase text-[var(--ps-ink-solid)]">
-                    Hozir
-                  </span>
-                )}
               </div>
             );
           })}
@@ -361,21 +355,20 @@ export default function MagneticLoopCard({
         <button
           type="button"
           onClick={() => setControllerOpen(true)}
-          className="group relative mt-5 flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-card bg-[var(--ps-purple)] p-3 pr-4 text-left text-white transition-transform hover:-translate-y-0.5 active:scale-[0.99] sm:p-4 sm:pr-5"
+          className="group relative mt-5 flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-card bg-ink p-3 pr-4 text-left text-white dark:bg-[#DCD5FB] dark:text-[#16161D] transition-transform hover:-translate-y-0.5 active:scale-[0.99] sm:p-4 sm:pr-5"
         >
-          <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/10" />
           <span className="relative flex min-w-0 items-center gap-3">
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-purple)] transition-transform group-hover:scale-110">
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[#16161D] transition-transform group-hover:scale-110">
               <Play className="size-5 fill-current" />
             </span>
             <span className="min-w-0">
               <span className="block font-[family-name:var(--font-grotesk)] text-[17px] font-bold leading-tight sm:text-[19px]">{t(ctaTitle)}</span>
-              <span className="mt-0.5 block text-[12.5px] font-semibold text-white/80">{t(ctaSubtitle)}</span>
+              <span className="mt-0.5 block text-[12.5px] font-semibold opacity-75">{t(ctaSubtitle)}</span>
             </span>
           </span>
           <span className="relative inline-flex shrink-0 items-center gap-2 text-[13px] font-bold">
             <span className="hidden sm:inline">{t('Boshlash')}</span>
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] transition-transform group-hover:translate-x-1">
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-lilac transition-transform group-hover:translate-x-1">
               <ArrowRight className="size-4" />
             </span>
           </span>

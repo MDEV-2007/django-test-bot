@@ -415,7 +415,7 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
               {totalQ}-savol blits
             </span>
           </div>
-          <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ps-green)] px-3.5 text-sm font-bold text-white">
+          <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-mint px-3.5 text-sm font-bold">
             <CheckCircle2 className="size-4" />
             <span className="tabular-nums">{correctAnswersCount}</span>
           </span>
@@ -459,30 +459,10 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
           transition={{ duration: 0.25 }}
           className="ps-card relative overflow-hidden !rounded-hero p-5 sm:p-9"
         >
-          <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-[var(--ps-purple)] opacity-20" />
-
           <div className="relative flex items-start justify-between gap-3">
-            <div className="flex items-end gap-3">
-              <span className="ps-num text-[56px] text-[var(--ps-purple)] sm:text-[72px]">
-                {String(currentIndex + 1).padStart(2, '0')}
-              </span>
-              <span className="mb-2 sm:mb-3">
-                <span className="ps-eyebrow block text-[var(--text-muted)]">Savol</span>
-                <span className="text-sm font-bold text-[var(--text-muted)]">/ {totalQ}</span>
-              </span>
-            </div>
-            <div className="flex flex-col items-end gap-1.5">
-              {/* Oflayn demo savollar bazada yo'q — SOS faqat server sessiyasida */}
-              {sessionId && <SosAskButton questionId={currentQ.id} source="blitz" />}
-              <span
-                className={cn(
-                  'rounded-full px-3 py-1 text-[11px] font-bold',
-                  diff === 'EASY' && 'bg-[var(--ps-green)] text-white',
-                  diff === 'MEDIUM' && 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
-                  diff === 'HARD' && 'bg-[var(--ps-coral)] text-white',
-                )}
-              >
-                {DIFFICULTY_UZ[diff] ?? currentQ.difficulty}
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-lilac px-3 py-1 text-[11px] font-bold">
+                {currentIndex + 1}-savol · {DIFFICULTY_UZ[diff] ?? currentQ.difficulty}
               </span>
               {currentQ.topic && (
                 <span className="max-w-[200px] truncate rounded-full bg-[var(--ps-neutral)] px-3 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
@@ -490,6 +470,8 @@ export default function DopamineOnboarding({ onComplete, subject }: DopamineOnbo
                 </span>
               )}
             </div>
+            {/* Oflayn demo savollar bazada yo'q — SOS faqat server sessiyasida */}
+            {sessionId && <SosAskButton questionId={currentQ.id} source="blitz" />}
           </div>
 
           <div className="relative mt-6 space-y-6">

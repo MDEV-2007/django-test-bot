@@ -1276,22 +1276,19 @@ export default function CommunityFeedPage() {
           className="ps-shell flex max-h-[90svh] w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden rounded-hero border-0 bg-[var(--ps-paper)] p-0 text-[var(--text-primary)] shadow-[0_40px_80px_-30px_rgba(40,20,80,0.7)] sm:w-full sm:max-w-lg sm:p-0 dark:bg-[var(--ps-paper)]"
         >
           {/* Sarlavha lentasi */}
-          <div className="relative shrink-0 overflow-hidden bg-[var(--ps-green)] px-5 pb-5 pt-5 text-white sm:px-6">
-            <span aria-hidden className="absolute -right-10 -top-12 size-40 rounded-full bg-white/15" />
-            <span aria-hidden className="absolute -bottom-8 right-24 size-16 rounded-full bg-[var(--ps-orange)] opacity-80" />
-            <span aria-hidden className="ps-dots absolute bottom-3 left-1/2 h-10 w-24 opacity-25" />
+          <div className="relative shrink-0 overflow-hidden bg-lilac px-5 pb-5 pt-5 sm:px-6">
             <div className="relative flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)] text-[var(--ps-green)]">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)]">
                   <Plus className="size-5 stroke-[3]" />
                 </span>
                 <div className="min-w-0">
-                  <DialogTitle className="ps-display text-[22px] text-white sm:text-[26px]">
+                  <DialogTitle className="ps-display text-[22px] sm:text-[26px]">
                     Hamjamiyatga post
                   </DialogTitle>
-                  <DialogDescription className="mt-1 text-[12.5px] !text-white/85">
+                  <DialogDescription className="mt-1 text-[12.5px] !text-[var(--text-muted)]">
                     Test natijangizni yoki fikringizni do&apos;stlaringiz bilan ulashing
-                    <span className="ml-1.5 inline-flex rounded-full bg-[var(--ps-orange)] px-2 py-0.5 text-[11px] font-black text-[var(--ps-ink-solid)]">+15 XP</span>
+                    <span className="ml-1.5 inline-flex rounded-full bg-butter px-2 py-0.5 text-[11px] font-black text-gold-ink">+15 XP</span>
                   </DialogDescription>
                 </div>
               </div>
@@ -1299,7 +1296,7 @@ export default function CommunityFeedPage() {
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
                 aria-label="Yopish"
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white hover:text-[var(--ps-ink-solid)]"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ps-paper)] transition-transform hover:rotate-90"
               >
                 <X className="size-4" />
               </button>

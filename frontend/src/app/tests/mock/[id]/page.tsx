@@ -714,18 +714,18 @@ export default function MockLobbyPage() {
                         )}
                       </div>
                     ) : (
-                    <div className="rounded-card bg-[var(--ps-green)] text-white p-5 sm:p-6 space-y-4">
+                    <div className="rounded-card bg-mint p-5 sm:p-6 space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="relative flex size-3">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-                            <span className="relative inline-flex size-3 rounded-full bg-[var(--ps-orange)]" />
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-brand opacity-75" />
+                            <span className="relative inline-flex size-3 rounded-full bg-teal-brand" />
                           </span>
-                          <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+                          <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">
                             {data.has_active_attempt ? "Imtihoningiz davom etmoqda" : "Imtihon ochiq — Hoziroq boshlang!"}
                           </span>
                         </div>
-                        <Badge className="rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)] font-bold text-xs">JONLI EFIR</Badge>
+                        <Badge className="rounded-full bg-ink text-butter font-bold text-xs">JONLI EFIR</Badge>
                       </div>
 
                       <Button

@@ -67,45 +67,45 @@ export default function RegionPrompt() {
     <div className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-black/55 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true">
       <section className="theme-pastel ps-card relative my-auto w-full max-w-xl overflow-hidden !rounded-hero !p-0 shadow-2xl">
         {/* Xarita */}
-        <div className="relative bg-[linear-gradient(135deg,#0f3d3b,#1b6b5f)] px-4 pb-3 pt-5 sm:px-6">
+        <div className="relative bg-lilac px-4 pb-3 pt-5 sm:px-6">
           <button type="button" aria-label="Keyinroq" onClick={close}
-            className="absolute right-3 top-3 z-10 rounded-full bg-white/15 p-1.5 text-white hover:bg-white/25">
+            className="absolute right-3 top-3 z-10 rounded-full bg-[var(--ps-paper)] p-1.5">
             <X className="size-4" />
           </button>
-          <div className="mb-2 flex items-center gap-2 pr-10 text-white">
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-white/15"><MapPin className="size-4.5" /></span>
+          <div className="mb-2 flex items-center gap-2 pr-10">
+            <span className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--ps-paper)]"><MapPin className="size-4.5" /></span>
             <div>
               <p className="text-[17px] font-bold leading-tight">Qaysi viloyatdansiz?</p>
-              <p className="text-[12px] text-white/70">Xaritadan yoki ro&apos;yxatdan tanlang · +{REGION_REWARD_COINS} tanga</p>
+              <p className="text-[12px] text-[var(--text-muted)]">Xaritadan yoki ro&apos;yxatdan tanlang · +{REGION_REWARD_COINS} tanga</p>
             </div>
           </div>
           <svg viewBox={UZ_MAP_VIEWBOX} className="mx-auto block max-h-[300px] w-full" role="group" aria-label="O'zbekiston xaritasi">
             <defs>
               <filter id="rg-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#000" floodOpacity="0.45" />
+                <feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#000" floodOpacity="0.3" />
               </filter>
             </defs>
             {REGIONS.filter((r) => r !== active).map((r) => (
               <path key={r} d={UZ_MAP_PATHS[r]} onMouseEnter={() => setHover(r)} onMouseLeave={() => setHover(null)} onClick={() => setPicked(r)}
-                fill={active ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.3)'} stroke="rgba(255,255,255,0.75)" strokeWidth="2" strokeLinejoin="round"
-                className="cursor-pointer transition-colors hover:fill-white/50" />
+                fill="var(--ps-paper)" fillOpacity={active ? 0.5 : 0.9} stroke="var(--text-muted)" strokeWidth="2" strokeLinejoin="round"
+                className="cursor-pointer transition-colors hover:fill-[#B8ABF7]" />
             ))}
             {/* Toshkent shahri juda kichik: ko'rinadigan nuqta */}
             {active !== 'Toshkent shahri' && (
-              <circle cx={UZ_MAP_CENTERS['Toshkent shahri'][0]} cy={UZ_MAP_CENTERS['Toshkent shahri'][1]} r="9" fill="#ffd166" stroke="#fff" strokeWidth="2.5"
+              <circle cx={UZ_MAP_CENTERS['Toshkent shahri'][0]} cy={UZ_MAP_CENTERS['Toshkent shahri'][1]} r="9" fill="#E0A81B" stroke="#fff" strokeWidth="2.5"
                 className="cursor-pointer" onMouseEnter={() => setHover('Toshkent shahri')} onMouseLeave={() => setHover(null)} onClick={() => setPicked('Toshkent shahri')} />
             )}
             {/* Tanlangan viloyat: alohida ajralib, rangli, soyali */}
             {active && (
               <g filter="url(#rg-glow)" onMouseEnter={() => setHover(active)} onMouseLeave={() => setHover(null)} onClick={() => setPicked(active)} className="cursor-pointer">
-                <path d={UZ_MAP_PATHS[active]} fill="#ffb02e" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
+                <path d={UZ_MAP_PATHS[active]} fill="#6A55D6" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
                 {active === 'Toshkent shahri' && (
-                  <circle cx={UZ_MAP_CENTERS[active][0]} cy={UZ_MAP_CENTERS[active][1]} r="14" fill="#ffb02e" stroke="#fff" strokeWidth="4" />
+                  <circle cx={UZ_MAP_CENTERS[active][0]} cy={UZ_MAP_CENTERS[active][1]} r="14" fill="#6A55D6" stroke="#fff" strokeWidth="4" />
                 )}
               </g>
             )}
           </svg>
-          <p className="mt-1 h-6 text-center text-[15px] font-bold text-white">{active ?? 'Viloyatni tanlang'}</p>
+          <p className="mt-1 h-6 text-center text-[15px] font-bold">{active ?? 'Viloyatni tanlang'}</p>
         </div>
 
         {/* Ro'yxat */}
@@ -113,7 +113,7 @@ export default function RegionPrompt() {
           <div className="flex flex-wrap gap-2">
             {REGIONS.map((r) => (
               <button key={r} type="button" disabled={busy} onClick={() => setPicked(r)} onMouseEnter={() => setHover(r)} onMouseLeave={() => setHover(null)}
-                className={`rounded-full px-3 py-1.5 text-[12.5px] font-bold transition disabled:opacity-50 ${picked === r ? 'bg-[var(--ps-green)] text-white' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'}`}>
+                className={`rounded-full px-3 py-1.5 text-[12.5px] font-bold transition disabled:opacity-50 ${picked === r ? 'bg-ink text-white dark:bg-[#DCD5FB] dark:text-[#16161D]' : 'bg-[var(--ps-neutral)] hover:-translate-y-0.5'}`}>
                 {r}
               </button>
             ))}

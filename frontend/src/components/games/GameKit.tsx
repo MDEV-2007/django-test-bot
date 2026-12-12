@@ -126,20 +126,19 @@ export function ResultBanner({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn('relative overflow-hidden rounded-card p-5 text-white', correct ? 'bg-[var(--ps-green)]' : 'bg-[var(--ps-coral)]')}>
-      <span aria-hidden className="absolute -right-8 -top-10 size-32 rounded-full bg-white/15" />
+    <div className={cn('relative overflow-hidden rounded-card p-5', correct ? 'bg-mint' : 'bg-peach')}>
       <div className="relative flex items-start gap-3">
-        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)]">
           {correct ? <Check className="size-5 stroke-[3] text-[var(--ps-green)]" /> : <X className="size-5 stroke-[3] text-[var(--ps-coral)]" />}
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-[family-name:var(--font-grotesk)] text-[19px] font-bold leading-tight">{title}</p>
           {correct && (
-            <p className="mt-1 text-[13px] font-semibold text-white/85">
+            <p className="mt-1 text-[13px] font-semibold opacity-75">
               {xp ? <>+{xp} XP · +{coins ?? 0} tanga qo&apos;shildi</> : "Bugungi mukofot limiti tugagan — mashq davom etaveradi"}
             </p>
           )}
-          {children && <div className="mt-2 text-[13.5px] text-white/90">{children}</div>}
+          {children && <div className="mt-2 text-[13.5px] opacity-90">{children}</div>}
         </div>
       </div>
     </div>

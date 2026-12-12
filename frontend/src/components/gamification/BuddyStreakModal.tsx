@@ -292,8 +292,8 @@ export default function BuddyStreakModal({
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3 rounded-card bg-[var(--ps-green)] p-4 text-[13px] font-semibold text-white">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
+                <div className="flex items-center gap-3 rounded-card bg-mint p-4 text-[13px] font-semibold">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)]">
                     <ShieldCheck className="size-5 text-[var(--ps-green)]" />
                   </span>
                   Ikkalangiz ham bugungi vazifani bajardingiz. Zanjir saqlandi!

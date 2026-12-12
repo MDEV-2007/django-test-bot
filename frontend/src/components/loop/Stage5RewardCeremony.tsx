@@ -167,26 +167,25 @@ export default function Stage5RewardCeremony({
           </div>
 
           {/* Daraxt */}
-          <section className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white">
-            <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
+          <section className="relative overflow-hidden rounded-card bg-mint p-5">
             <div className="relative flex items-center gap-3.5">
-              <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-on-ink)]">
+              <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[var(--ps-paper)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/brand/gamification/${treeArt}`} alt="" className="size-12 object-contain" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[12px] font-bold text-white/80">Ilm Ildizi daraxti</span>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-black uppercase">{stageName}</span>
+                  <span className="text-[12px] font-bold opacity-70">Ilm Ildizi daraxti</span>
+                  <span className="rounded-full bg-[var(--ps-paper)] px-2.5 py-0.5 text-[11px] font-black uppercase">{stageName}</span>
                 </div>
                 <p className="mt-0.5 font-[family-name:var(--font-grotesk)] text-[22px] font-bold leading-tight">
                   +35% suv · jami {waterLevel}%
                 </p>
               </div>
             </div>
-            <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-white/20">
+            <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-[var(--ps-paper)]">
               <motion.div
-                className="h-full rounded-full bg-[var(--ps-on-ink)]"
+                className="h-full rounded-full bg-teal-brand"
                 initial={{ width: `${Math.max(0, waterLevel - 35)}%` }}
                 animate={{ width: `${waterLevel}%` }}
                 transition={{ duration: 1, ease: 'easeOut' }}
@@ -197,7 +196,7 @@ export default function Stage5RewardCeremony({
                 <span
                   key={r}
                   className={`inline-flex items-center justify-center gap-1 rounded-full py-1.5 text-[12px] font-bold ${
-                    cycleNumber >= r ? (r === 3 ? 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' : 'bg-[var(--ps-on-ink)] text-[var(--ps-green)]') : 'bg-white/15 text-white/75'
+                    cycleNumber >= r ? (r === 3 ? 'bg-butter text-gold-ink' : 'bg-ink text-white dark:bg-[#DCD5FB] dark:text-[#16161D]') : 'bg-[var(--ps-paper)] opacity-70'
                   }`}
                 >
                   <Droplets className="size-3.5" /> {r}-raund

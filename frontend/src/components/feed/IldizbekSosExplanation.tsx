@@ -39,7 +39,7 @@ export default function IldizbekSosExplanation({ postId, value, onChange }: {
   }
 
   return (
-    <section aria-label="Ildizbek tushuntirishi" className="mt-4 rounded-card border border-[var(--border)] bg-[var(--ps-neutral)] p-4">
+    <section aria-label="Ildizbek tushuntirishi" className="mt-4 rounded-card bg-[var(--ps-paper)] p-4">
       <div className="flex items-center gap-2 text-[12px] font-black uppercase tracking-wider text-[var(--text-secondary)]">
         <Ildizbek mood="happy" size={24} animate={false} />
         Ildizbek tushuntirishi
@@ -80,7 +80,7 @@ export default function IldizbekSosExplanation({ postId, value, onChange }: {
                 onClick={() => call('feedback/', { helpful: h })}
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1 font-semibold disabled:opacity-60',
-                  value.user_feedback === h ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]' : 'bg-[var(--ps-paper)]',
+                  value.user_feedback === h ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]' : 'bg-[var(--ps-neutral)]',
                 )}
               >
                 {h ? <ThumbsUp className="size-3.5" aria-hidden /> : <ThumbsDown className="size-3.5" aria-hidden />}
