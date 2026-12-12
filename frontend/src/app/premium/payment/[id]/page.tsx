@@ -7,9 +7,6 @@ import { CheckCircle2, XCircle, Clock, ChevronLeft } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type Payment = {
@@ -52,64 +49,53 @@ export default function PaymentStatusPage() {
     );
   }
 
+  const view = {
+    approved: { icon: CheckCircle2, tint: 'bg-mint', title: 'Tasdiqlandi!', text: "To'lovingiz tasdiqlandi va premium kirish avtomatik ochildi." },
+    rejected: { icon: XCircle, tint: 'bg-peach', title: 'Rad etildi', text: payment.admin_note || "To'lov tasdiqlanmadi. Qo'llab-quvvatlash bilan bog'laning yoki qayta urinib ko'ring." },
+    pending: { icon: Clock, tint: 'bg-butter', title: "Ko'rib chiqilmoqda", text: "To'lovingiz admin tomonidan tekshirilmoqda. Tasdiqlangach premium avtomatik ochiladi va sizga bildirishnoma keladi." },
+  }[payment.status];
+  const Icon = view?.icon ?? Clock;
+
   return (
-    <>
+    <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="page-shell-narrow flex-1 space-y-8 bg-[var(--bg-page)] p-4 pb-12 sm:p-6">
+      <main className="page-shell-narrow flex-1 space-y-4 p-4 pb-28 sm:p-6">
         <div className="flex items-center gap-3">
-          <Button asChild variant="outline" size="icon">
-            <Link href="/premium" aria-label="Tariflar"><ChevronLeft className="size-4" /></Link>
-          </Button>
-          <h1 className="font-voice text-xl font-bold">To&apos;lov holati</h1>
+          <Link href="/premium" aria-label="Tariflar" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
+            <ChevronLeft className="size-5" />
+          </Link>
+          <p className="flex-1 pr-12 text-center text-[15px] font-bold">To&apos;lov holati</p>
         </div>
 
-        <Card>
-          <CardContent className="space-y-4 p-8 text-center">
-            {payment.status === 'approved' && (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-[var(--success)]/30 bg-[var(--success)]/15 text-[var(--success-text)]">
-                  <CheckCircle2 className="size-7" />
-                </div>
-                <h2 className="text-xl font-bold">Tasdiqlandi!</h2>
-                <p className="text-sm text-[var(--text-secondary)]">To&apos;lovingiz tasdiqlandi va premium kirish avtomatik ochildi.</p>
-              </>
-            )}
-            {payment.status === 'rejected' && (
-              <>
-                <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/15 text-rose-300">
-                  <XCircle className="size-7" />
-                </div>
-                <h2 className="text-xl font-bold">Rad etildi</h2>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  {payment.admin_note || "To'lov tasdiqlanmadi. Qo'llab-quvvatlash bilan bog'laning yoki qayta urinib ko'ring."}
-                </p>
-              </>
-            )}
-            {payment.status === 'pending' && (
-              <>
-                <div className="mx-auto flex size-16 animate-pulse items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400">
-                  <Clock className="size-7" />
-                </div>
-                <h2 className="text-xl font-bold">Ko&apos;rib chiqilmoqda</h2>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  To&apos;lovingiz admin tomonidan tekshirilmoqda. Tasdiqlangach premium avtomatik ochiladi va sizga bildirishnoma keladi.
-                </p>
-              </>
-            )}
+        {view && (
+          <div className={`rounded-[32px] p-8 text-center ${view.tint}`}>
+            <span className={`mx-auto flex size-16 items-center justify-center rounded-full bg-ink text-white ${payment.status === 'pending' ? 'animate-pulse' : ''}`}>
+              <Icon className="size-7" />
+            </span>
+            <h1 className="ps-display mt-4 text-2xl">{view.title}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--text-secondary)]">{view.text}</p>
+          </div>
+        )}
 
-            <Separator className="my-2" />
-            <dl className="space-y-2 text-left text-xs">
-              <div className="flex justify-between"><dt className="text-[var(--text-faint)]">Reja</dt><dd className="font-semibold text-[var(--text-secondary)]">{payment.plan_name}</dd></div>
-              <div className="flex justify-between"><dt className="text-[var(--text-faint)]">Summa</dt><dd className="font-mono font-semibold text-[var(--text-secondary)]">{Number(payment.amount).toLocaleString()} so&apos;m</dd></div>
-              <div className="flex justify-between"><dt className="text-[var(--text-faint)]">Sana</dt><dd className="font-semibold text-[var(--text-secondary)]">{new Date(payment.created_at).toLocaleString('uz-UZ')}</dd></div>
-            </dl>
+        <dl className="ps-card divide-y divide-[var(--border-card)] px-4 text-sm">
+          {[
+            ['Reja', payment.plan_name],
+            ['Summa', `${Number(payment.amount).toLocaleString()} so'm`],
+            ['Sana', new Date(payment.created_at).toLocaleString('uz-UZ')],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3 py-3">
+              <dt className="text-[var(--text-muted)]">{k}</dt>
+              <dd className="font-bold">{v}</dd>
+            </div>
+          ))}
+        </dl>
 
-            {payment.status !== 'pending' && (
-              <Button asChild className="w-full"><Link href="/premium/payments">To&apos;lovlarim ro&apos;yxati</Link></Button>
-            )}
-          </CardContent>
-        </Card>
+        {payment.status !== 'pending' && (
+          <Link href="/premium/payments" className="flex h-12 w-full items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
+            To&apos;lovlarim ro&apos;yxati
+          </Link>
+        )}
       </main>
-    </>
+    </div>
   );
 }
