@@ -494,3 +494,12 @@ class AdminMFADevice(models.Model):
         status = 'confirmed' if self.is_confirmed else 'pending'
         return f"AdminMFADevice({self.user.username}, {status})"
 
+
+class Follow(models.Model):
+    """O'quvchi boshqa o'quvchining profilini kuzatadi."""
+    follower = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='following_links')
+    following = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='follower_links')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['follower', 'following'], name='uniq_follow')]

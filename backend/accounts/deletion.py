@@ -50,6 +50,8 @@ def delete_account(user, password='', confirm=''):
                 if hasattr(profile, field):
                     setattr(profile, field, value)
             profile.save()
+            profile.following_links.all().delete()
+            profile.follower_links.all().delete()
             StudentLeadSubmission.objects.filter(student_profile=profile).update(
                 full_name=ANON, phone_number='', telegram_username='', weakest_topics='',
                 predicted_dtm_score='', note='')

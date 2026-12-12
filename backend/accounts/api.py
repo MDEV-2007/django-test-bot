@@ -25,7 +25,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 from core.parsers import ObjectJSONParser
 
-from .models import Profile, ensure_profile_for_user
+from .models import Profile, ensure_profile_for_user, Follow
 from .regions import REGION_REWARD_COINS
 from .referrals import apply_referral
 from .throttles import AuthThrottle, RefreshThrottle, RegisterThrottle
@@ -633,6 +633,28 @@ def public_profile_api(request, pk):
         'tests_best': round(stats['best'] or 0, 1),
         'battles_total': battles.count(),
         'battles_won': battles.filter(winner=profile).count(),
+        'followers_count': profile.follower_links.filter(follower__user__is_active=True).count(),
+        'is_following': profile.follower_links.filter(follower__user=request.user).exists(),
         'badges': [{'name': pb.badge.name, 'description': pb.badge.description,
                     'icon_name': pb.badge.icon_name, 'rarity': pb.badge.rarity} for pb in badges],
+    })
+
+
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def follow_api(request, pk):
+    """Profilni kuzatish (POST) yoki kuzatishni to'xtatish (DELETE); qayta yuborish xavfsiz."""
+    target = Profile.objects.filter(pk=pk, user__is_active=True).first()
+    if target is None:
+        return Response({'error': 'Foydalanuvchi topilmadi'}, status=404)
+    me = ensure_profile_for_user(request.user)
+    if target.pk == me.pk:
+        return Response({'error': "O'zingizni kuzata olmaysiz"}, status=400)
+    if request.method == 'POST':
+        Follow.objects.get_or_create(follower=me, following=target)
+    else:
+        Follow.objects.filter(follower=me, following=target).delete()
+    return Response({
+        'is_following': request.method == 'POST',
+        'followers_count': target.follower_links.filter(follower__user__is_active=True).count(),
     })

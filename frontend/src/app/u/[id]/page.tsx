@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useAuthStore } from '@/lib/auth-store';
+import { apiFetch } from '@/lib/api-client';
+import { toast } from 'sonner';
+import { useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Award, MapPin, Swords } from 'lucide-react';
 import AppShell from '@/components/AppShell';
@@ -12,6 +15,7 @@ import type { Cosmetics } from '@/lib/auth-store';
 import { cn, formatCompact } from '@/lib/utils';
 
 type PublicProfile = {
+  followers_count: number; is_following: boolean;
   id: number; username: string; first_name: string; last_name: string;
   avatar_url: string | null; cosmetics: Cosmetics; is_me: boolean; is_premium: boolean;
   level: number; xp: number; next_level_xp: number; streak: number; elo_rating: number;
@@ -29,7 +33,21 @@ export default function PublicProfilePage() {
   const myId = useAuthStore((s) => s.user?.id);
   // ?by=user — lenta postlari profil emas, foydalanuvchi id'sini beradi.
   const byUser = useSearchParams().get('by') === 'user';
-  const { data: p, loading, error } = useApiQuery<PublicProfile>(id ? `/api/auth/users/${id}/${byUser ? '?by=user' : ''}` : null);
+  const { data: p, loading, error, refresh } = useApiQuery<PublicProfile>(id ? `/api/auth/users/${id}/${byUser ? '?by=user' : ''}` : null);
+
+  const [saving, setSaving] = useState(false);
+  async function toggleFollow() {
+    if (!p) return;
+    setSaving(true);
+    try {
+      await apiFetch(`/api/auth/users/${p.id}/follow/`, { method: p.is_following ? 'DELETE' : 'POST' });
+      await refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Xatolik yuz berdi');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const name = p ? `${p.first_name || p.username} ${p.last_name || ''}`.trim() : '';
   const pct = p && p.next_level_xp > 0 ? Math.min(100, Math.round((p.xp / p.next_level_xp) * 100)) : 0;
@@ -71,11 +89,16 @@ export default function PublicProfilePage() {
                   <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/70 dark:bg-white/10">
                     <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
-                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{p.level + 1}-darajagacha {pct}%</p>
+                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{p.level + 1}-darajagacha {pct}% · {p.followers_count} kuzatuvchi</p>
                   {p.id !== myId && (
-                    <Link href={`/battles?challenge=${p.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white">
-                      <Swords className="size-4" /> Duelga chaqirish
-                    </Link>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      <Link href={`/battles?challenge=${p.id}`} className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white">
+                        <Swords className="size-4" /> Duelga chaqirish
+                      </Link>
+                      <button type="button" onClick={toggleFollow} disabled={saving} aria-pressed={p.is_following} className="cursor-pointer rounded-full bg-[var(--surface-card)] px-5 py-3 text-sm font-bold disabled:opacity-60">
+                        {p.is_following ? 'Kuzatilmoqda' : 'Kuzatish'}
+                      </button>
+                    </div>
                   )}
                 </section>
 
