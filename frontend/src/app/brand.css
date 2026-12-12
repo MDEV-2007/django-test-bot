@@ -353,3 +353,13 @@ html:root[data-surface='student'] .theme-pastel .ps-dash-hero { padding: 1.5rem;
 @media (max-width: 639px) {
   html:root[data-surface='student']:has(.exam-bottom-bar) .ilm-mobile-tabbar { display: none; }
 }
+
+/* Ochilish ekrani: faqat o'rnatilgan ilovada, 1 soniyadan keyin yo'qoladi. */
+.ilm-splash { display: none; }
+@media (display-mode: standalone) {
+  .ilm-splash { display: flex; animation: ilm-splash-out 0.3s ease 1s forwards; }
+}
+@keyframes ilm-splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* CEFR imtihoni paytida pastki menyu chalg'itmaydi. */
+html:root[data-surface='student']:has(.ilm-exam) .ilm-mobile-tabbar { display: none; }

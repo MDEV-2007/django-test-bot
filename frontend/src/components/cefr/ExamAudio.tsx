@@ -142,7 +142,7 @@ export default function ExamAudio({ src, playLimit, playsUsed, onRequestPlay }: 
         {/* Imtihon qoidasi bo'yicha: audioni orqaga qaytarish yoki boshidan qo'yish taqiqlangan */}
       </div>
 
-      {notice && <p className="mt-2 text-xs text-amber-400">{notice}</p>}
+      {notice && <p className="mt-2 text-xs text-gold-ink">{notice}</p>}
     </div>
   );
 }

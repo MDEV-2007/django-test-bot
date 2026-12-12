@@ -75,7 +75,7 @@ export default function WritingTask({ question, onSave, onReview }: Props) {
         <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-3 py-2 text-xs">
           <PenLine className="h-3.5 w-3.5 text-muted-foreground" />
           <span className={cn('font-semibold tabular-nums',
-            tooShort ? 'text-amber-500' : tooLong ? 'text-rose-500' : 'text-emerald-500')}>
+            tooShort ? 'text-gold-ink' : tooLong ? 'text-coral-ink' : 'text-teal-ink')}>
             {words} so&apos;z
           </span>
           {(min > 0 || max > 0) && (
@@ -84,7 +84,7 @@ export default function WritingTask({ question, onSave, onReview }: Props) {
             </span>
           )}
           <span className="ml-auto flex items-center gap-1 text-muted-foreground">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Avtomatik saqlanmoqda
+            <CheckCircle2 className="h-3.5 w-3.5 text-teal-ink" /> Avtomatik saqlanmoqda
           </span>
         </div>
       </div>
@@ -100,7 +100,7 @@ export default function WritingTask({ question, onSave, onReview }: Props) {
       </div>
 
       {notice && (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div className="flex items-start gap-2 rounded-xl border border-butter bg-butter/60 p-3 text-sm text-gold-ink">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -149,7 +149,7 @@ export function WritingReviewCard({ review }: { review: WritingReview }) {
         <div className="grid gap-4 sm:grid-cols-2">
           {review.strengths?.length ? (
             <div>
-              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-400">Kuchli tomonlar</div>
+              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-teal-ink">Kuchli tomonlar</div>
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {review.strengths.map((item) => <li key={item}>• {item}</li>)}
               </ul>
@@ -157,7 +157,7 @@ export function WritingReviewCard({ review }: { review: WritingReview }) {
           ) : null}
           {review.improvements?.length ? (
             <div>
-              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-400">Yaxshilash kerak</div>
+              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-gold-ink">Yaxshilash kerak</div>
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {review.improvements.map((item) => <li key={item}>• {item}</li>)}
               </ul>
@@ -172,8 +172,8 @@ export function WritingReviewCard({ review }: { review: WritingReview }) {
           <div className="space-y-2">
             {review.corrections.map((item, index) => (
               <div key={index} className="rounded-xl border border-border/60 p-3 text-sm">
-                <div className="text-rose-400 line-through decoration-rose-400/50">{item.wrong}</div>
-                <div className="text-emerald-400">{item.better}</div>
+                <div className="text-coral-ink line-through decoration-rose-400/50">{item.wrong}</div>
+                <div className="text-teal-ink">{item.better}</div>
                 {item.why && <div className="mt-1 text-xs text-muted-foreground">{item.why}</div>}
               </div>
             ))}

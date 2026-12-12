@@ -483,7 +483,7 @@ export default function CefrExamPage() {
       <div className="theme-pastel min-h-screen w-full">
         <AppShell />
         <div className="ps-scope mx-auto max-w-md p-6 text-center">
-          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-rose-400" />
+          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-coral-ink" />
           <p className="text-sm text-muted-foreground">{error}</p>
           <Button className="mt-4" onClick={() => router.push('/tests')}>Testlarga qaytish</Button>
         </div>
@@ -513,7 +513,7 @@ export default function CefrExamPage() {
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="ps-scope mx-auto w-full max-w-[1440px] flex-1 px-2.5 pb-24 pt-2.5 sm:px-6 min-w-0 max-w-full overflow-x-hidden">
+      <main className="ilm-exam ps-scope mx-auto w-full max-w-[1440px] flex-1 px-2.5 pb-24 pt-2.5 sm:px-6 min-w-0 max-w-full overflow-x-hidden">
         
         {/* =========================================================
             TOP HEADER BAR (Timer, Mode Switch, Palette, Submit)
@@ -561,7 +561,7 @@ export default function CefrExamPage() {
               <div className={cn(
                 'flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 py-1 text-xs font-bold font-mono tracking-wider shrink-0',
                 secondsLeft <= 300
-                  ? 'bg-rose-500/20 text-rose-500 animate-pulse border border-rose-500/40'
+                  ? 'bg-peach/70 text-coral-ink animate-pulse border border-peach'
                   : 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
               )}>
                 <Clock className="size-3 sm:size-3.5" />
@@ -615,15 +615,15 @@ export default function CefrExamPage() {
         </header>
 
         {timeUp && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/15 p-4 text-sm text-rose-200">
-            <Clock className="size-5 shrink-0 text-rose-400 mt-0.5" />
+          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-peach bg-peach/70 p-4 text-sm text-coral-ink">
+            <Clock className="size-5 shrink-0 text-coral-ink mt-0.5" />
             <span>Test vaqti tugadi — javoblaringiz saqlandi, natijangiz hisoblanmoqda...</span>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-500/15 p-4 text-sm text-amber-200">
-            <AlertCircle className="size-5 shrink-0 text-amber-400 mt-0.5" />
+          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-butter bg-butter/60 p-4 text-sm text-gold-ink">
+            <AlertCircle className="size-5 shrink-0 text-gold-ink mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -634,9 +634,9 @@ export default function CefrExamPage() {
         {viewMode === 'hub' && (() => {
           const pct = Math.round((totals.answered / Math.max(1, totals.total)) * 100);
           const SKILLS = [
-            { key: 'listening' as const, n: 1, title: 'Listening', sub: 'Tinglab tushunish', desc: 'Audio asosida monolog, suhbatlar va xaritani belgilash.', icon: Headphones, tone: 'bg-[var(--ps-purple)] text-white', bar: 'bg-white', unit: 'savol' },
-            { key: 'reading' as const, n: 2, title: 'Reading', sub: "O'qish", desc: "Split-screen: chapda matn, o'ngda savollar va bo'shliqlar.", icon: BookOpen, tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', bar: 'bg-[var(--ps-ink-solid)]', unit: 'savol' },
-            { key: 'writing' as const, n: 3, title: 'Writing', sub: 'Yozma ish', desc: "Task 1.1 (xat), Task 1.2 (rasmiy xat), Task 2 (insho). Jonli so'z sanagich bilan.", icon: FileEdit, tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', bar: 'bg-[var(--ps-ink-solid)]', unit: 'topshiriq' },
+            { key: 'listening' as const, n: 1, title: 'Listening', sub: 'Tinglab tushunish', desc: 'Audio asosida monolog, suhbatlar va xaritani belgilash.', icon: Headphones, tone: 'bg-lilac', bar: 'bg-ink', unit: 'savol' },
+            { key: 'reading' as const, n: 2, title: 'Reading', sub: "O'qish", desc: "Split-screen: chapda matn, o'ngda savollar va bo'shliqlar.", icon: BookOpen, tone: 'bg-mint', bar: 'bg-[var(--ps-ink-solid)]', unit: 'savol' },
+            { key: 'writing' as const, n: 3, title: 'Writing', sub: 'Yozma ish', desc: "Task 1.1 (xat), Task 1.2 (rasmiy xat), Task 2 (insho). Jonli so'z sanagich bilan.", icon: FileEdit, tone: 'bg-butter', bar: 'bg-[var(--ps-ink-solid)]', unit: 'topshiriq' },
           ];
           return (
             <div className="mx-auto max-w-6xl space-y-5 py-2">
@@ -679,7 +679,7 @@ export default function CefrExamPage() {
                   const st = skillStats[sk.key];
                   const done = completedSkills.has(sk.key);
                   const started = st.answered > 0;
-                  const tone = done ? 'bg-[var(--ps-green)] text-white' : sk.tone;
+                  const tone = sk.tone;
                   return (
                     <div key={sk.key} className="group flex flex-col overflow-hidden rounded-hero bg-[var(--ps-paper)] shadow-[var(--ds-panel-shadow)] transition-transform duration-300 hover:-translate-y-1">
                       {/* Rangli sahna */}
@@ -687,10 +687,10 @@ export default function CefrExamPage() {
                         <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/20" />
                         <span aria-hidden className="ps-dots absolute bottom-0 right-0 h-14 w-28 opacity-25" />
                         <div className="relative flex items-start justify-between gap-2">
-                          <span className="inline-flex size-14 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+                          <span className="inline-flex size-14 items-center justify-center rounded-full bg-white/60 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
                             <Icon className="size-7" />
                           </span>
-                          <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
+                          <span className="rounded-full bg-white/60 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
                             {done ? (
                               <span className="inline-flex items-center gap-1"><CheckCircle2 className="size-3.5" /> Tugallandi</span>
                             ) : started ? 'Davom etmoqda' : 'Boshlanmagan'}
@@ -733,9 +733,9 @@ export default function CefrExamPage() {
               </div>
 
               {/* Yakunlash */}
-              <section className="relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-hero bg-[var(--ps-green)] p-6 text-white sm:flex-row sm:p-7">
+              <section className="relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-hero bg-ink p-6 text-white sm:flex-row sm:p-7">
                 <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-white/15" />
-                <span aria-hidden className="absolute -bottom-10 left-1/3 size-24 rounded-full bg-[var(--ps-orange)] opacity-70" />
+                
                 <div className="relative flex items-center gap-4 text-center sm:text-left">
                   <span className="hidden size-12 shrink-0 items-center justify-center rounded-full bg-white text-[var(--ps-green)] sm:inline-flex">
                     <Flag className="size-5" />
@@ -788,7 +788,7 @@ export default function CefrExamPage() {
                   markSkillCompleted('listening');
                   setViewMode('hub');
                 }}
-                className="rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-md gap-1 shrink-0 h-8 px-2.5"
+                className="rounded-xl font-bold text-xs bg-ink hover:bg-ink/90 text-white shadow-md gap-1 shrink-0 h-8 px-2.5"
               >
                 <CheckCircle2 className="size-4" />
                 <span className="hidden sm:inline">Listeningni yakunlash</span>
@@ -797,12 +797,12 @@ export default function CefrExamPage() {
             </div>
 
             {/* Sticky Audio Player (Strict Forward, No Rewind) */}
-            <div className="sticky top-18 z-20 rounded-2xl border border-violet-500/40 bg-[var(--surface-base)]/95 backdrop-blur-md p-3.5 sm:p-4 shadow-xl space-y-2 min-w-0 max-w-full">
+            <div className="sticky top-18 z-20 rounded-2xl border border-lilac bg-[var(--surface-base)]/95 backdrop-blur-md p-3.5 sm:p-4 shadow-xl space-y-2 min-w-0 max-w-full">
               <div className="flex items-center justify-between text-xs gap-2 min-w-0">
-                <span className="font-bold flex items-center gap-1.5 text-violet-400 truncate">
+                <span className="font-bold flex items-center gap-1.5 text-indigo-ink truncate">
                   <Headphones className="size-4 shrink-0" /> CEFR Listening Audio
                 </span>
-                <span className="text-[12px] font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-md shrink-0">
+                <span className="text-[12px] font-semibold text-coral-ink bg-peach/70 border border-peach px-2 py-0.5 rounded-md shrink-0">
                   No rewind
                 </span>
               </div>
@@ -830,10 +830,10 @@ export default function CefrExamPage() {
                   onClick={() => {
                     document.getElementById(`sec-${sec.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="shrink-0 rounded-xl border border-[var(--border-card)] bg-[var(--surface-card-medium)] px-3 py-1.5 text-xs font-bold hover:border-violet-500/50 transition-all text-muted-foreground hover:text-foreground"
+                  className="shrink-0 rounded-xl border border-[var(--border-card)] bg-[var(--surface-card-medium)] px-3 py-1.5 text-xs font-bold hover:border-lilac transition-all text-muted-foreground hover:text-foreground"
                 >
                   Part {sec.part_number}
-                  <span className="ml-1.5 text-[12px] text-violet-400">
+                  <span className="ml-1.5 text-[12px] text-indigo-ink">
                     ({sec.questions.filter((q) => q.answered).length}/{sec.questions.length})
                   </span>
                 </button>
@@ -874,7 +874,7 @@ export default function CefrExamPage() {
                     {/* Part Header */}
                     <div className="border-b border-[var(--border-card)] pb-4">
                       <div className="flex items-center justify-between gap-2">
-                        <Badge className="bg-violet-500/20 text-violet-300 font-bold text-xs px-2.5 py-0.5">
+                        <Badge className="bg-lilac/60 text-indigo-ink font-bold text-xs px-2.5 py-0.5">
                           PART {sec.part_number}
                         </Badge>
                         <span className="text-xs text-muted-foreground font-semibold">
@@ -945,7 +945,7 @@ export default function CefrExamPage() {
             </div>
 
             {/* Bottom Action: Yakunlash va Reading'ga o'tish */}
-            <div className="rounded-3xl border border-violet-500/30 bg-gradient-to-r from-violet-500/10 via-[var(--surface-card-medium)] to-indigo-500/10 p-6 text-center space-y-3">
+            <div className="rounded-3xl border border-lilac bg-lilac/40 p-6 text-center space-y-3">
               <h4 className="text-base font-bold text-foreground">
                 Listening bo&apos;limi bo&apos;yicha barcha savollarga javob berdingizmi?
               </h4>
@@ -958,7 +958,7 @@ export default function CefrExamPage() {
                   markSkillCompleted('listening');
                   setViewMode('hub');
                 }}
-                className="rounded-2xl font-bold text-sm sm:text-base px-8 h-13 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-xl gap-2"
+                className="rounded-2xl font-bold text-sm sm:text-base px-8 h-13 bg-ink hover:bg-ink/90 text-white gap-2"
               >
                 Listeningni yakunlash va Hub&apos;ga qaytish <ArrowRight className="size-5" />
               </Button>
@@ -1254,7 +1254,7 @@ export default function CefrExamPage() {
                   markSkillCompleted('writing');
                   setViewMode('hub');
                 }}
-                className="rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-md gap-1"
+                className="rounded-xl font-bold text-xs bg-ink hover:bg-ink/90 text-white shadow-md gap-1"
               >
                 <CheckCircle2 className="size-4" />
                 <span className="hidden sm:inline">Writingni yakunlash</span>
@@ -1310,7 +1310,7 @@ export default function CefrExamPage() {
                           markSkillCompleted('writing');
                           setViewMode('hub');
                         }}
-                        className="rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="rounded-xl font-bold bg-ink hover:bg-ink/90 text-white"
                       >
                         Writingni yakunlash <CheckCircle2 className="size-4 ml-1" />
                       </Button>
@@ -1350,9 +1350,9 @@ export default function CefrExamPage() {
 
       {/* Chiqish Ogohlantirish Modali */}
       <Dialog open={showExit} onOpenChange={setShowExit}>
-        <DialogContent className="ps-shell ps-dialog w-[calc(100%-1.5rem)] max-w-md rounded-3xl border border-amber-500/30 bg-[var(--ps-paper)] p-6 shadow-2xl mx-auto">
+        <DialogContent className="ps-shell ps-dialog w-[calc(100%-1.5rem)] max-w-md rounded-3xl border border-butter bg-[var(--ps-paper)] p-6 shadow-2xl mx-auto">
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 shadow-lg shadow-amber-500/10">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-butter/60 border border-butter text-gold-ink shadow-lg ">
               <AlertTriangle className="size-7" />
             </div>
 
@@ -1366,20 +1366,20 @@ export default function CefrExamPage() {
             </div>
 
             {/* Warning info callout */}
-            <div className="w-full text-left rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200/90 leading-relaxed space-y-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-amber-400">
+            <div className="w-full text-left rounded-2xl border border-butter bg-butter/60 p-3.5 text-xs text-gold-ink leading-relaxed space-y-1.5">
+              <div className="flex items-center gap-1.5 font-bold text-gold-ink">
                 <Clock className="size-4 shrink-0" />
                 <span>Diqqat: Imtihon vaqti to&apos;xtatilmaydi!</span>
               </div>
-              <p className="text-[12px] text-amber-300/80">
+              <p className="text-[12px] text-gold-ink">
                 Sahifani yopsangiz ham serverda taymer hisoblanishda davom etadi. Belgilangan barcha javoblaringiz esa saqlab qolinadi.
               </p>
             </div>
 
             {finishNetworkError && (
-              <div className="w-full p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center justify-between gap-2">
+              <div className="w-full p-3.5 rounded-2xl bg-butter/60 border border-butter text-gold-ink text-xs font-semibold flex items-center justify-between gap-2">
                 <span>🔄 Tarmoq xatosi — javoblaringiz xavfsiz saqlandi.</span>
-                <Button size="sm" variant="outline" onClick={finish} disabled={finishing} className="shrink-0 border-amber-500/40 text-white hover:bg-amber-500/20">
+                <Button size="sm" variant="outline" onClick={finish} disabled={finishing} className="shrink-0 border-butter text-white hover:bg-butter/60">
                   Qayta yuborish
                 </Button>
               </div>
@@ -1388,14 +1388,14 @@ export default function CefrExamPage() {
               <Button
                 variant="outline"
                 onClick={() => router.push('/tests')}
-                className="w-full sm:w-auto flex-1 rounded-2xl font-bold border-rose-500/40 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 active:scale-[0.98] transition-all h-12 sm:h-12.5 text-sm sm:text-base gap-2"
+                className="w-full sm:w-auto flex-1 rounded-2xl font-bold border-peach text-coral-ink hover:bg-peach/70 hover:text-coral-ink active:scale-[0.98] transition-all h-12 sm:h-12.5 text-sm sm:text-base gap-2"
               >
                 <LogOut className="size-5" />
                 Chiqish
               </Button>
               <Button
                 onClick={() => setShowExit(false)}
-                className="w-full sm:w-auto flex-1 rounded-2xl font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all text-white shadow-lg shadow-emerald-600/30 h-12 sm:h-12.5 text-sm sm:text-base gap-2"
+                className="w-full sm:w-auto flex-1 rounded-2xl font-bold bg-ink hover:bg-ink/90 active:scale-[0.98] transition-all text-white shadow-lg h-12 sm:h-12.5 text-sm sm:text-base gap-2"
               >
                 <CheckCircle2 className="size-5" />
                 Davom ettirish
@@ -1407,9 +1407,9 @@ export default function CefrExamPage() {
 
       {/* Yakuniy Tasdiqlash Modal */}
       <Dialog open={showFinishConfirm} onOpenChange={setShowFinishConfirm}>
-        <DialogContent className="ps-shell ps-dialog w-[calc(100%-1.5rem)] max-w-md rounded-3xl border border-emerald-500/30 bg-[var(--ps-paper)] p-6 shadow-2xl mx-auto">
+        <DialogContent className="ps-shell ps-dialog w-[calc(100%-1.5rem)] max-w-md rounded-3xl border border-mint bg-[var(--ps-paper)] p-6 shadow-2xl mx-auto">
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/10">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-mint/60 border border-mint text-teal-ink shadow-lg ">
               <CheckCircle2 className="size-7" />
             </div>
 
@@ -1424,9 +1424,9 @@ export default function CefrExamPage() {
 
             {/* Answer stats card */}
             <div className="w-full grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-emerald-400 block">Javoblangan</span>
-                <span className="text-lg sm:text-xl font-bold text-emerald-300 font-mono mt-0.5 block">
+              <div className="rounded-2xl border border-mint bg-mint/60 p-3 text-center">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-teal-ink block">Javoblangan</span>
+                <span className="text-lg sm:text-xl font-bold text-teal-ink font-mono mt-0.5 block">
                   {totals.answered} <span className="text-xs text-muted-foreground font-normal">/ {totals.total}</span>
                 </span>
               </div>
@@ -1434,18 +1434,18 @@ export default function CefrExamPage() {
               <div className={cn(
                 'rounded-2xl border p-3 text-center',
                 totals.total - totals.answered > 0
-                  ? 'border-amber-500/30 bg-amber-500/10'
+                  ? 'border-butter bg-butter/60'
                   : 'border-[var(--border-card)] bg-[var(--surface-card-medium)]'
               )}>
                 <span className={cn(
                   'text-[12px] font-bold uppercase tracking-wider block',
-                  totals.total - totals.answered > 0 ? 'text-amber-400' : 'text-muted-foreground'
+                  totals.total - totals.answered > 0 ? 'text-gold-ink' : 'text-muted-foreground'
                 )}>
                   Javobsiz qolgan
                 </span>
                 <span className={cn(
                   'text-lg sm:text-xl font-bold font-mono mt-0.5 block',
-                  totals.total - totals.answered > 0 ? 'text-amber-300' : 'text-muted-foreground'
+                  totals.total - totals.answered > 0 ? 'text-gold-ink' : 'text-muted-foreground'
                 )}>
                   {totals.total - totals.answered} ta
                 </span>
@@ -1453,8 +1453,8 @@ export default function CefrExamPage() {
             </div>
 
             {totals.answered < totals.total && (
-              <div className="w-full text-left rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300 flex items-start gap-2">
-                <AlertCircle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="w-full text-left rounded-xl border border-butter bg-butter/60 p-2.5 text-xs text-gold-ink flex items-start gap-2">
+                <AlertCircle className="size-4 text-gold-ink shrink-0 mt-0.5" />
                 <span>
                   {totals.total - totals.answered} ta savol javobsiz qolgan. Topshirgandan so&apos;ng javoblarni o&apos;zgartirib bo&apos;lmaydi.
                 </span>
@@ -1472,7 +1472,7 @@ export default function CefrExamPage() {
               <Button
                 onClick={finish}
                 disabled={finishing}
-                className="w-full sm:w-auto flex-1 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all h-12 sm:h-12.5 gap-2"
+                className="w-full sm:w-auto flex-1 rounded-2xl font-bold text-sm sm:text-base bg-ink hover:bg-ink/90 text-white active:scale-[0.98] transition-all h-12 sm:h-12.5 gap-2"
               >
                 {finishing ? <Loader2 className="size-5 animate-spin" /> : null}
                 Ha, topshirish 🏁

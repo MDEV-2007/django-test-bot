@@ -39,13 +39,13 @@ export default function QuestionPalette({ sections, activeQuestionId, flagged, o
                     'relative h-8 w-8 rounded-lg border text-xs font-semibold tabular-nums transition',
                     active && 'ring-2 ring-primary ring-offset-1 ring-offset-background',
                     question.answered
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                      ? 'border-mint bg-mint/60 text-teal-ink'
                       : 'border-border/70 bg-card/50 text-muted-foreground hover:border-primary/40',
                   )}
                 >
                   {question.exam_number ?? '•'}
                   {isFlagged && (
-                    <Flag className="absolute -right-1 -top-1 h-3 w-3 fill-amber-400 text-amber-400" />
+                    <Flag className="absolute -right-1 -top-1 h-3 w-3 fill-amber-400 text-gold-ink" />
                   )}
                 </button>
               );

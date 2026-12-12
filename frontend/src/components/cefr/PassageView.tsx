@@ -16,8 +16,8 @@ import {
 import { cn } from '@/lib/utils';
 
 const COLOR_CLASS: Record<Annotation['color'], string> = {
-  yellow: 'bg-amber-300/35 decoration-amber-400',
-  green: 'bg-emerald-300/30 decoration-emerald-400',
+  yellow: 'bg-butter/60 decoration-amber-400',
+  green: 'bg-mint/60 decoration-emerald-400',
   pink: 'bg-pink-300/30 decoration-pink-400',
 };
 
@@ -143,7 +143,7 @@ export default function PassageView({ html, annotations, onAnnotationsChange, re
         ref={containerRef}
         onMouseUp={handleSelection}
         onTouchEnd={handleSelection}
-        className="cefr-passage space-y-4 text-[length:var(--reading-size,1.0625rem)] leading-[1.85] text-foreground/90 selection:bg-amber-300/40"
+        className="cefr-passage space-y-4 text-[length:var(--reading-size,1.0625rem)] leading-[1.85] text-foreground/90 selection:bg-butter/60"
       >
         {render(nodes)}
       </div>
