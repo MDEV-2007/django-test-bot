@@ -550,7 +550,7 @@ export default function MentorPage() {
   );
 
   return (
-    <ModernAppLayout user={user} variant="pastel">
+    <ModernAppLayout user={user} variant="pastel" fluid>
       <div className="flex h-[calc(var(--tg-viewport,100dvh)-9.75rem)] w-full gap-4 md:h-[calc(100dvh-6rem)] lg:-mb-6">
         {/* Suhbatlar tarixi (desktop) */}
         {tutor && <aside className="ps-card hidden w-64 shrink-0 overflow-hidden !rounded-card min-[1800px]:block">{list}</aside>}
@@ -572,6 +572,8 @@ export default function MentorPage() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {/* Keng ekranda sarlavha va uslub tugmalari bir qatorda — chatga joy qoladi. */}
+          <div className="flex shrink-0 flex-col gap-2 xl:flex-row xl:items-center">
           {/* Sarlavha */}
           <header className="ps-card relative shrink-0 overflow-hidden !rounded-card px-3 py-1.5 sm:px-4">
             <div className="flex items-center justify-between gap-3">
@@ -602,9 +604,9 @@ export default function MentorPage() {
                 </div>
               </div>
               {tutor ? (
-                <button type="button" onClick={newChat} disabled={sending} className="ps-chip shrink-0 cursor-pointer min-[1800px]:hidden" aria-label="Yangi suhbat">
+                <button type="button" onClick={newChat} disabled={sending} className="ps-chip shrink-0 cursor-pointer min-[1800px]:!hidden" aria-label="Yangi suhbat">
                   <Plus className="size-3.5" />
-                  <span className="hidden sm:inline">Yangi suhbat</span>
+                  <span className="hidden sm:inline xl:hidden 2xl:inline">Yangi suhbat</span>
                 </button>
               ) : (
                 <button type="button" onClick={clearChat} className="ps-chip shrink-0 cursor-pointer" aria-label="Suhbatni tozalash">
@@ -617,7 +619,7 @@ export default function MentorPage() {
 
           {/* O'qitish uslubi (faqat Ildizbek) */}
           {tutor && (
-            <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5 scrollbar-none">
               <div role="radiogroup" aria-label="O'qitish uslubi" className="flex items-center gap-1.5">
               {TUTOR_MODES.map((m) => (
                 <button
@@ -630,7 +632,7 @@ export default function MentorPage() {
                   disabled={sending}
                   onClick={() => setMode(m.id)}
                   className={cn(
-                    'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60',
+                    'shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 xl:px-3 2xl:px-3.5',
                     mode === m.id
                       ? 'bg-ink text-white'
                       : 'border border-[var(--border)] bg-[var(--ps-paper)] text-[var(--text-secondary)] hover:text-foreground',
@@ -656,6 +658,8 @@ export default function MentorPage() {
           )}
 
 
+
+          </div>
 
           {/* Ildizbek: qaysi fan bo'yicha gaplashamiz (kontekst, darslar va savollar shu fandan). */}
           {tutor && (status?.subjects?.length ?? 0) > 1 && (
@@ -722,7 +726,7 @@ export default function MentorPage() {
                   <Loader2 className="size-5 animate-spin" aria-label="Yuklanmoqda" />
                 </div>
               ) : empty ? (
-                <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-2 text-center">
+                <div className="mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center py-2 text-center">
                   <div className="rounded-full bg-[var(--ps-green)]/15 p-2">
                     <Ildizbek mood="happy" size={72} />
                   </div>
@@ -754,7 +758,7 @@ export default function MentorPage() {
                   <ExamPrepCard />
                 </div>
               ) : (
-                <div className="mx-auto max-w-3xl space-y-5">
+                <div className="mx-auto max-w-4xl space-y-5">
                   {/* Dars chat ichida: xabarlar bilan birga aylanadi, yozish maydoni doim pastda qoladi. */}
                   {lesson && (
                     <LessonCard
@@ -864,7 +868,7 @@ export default function MentorPage() {
                   e.preventDefault();
                   send();
                 }}
-                className="mx-auto flex max-w-3xl flex-wrap items-end gap-2 rounded-[28px] bg-ink p-1.5 pl-5 text-white transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40"
+                className="mx-auto flex max-w-4xl flex-wrap items-end gap-2 rounded-[28px] bg-ink p-1.5 pl-5 text-white transition focus-within:ring-2 focus-within:ring-[var(--ps-green-deep)]/40"
               >
                 {image && (
                   <span className="flex w-full items-center gap-2 pt-1 text-[12px] text-white/70">
@@ -946,7 +950,7 @@ export default function MentorPage() {
                 )}
               </form>
               {tutor && (
-                <p className="mt-1.5 text-center text-[11px] text-[var(--text-muted)]">
+                <p className="mt-1.5 text-center text-[11px] text-[var(--text-muted)] [@media(max-height:900px)]:hidden">
                   Enter — yuborish, Shift+Enter — yangi qator. Ildizbek xato qilishi mumkin.
                 </p>
               )}

@@ -21,6 +21,8 @@ interface ModernAppLayoutProps {
   /** Do'stlik Zanjiri modalini ochish so'rovi (taklif havolasi yoki ?open_buddy=1).
    *  `code` berilsa "Bog'lanish" maydoniga oldindan yoziladi. */
   buddyRequest?: { code?: string } | null;
+  /** Chat kabi sahifalar uchun: 1180px chegarasiz. */
+  fluid?: boolean;
 }
 
 export default function ModernAppLayout({
@@ -30,6 +32,7 @@ export default function ModernAppLayout({
   onNotificationsClick,
   variant = 'default',
   buddyRequest,
+  fluid = false,
 }: ModernAppLayoutProps) {
   const storeUser = useAuthStore((s) => s.user);
   const user = userProp ?? storeUser;
@@ -69,7 +72,7 @@ export default function ModernAppLayout({
           />
 
           {/* Page Main Content Area */}
-          <main className="flex-1 w-full max-w-[1180px] mx-auto px-[18px] pt-1 pb-4 sm:px-6 lg:pl-0 space-y-4 lg:space-y-6 min-w-0">
+          <main className={`flex-1 w-full ${fluid ? '' : 'max-w-[1180px]'} mx-auto px-[18px] pt-1 pb-4 sm:px-6 lg:pl-0 space-y-4 lg:space-y-6 min-w-0`}>
             {children}
           </main>
         </div>
