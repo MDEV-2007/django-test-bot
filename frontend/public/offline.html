@@ -18,8 +18,8 @@
       color: var(--ink); background: var(--bg); text-align: center;
     }
     .wrap { width: 100%; max-width: 26rem; }
-    .icon { width: 96px; height: 96px; margin: 0 auto 1.5rem; border-radius: 32px; display: flex; align-items: center; justify-content: center; background: var(--icon); }
-    svg { width: 44px; height: 44px; stroke: #E8664A; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .mascot { width: 180px; height: 180px; margin: 0 auto 1.25rem; border-radius: 50%; overflow: hidden; background: var(--icon); }
+    .mascot img { width: 100%; height: 100%; object-fit: contain; }
     h1 { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.03em; }
     p  { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin: 0.75rem 0 0; }
     .tips { margin-top: 1.75rem; padding: 1rem 1.25rem; text-align: left; background: var(--card); border-radius: 24px; }
@@ -33,14 +33,8 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="icon">
-      <svg viewBox="0 0 24 24" role="img" aria-label="Aloqa yo'q">
-        <path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
-        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
-        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
-        <line x1="12" y1="20" x2="12.01" y2="20"/>
-      </svg>
-    </div>
+    <!-- alt is empty on purpose: the peach circle still reads fine if the image cannot load offline. -->
+    <div class="mascot"><img src="/images/ildizbek/missing.webp" alt=""></div>
 
     <h1>Internet aloqasi yo'q</h1>
     <p>IlmIldizi bilan bog'lanish uchun internet aloqasini tekshiring.</p>
