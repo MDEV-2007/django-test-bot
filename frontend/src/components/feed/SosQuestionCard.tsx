@@ -110,24 +110,20 @@ export default function SosQuestionCard({
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-hero bg-[var(--ps-paper)] text-[var(--text-primary)] shadow-[var(--ds-panel-shadow)]">
+    <div className="relative w-full overflow-hidden rounded-hero bg-peach text-[var(--text-primary)]">
       {/* SOS lentasi */}
-      <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-[var(--ps-orange)] px-5 py-3 text-[var(--ps-ink-solid)]">
-        <span aria-hidden className="ps-stripes absolute inset-0 opacity-15" />
-        <span className="relative inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-wider">
-          <span className="relative inline-flex size-6 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
-            <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[var(--ps-ink-solid)] opacity-20" />
-            <HelpCircle className="relative size-3.5" />
-          </span>
+      <div className="flex items-center justify-between gap-3 px-5 pt-5">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--ps-coral)] px-3 py-1 text-[11.5px] font-bold text-white">
+          <HelpCircle className="size-3.5" />
           SOS · Yordam so&apos;rovi
         </span>
-        <span className="relative truncate rounded-full bg-[var(--ps-ink-solid)]/10 px-3 py-1 text-[11.5px] font-bold">{subjectName}</span>
+        <span className="min-w-0 truncate rounded-full bg-[var(--surface-card)] px-3 py-1 text-[11.5px] font-bold">{subjectName}</span>
       </div>
 
       <div className="p-5 sm:p-6">
         {/* Muallif */}
         <div className="flex items-center gap-3">
-          <Avatar className="size-11 rounded-full ring-2 ring-[var(--ps-orange)] ring-offset-2 ring-offset-[var(--ps-paper)]">
+          <Avatar className="size-11 rounded-full ring-2 ring-white">
             <AvatarImage src={author.avatar} />
             <AvatarFallback className="bg-[var(--ps-neutral)] text-xs font-bold">
               {author.name.slice(0, 2).toUpperCase()}
@@ -144,10 +140,8 @@ export default function SosQuestionCard({
         {caption && <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">{caption}</p>}
 
         {/* Savol */}
-        <div className="relative mt-4 overflow-hidden rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
-          <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-[var(--ps-purple)] opacity-50" />
-          <span className="relative text-[11px] font-black uppercase tracking-wider text-[var(--ps-orange)]">Savol</span>
-          <p data-no-translit className="relative mt-1.5 whitespace-pre-wrap text-[15px] font-semibold leading-relaxed sm:text-[16px]">
+        <div className="mt-4">
+          <p data-no-translit className="whitespace-pre-wrap text-[16px] font-bold leading-relaxed">
             {poll.question_text || 'Savol matni yuklanmoqda...'}
           </p>
           {poll.image_url && (
@@ -181,8 +175,8 @@ export default function SosQuestionCard({
                   hasVoted && isCorrect && 'ring-[var(--ps-green)]',
                   hasVoted && !isCorrect && isSelected && 'ring-[var(--ps-coral)]',
                   hasVoted
-                    ? 'cursor-default bg-[var(--ps-neutral)]'
-                    : 'cursor-pointer bg-[var(--ps-neutral)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] active:scale-[0.99]'
+                    ? 'cursor-default bg-[var(--surface-card)]'
+                    : 'cursor-pointer bg-[var(--surface-card)] hover:-translate-y-0.5 hover:bg-[var(--ps-lilac)] active:scale-[0.99]'
                 )}
               >
                 {hasVoted && (

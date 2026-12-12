@@ -706,7 +706,7 @@ export default function CommunityFeedPage() {
                   setActiveModalTab('result');
                   setIsCreateModalOpen(true);
                 }}
-                className="ios-spring inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)]/14 border border-[var(--ps-orange)]/25 px-3 py-1.5 text-[12px] font-bold text-[#8A5A00] dark:text-[var(--ps-orange)] cursor-pointer"
+                className="ios-spring inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1.5 text-[12px] font-bold cursor-pointer"
               >
                 <PremiumIcon icon={Award} tone="amber" size="2xs" />
                 <span className="hidden min-[420px]:inline">Natija</span>
@@ -718,7 +718,7 @@ export default function CommunityFeedPage() {
                   setActiveModalTab('custom');
                   setIsCreateModalOpen(true);
                 }}
-                className="ios-spring hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-green)]/14 border border-[var(--ps-green)]/25 px-3 py-1.5 text-[12px] font-bold text-[var(--ps-green)] cursor-pointer"
+                className="ios-spring hidden sm:inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-[12px] font-bold cursor-pointer"
               >
                 <PremiumIcon icon={Camera} tone="emerald" size="2xs" />
                 <span>Rasm</span>
