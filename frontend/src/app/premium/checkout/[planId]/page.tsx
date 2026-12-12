@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Crown, ChevronLeft, Upload, CreditCard, Copy, Check, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, Upload, CreditCard, Copy, Check, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, apiUpload } from '@/lib/api-client';
 import { trackEvent } from '@/lib/analytics';
@@ -101,40 +101,31 @@ function CheckoutPageInner() {
   return (
     <>
       <AppShell />
-      <main className="page-shell-narrow flex-1 space-y-6 bg-[var(--bg-page)] p-4 pb-16 sm:p-6">
-        <Link
-          href="/premium"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#16161D] px-3.5 py-2 text-[13px] font-semibold text-[#6A55D6] border border-black/[0.06] dark:border-white/[0.08] shadow-2xs hover:opacity-90 active:scale-95 transition-all"
-        >
-          <ChevronLeft className="size-4 stroke-[2.5]" />
-          <span>Tariflarga qaytish</span>
-        </Link>
+      <main className="theme-pastel page-shell-narrow flex-1 space-y-6 bg-[var(--bg-page)] p-4 pb-16 sm:p-6">
+        <div className="flex items-center gap-3">
+          <Link href="/premium" aria-label="Tariflarga qaytish" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)]">
+            <ChevronLeft className="size-5" />
+          </Link>
+          <p className="flex-1 pr-12 text-center text-[15px] font-bold">To&apos;lov</p>
+        </div>
 
-        {/* Apple Pay Style Order Summary Card */}
-        <div className="ios-card rounded-2xl p-6 text-center space-y-2">
-          <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-[#6A55D6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_6px_16px_rgba(0,122,255,0.3)]">
-            <Crown className="size-6" />
-          </div>
-          <span className="inline-block rounded-full bg-[#6A55D6]/10 px-3 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#6A55D6]">
-            IlmIldizi Pay
-          </span>
-          <h1 className="text-[22px] font-bold tracking-tight text-foreground">{info.plan.name}</h1>
+        <div className="rounded-[28px] bg-mint p-5">
+          <h1 className="text-[13px] font-bold text-[var(--text-secondary)]">{info.plan.name}</h1>
+          <p className="ps-num text-4xl">
+            {Number(info.plan.price).toLocaleString()} <span className="text-base">so&apos;m</span>
+          </p>
           {info.test && (
-            <p className="text-[13px] text-[#6A6878]">
-              Ochiladigan imtihon: <strong className="text-foreground">{info.test.title}</strong>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Ochiladigan imtihon: <strong>{info.test.title}</strong>
             </p>
           )}
-          <p className="pt-1 font-mono text-[32px] font-bold tracking-tight text-foreground">
-            {Number(info.plan.price).toLocaleString()} <span className="text-[15px] font-semibold text-[#6A6878]">so&apos;m</span>
-          </p>
         </div>
 
         {/* Apple Wallet Style Bank Card */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#16161D] via-[#23232D] to-[#16161D] p-6 text-white shadow-xl border border-white/10">
-          <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[#6A55D6]/20 blur-3xl" />
-          <div className="relative flex items-center justify-between">
+        <div className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white">
+                    <div className="relative flex items-center justify-between">
             <span className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-white/60">
-              <CreditCard className="size-4 text-[#6A55D6]" /> Qabul qiluvchi karta
+              <CreditCard className="size-4 text-butter" /> Qabul qiluvchi karta
             </span>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] font-semibold text-white/80">
               Uzcard / Humo
@@ -150,7 +141,7 @@ function CheckoutPageInner() {
               onClick={copyCard}
               className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-all active:scale-95 cursor-pointer"
             >
-              {copied ? <Check className="size-3.5 text-[#0F9D7E]" /> : <Copy className="size-3.5" />}
+              {copied ? <Check className="size-3.5 text-mint" /> : <Copy className="size-3.5" />}
               <span>{copied ? 'Nusxalandi' : 'Nusxalash'}</span>
             </button>
           </div>
@@ -159,31 +150,31 @@ function CheckoutPageInner() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-[#E8664A]/25 bg-[#E8664A]/10 p-4 text-[13px] font-semibold text-[#E8664A]">
+          <div className="rounded-3xl bg-peach p-4 text-[13px] font-semibold text-coral-ink">
             {error}
           </div>
         )}
 
         {/* Receipt Upload Card */}
-        <div className="ios-card rounded-2xl p-6 space-y-4">
+        <div className="ps-card space-y-4 p-5">
           <div>
             <h3 className="text-[15px] font-bold text-foreground">To&apos;lov chekini biriktiring</h3>
-            <p className="text-[12.5px] text-[#6A6878] mt-0.5">
+            <p className="text-[12.5px] text-[var(--text-muted)] mt-0.5">
               Click, Payme yoki bank ilovasidan to&apos;lov skrinshotini yuklang
             </p>
           </div>
 
           <label
             htmlFor="screenshot"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/[0.1] dark:border-white/[0.12] bg-[#F2F0FA]/60 dark:bg-[#23232D]/50 p-6 text-center cursor-pointer hover:border-[#6A55D6] transition-colors"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/[0.1] dark:border-white/[0.12] bg-[var(--surface-card)] p-6 text-center cursor-pointer hover:border-[var(--text-primary)] transition-colors"
           >
-            <div className="flex size-11 items-center justify-center rounded-full bg-[#6A55D6]/12 text-[#6A55D6]">
+            <div className="flex size-11 items-center justify-center rounded-full bg-lilac text-indigo-ink">
               <Upload className="size-5" />
             </div>
             <span className="text-[13.5px] font-semibold text-foreground">
               {file ? file.name : 'Skrinshotni tanlash uchun bosing'}
             </span>
-            <span className="text-[11.5px] text-[#6A6878]">PNG, JPG yoki WebP formatda</span>
+            <span className="text-[11.5px] text-[var(--text-muted)]">PNG, JPG yoki WebP formatda</span>
             <input
               id="screenshot"
               type="file"
@@ -200,21 +191,21 @@ function CheckoutPageInner() {
               placeholder="Masalan: 1234567890"
               className="h-11 w-full rounded-xl border border-border bg-card px-3 text-[14px]"
             />
-            <span className="block text-[11.5px] text-[#6A6878]">Bank ilovasidagi to&apos;lov chekida ko&apos;rsatilgan raqam. Bir chek faqat bir marta qabul qilinadi.</span>
+            <span className="block text-[11.5px] text-[var(--text-muted)]">Bank ilovasidagi to&apos;lov chekida ko&apos;rsatilgan raqam. Bir chek faqat bir marta qabul qilinadi.</span>
           </label>
         </div>
 
         <button
           onClick={submit}
           disabled={submitting || receiptId.trim().length < 4}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#6A55D6] px-6 text-[15px] font-semibold text-white shadow-[0_8px_20px_-4px_rgba(0,122,255,0.45)] hover:bg-[#0071EB] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
         >
           <Upload className="size-4" />
           <span>{submitting ? 'Yuborilmoqda...' : "To'lov chekini tasdiqlashga yuborish"}</span>
         </button>
 
-        <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-[#6A6878]">
-          <ShieldCheck className="size-4 text-[#0F9D7E]" />
+        <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-[var(--text-muted)]">
+          <ShieldCheck className="size-4 text-mint" />
           <span>Moderator chekni tekshirgach, obunangiz darhol faollashadi</span>
         </p>
       </main>
