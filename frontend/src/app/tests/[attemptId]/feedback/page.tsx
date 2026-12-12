@@ -350,16 +350,45 @@ export default function FeedbackPage() {
   }
 
   const a = data.attempt!;
+  const reaction = getResultReaction(a.score || 0);
+  const totalQ = (a.correct_answers || 0) + (a.wrong_answers || 0) + (a.skipped_answers || 0);
+  const isCefrTest = Boolean(data?.attempt?.test_title?.toLowerCase().includes('cefr')) || totalQ >= 60;
+    const rasch = data?.rasch || data?.attempt?.rasch;
+    const isZeroCorrect = (a.correct_answers || 0) === 0 || (a.score || 0) === 0;
+    const thetaVal = rasch?.theta ?? 0;
+    const scaledScore = isZeroCorrect ? 0 : (rasch?.scaled_score ?? Math.min(70, Math.round(((a.score || 0) / 100) * 70 * 10) / 10));
+    const isPassed = scaledScore >= 42;
+    const gradeText = rasch?.grade || (scaledScore >= 65 ? 'A+' : scaledScore >= 60 ? 'A' : scaledScore >= 55 ? 'B+' : scaledScore >= 50 ? 'B' : scaledScore >= 46 ? 'C+' : scaledScore >= 42 ? 'C' : '—');
+    const gradeLabel = rasch?.grade_label || (scaledScore >= 65 ? "A+ Daraja (100% OTM Imtiyozi)" : scaledScore >= 60 ? "A Daraja (A'lo Sertifikat)" : scaledScore >= 55 ? "B+ Daraja (Juda yaxshi)" : scaledScore >= 50 ? "B Daraja (Yaxshi natija)" : scaledScore >= 46 ? "C+ Daraja (Qoniqarli)" : scaledScore >= 42 ? "C Daraja (O'tish darajasi)" : "Sinovdan o'tmadi (Minimal 42 ball)");
+    const breakdown = rasch?.difficulty_breakdown;
+
+    let abilityText = "Boshlang'ich";
+    let abilityDesc = "Mavzularni mustahkamlash zarur 💡";
+    if (thetaVal >= 1.5 || scaledScore >= 60) {
+      abilityText = "Mukammal";
+      abilityDesc = "Juda yuqori bilim darajasi 🚀";
+    } else if (thetaVal >= 0.5 || scaledScore >= 50) {
+      abilityText = "Yuqori";
+      abilityDesc = "Yaxshi o'zlashtirilgan daraja 🎯";
+    } else if (thetaVal >= -0.5 || scaledScore >= 42) {
+      abilityText = "O'rtacha";
+      abilityDesc = "Yetarli o'tish darajasi ⚖️";
+    } else {
+      abilityText = "Kuchaytirish zarur";
+      abilityDesc = "Ko'proq amaliyot talab etiladi 💡";
+    }
+
   return (
     <div className="theme-pastel min-h-screen w-full">
       <AppShell />
-      <main className="page-shell flex-1 space-y-8 p-4 pb-12 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Natija birinchi ko'rinadi. Ulashish tugmalari xulosa oxirida; "Natija kartasi"
-              va "Xatolar ustida ishlash" xulosa ichidagi o'z bloklarida turadi. */}
-          <Link href="/tests" className="ps-chip transition-transform hover:-translate-x-0.5">
-            <ChevronLeft className="size-4" /> Testlar ro&apos;yxati
+      <main className="mx-auto w-full max-w-[1152px] flex-1 space-y-5 p-4 pb-12 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/tests" aria-label="Testlar ro'yxati" className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-card)] transition-transform hover:-translate-x-0.5">
+            <ChevronLeft className="size-5" />
           </Link>
+          <button type="button" onClick={() => setCommunityModalOpen(true)} aria-label="Natijani ulashish" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-card)]">
+            <Share2 className="size-5" />
+          </button>
         </div>
 
         {mistakesError && (
@@ -371,21 +400,50 @@ export default function FeedbackPage() {
           </div>
         )}
 
-        {(() => {
-          const r = getResultReaction(a.score || 0);
-          return (
-            <div className="ps-card mx-auto flex w-full max-w-lg items-center gap-4 !rounded-card p-4 sm:p-5">
-              <Ildizbek mood={r.mood} size={88} className="shrink-0" />
-              <div className="min-w-0">
-                <p className="text-base font-black leading-tight">{r.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{r.message}</p>
-              </div>
-            </div>
-          );
-        })()}
+        <section className={cn('relative overflow-hidden rounded-[32px] p-5 sm:p-6', isPassed ? 'bg-mint' : 'bg-peach')}>
+          <Ildizbek mood={reaction.mood} size={96} className="absolute right-3 top-3 sm:size-28" />
+          <div className="min-w-0 pr-24 sm:pr-32">
+            <span className="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">{abilityText}</span>
+            <h1 className="ps-display mt-3">{reaction.title}</h1>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">{reaction.message}</p>
+          </div>
+          <p className="ps-num mt-5 text-[56px] leading-none">
+            {scaledScore.toFixed(1)}<span className="ml-1 font-sans text-base font-bold tracking-normal">/ 70 ball</span>
+          </p>
+          <p className="mt-2 text-xs text-[var(--text-secondary)]">
+            Minimal o&apos;tish balli: 42 · {Math.round(a.score || 0)}%{data?.attempt?.test_title ? ` · ${data.attempt.test_title}` : ''}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {isCefrTest && (() => {
+                      const score = a.score || 0;
+                      const text =
+                        score >= 86 ? "🏆 C1 daraja (Ilg'or)" :
+                        score >= 67 ? '🥇 B2 daraja (Mustaqil)' :
+                        score >= 47 ? '🥈 B1 daraja' :
+                        score >= 27 ? "🥉 A2 daraja (Boshlang'ich)" : "❌ Sinovdan o'tmadi";
+                      return <span className="ps-chip">{text}</span>;
+                    })()}
+                    {!isCefrTest && totalQ === 45 && (() => {
+                      const c = a.correct_answers;
+                      const text =
+                        c >= 34 ? '🏆 A+ daraja (Oltin sertifikat)' :
+                        c >= 28 ? "🥇 A daraja (A'lo sertifikat)" :
+                        c >= 24 ? '🥈 B+ daraja (Juda yaxshi)' :
+                        c >= 21 ? '🥉 B daraja (Yaxshi)' :
+                        c >= 18 ? '📜 C+ daraja (Qoniqarli)' : "❌ Sinovdan o'tmadi";
+                      return <span className="ps-chip">{text}</span>;
+                    })()}
+                    {data.predicted_score && (
+                      <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
+                        <Crown className="size-3.5 text-[var(--ps-orange)]" />
+                        Prognoz: <b>{((a.correct_answers || 0) === 0 || (a.score || 0) === 0) ? '— (0.0 ball)' : data.predicted_score}</b>
+                      </span>
+                    )}
+          </div>
+        </section>
 
         {/* 2 ta bo'lim: Xulosa · Savollar tahlili */}
-        <div role="tablist" className="ds-seg mx-auto flex w-full max-w-lg items-center">
+        <div role="tablist" className="ds-seg flex w-full items-center xl:max-w-[calc(50%-0.625rem)]">
           <button
             type="button"
             role="tab"
@@ -417,8 +475,8 @@ export default function FeedbackPage() {
         </div>
 
         {activeTab === 'summary' && (
-          <div className="space-y-8">
-
+          <div className="grid items-start gap-5 xl:grid-cols-2">
+          <div className="min-w-0 space-y-4">
         {/* REAL BMB STRESS SIMULYATORI NATIJA KARTASI */}
         {a.is_stress_mode && (
           <div className="relative overflow-hidden rounded-3xl border-2 border-rose-500/50 bg-gradient-to-br from-rose-950/90 via-slate-900 to-amber-950/80 p-6 sm:p-8 text-white shadow-2xl">
@@ -531,546 +589,75 @@ export default function FeedbackPage() {
           </div>
         )}
 
-        {/* Natija Hero Card */}
-        {(() => {
-          const totalQ = (a.correct_answers || 0) + (a.wrong_answers || 0) + (a.skipped_answers || 0);
-          const safeTotal = totalQ || 1;
-          const correctPct = ((a.correct_answers || 0) / safeTotal) * 100;
-          const wrongPct = ((a.wrong_answers || 0) / safeTotal) * 100;
-          const skippedPct = ((a.skipped_answers || 0) / safeTotal) * 100;
-
-          const radius = 54;
-          const circumference = 2 * Math.PI * radius;
-          const scoreVal = Math.min(100, Math.max(0, a.score || 0));
-          const strokeDashoffset = circumference - (scoreVal / 100) * circumference;
-
-          const isCefrTest = Boolean(data?.attempt?.test_title?.toLowerCase().includes('cefr')) || totalQ >= 60;
-
-          const verdict =
-            scoreVal >= 80 ? { text: "A'lo natija!", tone: 'bg-[var(--ps-green)] text-white' } :
-            scoreVal >= 60 ? { text: 'Yaxshi natija!', tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]' } :
-            scoreVal >= 40 ? { text: "O'rtacha natija", tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]' } :
-            { text: "Ko'proq mashq zarur", tone: 'bg-[var(--ps-coral)] text-white' };
-
-          return (
-            <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
-              <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-[var(--ps-purple)] opacity-15" />
-              <div aria-hidden className="ps-dots pointer-events-none absolute bottom-8 right-8 hidden size-20 text-[var(--ps-purple)] opacity-25 sm:block" />
-
-              <div className="relative grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
-                {/* Ball kompozitsiyasi */}
-                <div className="relative mx-auto size-56 sm:size-64">
-                  <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
-                  <div aria-hidden className="absolute -bottom-2 -left-4 size-20 rounded-tr-full bg-[var(--ps-purple)]" />
-                  <div className="absolute inset-[9%] flex items-center justify-center rounded-full border-[6px] border-[var(--ps-on-ink)] bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)]">
-                    <svg className="absolute inset-2 -rotate-90" viewBox="0 0 130 130">
-                      <circle cx="65" cy="65" r={radius} stroke="rgba(255,255,255,0.12)" strokeWidth="7" fill="transparent" />
-                      <circle
-                        cx="65"
-                        cy="65"
-                        r={radius}
-                        stroke="var(--ps-orange)"
-                        strokeWidth="7"
-                        strokeDasharray={circumference}
-                        strokeDashoffset={strokeDashoffset}
-                        strokeLinecap="round"
-                        fill="transparent"
-                        className="transition-all duration-1000 ease-out"
-                      />
-                    </svg>
-                    <div className="relative flex flex-col items-center">
-                      <span className="ps-num text-[56px] sm:text-[64px]">
-                        {scoreVal.toFixed(0)}
-                        <span className="text-[0.45em] text-[var(--ps-orange)]">%</span>
-                      </span>
-                      <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">Umumiy ball</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Matn va ko'rsatkichlar */}
-                <div className="min-w-0 text-center lg:text-left">
-                  {data?.attempt?.test_title && (
-                    <p className="ps-eyebrow text-[var(--text-muted)]">{data.attempt.test_title}</p>
-                  )}
-                  <h1 className="ps-display mt-3 text-[40px] sm:text-[56px]">
-                    Natijangiz<span className="text-[var(--ps-coral)]">.</span>
-                  </h1>
-                  <span className={cn('mt-3 inline-flex rounded-full px-3.5 py-1.5 text-xs font-bold', verdict.tone)}>
-                    {verdict.text}
-                  </span>
-
-                  {/* Taqsimot chizig'i */}
-                  <div className="mt-6 flex h-3 w-full overflow-hidden rounded-full bg-[var(--ds-track)]">
-                    {correctPct > 0 && <div style={{ width: `${correctPct}%` }} className="bg-[var(--ps-green)] transition-all duration-700" title={`To'g'ri: ${a.correct_answers}`} />}
-                    {wrongPct > 0 && <div style={{ width: `${wrongPct}%` }} className="bg-[var(--ps-coral)] transition-all duration-700" title={`Xato: ${a.wrong_answers}`} />}
-                    {skippedPct > 0 && <div style={{ width: `${skippedPct}%` }} className="bg-[var(--text-faint)] opacity-40 transition-all duration-700" title={`Javobsiz: ${a.skipped_answers}`} />}
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
-                    <div className="rounded-tile bg-[var(--ps-green)] p-3.5 text-left text-white sm:p-4">
-                      <CheckCircle2 className="size-4" />
-                      <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.correct_answers}</p>
-                      <p className="mt-1 text-[11px] font-semibold text-white/75">To&apos;g&apos;ri</p>
-                    </div>
-                    <div className="rounded-tile bg-[var(--ps-coral)] p-3.5 text-left text-white sm:p-4">
-                      <XCircle className="size-4" />
-                      <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.wrong_answers}</p>
-                      <p className="mt-1 text-[11px] font-semibold text-white/75">Xato</p>
-                    </div>
-                    <div className="rounded-tile bg-[var(--ps-neutral)] p-3.5 text-left sm:p-4">
-                      <HelpCircle className="size-4 text-[var(--text-muted)]" />
-                      <p className="ps-num mt-2 text-[30px] sm:text-[36px]">{a.skipped_answers}</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[var(--text-muted)]">Javobsiz</p>
-                    </div>
-                  </div>
-
-                  {/* Sertifikat va prognoz belgilari */}
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                    {isCefrTest && (() => {
-                      const score = a.score || 0;
-                      const text =
-                        score >= 86 ? "🏆 C1 daraja (Ilg'or)" :
-                        score >= 67 ? '🥇 B2 daraja (Mustaqil)' :
-                        score >= 47 ? '🥈 B1 daraja' :
-                        score >= 27 ? "🥉 A2 daraja (Boshlang'ich)" : "❌ Sinovdan o'tmadi";
-                      return <span className="ps-chip">{text}</span>;
-                    })()}
-                    {!isCefrTest && totalQ === 45 && (() => {
-                      const c = a.correct_answers;
-                      const text =
-                        c >= 34 ? '🏆 A+ daraja (Oltin sertifikat)' :
-                        c >= 28 ? "🥇 A daraja (A'lo sertifikat)" :
-                        c >= 24 ? '🥈 B+ daraja (Juda yaxshi)' :
-                        c >= 21 ? '🥉 B daraja (Yaxshi)' :
-                        c >= 18 ? '📜 C+ daraja (Qoniqarli)' : "❌ Sinovdan o'tmadi";
-                      return <span className="ps-chip">{text}</span>;
-                    })()}
-                    {data.predicted_score && (
-                      <span className="ps-chip !bg-[var(--ps-ink-solid)] !text-[var(--ps-on-ink)]">
-                        <Crown className="size-3.5 text-[var(--ps-orange)]" />
-                        Prognoz: <b>{((a.correct_answers || 0) === 0 || (a.score || 0) === 0) ? '— (0.0 ball)' : data.predicted_score}</b>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Keyingi qadam */}
-              <div className="relative mt-8 flex flex-col items-start justify-between gap-4 rounded-card bg-[var(--ps-ink-solid)] p-5 text-[var(--ps-on-ink)] sm:flex-row sm:items-center sm:p-6">
-                <div className="min-w-0">
-                  <p className="ps-eyebrow text-[var(--ps-orange)]">Keyingi qadam</p>
-                  <p className="ps-display mt-2 text-[22px] sm:text-[26px]">
-                    {(a.wrong_answers || 0) > 0
-                      ? `${a.wrong_answers} ta xatoni hoziroq tuzating`
-                      : 'Arenada kuch sinashing'}
-                  </p>
-                  <p className="mt-1.5 text-[12px] text-white/65">
-                    {(a.wrong_answers || 0) > 0
-                      ? 'Xatolarni tozalab, +40 XP oling va marafon zanjirini davom ettiring.'
-                      : "Ketma-ket g'alaba seriyasi uchun +50 tanga va 2x bonus."}
-                  </p>
-                </div>
-                {(a.wrong_answers || 0) > 0 ? (
-                  <button type="button" onClick={startMistakesTest} className="ps-btn ps-btn-light w-full shrink-0 justify-between sm:w-auto">
-                    <span className="inline-flex items-center gap-2"><RotateCcw className="size-4" /> Xatolar ustida ishlash</span>
-                    <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                  </button>
-                ) : (
-                  <Link href="/battles" className="ps-btn ps-btn-light w-full shrink-0 justify-between sm:w-auto">
-                    <span className="inline-flex items-center gap-2"><Swords className="size-4" /> 1v1 Arenaga kirish</span>
-                    <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                  </Link>
-                )}
-              </div>
-            </section>
-          );
-        })()}
-
-        {/* ─── MILLIY SERTIFIKAT NATIJALARI (BMB / DTM STANDARTI) ─── */}
-        {(() => {
-          const rasch = data?.rasch || data?.attempt?.rasch;
-          const isZeroCorrect = (a.correct_answers || 0) === 0 || (a.score || 0) === 0;
-          const thetaVal = rasch?.theta ?? 0;
-          const scaledScore = isZeroCorrect ? 0 : (rasch?.scaled_score ?? Math.min(70, Math.round(((a.score || 0) / 100) * 70 * 10) / 10));
-          const isPassed = scaledScore >= 42;
-          const gradeText = rasch?.grade || (scaledScore >= 65 ? 'A+' : scaledScore >= 60 ? 'A' : scaledScore >= 55 ? 'B+' : scaledScore >= 50 ? 'B' : scaledScore >= 46 ? 'C+' : scaledScore >= 42 ? 'C' : '—');
-          const gradeLabel = rasch?.grade_label || (scaledScore >= 65 ? "A+ Daraja (100% OTM Imtiyozi)" : scaledScore >= 60 ? "A Daraja (A'lo Sertifikat)" : scaledScore >= 55 ? "B+ Daraja (Juda yaxshi)" : scaledScore >= 50 ? "B Daraja (Yaxshi natija)" : scaledScore >= 46 ? "C+ Daraja (Qoniqarli)" : scaledScore >= 42 ? "C Daraja (O'tish darajasi)" : "Sinovdan o'tmadi (Minimal 42 ball)");
-          const breakdown = rasch?.difficulty_breakdown;
-          const pctVal = `${((scaledScore / 70) * 100).toFixed(1)}%`;
-
-          let abilityText = "Boshlang'ich";
-          let abilityDesc = "Mavzularni mustahkamlash zarur 💡";
-          let abilityColor = "text-rose-400";
-          if (thetaVal >= 1.5 || scaledScore >= 60) {
-            abilityText = "Mukammal";
-            abilityDesc = "Juda yuqori bilim darajasi 🚀";
-            abilityColor = "text-emerald-400";
-          } else if (thetaVal >= 0.5 || scaledScore >= 50) {
-            abilityText = "Yuqori";
-            abilityDesc = "Yaxshi o'zlashtirilgan daraja 🎯";
-            abilityColor = "text-emerald-300";
-          } else if (thetaVal >= -0.5 || scaledScore >= 42) {
-            abilityText = "O'rtacha";
-            abilityDesc = "Yetarli o'tish darajasi ⚖️";
-            abilityColor = "text-sky-300";
-          } else {
-            abilityText = "Kuchaytirish zarur";
-            abilityDesc = "Ko'proq amaliyot talab etiladi 💡";
-            abilityColor = "text-amber-400";
-          }
-
-          return (
-            <div className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 p-6 sm:p-8 shadow-2xl text-white">
-              {/* Orqa fon uchun nozik nur effektlari */}
-              <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-emerald-500/15 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full bg-sky-500/10 blur-3xl" />
-
-              {/* Yuqori sarlavha va Sertifikat tugmasi */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-300 shadow-xs">
-                  <Sparkles className="size-3.5 text-emerald-400 animate-pulse" />
-                  <span>Milliy Sertifikat Standarti (BMB / DTM)</span>
-                </div>
-                <Button
-                  size="sm"
-                  onClick={() => setCertOpen(true)}
-                  className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold shadow-lg shadow-emerald-500/25 gap-2 active:scale-95 transition-all text-xs border border-emerald-400/30 cursor-pointer"
-                >
-                  <Award className="size-4" /> Natija kartasini ochish
-                </Button>
-              </div>
-
-              {/* 3 ta Asosiy KPI Card */}
-              <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {/* 1. To'plangan Ball */}
-                <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/60 to-slate-900/80 p-5 flex flex-col items-center justify-center text-center shadow-lg shadow-emerald-950/40">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5 mb-1.5">
-                    <Trophy className="size-4 text-emerald-400" />
-                    To&apos;plangan Ball
-                  </span>
-                  <div className="flex items-baseline gap-1.5 my-0.5">
-                    <span className="font-mono text-4xl sm:text-5xl font-black text-emerald-300 drop-shadow-xs">
-                      {scaledScore.toFixed(1)}
-                    </span>
-                    <span className="text-sm font-bold text-emerald-200/60">/ 70 ball</span>
-                  </div>
-                  <span className="text-xs font-semibold text-emerald-300/80 mt-1">
-                    {isPassed ? `✅ Natija: ${pctVal}` : `Minimal o'tish balli: 42 ball`}
-                  </span>
-                </div>
-
-                {/* 2. Rasmiy Daraja */}
-                <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-5 flex flex-col items-center justify-center text-center shadow-md">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1.5">
-                    <Crown className="size-4 text-amber-400" />
-                    Rasmiy Daraja
-                  </span>
-                  <span className={`font-mono text-4xl sm:text-5xl font-black my-0.5 ${isPassed ? 'text-amber-400' : 'text-slate-400'}`}>
-                    {gradeText}
-                  </span>
-                  <span className={`text-xs font-bold mt-1 px-3 py-0.5 rounded-full ${isPassed ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}`}>
-                    {isPassed ? gradeLabel : "Sinovdan o'tmadi"}
-                  </span>
-                </div>
-
-                {/* 3. Bilim Darajasi */}
-                <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-5 flex flex-col items-center justify-center text-center shadow-md">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 mb-1.5">
-                    <TrendingUp className="size-4 text-sky-400" />
-                    Bilim Darajasi
-                  </span>
-                  <span className={`font-sans text-2xl sm:text-3xl font-black my-1.5 ${abilityColor}`}>
-                    {abilityText}
-                  </span>
-                  <span className="text-xs text-slate-300 font-medium">
-                    {abilityDesc}
-                  </span>
-                </div>
-              </div>
-
-              {/* Savollar Qiyinligi Taqsimoti (O'quvchi uchun foydali tahlil) */}
-              {breakdown && (breakdown.easy_total > 0 || breakdown.medium_total > 0 || breakdown.hard_total > 0) && (
-                <div className="relative z-10 mt-6 pt-5 border-t border-slate-800">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-3 text-center sm:text-left">
-                    Savollarning qiyinlik darajasi bo&apos;yicha yechilgan javoblar:
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/40 p-3 text-center">
-                      <span className="text-xs font-bold text-emerald-400 block mb-1">Oson savollar</span>
-                      <span className="font-mono text-xl font-black text-white">
-                        {breakdown.easy_correct} <span className="text-xs font-normal text-emerald-300/70">/ {breakdown.easy_total} ta to&apos;g&apos;ri</span>
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3 text-center">
-                      <span className="text-xs font-bold text-sky-400 block mb-1">O&apos;rtacha savollar</span>
-                      <span className="font-mono text-xl font-black text-white">
-                        {breakdown.medium_correct} <span className="text-xs font-normal text-sky-300/70">/ {breakdown.medium_total} ta to&apos;g&apos;ri</span>
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-center">
-                      <span className="text-xs font-bold text-rose-400 block mb-1">Qiyin savollar</span>
-                      <span className="font-mono text-xl font-black text-white">
-                        {breakdown.hard_correct} <span className="text-xs font-normal text-rose-300/70">/ {breakdown.hard_total} ta to&apos;g&apos;ri</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            { value: a.correct_answers, label: "to'g'ri", tone: 'bg-mint' },
+            { value: a.wrong_answers, label: 'xato', tone: 'bg-peach' },
+            { value: a.skipped_answers, label: 'javobsiz', tone: 'bg-[var(--surface-card)]' },
+          ].map((x) => (
+            <div key={x.label} className={cn('rounded-3xl px-2 py-3 text-center', x.tone)}>
+              <p className="ps-num text-2xl">{x.value}</p>
+              <p className="text-xs text-[var(--text-muted)]">{x.label}</p>
             </div>
-          );
-        })()}
+          ))}
+        </div>
 
-        {/* ─── RASMIY SARIQ-OQ SERTIFIKAT PREVIEW KARTASI ─── */}
-        {(() => {
-          const rasch = data?.rasch || data?.attempt?.rasch;
-          const isZeroCorrect = (a.correct_answers || 0) === 0 || (a.score || 0) === 0;
-          const scaledScore = isZeroCorrect ? 0 : (rasch?.scaled_score ?? Math.min(70, Math.round(((a.score || 0) / 100) * 70 * 10) / 10));
-          const scaledScoreStr = scaledScore.toFixed(1);
-          const scaledScoreComma = scaledScoreStr.replace('.', ',');
-          const pctVal = isZeroCorrect ? '0.00 %' : (rasch?.percentage !== undefined ? `${rasch.percentage.toFixed(2)} %` : `${Math.round(a.score || 0)} %`);
-          const certGrade = isZeroCorrect ? '—' : (rasch?.grade || (scaledScore >= 65 ? 'A+' : scaledScore >= 60 ? 'A' : scaledScore >= 55 ? 'B+' : scaledScore >= 50 ? 'B' : scaledScore >= 46 ? 'C+' : scaledScore >= 42 ? 'C' : '—'));
-          const cleanAttemptId = String(attemptId || '13770');
-          const personalCode = cleanAttemptId.slice(-5).padStart(5, '0');
-          const certNumber = `DJ26 0607${cleanAttemptId.slice(-7).padStart(7, '0')}`;
-          
-          const fullName = `${user?.first_name || user?.username || "O'quvchi"} ${user?.last_name || ''}`.trim().toUpperCase();
-          const qrUrl = typeof window !== 'undefined' ? `${window.location.origin}/tests/${cleanAttemptId}/feedback` : `https://ilmildizi.uz/tests/${cleanAttemptId}/feedback`;
-          const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrUrl)}&color=0f172a&bgcolor=fefcf6`;
-
-          return (
-            <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-              <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
-              {/* Sarlavha */}
-              <div className="relative mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <span className="ps-chip"><Award className="size-3.5 text-[var(--ps-orange)]" /> Natija kartasi</span>
-                  <h3 className="ps-display mt-4 text-[28px] sm:text-[36px]">
-                    Kartangiz <span className="text-[var(--ps-orange)]">tayyor</span>
-                    <span className="text-[var(--ps-coral)]">.</span>
-                  </h3>
-                  <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[var(--text-muted)]">
-                    Natijangizni rasm yoki PDF qilib saqlang va ulashing. Bu IlmIldizi mashq testi natijasi — rasmiy BMB sertifikati emas.
-                  </p>
-                </div>
-                <button type="button" onClick={() => setCertOpen(true)} className="ps-btn ps-btn-ink shrink-0">
-                  <Award className="size-4 text-[var(--ps-orange)]" />
-                  Ochish va yuklab olish
-                  <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                </button>
-              </div>
-
-              {/* Karta */}
-              <CertificateCard
-                onClick={() => setCertOpen(true)}
-                className="group mx-auto max-w-[620px]"
-                attemptId={cleanAttemptId}
-                studentName={fullName}
-                testTitle={data?.attempt?.test_title || 'Tarix Milliy Sertifikat'}
-                score={scaledScore}
-                correctCount={a.correct_answers || 0}
-                totalQuestions={(a.correct_answers || 0) + (a.wrong_answers || 0) + (a.skipped_answers || 0)}
-                percentage={isZeroCorrect ? 0 : rasch?.percentage}
-                grade={certGrade}
-                date={data?.attempt?.completed_at}
-                qrImgUrl={qrImgUrl}
-                footerHint={
-                  <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[var(--ps-ink-solid)] group-hover:underline">
-                    Bosing: to&apos;liq ochish va yuklab olish <ArrowRight className="size-3.5" />
-                  </p>
-                }
-              />
-            </section>
-          );
-        })()}
-
-        {/* 1v1 DUELGA CHORLASH & VIRAL REFERRAL HERO CARD */}
-        <div className="relative overflow-hidden rounded-3xl border-2 border-rose-500/40 bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-orange-500/15 p-6 sm:p-7 shadow-xl">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/20 px-3 py-1 text-xs font-black uppercase text-rose-500 dark:text-rose-300">
-                <Swords className="size-3.5" /> 1v1 Battle Arena · Yangi Duel
-              </div>
-              <h3 className="text-xl sm:text-2xl font-black text-foreground">
-                Do&apos;stingiz bu testda sizdan ko&apos;p ball to&apos;play oladimi? ⚔️
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Siz ushbu sinovdan <strong className="text-foreground">{Math.round(a.score || 0)}%</strong> to&apos;pladingiz!
-                Do&apos;stingizga xuddi shu savollar bo&apos;yicha duel taklifini yuboring. Har bir taklif qilingan do&apos;st uchun 
-                <strong className="text-amber-500"> +15 Tanga</strong> va Katta Mock imtihoniga bepul chipta beriladi!
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-              <Button
-                onClick={handleChallengeFriend}
-                size="lg"
-                className="h-12 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black shadow-lg shadow-rose-500/20 gap-2 active:scale-95 transition-all"
-              >
-                <Send className="size-5" /> Do&apos;stni Telegram orqali Duelga chorlash
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="h-12 px-5 rounded-2xl border-white/20 bg-background/50 hover:bg-background/80 font-bold"
-              >
-                <Link href="/battles">
-                  <Gamepad2 className="size-4 mr-2" /> Arenaga o&apos;tish
-                </Link>
-              </Button>
-            </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="ps-card p-4">
+            <p className="text-[11px] font-bold uppercase text-[var(--text-muted)]">Rasmiy daraja</p>
+            <p className="ps-num mt-1 text-2xl">{gradeText}</p>
+            <p className={cn('text-xs font-bold', isPassed ? 'text-teal-ink' : 'text-coral-ink')}>{isPassed ? gradeLabel : "Sinovdan o'tmadi"}</p>
+          </div>
+          <div className="ps-card p-4">
+            <p className="text-[11px] font-bold uppercase text-[var(--text-muted)]">Bilim darajasi</p>
+            <p className="ps-display mt-1 text-lg leading-snug">{abilityText}</p>
+            <p className="text-xs text-[var(--text-muted)]">{abilityDesc}</p>
           </div>
         </div>
 
-        {/* Kundalik Sirli Sandiq (Variable Reward) Chaqiruvi */}
-        {data.daily_chest?.can_claim && (
-          <div
-            onClick={() => setChestModalOpen(true)}
-            className="group relative overflow-hidden rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-orange-500/15 p-5 shadow-[0_4px_25px_rgba(245,158,11,0.15)] cursor-pointer select-none transition-all hover:scale-[1.01]"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="size-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 p-0.5 shadow-lg shadow-amber-500/25 flex items-center justify-center shrink-0">
-                  <div className="size-full rounded-tile bg-gradient-to-br from-amber-400 via-amber-300 to-yellow-400 flex items-center justify-center shadow-inner">
-                    <Gift className="size-7 text-amber-950 animate-bounce" />
-                  </div>
-                </div>
-                <div>
-                  <Badge className="bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 text-[10px] font-black uppercase mb-1">
-                    KUNDALIK SOVRIN KUTMOQDA! 🎁
-                  </Badge>
-                  <h3 className="text-base sm:text-lg font-black text-foreground">
-                    Bugungi Sirli Sandiqni Ochdingizmi?
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Sinovni muvaffaqiyatli yakunladingiz! Endi kutilmagan sirli mukofotingizni oling (500 XP gacha, tangalar, Streak Freeze).
-                  </p>
-                </div>
+        {breakdown && (breakdown.easy_total > 0 || breakdown.medium_total > 0 || breakdown.hard_total > 0) && (
+          <div className="ps-card space-y-3 p-4">
+            <h3 className="text-base font-bold">Qiyinlik bo&apos;yicha</h3>
+            {[
+              { label: 'Oson', c: breakdown.easy_correct, total: breakdown.easy_total },
+              { label: "O'rtacha", c: breakdown.medium_correct, total: breakdown.medium_total },
+              { label: 'Qiyin', c: breakdown.hard_correct, total: breakdown.hard_total },
+            ].map((x) => (
+              <div key={x.label} className="flex items-center gap-3 text-sm">
+                <span className="w-16 shrink-0">{x.label}</span>
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-soft">
+                  <span className="block h-full rounded-full bg-teal-brand" style={{ width: `${x.total ? (x.c / x.total) * 100 : 0}%` }} />
+                </span>
+                <span className="ps-num w-10 text-right text-[var(--text-muted)]">{x.c}/{x.total}</span>
               </div>
-              <Button className="h-11 px-6 font-black rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shrink-0">
-                <Sparkles className="size-4 mr-2" /> Sandiqni Ochish
-              </Button>
-            </div>
+            ))}
           </div>
         )}
 
-        {/* Imtihon taassuroti / Tezkor so'rovnoma */}
-        {/* Imtihon taassuroti / Tezkor so'rovnoma - FAQAT 3-urinishda */}
-        {(user as any)?.attempts_count === 3 && (
-          <ExamSurveyCard attemptId={attemptId} testTitle={data?.attempt?.test_title} />
+        {(data.overall_analysis || !!data.weak_topics?.length || !!data.strong_topics?.length) && (
+          <div className="rounded-[28px] bg-lilac p-4 sm:p-5">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase text-indigo-ink">
+              <Sparkles className="size-4" /> Ildizbek tahlili
+            </p>
+            {data.overall_analysis && <p className="reading-block mt-2 text-sm leading-relaxed">{data.overall_analysis}</p>}
+            {data.ai_motivation && <p className="mt-2 text-xs italic text-[var(--text-secondary)]">{data.ai_motivation}</p>}
+            {[
+              { label: 'Kuchsiz mavzular', list: data.weak_topics, tone: 'bg-peach' },
+              { label: 'Kuchli mavzular', list: data.strong_topics, tone: 'bg-mint' },
+            ].map((g) => !!g.list?.length && (
+              <div key={g.label} className="mt-3">
+                <p className="text-sm font-bold">{g.label}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {g.list.map((t) => (
+                    <span key={t} className={cn('rounded-full px-3 py-1.5 text-xs font-semibold', g.tone)}>{t}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
 
         {data.intelligence && <AttemptInsightsCard data={data.intelligence} />}
-
-        {data.overall_analysis && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xs font-bold uppercase text-[var(--accent-text)]">
-                <Sparkles className="size-4 text-[var(--accent)]" /> Sun&apos;iy Intellekt Tahlili &amp; Tavsiyasi
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="reading-block text-sm leading-relaxed">{data.overall_analysis}</p>
-              {data.ai_motivation && (
-                <p className="rounded-2xl border-l-4 border-l-[var(--accent)] bg-[var(--surface-hover)] p-3 text-xs italic text-[var(--text-secondary)]">
-                  {data.ai_motivation}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Card className="border-[var(--success)]/20 bg-[var(--success)]/5">
-            <CardContent className="space-y-2 pt-6">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--success-text)]">
-                <ThumbsUp className="size-4" /> Kuchli mavzular
-              </h3>
-              <div className="space-y-1.5">
-                {data.strong_topics?.length ? data.strong_topics.map((t) => (
-                  <div key={t} className="flex items-center gap-1.5 text-xs">
-                    <span className="size-1.5 rounded-full bg-[var(--success)]" />{t}
-                  </div>
-                )) : <span className="text-xs text-[var(--text-faint)]">Kiritilmagan</span>}
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-[var(--danger)]/20 bg-[var(--danger)]/5">
-            <CardContent className="space-y-2 pt-6">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--danger-text)]">
-                <AlertTriangle className="size-4" /> Kuchsiz mavzular
-              </h3>
-              <div className="space-y-1.5">
-                {data.weak_topics?.length ? data.weak_topics.map((t) => (
-                  <div key={t} className="flex items-center gap-1.5 text-xs">
-                    <span className="size-1.5 rounded-full bg-[var(--danger)]" />{t}
-                  </div>
-                )) : <span className="text-xs text-[var(--text-faint)]">Yo&apos;q</span>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* BILIM REELS & DARSLAR: Xatolar ustida ishlash bo'limi */}
-        {(Boolean(data.weak_topics?.length) || (a.wrong_answers || 0) > 0) && (
-          <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-purple-500/10 p-5 sm:p-6 shadow-lg">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/15 px-3 py-0.5 text-xs font-bold text-sky-400">
-                  <Film className="size-3.5" /> 1 daqiqada tushunish · Bilim Reels &amp; Darslar
-                </div>
-                <h3 className="text-lg sm:text-xl font-black text-foreground">
-                  Qiyin mavzularni oson o&apos;rganing va ballingizni tiklang!
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Testda qiynalgan mavzularingiz bo&apos;yicha maxsus 60 soniyalik qisqa videolarni ko&apos;ring yoki
-                  xatolar ustida qayta test ishlab o&apos;z darajangizni oshiring.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <Button asChild size="sm" className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl shadow-md">
-                  <Link href="/reels">
-                    <Film className="size-4 mr-1.5" /> Bilim Reels (Videolar)
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="sm" className="border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 font-bold rounded-xl">
-                  <Link href="/learning">
-                    <BookOpen className="size-4 mr-1.5" /> Darslar &amp; Konspekt
-                  </Link>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={startMistakesTest}
-                  className="border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold rounded-xl"
-                >
-                  <RotateCcw className="size-4 mr-1.5" /> Xatolardan qayta test
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* "3,000 so'mga tahlilni ochish" bloki olib tashlandi: tugma tangalar do'koniga
-            olib borardi (bunday mahsulot yo'q), savollar yechimi esa pastda bepul ko'rinadi. */}
-
-        {/* 36-45-TOPSHIRIQLAR: AI BMB EKSPERT & ESSE TEKSHIRUVI (FREEMIUM / VIP PAYWALL) */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-purple-500/15 px-3 py-0.5 text-xs font-bold text-purple-400">
-                <Sparkles className="size-3.5" /> 36–45-topshiriqlar · BMB mezoni asosida
-              </div>
-              <h3 className="text-lg font-black text-foreground">
-                AI BMB Ekspert & Esse Baholash
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Ochiq savollar va esse matningizni 75 ballik mezon bo&apos;yicha AI orqali tekshiring.
-              </p>
-            </div>
-          </div>
-          <AiEssayPaywall initialQuestionType="essay" />
-        </div>
 
         {!!data.detailed_mistakes?.length && (
           <Card>
@@ -1158,11 +745,103 @@ export default function FeedbackPage() {
           </Card>
         )}
 
-        {/* Natijani ulashish */}
-        <section className="ps-card p-5 sm:p-6">
-          <p className="ps-eyebrow text-[var(--text-muted)]">Ulashish</p>
-          <h2 className="ps-display mt-2 text-[24px] sm:text-[28px]">Natijangizni ulashing</h2>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          </div>
+          <div className="min-w-0 space-y-4">
+        <div className="grid grid-cols-2 gap-2.5">
+          {(a.wrong_answers || 0) > 0 ? (
+            <button type="button" onClick={startMistakesTest} className="flex min-h-24 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left text-sm font-bold transition-transform hover:-translate-y-0.5 bg-ink text-white">
+              <RotateCcw className="size-5" /> Xatolardan qayta test
+            </button>
+          ) : (
+            <Link href="/battles" className="flex min-h-24 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left text-sm font-bold transition-transform hover:-translate-y-0.5 bg-ink text-white">
+              <Gamepad2 className="size-5" /> Arenada kuch sinash
+            </Link>
+          )}
+          <Link href="/reels" className="flex min-h-24 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left text-sm font-bold transition-transform hover:-translate-y-0.5 bg-mint">
+            <Film className="size-5" /> 60s Reels darslar
+          </Link>
+          <a href="#esse" className="flex min-h-24 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left text-sm font-bold transition-transform hover:-translate-y-0.5 bg-butter">
+            <Sparkles className="size-5" /> AI esse baholash
+          </a>
+          <button type="button" onClick={handleChallengeFriend} className="flex min-h-24 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left text-sm font-bold transition-transform hover:-translate-y-0.5 bg-lilac">
+            <Swords className="size-5" /> Do&apos;stni duelga chorlash
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/learning" className="ps-chip"><BookOpen className="size-4" /> Darslar &amp; konspekt</Link>
+          <Link href="/battles" className="ps-chip"><Gamepad2 className="size-4" /> Arenaga o&apos;tish</Link>
+        </div>
+
+        <div id="esse" className="scroll-mt-24">
+        {/* 36-45-TOPSHIRIQLAR: AI BMB EKSPERT & ESSE TEKSHIRUVI (FREEMIUM / VIP PAYWALL) */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-purple-500/15 px-3 py-0.5 text-xs font-bold text-purple-400">
+                <Sparkles className="size-3.5" /> 36–45-topshiriqlar · BMB mezoni asosida
+              </div>
+              <h3 className="text-lg font-black text-foreground">
+                AI BMB Ekspert & Esse Baholash
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Ochiq savollar va esse matningizni 75 ballik mezon bo&apos;yicha AI orqali tekshiring.
+              </p>
+            </div>
+          </div>
+          <AiEssayPaywall initialQuestionType="essay" />
+        </div>
+
+        </div>
+
+        {/* ─── RASMIY SARIQ-OQ SERTIFIKAT PREVIEW KARTASI ─── */}
+        {(() => {
+          const rasch = data?.rasch || data?.attempt?.rasch;
+          const isZeroCorrect = (a.correct_answers || 0) === 0 || (a.score || 0) === 0;
+          const scaledScore = isZeroCorrect ? 0 : (rasch?.scaled_score ?? Math.min(70, Math.round(((a.score || 0) / 100) * 70 * 10) / 10));
+          const scaledScoreStr = scaledScore.toFixed(1);
+          const scaledScoreComma = scaledScoreStr.replace('.', ',');
+          const pctVal = isZeroCorrect ? '0.00 %' : (rasch?.percentage !== undefined ? `${rasch.percentage.toFixed(2)} %` : `${Math.round(a.score || 0)} %`);
+          const certGrade = isZeroCorrect ? '—' : (rasch?.grade || (scaledScore >= 65 ? 'A+' : scaledScore >= 60 ? 'A' : scaledScore >= 55 ? 'B+' : scaledScore >= 50 ? 'B' : scaledScore >= 46 ? 'C+' : scaledScore >= 42 ? 'C' : '—'));
+          const cleanAttemptId = String(attemptId || '13770');
+          const personalCode = cleanAttemptId.slice(-5).padStart(5, '0');
+          const certNumber = `DJ26 0607${cleanAttemptId.slice(-7).padStart(7, '0')}`;
+          
+          const fullName = `${user?.first_name || user?.username || "O'quvchi"} ${user?.last_name || ''}`.trim().toUpperCase();
+          const qrUrl = typeof window !== 'undefined' ? `${window.location.origin}/tests/${cleanAttemptId}/feedback` : `https://ilmildizi.uz/tests/${cleanAttemptId}/feedback`;
+          const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrUrl)}&color=0f172a&bgcolor=fefcf6`;
+
+          return (
+            <section className="rounded-[28px] bg-mint p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-base font-bold">Natija kartasi tayyor</h3>
+                <span className="rounded-full bg-[var(--surface-card)] px-3 py-1 text-[11px] font-bold">PDF · rasm</span>
+              </div>
+              {/* Karta */}
+              <CertificateCard
+                onClick={() => setCertOpen(true)}
+                className="group mx-auto max-w-[620px]"
+                attemptId={cleanAttemptId}
+                studentName={fullName}
+                testTitle={data?.attempt?.test_title || 'Tarix Milliy Sertifikat'}
+                score={scaledScore}
+                correctCount={a.correct_answers || 0}
+                totalQuestions={(a.correct_answers || 0) + (a.wrong_answers || 0) + (a.skipped_answers || 0)}
+                percentage={isZeroCorrect ? 0 : rasch?.percentage}
+                grade={certGrade}
+                date={data?.attempt?.completed_at}
+                qrImgUrl={qrImgUrl}
+                footerHint={
+                  <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[var(--ps-ink-solid)] group-hover:underline">
+                    Bosing: to&apos;liq ochish va yuklab olish <ArrowRight className="size-3.5" />
+                  </p>
+                }
+              />
+              <button type="button" onClick={() => setCertOpen(true)} className="mt-3 w-full cursor-pointer rounded-full bg-[var(--surface-card)] py-3 text-sm font-bold">
+                Ochish va yuklab olish (PDF)
+              </button>
+              <p className="mt-2 text-[11px] text-[var(--text-secondary)]">IlmIldizi mashq testi natijasi, rasmiy BMB sertifikati emas.</p>
+              <p className="mt-3 text-[11px] font-bold uppercase text-[var(--text-secondary)]">Ulashish</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
             <StoryShareButton attemptId={attemptId} />
             <button type="button" onClick={handleChallengeFriend} className="ps-chip cursor-pointer !bg-[var(--ps-coral)] !text-white">
               <Swords className="size-4" /> Do&apos;stni duelga chaqirish
@@ -1170,9 +849,38 @@ export default function FeedbackPage() {
             <button type="button" onClick={() => setCommunityModalOpen(true)} className="ps-chip cursor-pointer !bg-[var(--ps-purple)] !text-white">
               <Sparkles className="size-4" /> Hamjamiyatga ulashish (+15 XP)
             </button>
-          </div>
-        </section>
+              </div>
+            </section>
+          );
+        })()}
 
+        {/* Kundalik Sirli Sandiq (Variable Reward) Chaqiruvi */}
+        {data.daily_chest?.can_claim && (
+          <button
+            type="button"
+            onClick={() => setChestModalOpen(true)}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-3xl bg-butter p-4 text-left transition-transform hover:-translate-y-0.5"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-card)]">
+              <Gift className="size-6 text-gold-ink" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold">Sirli sandiq kutmoqda</span>
+              <span className="block text-xs text-[var(--text-secondary)]">500 XP gacha, tangalar yoki Streak Freeze</span>
+            </span>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+              <ArrowRight className="size-4" />
+            </span>
+          </button>
+        )}
+
+        {/* Imtihon taassuroti / Tezkor so'rovnoma */}
+        {/* Imtihon taassuroti / Tezkor so'rovnoma - FAQAT 3-urinishda */}
+        {(user as any)?.attempts_count === 3 && (
+          <ExamSurveyCard attemptId={attemptId} testTitle={data?.attempt?.test_title} />
+        )}
+
+          </div>
           </div>
         )}
 
