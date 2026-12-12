@@ -205,9 +205,9 @@ export default function LeaderboardPage() {
 
   /* Shohsupa */
   const PODIUM = [
-    { idx: 1, place: 2, label: 'Kumush', pedestal: 'h-28 sm:h-32', tone: 'bg-[var(--ps-purple)] text-white', ring: 'ring-[var(--ps-purple)]', order: 'order-2 sm:order-1' },
-    { idx: 0, place: 1, label: 'Chempion', pedestal: 'h-36 sm:h-44', tone: 'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]', ring: 'ring-[var(--ps-orange)]', order: 'order-1 sm:order-2' },
-    { idx: 2, place: 3, label: 'Bronza', pedestal: 'h-24 sm:h-24', tone: 'bg-[var(--ps-coral)] text-white', ring: 'ring-[var(--ps-coral)]', order: 'order-3' },
+    { idx: 1, place: 2, label: 'Kumush', pedestal: 'h-28 sm:h-32', tone: 'bg-lilac', ring: 'ring-lilac', order: 'order-1' },
+    { idx: 0, place: 1, label: 'Chempion', pedestal: 'h-36 sm:h-44', tone: 'bg-butter', ring: 'ring-butter', order: 'order-2' },
+    { idx: 2, place: 3, label: 'Bronza', pedestal: 'h-24 sm:h-24', tone: 'bg-peach', ring: 'ring-peach', order: 'order-3' },
   ];
 
   const renderRow = (r: Row, rank: number, isMe: boolean) => (
@@ -334,41 +334,31 @@ export default function LeaderboardPage() {
           {/* TAB 1: RESPUBLIKA REYTINGI */}
           {activeTab === 'republic' && (
             <div className="space-y-6">
-              {/* Hero */}
-              <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr] xl:grid-cols-1 2xl:grid-cols-[1.4fr_1fr]">
-                <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-                  <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-48 rounded-full bg-[var(--ps-orange)] opacity-20" />
-                  <span className="ps-chip relative">
-                    <Crown className="size-3.5 text-[var(--ps-orange)]" /> Respublika reytingi
-                  </span>
-                  <h1 className="ps-display relative mt-5 text-[40px] sm:text-[56px]">
-                    Liderlar{' '}
-                    <span className="text-[var(--ps-purple)]">ligasi</span>
-                    <span className="text-[var(--ps-coral)]">.</span>
-                  </h1>
-                  <p className="relative mt-4 max-w-md text-[14px] leading-relaxed text-[var(--text-secondary)]">
-                    Eng ko&apos;p XP to&apos;plagan abituriyentlar shohsupasi — har bir to&apos;g&apos;ri javob sizni yuqoriga olib chiqadi.
-                  </p>
-                </div>
+              <div>
+                <h1 className="ps-display">Liderlar ligasi</h1>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                  Eng ko&apos;p XP to&apos;plagan abituriyentlar shohsupasi — har bir to&apos;g&apos;ri javob sizni yuqoriga olib chiqadi.
+                </p>
+              </div>
 
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-hero bg-[var(--ps-ink-solid)] p-6 text-[var(--ps-on-ink)] sm:p-8 dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]">
-                  <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[var(--ps-purple)] opacity-50" />
-                  <span aria-hidden className="absolute -bottom-8 -left-8 size-24 rounded-full bg-[var(--ps-orange)] opacity-80" />
-                  <p className="ps-eyebrow relative opacity-60">Sizning o&apos;rningiz</p>
-                  <p className="ps-num relative mt-3 text-[64px] leading-none sm:text-[80px]">
-                    {data && data.my_rank > 0 ? <>#{data.my_rank}</> : '—'}
-                  </p>
-                  <p className="relative mt-4 text-[13px] font-semibold leading-relaxed opacity-80">
+              <div className="grid items-start gap-5 xl:grid-cols-2">
+              <div className="min-w-0 space-y-4">
+              <div className="flex items-center gap-4 rounded-[28px] bg-lilac p-4">
+                <p className="ps-num text-3xl">{data && data.my_rank > 0 ? <>#{data.my_rank}</> : '—'}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold uppercase text-indigo-ink">Sizning o&apos;rningiz</p>
+                  <p className="text-sm font-bold leading-snug">
                     {!data
                       ? 'Yuklanmoqda…'
                       : aheadOfMe
                         ? aheadOfMe.text
                         : data.my_rank > 0
                           ? "Siz o'z guruhingizda peshqadamsiz!"
-                          : "Test yechib, reytingga kiring."}
+                          : 'Test yechib, reytingga kiring.'}
                   </p>
                 </div>
-              </section>
+                <Link href="/tests" className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white">Boshlash</Link>
+              </div>
 
               {/* Fan filtri */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -394,8 +384,8 @@ export default function LeaderboardPage() {
 
               {/* Shohsupa Top 3 */}
               {data && data.podium.length > 0 && (
-                <section className="ps-card relative overflow-hidden !rounded-hero p-6 pb-0 sm:p-8 sm:pb-0">
-                  <div className="relative flex flex-wrap items-end justify-between gap-3">
+                <section aria-label="Shohsupa" className="ps-card p-3 pt-6">
+                  <div className="sr-only">
                     <div>
                       <p className="ps-eyebrow text-[var(--text-muted)]">Top 3</p>
                       <h2 className="ps-display mt-1 text-[28px] sm:text-[36px]">
@@ -404,7 +394,7 @@ export default function LeaderboardPage() {
                     </div>
                   </div>
 
-                  <div className="relative mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end sm:gap-3">
+                  <div className="grid grid-cols-3 items-end gap-2">
                     {PODIUM.map((slot) => {
                       const r = data.podium[slot.idx];
                       const isChampion = slot.place === 1;
@@ -417,14 +407,14 @@ export default function LeaderboardPage() {
                                   <Crown className="absolute -top-7 left-1/2 size-8 -translate-x-1/2 -rotate-6 fill-[var(--ps-orange)] text-[var(--ps-orange)]" />
                                 )}
                                 <CosmeticAvatar
-                                  className={cn('ring-4 ring-offset-4 ring-offset-[var(--ps-paper)]', slot.ring, isChampion ? 'size-20 sm:size-24' : 'size-16 sm:size-18')}
+                                  className={cn('ring-4', slot.ring, isChampion ? 'size-16 sm:size-20' : 'size-12 sm:size-16')}
                                   src={r.avatar_url}
                                   name={name(r)}
                                   cosmetics={r.cosmetics}
                                   fallbackClassName="text-sm font-bold"
                                 />
                               </div>
-                              <h4 className="mt-4 flex max-w-[220px] items-center justify-center gap-1 text-[15px] font-bold">
+                              <h4 className="mt-3 flex w-full max-w-[220px] items-center justify-center gap-1 text-[13px] font-bold">
                                 <span className="truncate">{name(r)}</span>
                                 <VerifiedBadge role={r.role} isSuperadmin={r.is_superadmin} isTeacher={r.is_teacher} size="xs" />
                                 <CosmeticBadge cosmetics={r.cosmetics} />
@@ -437,8 +427,8 @@ export default function LeaderboardPage() {
                             <p className="pb-4 text-[13px] text-[var(--text-muted)]">Bo&apos;sh o&apos;rin</p>
                           )}
 
-                          <div className={cn('relative flex w-full flex-col items-center justify-start overflow-hidden rounded-t-[28px] pt-3', slot.pedestal, slot.tone)}>
-                            <span className="ps-num relative text-[48px] leading-none sm:text-[56px]">{slot.place}</span>
+                          <div className={cn('flex w-full flex-col items-center justify-start rounded-t-3xl rounded-b-xl pt-4', slot.pedestal, slot.tone)}>
+                            <span className="ps-num text-3xl leading-none">{slot.place}</span>
                             <span className="relative mt-1 text-[11px] font-bold uppercase tracking-wider opacity-80">{slot.label}</span>
                           </div>
                         </div>
@@ -448,20 +438,14 @@ export default function LeaderboardPage() {
                 </section>
               )}
 
+              </div>
+              <div className="min-w-0 space-y-4">
               {/* 3. Respublika Peshqadamlari Ro'yxati (4-o'rindan boshlab) */}
               {data && data.rankings && data.rankings.length > 0 && (
-                <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-                  <div className="relative flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-orange)]/15 text-[var(--ps-orange)]">
-                        <Trophy className="size-5" />
-                      </span>
-                      <div>
-                        <h3 className="ps-display text-[24px] sm:text-[28px]">Respublika reytingi</h3>
-                        <p className="text-[12.5px] text-[var(--text-muted)]">Eng faol o&apos;quvchilar ro&apos;yxati (Top-100)</p>
-                      </div>
-                    </div>
-                    <span className="rounded-full bg-[var(--ps-neutral)] px-3.5 py-1 font-mono text-[12px] font-bold">
+                <section className="ps-card p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold">Respublika reytingi</h3>
+                    <span className="text-xs text-[var(--text-muted)]">
                       Jami: {data.podium.length + data.rankings.length} nafar abituriyent
                     </span>
                   </div>
@@ -517,6 +501,8 @@ export default function LeaderboardPage() {
                   </div>
                 </section>
               )}
+              </div>
+              </div>
             </div>
           )}
 
