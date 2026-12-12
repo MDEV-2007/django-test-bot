@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useAuthStore } from '@/lib/auth-store';
 import { useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Award, MapPin } from 'lucide-react';
+import { ArrowLeft, Award, MapPin, Swords } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import CosmeticAvatar from '@/components/student/CosmeticAvatar';
 import KnowledgeTree from '@/components/student/KnowledgeTree';
@@ -25,6 +26,7 @@ type PublicProfile = {
 /* Boshqa o'quvchining ochiq profili (reyting va lentadan ochiladi). */
 export default function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
+  const myId = useAuthStore((s) => s.user?.id);
   // ?by=user — lenta postlari profil emas, foydalanuvchi id'sini beradi.
   const byUser = useSearchParams().get('by') === 'user';
   const { data: p, loading, error } = useApiQuery<PublicProfile>(id ? `/api/auth/users/${id}/${byUser ? '?by=user' : ''}` : null);
@@ -70,6 +72,11 @@ export default function PublicProfilePage() {
                     <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{p.level + 1}-darajagacha {pct}%</p>
+                  {p.id !== myId && (
+                    <Link href={`/battles?challenge=${p.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white">
+                      <Swords className="size-4" /> Duelga chaqirish
+                    </Link>
+                  )}
                 </section>
 
                 <section className="grid grid-cols-2 gap-2.5">

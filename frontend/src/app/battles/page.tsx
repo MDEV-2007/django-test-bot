@@ -150,6 +150,13 @@ export default function BattlesPage() {
     if (!access) return;
     const ws = openSocket('/ws/battles/lobby/');
     lobbyRef.current = ws;
+    // Ommaviy profildagi "Duelga chaqirish": ulanish ochilishi bilan bir marta yuboriladi.
+    ws.onopen = () => {
+      const target = Number(new URLSearchParams(window.location.search).get('challenge'));
+      if (!target) return;
+      window.history.replaceState(null, '', '/battles');
+      sendChallenge(target);
+    };
     ws.onmessage = (e) => {
       const data = JSON.parse(e.data);
       if (data.event === 'challenge_received') {

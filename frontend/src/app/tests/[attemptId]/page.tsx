@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { celebrate } from '@/lib/confetti';
-import { Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, AlertTriangle, Layers, X, Volume2, LogOut, WifiOff, RefreshCw, Check, FileSpreadsheet, Sparkles } from 'lucide-react';
+import { Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, AlertTriangle, Layers, X, Volume2, LogOut, WifiOff, RefreshCw, Check, FileSpreadsheet, Sparkles, Bookmark,
+} from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { useExamAntiCheat } from '@/hooks/useExamAntiCheat';
 import {
@@ -71,6 +72,16 @@ export default function TestScreenPage() {
   // BMB Real Imtihon Zali (Stress Mode) holatlari
   const [isStressMode, setIsStressMode] = useState(false);
   const [titulAnswers, setTitulAnswers] = useState<Record<string, string>>({});
+  // Keyinroq qaytish uchun belgilangan savollar (faqat shu brauzer sessiyasida).
+  const [flagged, setFlagged] = useState<number[]>([]);
+  useEffect(() => {
+    try { setFlagged(JSON.parse(sessionStorage.getItem(`ilm-flag-${attemptId}`) || '[]')); } catch { /* private mode */ }
+  }, [attemptId]);
+  const toggleFlag = (n: number) => {
+    const next = flagged.includes(n) ? flagged.filter((x) => x !== n) : [...flagged, n];
+    setFlagged(next);
+    try { sessionStorage.setItem(`ilm-flag-${attemptId}`, JSON.stringify(next)); } catch { /* private mode */ }
+  };
   const [draftAnswersMap, setDraftAnswersMap] = useState<Record<number, string | null>>({});
   const [showTitulDrawer, setShowTitulDrawer] = useState(false);
   const [showUncopiedWarningModal, setShowUncopiedWarningModal] = useState(false);
@@ -700,7 +711,8 @@ export default function TestScreenPage() {
                 aria-current={n === data.q_idx}
                 className={cn(
                   'h-8 flex-1 cursor-pointer rounded-xl text-xs font-bold tabular-nums',
-                  n === data.q_idx ? 'bg-ink text-white' : answeredIdxs.has(n) ? 'bg-lilac' : 'bg-[var(--surface-card)]'
+                  n === data.q_idx ? 'bg-ink text-white' : answeredIdxs.has(n) ? 'bg-lilac' : 'bg-[var(--surface-card)]',
+                  flagged.includes(n) && 'ring-2 ring-inset ring-[#E0A81B]'
                 )}
               >
                 {n}
@@ -732,6 +744,7 @@ export default function TestScreenPage() {
                         : isAnswered
                           ? 'bg-[var(--ps-purple)] text-white'
                           : 'bg-[var(--ps-neutral)] text-[var(--text-muted)]',
+                      flagged.includes(n) && 'ring-2 ring-[#E0A81B]',
                     )}
                   >
                     {n}
@@ -760,7 +773,18 @@ export default function TestScreenPage() {
                     <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-white">AI BMB ekspert tekshiruvi</span>
                   )}
                 </div>
-                <SosAskButton questionId={q.id} source={isStressMode ? 'stress' : 'test'} />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleFlag(data.q_idx)}
+                    aria-pressed={flagged.includes(data.q_idx)}
+                    aria-label="Savolni keyinroq qaytish uchun belgilash"
+                    className={cn('flex size-10 cursor-pointer items-center justify-center rounded-full', flagged.includes(data.q_idx) ? 'bg-butter' : 'bg-soft')}
+                  >
+                    <Bookmark className={cn('size-4', flagged.includes(data.q_idx) && 'fill-current')} />
+                  </button>
+                  <SosAskButton questionId={q.id} source={isStressMode ? 'stress' : 'test'} />
+                </div>
               </div>
 
               <div className="relative mt-4 space-y-5">
