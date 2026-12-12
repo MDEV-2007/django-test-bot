@@ -82,7 +82,7 @@ export default function CommandPalette() {
 
   return (
     <div
-      className="ps-shell animate-fadeIn fixed inset-0 z-[60] flex items-start justify-center bg-[#0B0814]/45 px-3 pt-20 backdrop-blur-md sm:pt-28"
+      className="ps-shell animate-fadeIn fixed inset-0 z-[60] flex items-start justify-center bg-[#101015]/45 px-3 pt-20 backdrop-blur-md sm:pt-28"
       onClick={() => setOpen(false)}
     >
       <div

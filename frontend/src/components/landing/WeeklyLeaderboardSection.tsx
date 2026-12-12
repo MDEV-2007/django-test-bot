@@ -85,7 +85,7 @@ export default function WeeklyLeaderboardSection() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)]/14 px-3.5 py-1 text-xs font-bold tracking-wider text-[#9A5A00] uppercase">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-orange)]/14 px-3.5 py-1 text-xs font-bold tracking-wider text-[#8A6710] uppercase">
             <Trophy className="size-3.5 text-[var(--ps-orange)]" />
             <span>Game Center Peshqadamlari</span>
           </div>

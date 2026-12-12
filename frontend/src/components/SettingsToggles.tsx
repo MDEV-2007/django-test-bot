@@ -25,7 +25,7 @@ export function ThemeToggle() {
         <PremiumIcon icon={Moon} tone="indigo" size="xs" solid />
         <div>
           <p className="text-[14px] font-semibold text-foreground">Tungi rejim (Dark Mode)</p>
-          <p className="text-[11.5px] text-[#8E8E93]">
+          <p className="text-[11.5px] text-[#6A6878]">
             {isDark ? 'Qorong‘i mavzu faol' : "Yorug‘ mavzu faol"}
           </p>
         </div>
@@ -35,7 +35,7 @@ export function ThemeToggle() {
       <span
         className={cn(
           'relative inline-flex h-[30px] w-[50px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-200',
-          isDark ? 'bg-[#34C759]' : 'bg-[#E5E5EA] dark:bg-[#39393D]'
+          isDark ? 'bg-[#0F9D7E]' : 'bg-[#E5E5EA] dark:bg-[#39393D]'
         )}
       >
         <span
@@ -74,7 +74,7 @@ export function AudioToggle() {
         <PremiumIcon icon={Volume2} tone="rose" size="xs" solid />
         <div>
           <p className="text-[14px] font-semibold text-foreground">Ovozli effektlar</p>
-          <p className="text-[11.5px] text-[#8E8E93]">
+          <p className="text-[11.5px] text-[#6A6878]">
             {enabled ? 'Tugma va yutuq tovushlari yoqilgan' : "Tovushlar o'chirilgan"}
           </p>
         </div>
@@ -84,7 +84,7 @@ export function AudioToggle() {
       <span
         className={cn(
           'relative inline-flex h-[30px] w-[50px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-200',
-          enabled ? 'bg-[#34C759]' : 'bg-[#E5E5EA] dark:bg-[#39393D]'
+          enabled ? 'bg-[#0F9D7E]' : 'bg-[#E5E5EA] dark:bg-[#39393D]'
         )}
       >
         <span

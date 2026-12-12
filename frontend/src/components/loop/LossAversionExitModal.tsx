@@ -39,7 +39,7 @@ export default function LossAversionExitModal({
 
   return (
     <AnimatePresence>
-      <div className="ps-shell fixed inset-0 z-[60] flex items-center justify-center bg-[#0B0814]/55 p-4 backdrop-blur-md">
+      <div className="ps-shell fixed inset-0 z-[60] flex items-center justify-center bg-[#101015]/55 p-4 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

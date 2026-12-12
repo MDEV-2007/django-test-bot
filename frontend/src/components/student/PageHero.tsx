@@ -27,40 +27,40 @@ export default function PageHero({
     { iconBg: string; badgeBg: string; badgeText: string; aura: string }
   > = {
     accent: {
-      iconBg: 'bg-[#007AFF]',
-      badgeBg: 'bg-[#007AFF]/10 border-[#007AFF]/20',
-      badgeText: 'text-[#007AFF]',
-      aura: 'bg-[#007AFF]/[0.08]',
+      iconBg: 'bg-[#6A55D6]',
+      badgeBg: 'bg-[#6A55D6]/10 border-[#6A55D6]/20',
+      badgeText: 'text-[#6A55D6]',
+      aura: 'bg-[#6A55D6]/[0.08]',
     },
     sky: {
-      iconBg: 'bg-[#007AFF]',
-      badgeBg: 'bg-[#007AFF]/10 border-[#007AFF]/20',
-      badgeText: 'text-[#007AFF]',
-      aura: 'bg-[#007AFF]/[0.08]',
+      iconBg: 'bg-[#6A55D6]',
+      badgeBg: 'bg-[#6A55D6]/10 border-[#6A55D6]/20',
+      badgeText: 'text-[#6A55D6]',
+      aura: 'bg-[#6A55D6]/[0.08]',
     },
     amber: {
-      iconBg: 'bg-[#FF9500]',
-      badgeBg: 'bg-[#FF9500]/12 border-[#FF9500]/25',
-      badgeText: 'text-[#FF9500]',
-      aura: 'bg-[#FF9500]/[0.08]',
+      iconBg: 'bg-[#E0A81B]',
+      badgeBg: 'bg-[#E0A81B]/12 border-[#E0A81B]/25',
+      badgeText: 'text-[#E0A81B]',
+      aura: 'bg-[#E0A81B]/[0.08]',
     },
     rose: {
-      iconBg: 'bg-[#FF3B30]',
-      badgeBg: 'bg-[#FF3B30]/10 border-[#FF3B30]/20',
-      badgeText: 'text-[#FF3B30]',
-      aura: 'bg-[#FF3B30]/[0.08]',
+      iconBg: 'bg-[#E8664A]',
+      badgeBg: 'bg-[#E8664A]/10 border-[#E8664A]/20',
+      badgeText: 'text-[#E8664A]',
+      aura: 'bg-[#E8664A]/[0.08]',
     },
     indigo: {
-      iconBg: 'bg-[#5856D6]',
-      badgeBg: 'bg-[#5856D6]/10 border-[#5856D6]/20',
-      badgeText: 'text-[#5856D6]',
-      aura: 'bg-[#5856D6]/[0.08]',
+      iconBg: 'bg-[#4B3BB0]',
+      badgeBg: 'bg-[#4B3BB0]/10 border-[#4B3BB0]/20',
+      badgeText: 'text-[#4B3BB0]',
+      aura: 'bg-[#4B3BB0]/[0.08]',
     },
     emerald: {
-      iconBg: 'bg-[#34C759]',
-      badgeBg: 'bg-[#34C759]/10 border-[#34C759]/20',
-      badgeText: 'text-[#34C759]',
-      aura: 'bg-[#34C759]/[0.08]',
+      iconBg: 'bg-[#0F9D7E]',
+      badgeBg: 'bg-[#0F9D7E]/10 border-[#0F9D7E]/20',
+      badgeText: 'text-[#0F9D7E]',
+      aura: 'bg-[#0F9D7E]/[0.08]',
     },
   };
   const t = TONE[tone] ?? TONE.accent;
@@ -105,7 +105,7 @@ export default function PageHero({
             {title}
           </h1>
           {description && (
-            <p className="max-w-2xl text-[14px] leading-relaxed text-[#8E8E93]">
+            <p className="max-w-2xl text-[14px] leading-relaxed text-[#6A6878]">
               {description}
             </p>
           )}

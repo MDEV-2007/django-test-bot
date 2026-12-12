@@ -141,7 +141,7 @@ export default function PricingSection({ plans }: PricingSectionProps) {
         </p>
 
         {/* Authentic iOS UISegmentedControl */}
-        <div className="mt-8 inline-flex items-center rounded-lg bg-[#767680]/12 p-1">
+        <div className="mt-8 inline-flex items-center rounded-lg bg-[#8E8C9C]/12 p-1">
           {[
             { id: 'all', label: 'Barchasi' },
             { id: 'subscription', label: 'Obuna (1, 6 va 12 oylik)' },

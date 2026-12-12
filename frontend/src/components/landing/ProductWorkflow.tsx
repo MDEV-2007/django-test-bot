@@ -33,7 +33,7 @@ const WORKFLOW_STEPS = [
     tag: 'Tezkor natija',
     desc: "Test yakunlanishi bilan har bir javob tahlil qilinadi: qayerda to'g'ri, qayerda adashganingiz soniyalarda ko'rinadi.",
     icon: AlertCircle,
-    squircle: 'from-[var(--ps-coral)] to-[#C93A28]',
+    squircle: 'from-[var(--ps-coral)] to-[#B23A1E]',
     preview: {
       header: '14-savol natijasi',
       badge: 'Xato javob berildi',
@@ -49,7 +49,7 @@ const WORKFLOW_STEPS = [
     tag: 'Diagnostika',
     desc: "Sun'iy intellekt shunchaki ball chiqarmaydi — aynan qaysi mavzu, davr yoki qoidada bo'shliq borligini xaritalashtiradi.",
     icon: MapPin,
-    squircle: 'from-[var(--ps-orange)] to-[#E89B10]',
+    squircle: 'from-[var(--ps-orange)] to-[#B98A12]',
     preview: {
       header: 'Zaif mavzular xaritasi',
       badge: "O'zlashtirish: 54%",

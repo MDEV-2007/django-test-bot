@@ -147,7 +147,7 @@ export default function LandingAiChatWidget() {
               {/* Ildizbek tugmadan chiqib turadi */}
               <span className="relative h-8 w-12">
                 <Ildizbek mood="happy" size={54} className="absolute -left-1 -top-6" />
-                <span className="absolute right-0 top-0 size-2.5 rounded-full bg-[#34C759] ring-2 ring-[var(--ps-ink)]" />
+                <span className="absolute right-0 top-0 size-2.5 rounded-full bg-[#0F9D7E] ring-2 ring-[var(--ps-ink)]" />
               </span>
               <span className="text-left leading-tight">
                 <span className="block text-[13px] font-bold tracking-tight">Ildizbek</span>
@@ -176,7 +176,7 @@ export default function LandingAiChatWidget() {
                 <div className="flex items-center gap-3">
                   <span className="relative">
                     <IldizbekAvatar size={48} />
-                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#34C759] ring-2 ring-[var(--ps-purple)]" />
+                    <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#0F9D7E] ring-2 ring-[var(--ps-purple)]" />
                   </span>
                   <div>
                     <div className="flex items-center gap-1.5">

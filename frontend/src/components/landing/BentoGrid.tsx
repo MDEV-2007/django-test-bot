@@ -181,11 +181,11 @@ export default function BentoGrid() {
         <div className="group relative col-span-1 md:col-span-5 overflow-hidden rounded-3xl border border-black/[0.07] bg-white p-6 sm:p-8 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.08)] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#E89B10] text-white shadow-[0_4px_12px_rgba(255,149,0,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#B98A12] text-white shadow-[0_4px_12px_rgba(255,149,0,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
                 <Swords className="size-5.5" />
               </span>
               <div>
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#9A5A00]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[#8A6710]">
                   Game Center Duel
                 </span>
                 <h3 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ps-ink)]">
@@ -220,7 +220,7 @@ export default function BentoGrid() {
                   </div>
                 </div>
 
-                <span className="rounded-full bg-[#FF453A]/20 border border-[#FF453A]/40 px-2.5 py-0.5 text-[12px] font-bold text-[#FF6961]">
+                <span className="rounded-full bg-[#F08A6E]/20 border border-[#F08A6E]/40 px-2.5 py-0.5 text-[12px] font-bold text-[#FF6961]">
                   VS
                 </span>
 
@@ -238,7 +238,7 @@ export default function BentoGrid() {
               <div className="space-y-1.5">
                 <div className="h-2 w-full rounded-full bg-[var(--text-secondary)] overflow-hidden flex">
                   <div className="h-full bg-[var(--ps-green)]" style={{ width: '60%' }} />
-                  <div className="h-full bg-[#FF453A]" style={{ width: '40%' }} />
+                  <div className="h-full bg-[#F08A6E]" style={{ width: '40%' }} />
                 </div>
                 <div className="flex justify-between text-[12px] text-[var(--text-faint)] font-mono">
                   <span>+45 XP yutuqda</span>
@@ -250,7 +250,7 @@ export default function BentoGrid() {
 
           <div className="mt-5 pt-3.5 border-t border-black/[0.06] flex items-center justify-between text-xs">
             <span className="text-[var(--text-faint)] font-medium">Jonli intellektual duel</span>
-            <Link href="/battles" className="font-bold text-[#9A5A00] hover:underline flex items-center gap-1">
+            <Link href="/battles" className="font-bold text-[#8A6710] hover:underline flex items-center gap-1">
               Jangga kirish <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -308,11 +308,11 @@ export default function BentoGrid() {
 
               <div>
                 <div className="flex justify-between text-xs mb-1 font-medium">
-                  <span className="text-[#C93A28] font-bold flex items-center gap-1.5">
+                  <span className="text-[#B23A1E] font-bold flex items-center gap-1.5">
                     <AlertTriangle className="size-3.5 text-[var(--ps-coral)]" />
                     Jadidchilik harakati va ma&apos;rifatparvarlik
                   </span>
-                  <span className="font-mono text-[#C93A28] font-bold">44% · Zaif nuqta</span>
+                  <span className="font-mono text-[#B23A1E] font-bold">44% · Zaif nuqta</span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-[var(--ps-coral)]/15 overflow-hidden">
                   <div className="h-full rounded-full bg-[var(--ps-coral)]" style={{ width: '44%' }} />
@@ -336,11 +336,11 @@ export default function BentoGrid() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-coral)] to-[#C93A28] text-white shadow-[0_4px_12px_rgba(255,45,85,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-coral)] to-[#B23A1E] text-white shadow-[0_4px_12px_rgba(255,45,85,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
                   <Film className="size-5.5" />
                 </span>
                 <div>
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#C93A28]">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#B23A1E]">
                     15 Soniyalik Blits Viktorina
                   </span>
                   <h3 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ps-ink)]">
@@ -348,7 +348,7 @@ export default function BentoGrid() {
                   </h3>
                 </div>
               </div>
-              <span className="rounded-full bg-[var(--ps-coral)]/10 px-3 py-1 font-mono text-[12px] font-bold text-[#C93A28]">
+              <span className="rounded-full bg-[var(--ps-coral)]/10 px-3 py-1 font-mono text-[12px] font-bold text-[#B23A1E]">
                 Reels 2.0
               </span>
             </div>
@@ -403,7 +403,7 @@ export default function BentoGrid() {
 
           <div className="mt-5 pt-3.5 border-t border-black/[0.06] flex items-center justify-between text-xs">
             <span className="text-[var(--text-faint)] font-medium">O&apos;z qiyin savolingizni qo&apos;shib +20 XP oling</span>
-            <Link href="/reels" className="font-bold text-[#C93A28] hover:underline flex items-center gap-1">
+            <Link href="/reels" className="font-bold text-[#B23A1E] hover:underline flex items-center gap-1">
               Reelslarni ko&apos;rish <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -452,7 +452,7 @@ export default function BentoGrid() {
                     <div className="text-[12px] text-[var(--ps-purple)] font-semibold">TDYU Davlat Granti maqsadi</div>
                   </div>
                 </div>
-                <span className="rounded-full bg-[var(--ps-orange)]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#9A5A00] flex items-center gap-1">
+                <span className="rounded-full bg-[var(--ps-orange)]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#8A6710] flex items-center gap-1">
                   <Award className="size-3 text-[var(--ps-orange)]" /> A+ Sertifikat
                 </span>
               </div>
@@ -518,10 +518,10 @@ export default function BentoGrid() {
         <div className="col-span-1 md:col-span-4 rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:-translate-y-0.5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#E89B10] text-white shadow-[0_4px_12px_rgba(255,149,0,0.28)]">
+              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#B98A12] text-white shadow-[0_4px_12px_rgba(255,149,0,0.28)]">
                 <Library className="size-5.5" />
               </span>
-              <span className="rounded-full bg-[var(--ps-orange)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#9A5A00]">
+              <span className="rounded-full bg-[var(--ps-orange)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#8A6710]">
                 Elektron qo&apos;llanmalar
               </span>
             </div>
@@ -534,7 +534,7 @@ export default function BentoGrid() {
           </div>
           <div className="pt-4 mt-4 border-t border-black/[0.06] flex items-center justify-between text-xs">
             <span className="text-[var(--text-faint)] font-medium">Darslik va manbalar</span>
-            <Link href="/library" className="font-bold text-[#9A5A00] hover:underline flex items-center gap-1">
+            <Link href="/library" className="font-bold text-[#8A6710] hover:underline flex items-center gap-1">
               Kutubxonaga kirish <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -543,10 +543,10 @@ export default function BentoGrid() {
         <div className="col-span-1 md:col-span-4 rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:-translate-y-0.5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-blue)] to-[#3E7F9C] text-white shadow-[0_4px_12px_rgba(48,176,199,0.28)]">
+              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-blue)] to-[#4B3BB0] text-white shadow-[0_4px_12px_rgba(48,176,199,0.28)]">
                 <Headphones className="size-5.5" />
               </span>
-              <span className="rounded-full bg-[var(--ps-blue)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#3E7F9C]">
+              <span className="rounded-full bg-[var(--ps-blue)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#4B3BB0]">
                 Pomodoro & Ambient
               </span>
             </div>
@@ -559,7 +559,7 @@ export default function BentoGrid() {
           </div>
           <div className="pt-4 mt-4 border-t border-black/[0.06] flex items-center justify-between text-xs">
             <span className="text-[var(--text-faint)] font-medium">Zen o&apos;qish muhiti</span>
-            <Link href="/study" className="font-bold text-[#3E7F9C] hover:underline flex items-center gap-1">
+            <Link href="/study" className="font-bold text-[#4B3BB0] hover:underline flex items-center gap-1">
               Fokus xonasiga kirish <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -577,7 +577,7 @@ export default function BentoGrid() {
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Butun sinf yoki guruh o&apos;quvchilarini bitta paneldan nazorat qiling
             </h3>
-            <p className="text-xs sm:text-sm text-[#A79FB8] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#B9B7C6] leading-relaxed">
               O&apos;quvchilaringizning zaif mavzulari, yechgan testlari va ball dinamikasi bitta monitoring jadvalida. Kim dars tayyorlamaganini bir soniyada bilib olasiz.
             </p>
           </div>

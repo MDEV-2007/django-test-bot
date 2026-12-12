@@ -14,7 +14,7 @@ const C = {
   green: '#4C806B',
   blue: '#70B5D5',
   lilac: '#E6B5F2',
-  cream: '#FFFCF7',
+  cream: '#FFFFFF',
 };
 
 const S = { stroke: INK, strokeWidth: 1.8, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };

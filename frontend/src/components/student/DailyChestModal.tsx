@@ -151,29 +151,29 @@ export default function DailyChestModal({
       case 'legendary':
         return {
           label: 'Afsonaviy Jackpot! 🏆',
-          pillClass: 'bg-[#FF9500]/15 text-[#C93400] dark:text-[#FFD60A] border-[#FF9500]/30',
-          titleClass: 'text-[#FF9500]',
+          pillClass: 'bg-[#E0A81B]/15 text-[#B23A1E] dark:text-[#FFD60A] border-[#E0A81B]/30',
+          titleClass: 'text-[#E0A81B]',
           tone: 'amber' as const,
         };
       case 'epic':
         return {
           label: 'Epik Yutuq! 🔮',
-          pillClass: 'bg-[#AF52DE]/15 text-[#AF52DE] border-[#AF52DE]/30',
-          titleClass: 'text-[#AF52DE]',
+          pillClass: 'bg-[#6A55D6]/15 text-[#6A55D6] border-[#6A55D6]/30',
+          titleClass: 'text-[#6A55D6]',
           tone: 'purple' as const,
         };
       case 'rare':
         return {
           label: "Noyob Sovg'a! 💎",
-          pillClass: 'bg-[#007AFF]/15 text-[#007AFF] border-[#007AFF]/30',
-          titleClass: 'text-[#007AFF]',
+          pillClass: 'bg-[#6A55D6]/15 text-[#6A55D6] border-[#6A55D6]/30',
+          titleClass: 'text-[#6A55D6]',
           tone: 'sky' as const,
         };
       default:
         return {
           label: 'Ajoyib Yutuq! ✨',
-          pillClass: 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158] border-[#34C759]/30',
-          titleClass: 'text-[#34C759]',
+          pillClass: 'bg-[#0F9D7E]/15 text-[#0A6653] dark:text-[#35B697] border-[#0F9D7E]/30',
+          titleClass: 'text-[#0F9D7E]',
           tone: 'emerald' as const,
         };
     }
@@ -195,7 +195,7 @@ export default function DailyChestModal({
         className="relative w-full max-w-[400px] overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-7 text-center text-card-foreground shadow-[0_24px_64px_rgba(0,0,0,0.28)]"
       >
         {/* Subtle Apple Ambient Aura */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-64 rounded-full bg-[#FF9500]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-64 rounded-full bg-[#E0A81B]/15 blur-3xl" />
 
         {/* Close Button */}
         <button
@@ -209,7 +209,7 @@ export default function DailyChestModal({
 
         {/* 1. HEADER */}
         <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF9500]/25 bg-[#FF9500]/12 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#C93400] dark:text-[#FF9F0A]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E0A81B]/25 bg-[#E0A81B]/12 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#B23A1E] dark:text-[#E0A81B]">
             <PremiumIcon icon={Gift} tone="amber" size="2xs" />
             <span>Kundalik Sirli Sandiq</span>
           </div>
@@ -255,8 +255,8 @@ export default function DailyChestModal({
               onClick={handleOpenChest}
               className="group relative flex flex-col items-center justify-center cursor-pointer select-none focus:outline-none"
             >
-              <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-[#FF9500]/30 to-[#FFCC00]/25 blur-xl group-hover:opacity-100 opacity-80 transition-opacity" />
-              <div className="relative flex size-28 sm:size-30 flex-col items-center justify-center gap-2 rounded-3xl bg-gradient-to-b from-[#FFCC00] via-[#FF9500] to-[#E07A00] text-white shadow-[0_14px_34px_-6px_rgba(255,149,0,0.5),inset_0_1.5px_0_rgba(255,255,255,0.45)] border border-white/25 active:scale-95 transition-transform">
+              <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-[#E0A81B]/30 to-[#E0A81B]/25 blur-xl group-hover:opacity-100 opacity-80 transition-opacity" />
+              <div className="relative flex size-28 sm:size-30 flex-col items-center justify-center gap-2 rounded-3xl bg-gradient-to-b from-[#E0A81B] via-[#E0A81B] to-[#E07A00] text-white shadow-[0_14px_34px_-6px_rgba(255,149,0,0.5),inset_0_1.5px_0_rgba(255,255,255,0.45)] border border-white/25 active:scale-95 transition-transform">
                 {isLocked ? (
                   <Lock className="size-12 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.2)] stroke-[2.2]" />
                 ) : (
@@ -273,7 +273,7 @@ export default function DailyChestModal({
               animate={{ scale: 1, opacity: 1 }}
               className="relative flex flex-col items-center justify-center"
             >
-              <div className="relative flex size-26 sm:size-28 flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#34C759] to-[#248A3D] text-white shadow-[0_14px_34px_-6px_rgba(52,199,89,0.45),inset_0_1.5px_0_rgba(255,255,255,0.45)] border border-white/25">
+              <div className="relative flex size-26 sm:size-28 flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#0F9D7E] to-[#0A6653] text-white shadow-[0_14px_34px_-6px_rgba(52,199,89,0.45),inset_0_1.5px_0_rgba(255,255,255,0.45)] border border-white/25">
                 {currentClaim?.reward_type === 'coins' ? (
                   <Coins className="size-12 text-white stroke-[2.2]" />
                 ) : currentClaim?.reward_type === 'streak_freeze' ? (
@@ -310,14 +310,14 @@ export default function DailyChestModal({
               )}
 
               {currentClaim.streak_bonus_pct > 0 && (
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C93400] dark:text-[#FF9F0A] bg-[#FF9500]/12 px-3 py-1 rounded-full border border-[#FF9500]/25">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B23A1E] dark:text-[#E0A81B] bg-[#E0A81B]/12 px-3 py-1 rounded-full border border-[#E0A81B]/25">
                   <PremiumIcon icon={Flame} tone="amber" size="2xs" />
                   <span>+{currentClaim.streak_bonus_pct}% streak bonusi qo&apos;shildi</span>
                 </div>
               )}
 
               <div className="pt-3 border-t border-border flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Clock className="size-3.5 text-[#FF9500]" />
+                <Clock className="size-3.5 text-[#E0A81B]" />
                 <span>Keyingi sandiq:</span>
                 <span className="font-mono font-bold text-foreground bg-muted px-2.5 py-0.5 rounded-full border border-border">
                   {formatCountdown(countdown)}
@@ -343,7 +343,7 @@ export default function DailyChestModal({
                     </div>
                   </div>
                   {status.streak_bonus_pct > 0 && (
-                    <span className="shrink-0 text-xs font-mono font-bold text-[#C93400] dark:text-[#FF9F0A] bg-[#FF9500]/14 px-2.5 py-1 rounded-full border border-[#FF9500]/25">
+                    <span className="shrink-0 text-xs font-mono font-bold text-[#B23A1E] dark:text-[#E0A81B] bg-[#E0A81B]/14 px-2.5 py-1 rounded-full border border-[#E0A81B]/25">
                       +{status.streak_bonus_pct}%
                     </span>
                   )}
@@ -375,7 +375,7 @@ export default function DailyChestModal({
             <Link
               href="/sprint"
               onClick={onClose}
-              className="ios-spring w-full min-h-12 rounded-full bg-gradient-to-r from-[#FF9500] to-[#FF7A00] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_22px_rgba(255,149,0,0.38)] flex items-center justify-center gap-2 px-4 py-2.5"
+              className="ios-spring w-full min-h-12 rounded-full bg-gradient-to-r from-[#E0A81B] to-[#E0A81B] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_22px_rgba(255,149,0,0.38)] flex items-center justify-center gap-2 px-4 py-2.5"
             >
               <Zap className="size-4 fill-white" />
               <span>1-Qadam: Fokus Sprintni boshlash</span>
@@ -385,7 +385,7 @@ export default function DailyChestModal({
               type="button"
               onClick={handleOpenChest}
               disabled={loading || opening}
-              className="ios-spring w-full h-12 rounded-full bg-gradient-to-r from-[#FF9500] to-[#FF7A00] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_22px_rgba(255,149,0,0.38)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="ios-spring w-full h-12 rounded-full bg-gradient-to-r from-[#E0A81B] to-[#E0A81B] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_22px_rgba(255,149,0,0.38)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <Sparkles className="size-4 fill-white" />
               <span>{opening ? 'Sandiq ochilmoqda...' : 'Sandiqni Ochish (100% Bepul)'}</span>

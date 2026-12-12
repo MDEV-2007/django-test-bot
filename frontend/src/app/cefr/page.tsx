@@ -59,7 +59,7 @@ export default function CefrPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">

@@ -57,7 +57,7 @@ export default async function Image() {
                 width: '54px',
                 height: '54px',
                 borderRadius: '16px',
-                background: 'linear-gradient(135deg, #007AFF 0%, #5856D6 100%)',
+                background: 'linear-gradient(135deg, #6A55D6 0%, #4B3BB0 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -69,7 +69,7 @@ export default async function Image() {
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
               <span style={{ fontSize: '36px', fontWeight: 900, letterSpacing: '-0.02em', color: '#ffffff' }}>
-                Ilm<span style={{ color: '#007AFF' }}>Ildizi</span>
+                Ilm<span style={{ color: '#6A55D6' }}>Ildizi</span>
               </span>
               <span
                 style={{

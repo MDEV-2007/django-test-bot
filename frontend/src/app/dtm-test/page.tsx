@@ -87,7 +87,7 @@ export default function DtmTestLandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans antialiased">
+    <div className="relative min-h-screen bg-[#F2F0FA] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 font-sans antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
 

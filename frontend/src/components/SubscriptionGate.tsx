@@ -56,13 +56,13 @@ export default function SubscriptionGate() {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-background/85 backdrop-blur-xl px-4 py-8">
       <div className="ios-card relative w-full max-w-sm overflow-hidden rounded-3xl p-6 sm:p-7 text-center shadow-2xl">
-        <div className="pointer-events-none absolute -top-20 left-1/2 size-48 -translate-x-1/2 rounded-full bg-[#007AFF]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 left-1/2 size-48 -translate-x-1/2 rounded-full bg-[#6A55D6]/15 blur-3xl" />
 
-        <div className="relative mx-auto flex size-16 items-center justify-center rounded-xl bg-gradient-to-b from-[#007AFF] to-[#0055D4] text-white shadow-[0_10px_24px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.28)]">
+        <div className="relative mx-auto flex size-16 items-center justify-center rounded-xl bg-gradient-to-b from-[#6A55D6] to-[#0055D4] text-white shadow-[0_10px_24px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.28)]">
           <Megaphone className="size-7" />
         </div>
 
-        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#007AFF]/12 px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-wider text-[#007AFF]">
+        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#6A55D6]/12 px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-wider text-[#6A55D6]">
           <Sparkles className="size-3" /> Rasmiy hamjamiyat
         </div>
 
@@ -81,7 +81,7 @@ export default function SubscriptionGate() {
             'Imtihon muddatlari va eslatmalar',
           ].map((line) => (
             <li key={line} className="flex items-center gap-2.5">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#34C759]/15 text-[#34C759]">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#0F9D7E]/15 text-[#0F9D7E]">
                 <CheckCircle2 className="size-3.5" />
               </span>
               <span className="font-medium">{line}</span>
@@ -93,7 +93,7 @@ export default function SubscriptionGate() {
           <button
             type="button"
             onClick={() => { tgHaptic('light'); openTelegramLink(state.channel_url); }}
-            className="ios-spring mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#007AFF] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.28)] transition hover:opacity-95 cursor-pointer"
+            className="ios-spring mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#6A55D6] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.28)] transition hover:opacity-95 cursor-pointer"
           >
             <span>{state.channel || 'Kanalga'} — obuna bo&apos;lish</span>
             <ExternalLink className="size-3.5 opacity-80" />
@@ -111,7 +111,7 @@ export default function SubscriptionGate() {
         </button>
 
         {missed && (
-          <p className="mt-3 rounded-lg bg-[#FF3B30]/10 px-3 py-2 text-xs font-semibold text-[#FF3B30]">
+          <p className="mt-3 rounded-lg bg-[#E8664A]/10 px-3 py-2 text-xs font-semibold text-[#E8664A]">
             Obuna hali ko&apos;rinmadi. Kanalga qo&apos;shilib, bir necha soniyadan so&apos;ng qayta bosing.
           </p>
         )}

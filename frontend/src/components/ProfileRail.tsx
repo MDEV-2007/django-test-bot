@@ -231,7 +231,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
             <Camera className="size-5" />
           </span>
           {p.is_premium && (
-            <span className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full bg-[#C93400] text-white ring-2 ring-card">
+            <span className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full bg-[#B23A1E] text-white ring-2 ring-card">
               <Crown className="size-3.5 fill-current" />
             </span>
           )}
@@ -259,7 +259,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
             <Pencil className="size-3.5" /> Tahrirlash
           </button>
           <Link href="/premium" className={cn('h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-xs font-bold text-foreground hover:bg-muted/70', inline ? 'flex' : 'hidden')}>
-            {p.is_premium ? <Crown className="size-3.5 text-[#C93400]" /> : <Lock className="size-3.5" />}
+            {p.is_premium ? <Crown className="size-3.5 text-[#B23A1E]" /> : <Lock className="size-3.5" />}
             {p.is_premium ? 'PRO faol' : "PRO-ga o'tish"}
           </Link>
         </div>
@@ -379,7 +379,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
               <p className="px-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">So&apos;nggi testlar</p>
               {data.recent_attempts.length === 0 ? empty('Hali test yechilmagan.') : (allActivity ? data.recent_attempts : data.recent_attempts.slice(0, ACTIVITY_PREVIEW)).map((a) => (
                 <Link key={a.id} href={`/tests/${a.id}/feedback`} className="flex items-center gap-2 rounded-xl bg-muted/60 p-2.5 hover:bg-muted">
-                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-black', a.score === null ? 'bg-muted text-muted-foreground' : a.score >= 80 ? 'bg-primary text-white' : a.score >= 50 ? 'bg-[#FF9500] text-white' : 'bg-destructive text-white')}>
+                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-black', a.score === null ? 'bg-muted text-muted-foreground' : a.score >= 80 ? 'bg-primary text-white' : a.score >= 50 ? 'bg-[#E0A81B] text-white' : 'bg-destructive text-white')}>
                     {a.score !== null ? `${a.score.toFixed(0)}%` : '—'}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -419,7 +419,7 @@ export default function ProfileRail({ inline = false }: { inline?: boolean }) {
               <p className="px-1 text-[11px] font-semibold text-muted-foreground">{data.badges.length} / {data.total_badges} nishon</p>
               {data.badges.length === 0 ? empty("Hali nishon yo'q.") : data.badges.map((b) => (
                 <div key={b.name} className="flex items-center gap-2 rounded-xl bg-muted/60 p-2.5">
-                  <Medal className="size-5 shrink-0 text-[#C93400]" />
+                  <Medal className="size-5 shrink-0 text-[#B23A1E]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-bold text-foreground">{b.name}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{b.description}</span>

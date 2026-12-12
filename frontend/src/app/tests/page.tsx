@@ -177,9 +177,9 @@ const ANSWER_MODES = [
 ];
 
 const ANSWER_MODE_BADGE: Record<string, { label: string; className: string }> = {
-  closed: { label: 'Yopiq test', className: 'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF]' },
-  open: { label: 'Ochiq test', className: 'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6]' },
-  mixed: { label: 'Aralash test', className: 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#FF9500]' },
+  closed: { label: 'Yopiq test', className: 'border-[#6A55D6]/25 bg-[#6A55D6]/10 text-[#6A55D6]' },
+  open: { label: 'Ochiq test', className: 'border-[#4B3BB0]/25 bg-[#4B3BB0]/10 text-[#4B3BB0]' },
+  mixed: { label: 'Aralash test', className: 'border-[#E0A81B]/25 bg-[#E0A81B]/10 text-[#E0A81B]' },
 };
 
 interface SubjectVisual {
@@ -277,40 +277,40 @@ const SUBJECT_IOS_THEME: Record<string, {
   button: string;
 }> = {
   'ona-tili': {
-    squircle: 'bg-[#34C759]',
-    pill: 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:text-[#30D158]',
-    accentText: 'text-[#34C759]',
-    button: 'bg-[#34C759] hover:bg-[#2DB84E] text-white shadow-[0_4px_14px_rgba(52,199,89,0.28)]',
+    squircle: 'bg-[#0F9D7E]',
+    pill: 'border-[#0F9D7E]/25 bg-[#0F9D7E]/10 text-[#0A6653] dark:text-[#35B697]',
+    accentText: 'text-[#0F9D7E]',
+    button: 'bg-[#0F9D7E] hover:bg-[#2DB84E] text-white shadow-[0_4px_14px_rgba(52,199,89,0.28)]',
   },
   'matematika': {
-    squircle: 'bg-[#007AFF]',
-    pill: 'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF]',
-    accentText: 'text-[#007AFF]',
-    button: 'bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-[0_4px_14px_rgba(0,122,255,0.28)]',
+    squircle: 'bg-[#6A55D6]',
+    pill: 'border-[#6A55D6]/25 bg-[#6A55D6]/10 text-[#6A55D6]',
+    accentText: 'text-[#6A55D6]',
+    button: 'bg-[#6A55D6] hover:bg-[#0066D6] text-white shadow-[0_4px_14px_rgba(0,122,255,0.28)]',
   },
   'tarix': {
-    squircle: 'bg-[#FF9500]',
-    pill: 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#FF9500]',
-    accentText: 'text-[#FF9500]',
-    button: 'bg-[#FF9500] hover:bg-[#E68600] text-white shadow-[0_4px_14px_rgba(255,149,0,0.28)]',
+    squircle: 'bg-[#E0A81B]',
+    pill: 'border-[#E0A81B]/25 bg-[#E0A81B]/10 text-[#E0A81B]',
+    accentText: 'text-[#E0A81B]',
+    button: 'bg-[#E0A81B] hover:bg-[#E68600] text-white shadow-[0_4px_14px_rgba(255,149,0,0.28)]',
   },
   'biologiya': {
-    squircle: 'bg-[#30B0C7]',
-    pill: 'border-[#30B0C7]/25 bg-[#30B0C7]/10 text-[#30B0C7]',
-    accentText: 'text-[#30B0C7]',
-    button: 'bg-[#30B0C7] hover:bg-[#289CB0] text-white shadow-[0_4px_14px_rgba(48,176,199,0.28)]',
+    squircle: 'bg-[#0F9D7E]',
+    pill: 'border-[#0F9D7E]/25 bg-[#0F9D7E]/10 text-[#0F9D7E]',
+    accentText: 'text-[#0F9D7E]',
+    button: 'bg-[#0F9D7E] hover:bg-[#289CB0] text-white shadow-[0_4px_14px_rgba(48,176,199,0.28)]',
   },
   'cefr': {
-    squircle: 'bg-[#5856D6]',
-    pill: 'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6]',
-    accentText: 'text-[#5856D6]',
-    button: 'bg-[#5856D6] hover:bg-[#4A48C4] text-white shadow-[0_4px_14px_rgba(88,86,214,0.28)]',
+    squircle: 'bg-[#4B3BB0]',
+    pill: 'border-[#4B3BB0]/25 bg-[#4B3BB0]/10 text-[#4B3BB0]',
+    accentText: 'text-[#4B3BB0]',
+    button: 'bg-[#4B3BB0] hover:bg-[#4A48C4] text-white shadow-[0_4px_14px_rgba(88,86,214,0.28)]',
   },
   'ingliz-tili': {
-    squircle: 'bg-[#5856D6]',
-    pill: 'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6]',
-    accentText: 'text-[#5856D6]',
-    button: 'bg-[#5856D6] hover:bg-[#4A48C4] text-white shadow-[0_4px_14px_rgba(88,86,214,0.28)]',
+    squircle: 'bg-[#4B3BB0]',
+    pill: 'border-[#4B3BB0]/25 bg-[#4B3BB0]/10 text-[#4B3BB0]',
+    accentText: 'text-[#4B3BB0]',
+    button: 'bg-[#4B3BB0] hover:bg-[#4A48C4] text-white shadow-[0_4px_14px_rgba(88,86,214,0.28)]',
   },
 };
 

@@ -77,7 +77,7 @@ export default function PlanProposalCard({ plan: initial }: { plan: Plan }) {
                   <span
                     className={cn(
                       'mt-1 size-2 shrink-0 rounded-full',
-                      t.priority === 'high' ? 'bg-[#FF9500]' : t.priority === 'medium' ? 'bg-[#007AFF]' : 'bg-muted-foreground/40',
+                      t.priority === 'high' ? 'bg-[#E0A81B]' : t.priority === 'medium' ? 'bg-[#6A55D6]' : 'bg-muted-foreground/40',
                     )}
                     aria-label={PRIORITY_LABEL[t.priority]}
                   />
@@ -98,7 +98,7 @@ export default function PlanProposalCard({ plan: initial }: { plan: Plan }) {
       {plan.status === 'proposed' ? (
         <div className="mt-3 space-y-2">
           {needsReplace && (
-            <p className="rounded-lg bg-[#FF9500]/10 p-2 text-xs">
+            <p className="rounded-lg bg-[#E0A81B]/10 p-2 text-xs">
               Bu davr uchun qabul qilingan reja bor. Almashtirsangiz, bajarilgan vazifalar saqlanadi.
             </p>
           )}

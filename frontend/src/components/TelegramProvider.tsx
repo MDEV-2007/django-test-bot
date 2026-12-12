@@ -8,7 +8,7 @@ import {
 import { applyDomTheme, THEME_STORAGE_KEY, type AppTheme } from '@/hooks/useTheme';
 import { getSource } from '@/lib/attribution';
 
-/* Telegram Mini App qobig'i (Apple iOS 18 Light #F2F2F7 & Dark #000000 sinxronizatsiyasi bilan). */
+/* Telegram Mini App qobig'i (Apple iOS 18 Light #F2F0FA & Dark #000000 sinxronizatsiyasi bilan). */
 export default function TelegramProvider() {
   const router = useRouter();
   const pathname = usePathname();

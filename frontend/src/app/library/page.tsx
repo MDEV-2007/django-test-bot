@@ -169,7 +169,7 @@ export default function LibraryPage() {
     return (
       <>
         <AppShell />
-        <main className="page-shell flex-1 p-4 sm:p-6 bg-[#F2F2F7] dark:bg-[#000000]">
+        <main className="page-shell flex-1 p-4 sm:p-6 bg-[#F2F0FA] dark:bg-[#000000]">
           <ComingSoonFeature featureKey="library" />
         </main>
       </>
@@ -179,26 +179,26 @@ export default function LibraryPage() {
   return (
     <>
       <AppShell />
-      <main className="page-shell flex-1 space-y-6 bg-[#F2F2F7] dark:bg-[#000000] p-4 pb-20 sm:p-6">
+      <main className="page-shell flex-1 space-y-6 bg-[#F2F0FA] dark:bg-[#000000] p-4 pb-20 sm:p-6">
         <div className="max-w-7xl xl:max-w-none mx-auto space-y-6">
         
         {/* ── 1. APPLE BOOKS HERO CARD ──────────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
-          <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#FF9500]/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#007AFF]/10 blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-[0_6px_28px_rgba(0,0,0,0.04)]">
+          <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#E0A81B]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#6A55D6]/10 blur-3xl" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="inline-flex items-center gap-2">
                 <PremiumIcon icon={BookOpen} tone="amber" size="xs" solid />
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#FF9500]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[#E0A81B]">
                   Raqamli Kutubxona & Konspektlar
                 </span>
               </div>
               <h1 className="text-[24px] sm:text-[32px] font-bold tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
                 Darsliklar va Spravochniklar
               </h1>
-              <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#8E8E93]">
+              <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#6A6878]">
                 5–11-sinf maktab darsliklari, Milliy sertifikat va BBA tayyorgarlik qo‘llanmalari, xronologiya jadvallari va test tahlillari bitta qulay platformada.
               </p>
             </div>
@@ -206,29 +206,29 @@ export default function LibraryPage() {
             {/* Quick stats widgets */}
             {stats && (
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 self-stretch lg:self-auto shrink-0">
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#007AFF]">
+                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
+                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#6A55D6]">
                     {stats.total_books}
                   </div>
-                  <div className="text-[12px] font-semibold text-[#8E8E93]">
+                  <div className="text-[12px] font-semibold text-[#6A6878]">
                     Kitoblar
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#34C759]">
+                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
+                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#0F9D7E]">
                     {stats.total_reads.toLocaleString()}
                   </div>
-                  <div className="text-[12px] font-semibold text-[#8E8E93]">
+                  <div className="text-[12px] font-semibold text-[#6A6878]">
                     O‘qishlar
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-3 text-center">
-                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#5856D6]">
+                <div className="rounded-xl bg-[#F2F0FA] dark:bg-[#23232D] px-4 py-3 text-center">
+                  <div className="font-mono text-[20px] sm:text-[22px] font-bold text-[#4B3BB0]">
                     {stats.total_downloads.toLocaleString()}
                   </div>
-                  <div className="text-[12px] font-semibold text-[#8E8E93]">
+                  <div className="text-[12px] font-semibold text-[#6A6878]">
                     Yuklamalar
                   </div>
                 </div>
@@ -239,18 +239,18 @@ export default function LibraryPage() {
           {/* ── iOS SPOTLIGHT SEARCH BAR ────────────────────────────────────── */}
           <div className="mt-6 relative max-w-2xl">
             <div className="relative flex items-center">
-              <Search className="absolute left-4 size-4.5 text-[#8E8E93] pointer-events-none" />
+              <Search className="absolute left-4 size-4.5 text-[#6A6878] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob, muallif yoki mavzu nomini qidiring (masalan: 7-sinf tarixi, xronologiya)..."
-                className="w-full pl-11 pr-10 h-12 rounded-full text-[14px] font-medium bg-[#767680]/[0.08] dark:bg-[#767680]/[0.20] border border-transparent focus:border-[#007AFF] focus:bg-white dark:focus:bg-[#2C2C2E] text-slate-900 dark:text-white placeholder:text-[#8E8E93] transition-all focus:outline-none focus:ring-3 focus:ring-[#007AFF]/15"
+                className="w-full pl-11 pr-10 h-12 rounded-full text-[14px] font-medium bg-[#8E8C9C]/[0.08] dark:bg-[#8E8C9C]/[0.20] border border-transparent focus:border-[#6A55D6] focus:bg-white dark:focus:bg-[#23232D] text-slate-900 dark:text-white placeholder:text-[#6A6878] transition-all focus:outline-none focus:ring-3 focus:ring-[#6A55D6]/15"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 p-1 rounded-full bg-[#8E8E93]/20 hover:bg-[#8E8E93]/30 text-[#8E8E93]"
+                  className="absolute right-3.5 p-1 rounded-full bg-[#6A6878]/20 hover:bg-[#6A6878]/30 text-[#6A6878]"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -269,8 +269,8 @@ export default function LibraryPage() {
               className={cn(
                 "px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 transition-all border active:scale-95",
                 selectedSubject === 'all'
-                  ? "bg-[#007AFF] text-white border-[#007AFF] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
-                  : "bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40"
+                  ? "bg-[#6A55D6] text-white border-[#6A55D6] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
+                  : "bg-white dark:bg-[#16161D] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#6A55D6]/40"
               )}
             >
               Barcha fanlar ({stats?.total_books ?? 0})
@@ -285,14 +285,14 @@ export default function LibraryPage() {
                   className={cn(
                     "px-4 py-2 rounded-full text-[13px] font-semibold shrink-0 transition-all border flex items-center gap-2 active:scale-95",
                     active
-                      ? "bg-[#007AFF] text-white border-[#007AFF] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
-                      : "bg-white dark:bg-[#1C1C1E] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40"
+                      ? "bg-[#6A55D6] text-white border-[#6A55D6] shadow-[0_4px_12px_rgba(0,122,255,0.28)]"
+                      : "bg-white dark:bg-[#16161D] text-slate-700 dark:text-slate-200 border-black/[0.06] dark:border-white/[0.08] hover:border-[#6A55D6]/40"
                   )}
                 >
                   <span>{s.name}</span>
                   <span className={cn(
                     "px-2 py-0.5 rounded-full font-mono text-[12px] font-bold",
-                    active ? "bg-white/25 text-white" : "bg-[#767680]/[0.12] text-[#8E8E93]"
+                    active ? "bg-white/25 text-white" : "bg-[#8E8C9C]/[0.12] text-[#6A6878]"
                   )}>
                     {s.books_count}
                   </span>
@@ -306,8 +306,8 @@ export default function LibraryPage() {
             
             {/* Sinf Segmented Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar">
-              <span className="text-[12px] font-bold text-[#8E8E93] mr-1 flex items-center gap-1 shrink-0">
-                <GraduationCap className="size-4 text-[#007AFF]" /> Sinf:
+              <span className="text-[12px] font-bold text-[#6A6878] mr-1 flex items-center gap-1 shrink-0">
+                <GraduationCap className="size-4 text-[#6A55D6]" /> Sinf:
               </span>
               {grades.map((g) => {
                 const active = selectedGrade === g.id;
@@ -319,7 +319,7 @@ export default function LibraryPage() {
                       "px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all shrink-0 active:scale-95",
                       active
                         ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                        : "bg-white dark:bg-[#1C1C1E] text-[#8E8E93] border border-black/[0.06] dark:border-white/[0.08] hover:text-slate-900 dark:hover:text-white"
+                        : "bg-white dark:bg-[#16161D] text-[#6A6878] border border-black/[0.06] dark:border-white/[0.08] hover:text-slate-900 dark:hover:text-white"
                     )}
                   >
                     {g.name}
@@ -334,7 +334,7 @@ export default function LibraryPage() {
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label="Kategoriya bo'yicha saralash"
-                className="px-3.5 py-2 rounded-full text-[12px] font-semibold bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#007AFF]"
+                className="px-3.5 py-2 rounded-full text-[12px] font-semibold bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#6A55D6]"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -349,8 +349,8 @@ export default function LibraryPage() {
                   className={cn(
                     "px-3.5 py-2 rounded-full text-[12px] font-semibold border flex items-center gap-1.5 transition-all active:scale-95",
                     bookmarkedOnly
-                      ? "bg-[#FF2D55]/12 border-[#FF2D55]/30 text-[#FF2D55]"
-                      : "bg-white dark:bg-[#1C1C1E] border-black/[0.06] dark:border-white/[0.08] text-slate-700 dark:text-slate-200"
+                      ? "bg-[#E8664A]/12 border-[#E8664A]/30 text-[#E8664A]"
+                      : "bg-white dark:bg-[#16161D] border-black/[0.06] dark:border-white/[0.08] text-slate-700 dark:text-slate-200"
                   )}
                 >
                   <Bookmark className={cn("size-3.5", bookmarkedOnly ? "fill-current" : "")} />
@@ -367,17 +367,17 @@ export default function LibraryPage() {
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
                 key={i}
-                className="h-96 rounded-2xl animate-pulse bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08]"
+                className="h-96 rounded-2xl animate-pulse bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08]"
               />
             ))}
           </div>
         ) : books.length === 0 ? (
-          <div className="text-center py-16 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] space-y-3">
+          <div className="text-center py-16 rounded-2xl bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08] space-y-3">
             <PremiumIcon icon={BookOpen} tone="sky" size="xl" solid className="mx-auto" />
             <h3 className="text-[18px] font-bold text-slate-900 dark:text-white">
               Hech qanday kitob topilmadi
             </h3>
-            <p className="text-[13px] text-[#8E8E93] max-w-md mx-auto">
+            <p className="text-[13px] text-[#6A6878] max-w-md mx-auto">
               Qidiruv so‘zini o‘zgartiring yoki filtrlarni tozalab ko‘ring.
             </p>
             <Button
@@ -405,7 +405,7 @@ export default function LibraryPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22 }}
                 onClick={() => handleOpenReader(book)}
-                className="group relative flex flex-col rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#007AFF]/40 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_34px_rgba(0,122,255,0.09)] transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden"
+                className="group relative flex flex-col rounded-2xl bg-white dark:bg-[#16161D] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#6A55D6]/40 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_34px_rgba(0,122,255,0.09)] transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden"
               >
                 {/* ── 3D APPLE BOOKS COVER HEADER ────────────────────── */}
                 <div className={cn(
@@ -428,7 +428,7 @@ export default function LibraryPage() {
                       className={cn(
                         "size-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all shadow-xs active:scale-90",
                         book.is_bookmarked
-                          ? "bg-white text-[#FF2D55]"
+                          ? "bg-white text-[#E8664A]"
                           : "bg-black/25 text-white hover:bg-black/40"
                       )}
                     >
@@ -470,22 +470,22 @@ export default function LibraryPage() {
                 <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="rounded-full bg-[#767680]/[0.12] px-2.5 py-0.5 text-[12px] font-bold text-[#8E8E93]">
+                      <span className="rounded-full bg-[#8E8C9C]/[0.12] px-2.5 py-0.5 text-[12px] font-bold text-[#6A6878]">
                         {book.category_display}
                       </span>
                       {book.is_premium && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FF9500]/12 px-2 py-0.5 text-[12px] font-bold text-[#FF9500]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E0A81B]/12 px-2 py-0.5 text-[12px] font-bold text-[#E0A81B]">
                           <Crown className="size-3" /> PRO
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-bold text-[15px] leading-snug line-clamp-2 text-slate-900 dark:text-white group-hover:text-[#007AFF] transition-colors">
+                    <h4 className="font-bold text-[15px] leading-snug line-clamp-2 text-slate-900 dark:text-white group-hover:text-[#6A55D6] transition-colors">
                       {book.title}
                     </h4>
 
                     {book.description && (
-                      <p className="text-[12px] text-[#8E8E93] line-clamp-2 mt-1 leading-relaxed">
+                      <p className="text-[12px] text-[#6A6878] line-clamp-2 mt-1 leading-relaxed">
                         {book.description}
                       </p>
                     )}
@@ -493,7 +493,7 @@ export default function LibraryPage() {
 
                   {/* Footer actions */}
                   <div className="pt-3 border-t border-black/[0.05] dark:border-white/[0.07] flex items-center justify-between">
-                    <div className="flex items-center gap-3 font-mono text-[12px] font-semibold text-[#8E8E93]">
+                    <div className="flex items-center gap-3 font-mono text-[12px] font-semibold text-[#6A6878]">
                       <span className="flex items-center gap-1" title="Ko'rishlar">
                         <Eye className="size-3.5" />
                         {book.views_count}
@@ -508,14 +508,14 @@ export default function LibraryPage() {
                       <button
                         onClick={(e) => handleDownload(e, book)}
                         title="Yuklab olish"
-                        className="size-8 rounded-full flex items-center justify-center bg-[#767680]/[0.12] hover:bg-[#767680]/[0.20] text-slate-700 dark:text-slate-200 transition-all active:scale-90"
+                        className="size-8 rounded-full flex items-center justify-center bg-[#8E8C9C]/[0.12] hover:bg-[#8E8C9C]/[0.20] text-slate-700 dark:text-slate-200 transition-all active:scale-90"
                       >
                         <Download className="size-3.5" />
                       </button>
 
                       <button
                         onClick={() => handleOpenReader(book)}
-                        className="px-3.5 py-1.5 rounded-full text-[12px] font-bold uppercase tracking-wide bg-[#007AFF]/12 group-hover:bg-[#007AFF] text-[#007AFF] group-hover:text-white transition-all flex items-center gap-1"
+                        className="px-3.5 py-1.5 rounded-full text-[12px] font-bold uppercase tracking-wide bg-[#6A55D6]/12 group-hover:bg-[#6A55D6] text-[#6A55D6] group-hover:text-white transition-all flex items-center gap-1"
                       >
                         <span>O‘QISH</span>
                         <ChevronRight className="size-3.5" />
@@ -543,10 +543,10 @@ export default function LibraryPage() {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.96, opacity: 0, y: 16 }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.10] shadow-2xl overflow-hidden"
+                className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#16161D] border border-black/[0.08] dark:border-white/[0.10] shadow-2xl overflow-hidden"
               >
                 {/* Modal Header */}
-                <div className="p-4 sm:p-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/60 backdrop-blur-xl flex items-center justify-between gap-4 shrink-0">
+                <div className="p-4 sm:p-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F0FA]/70 dark:bg-[#23232D]/60 backdrop-blur-xl flex items-center justify-between gap-4 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={cn(
                       "size-10 rounded-md flex items-center justify-center font-bold text-white shrink-0 bg-gradient-to-br shadow-xs",
@@ -558,7 +558,7 @@ export default function LibraryPage() {
                       <h3 className="text-[16px] sm:text-[18px] font-bold text-slate-900 dark:text-white truncate">
                         {activeBook.title}
                       </h3>
-                      <p className="text-[12px] text-[#8E8E93] flex items-center gap-1.5 truncate">
+                      <p className="text-[12px] text-[#6A6878] flex items-center gap-1.5 truncate">
                         <span>{activeBook.subject_name}</span>
                         <span>•</span>
                         <span>{activeBook.grade_display}</span>
@@ -575,8 +575,8 @@ export default function LibraryPage() {
                       className={cn(
                         "size-9 rounded-full flex items-center justify-center border transition-all active:scale-90",
                         activeBook.is_bookmarked
-                          ? "bg-[#FF2D55]/12 text-[#FF2D55] border-[#FF2D55]/30"
-                          : "bg-white dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/[0.08] text-slate-700 dark:text-slate-200"
+                          ? "bg-[#E8664A]/12 text-[#E8664A] border-[#E8664A]/30"
+                          : "bg-white dark:bg-[#23232D] border-black/[0.06] dark:border-white/[0.08] text-slate-700 dark:text-slate-200"
                       )}
                     >
                       <Bookmark className={cn("size-4", activeBook.is_bookmarked ? "fill-current" : "")} />
@@ -584,7 +584,7 @@ export default function LibraryPage() {
 
                     <button
                       onClick={(e) => handleDownload(e, activeBook)}
-                      className="px-4 py-2 rounded-full text-[12px] font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white flex items-center gap-1.5 transition-all shadow-xs active:scale-95"
+                      className="px-4 py-2 rounded-full text-[12px] font-bold bg-[#6A55D6] hover:bg-[#0066D6] text-white flex items-center gap-1.5 transition-all shadow-xs active:scale-95"
                     >
                       <Download className="size-3.5" />
                       <span className="hidden sm:inline">Yuklab olish</span>
@@ -592,7 +592,7 @@ export default function LibraryPage() {
 
                     <button
                       onClick={() => setActiveBook(null)}
-                      className="size-9 rounded-full flex items-center justify-center bg-[#767680]/[0.12] hover:bg-[#767680]/[0.20] text-[#8E8E93] hover:text-slate-900 dark:hover:text-white transition-colors"
+                      className="size-9 rounded-full flex items-center justify-center bg-[#8E8C9C]/[0.12] hover:bg-[#8E8C9C]/[0.20] text-[#6A6878] hover:text-slate-900 dark:hover:text-white transition-colors"
                     >
                       <X className="size-4.5" />
                     </button>
@@ -602,10 +602,10 @@ export default function LibraryPage() {
                 {/* Modal Content / Viewer */}
                 <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
                   {/* Detailed Description Inset Grouped Card */}
-                  <div className="p-5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E]/70 border border-black/[0.05] dark:border-white/[0.07] space-y-4">
+                  <div className="p-5 rounded-2xl bg-[#F2F0FA] dark:bg-[#23232D]/70 border border-black/[0.05] dark:border-white/[0.07] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <div className="text-[12px] text-[#8E8E93] font-bold uppercase tracking-wider">
+                        <div className="text-[12px] text-[#6A6878] font-bold uppercase tracking-wider">
                           Muallif(lar)
                         </div>
                         <div data-no-translit className="text-[15px] font-bold mt-0.5 text-slate-900 dark:text-white">
@@ -615,7 +615,7 @@ export default function LibraryPage() {
 
                       {activeBook.year && (
                         <div>
-                          <div className="text-[12px] text-[#8E8E93] font-bold uppercase tracking-wider">
+                          <div className="text-[12px] text-[#6A6878] font-bold uppercase tracking-wider">
                             Nashr yili
                           </div>
                           <div className="text-[15px] font-bold mt-0.5 text-slate-900 dark:text-white font-mono">
@@ -625,7 +625,7 @@ export default function LibraryPage() {
                       )}
 
                       <div>
-                        <div className="text-[12px] text-[#8E8E93] font-bold uppercase tracking-wider">
+                        <div className="text-[12px] text-[#6A6878] font-bold uppercase tracking-wider">
                           Hajmi va Sahifalar
                         </div>
                         <div className="text-[15px] font-bold mt-0.5 text-slate-900 dark:text-white font-mono">
@@ -635,7 +635,7 @@ export default function LibraryPage() {
                     </div>
 
                     <div className="pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08]">
-                      <div className="text-[12px] text-[#8E8E93] font-bold uppercase tracking-wider mb-1">
+                      <div className="text-[12px] text-[#6A6878] font-bold uppercase tracking-wider mb-1">
                         Kitob haqida
                       </div>
                       <p className="text-[13px] sm:text-[14px] leading-relaxed text-slate-700 dark:text-slate-200">
@@ -648,14 +648,14 @@ export default function LibraryPage() {
                   {activeBook.file_url ? (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-bold text-[#8E8E93] uppercase tracking-wider">
+                        <span className="text-[12px] font-bold text-[#6A6878] uppercase tracking-wider">
                           PDF ko‘rish oynasi
                         </span>
                         <a
                           href={activeBook.file_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[12px] text-[#007AFF] hover:underline flex items-center gap-1 font-semibold"
+                          className="text-[12px] text-[#6A55D6] hover:underline flex items-center gap-1 font-semibold"
                         >
                           Alohida oynada ochish <ExternalLink className="size-3.5" />
                         </a>
@@ -669,20 +669,20 @@ export default function LibraryPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-8 rounded-2xl bg-[#007AFF]/[0.06] border border-[#007AFF]/20 text-center space-y-3">
-                      <div className="size-12 rounded-lg bg-[#007AFF] text-white flex items-center justify-center mx-auto shadow-xs">
+                    <div className="p-8 rounded-2xl bg-[#6A55D6]/[0.06] border border-[#6A55D6]/20 text-center space-y-3">
+                      <div className="size-12 rounded-lg bg-[#6A55D6] text-white flex items-center justify-center mx-auto shadow-xs">
                         <Sparkles className="size-6" />
                       </div>
                       <h4 className="text-[16px] font-bold text-slate-900 dark:text-white">
                         Elektron manba bazaga biriktirilgan
                       </h4>
-                      <p className="text-[13px] text-[#8E8E93] max-w-md mx-auto leading-relaxed">
+                      <p className="text-[13px] text-[#6A6878] max-w-md mx-auto leading-relaxed">
                         Ushbu darslikning barcha bo‘limlari platformamizning testlari va mavzulashtirilgan konspektlariga integratsiya qilingan.
                       </p>
                       <div className="pt-2 flex justify-center gap-3">
                         <Link
                           href={`/tests?subject=${activeBook.subject_slug}`}
-                          className="px-5 py-2.5 rounded-full text-[13px] font-bold bg-[#007AFF] hover:bg-[#0066D6] text-white transition-all shadow-xs"
+                          className="px-5 py-2.5 rounded-full text-[13px] font-bold bg-[#6A55D6] hover:bg-[#0066D6] text-white transition-all shadow-xs"
                         >
                           Ushbu fandan test yechish
                         </Link>

@@ -171,7 +171,7 @@ export default function CertificateModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="ps-shell max-h-[94vh] max-w-4xl overflow-y-auto rounded-hero border-0 bg-[#F2EADF] p-4 text-[var(--ps-ink-solid)] shadow-2xl sm:p-6 print:border-none print:p-0">
+        <DialogContent className="ps-shell max-h-[94vh] max-w-4xl overflow-y-auto rounded-hero border-0 bg-[#EDEBF4] p-4 text-[var(--ps-ink-solid)] shadow-2xl sm:p-6 print:border-none print:p-0">
           <DialogHeader className="no-print border-b border-amber-200/80 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">

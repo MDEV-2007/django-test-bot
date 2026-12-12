@@ -124,7 +124,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
             </span>
           </span>
           <div className="min-w-0 pb-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A8494] sm:text-[11px]">Talabgor</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8C9C] sm:text-[11px]">Talabgor</p>
             <p className="truncate font-[family-name:var(--font-grotesk)] text-[16px] font-bold tracking-[-0.02em] sm:text-[20px]">{name}</p>
           </div>
         </div>
@@ -136,8 +136,8 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
       {/* Ma'lumotlar */}
       <div className={cn('grid grid-cols-2 gap-2 px-5 sm:gap-2.5 sm:px-8', compact ? 'pb-5 pt-4' : 'pt-5')}>
         {rows.map((row) => (
-          <div key={row.label} className={cn('min-w-0 rounded-tile bg-[#F7F4EF] px-3.5 py-2.5 sm:rounded-tile sm:px-4 sm:py-3', row.wide && 'col-span-2')}>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A8494] sm:text-[10.5px]">{row.label}</p>
+          <div key={row.label} className={cn('min-w-0 rounded-tile bg-[#F2F0FA] px-3.5 py-2.5 sm:rounded-tile sm:px-4 sm:py-3', row.wide && 'col-span-2')}>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8E8C9C] sm:text-[10.5px]">{row.label}</p>
             <p className={cn('mt-0.5 font-bold', row.wide ? 'line-clamp-2 text-[13px] leading-snug sm:text-[14px]' : 'truncate font-mono text-[14px] sm:text-[16px]')}>{row.value}</p>
           </div>
         ))}
@@ -147,7 +147,7 @@ export default function CertificateCard({ compact, qrImgUrl, footerHint, classNa
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-[#E6DED2] px-5 py-4 sm:gap-4 sm:px-8 sm:py-5">
           <div className="min-w-0">
             <p className="text-[11px] font-black uppercase tracking-wider text-[var(--ps-purple)]">Rasmiy hujjat emas</p>
-            <p className="mt-1 text-[12px] leading-snug text-[#6B6577]">BMB formatidagi mashq testi natijasi. QR orqali natija sahifasini oching.</p>
+            <p className="mt-1 text-[12px] leading-snug text-[#6A6878]">BMB formatidagi mashq testi natijasi. QR orqali natija sahifasini oching.</p>
             {footerHint}
           </div>
           {qrImgUrl && (

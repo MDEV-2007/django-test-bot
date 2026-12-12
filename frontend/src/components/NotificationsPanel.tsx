@@ -112,7 +112,7 @@ export default function NotificationsPanel({
       {open && (
         <div className="ps-shell fixed inset-0 z-[60]">
           <motion.div
-            className="absolute inset-0 bg-[#0B0814]/35 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#101015]/35 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

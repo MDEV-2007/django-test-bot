@@ -12,8 +12,8 @@ const SUBJECTS = [
     badge: 'Milliy Sertifikat A+',
     syllabus: 'BMB 2026',
     desc: "Xronologiya, xaritalar, sulolalar va tarixiy manbalar tahlili bo'yicha to'liq test va flashcardlar bazasi.",
-    squircle: 'from-[var(--ps-orange)] to-[#E89B10] shadow-[0_6px_16px_rgba(255,149,0,0.32)]',
-    pillTone: 'bg-[var(--ps-orange)]/14 text-[#9A5A00]',
+    squircle: 'from-[var(--ps-orange)] to-[#B98A12] shadow-[0_6px_16px_rgba(255,149,0,0.32)]',
+    pillTone: 'bg-[var(--ps-orange)]/14 text-[#8A6710]',
     href: '/tests?subject=tarix',
   },
   {
@@ -48,8 +48,8 @@ const SUBJECTS = [
     badge: 'Tibbiyot & Sertifikat',
     syllabus: '5–11-sinf',
     desc: "Sitologiya, genetika masalalari, botanika, zoologiya va odam anatomiyasi bo'yicha rasmiy baza.",
-    squircle: 'from-[var(--ps-blue)] to-[#3E7F9C] shadow-[0_6px_16px_rgba(48,176,199,0.32)]',
-    pillTone: 'bg-[var(--ps-blue)]/12 text-[#3E7F9C]',
+    squircle: 'from-[var(--ps-blue)] to-[#4B3BB0] shadow-[0_6px_16px_rgba(48,176,199,0.32)]',
+    pillTone: 'bg-[var(--ps-blue)]/12 text-[#4B3BB0]',
     href: '/tests?subject=biologiya',
   },
   {
@@ -72,8 +72,8 @@ const SUBJECTS = [
     badge: 'Raqamli darslik',
     syllabus: 'PDF & Online',
     desc: "Maktab darsliklari, Milliy sertifikat qo'llanmalari, xronologiya jadvallari va spravochniklar jamlanmasi.",
-    squircle: 'from-[var(--ps-coral)] to-[#C93A28] shadow-[0_6px_16px_rgba(255,45,85,0.32)]',
-    pillTone: 'bg-[var(--ps-coral)]/12 text-[#C93A28]',
+    squircle: 'from-[var(--ps-coral)] to-[#B23A1E] shadow-[0_6px_16px_rgba(255,45,85,0.32)]',
+    pillTone: 'bg-[var(--ps-coral)]/12 text-[#B23A1E]',
     href: '/library',
   },
 ];

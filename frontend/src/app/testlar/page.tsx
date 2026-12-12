@@ -23,7 +23,7 @@ export default async function TestSetsIndexPage() {
   }, {});
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="min-h-screen bg-[#F2F0FA] text-slate-900 antialiased">
       <LandingNav />
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold sm:text-4xl">Bepul namunaviy testlar</h1>

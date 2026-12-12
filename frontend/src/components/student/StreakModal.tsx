@@ -56,7 +56,7 @@ export default function StreakModal({ open, onOpenChange, user, onOpenBuddy }: S
           </div>
 
           <DialogTitle className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-foreground">
-            {ildizbek.effectiveStreak} kunlik <span className="text-[#FF9500]">Olov!</span>
+            {ildizbek.effectiveStreak} kunlik <span className="text-[#E0A81B]">Olov!</span>
           </DialogTitle>
 
           <p className="text-xs sm:text-[13px] text-muted-foreground leading-relaxed max-w-xs">
@@ -68,7 +68,7 @@ export default function StreakModal({ open, onOpenChange, user, onOpenBuddy }: S
         <div className="my-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-muted-foreground px-1">
             <span>Haftalik davomat</span>
-            <span className={isDoneToday ? 'text-[#34C759]' : 'text-[#FF9500]'}>
+            <span className={isDoneToday ? 'text-[#0F9D7E]' : 'text-[#E0A81B]'}>
               {isDoneToday ? 'Bugun: Bajarildi ✓' : 'Bugun: Kutilmoqda'}
             </span>
           </div>
@@ -86,9 +86,9 @@ export default function StreakModal({ open, onOpenChange, user, onOpenBuddy }: S
                     className={cn(
                       'flex size-9 items-center justify-center rounded-md text-xs font-bold transition-all',
                       active
-                        ? 'bg-gradient-to-b from-[#FF9F0A] to-[#FF9500] text-white shadow-[0_4px_10px_rgba(255,149,0,0.3)]'
+                        ? 'bg-gradient-to-b from-[#E0A81B] to-[#E0A81B] text-white shadow-[0_4px_10px_rgba(255,149,0,0.3)]'
                         : isToday
-                        ? 'border-2 border-dashed border-[#FF9500] bg-[#FF9500]/10 text-[#FF9500]'
+                        ? 'border-2 border-dashed border-[#E0A81B] bg-[#E0A81B]/10 text-[#E0A81B]'
                         : 'border border-border bg-card text-muted-foreground/40'
                     )}
                   >
@@ -170,7 +170,7 @@ export default function StreakModal({ open, onOpenChange, user, onOpenBuddy }: S
             <Link
               href="/tests"
               onClick={() => onOpenChange(false)}
-              className="ios-spring w-full h-12 rounded-full bg-gradient-to-r from-[#FF9500] to-[#FF7A00] font-bold text-sm text-white shadow-[0_8px_22px_rgba(255,149,0,0.35)] flex items-center justify-center gap-2"
+              className="ios-spring w-full h-12 rounded-full bg-gradient-to-r from-[#E0A81B] to-[#E0A81B] font-bold text-sm text-white shadow-[0_8px_22px_rgba(255,149,0,0.35)] flex items-center justify-center gap-2"
             >
               <Flame className="size-4 fill-white" />
               <span>Bugungi testni yechish</span>

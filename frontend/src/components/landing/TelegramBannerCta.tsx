@@ -26,7 +26,7 @@ export default function TelegramBannerCta() {
               bosish orqali imtihonga tayyorgarlikni boshlang!
             </h2>
 
-            <p className="max-w-2xl text-sm sm:text-base text-[#A79FB8] leading-relaxed font-normal pt-1">
+            <p className="max-w-2xl text-sm sm:text-base text-[#B9B7C6] leading-relaxed font-normal pt-1">
               Hech qanday og&apos;ir dasturlarni yuklash shart emas. Telefoningizdagi sevimli Telegram orqali har kuni 20 daqiqa test yeching va{' '}
               <span className="rounded-md bg-[var(--ps-green)]/20 px-2 py-0.5 font-semibold text-[var(--ps-green)]">
                 orzuingizdagi natijaga erishing.

@@ -213,24 +213,24 @@ export default function SmartB2BSuggestionCard() {
 
   return (
     <>
-      <div ref={cardRef} className="relative isolate overflow-hidden rounded-card bg-[var(--ps-on-ink)] p-5 text-[var(--ps-ink-solid)] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#1C1726] dark:text-[#F6F1EA]">
+      <div ref={cardRef} className="relative isolate overflow-hidden rounded-card bg-[var(--ps-on-ink)] p-5 text-[var(--ps-ink-solid)] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#16161D] dark:text-[#F2F0FA]">
         {/* Dekor: apelsin burchak + punktir halqa */}
         <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-32 rounded-full bg-[var(--ps-orange)] opacity-90" />
         <span aria-hidden className="absolute -right-2 -top-2 -z-10 size-16 rounded-full border-2 border-dashed border-[var(--ps-on-ink)]/80" />
         <span aria-hidden className="absolute -bottom-12 -left-10 -z-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-15" />
 
-        <span className="inline-flex items-center rounded-full bg-[var(--ps-ink-solid)]/6 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5E5868] dark:bg-white/10 dark:text-white/70">
+        <span className="inline-flex items-center rounded-full bg-[var(--ps-ink-solid)]/6 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6A6878] dark:bg-white/10 dark:text-white/70">
           {t('Reklama')}
         </span>
 
         {/* AI tavsiyasi — faqat haqiqiy test natijasi bo'lsa */}
         {diagnosis && (
-          <div className="mt-4 space-y-1.5 rounded-tile bg-[#F7F4EF] p-3.5 dark:bg-white/8">
+          <div className="mt-4 space-y-1.5 rounded-tile bg-[#F2F0FA] p-3.5 dark:bg-white/8">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A5A00] dark:text-[var(--ps-orange)]">
               <Sparkles className="size-3.5" />
               <span>{t('AI tavsiyasi: zaif mavzu')}</span>
             </div>
-            <p className="text-[12px] leading-relaxed text-[#5E5868] dark:text-white/70">
+            <p className="text-[12px] leading-relaxed text-[#6A6878] dark:text-white/70">
               {t('Siz')} <strong className="text-[var(--ps-ink-solid)] dark:text-white">&quot;{t(diagnosis.weakest_topic)}&quot;</strong> {t('mavzusida')}{' '}
               <span className="rounded-full bg-[var(--ps-coral)] px-1.5 py-0.5 font-bold text-white">{diagnosis.mastery_percentage}%</span>{' '}
               {t("natija ko'rsatmoqdasiz.")} {t("Bu mavzuni ustoz bilan yopish uchun quyidagi o'quv markaz tavsiya etiladi.")}
@@ -240,7 +240,7 @@ export default function SmartB2BSuggestionCard() {
 
         {/* O'quv markaz */}
         <div className="mt-4 flex items-start gap-3.5">
-          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[var(--ps-orange)] ring-offset-2 ring-offset-[var(--ps-on-ink)] dark:ring-offset-[#1C1726]">
+          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[var(--ps-orange)] ring-offset-2 ring-offset-[var(--ps-on-ink)] dark:ring-offset-[#16161D]">
             <AvatarImage src={campaign.logo} alt={campaign.center_name} className="object-cover" />
             <AvatarFallback className="rounded-tile bg-[var(--ps-orange)] font-bold text-[var(--ps-ink-solid)]">
               {campaign.center_name.slice(0, 2)}
@@ -255,7 +255,7 @@ export default function SmartB2BSuggestionCard() {
                 🎁 {t('1-dars bepul')}
               </span>
               {campaign.target_region && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F4EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5868] dark:bg-white/10 dark:text-white/70">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F0FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#6A6878] dark:bg-white/10 dark:text-white/70">
                   <MapPin className="size-3" />
                   {t(campaign.target_region)}
                 </span>
@@ -263,7 +263,7 @@ export default function SmartB2BSuggestionCard() {
             </div>
           </div>
         </div>
-        <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#5E5868] dark:text-white/70">{campaign.title}</p>
+        <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#6A6878] dark:text-white/70">{campaign.title}</p>
 
         {isDone ? (
           <div className="mt-4 flex items-start gap-2 rounded-tile bg-[var(--ps-green)] px-4 py-3 text-[13px] font-bold text-white">
@@ -292,7 +292,7 @@ export default function SmartB2BSuggestionCard() {
           </button>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-[var(--ps-ink-solid)]/8 pt-3 text-[11px] text-[#8A8494] dark:border-white/10 dark:text-white/50">
+        <div className="mt-4 flex items-center justify-between border-t border-[var(--ps-ink-solid)]/8 pt-3 text-[11px] text-[#8E8C9C] dark:border-white/10 dark:text-white/50">
           <span className="flex items-center gap-1">
             <GraduationCap className="size-3.5 text-[var(--ps-coral)]" />
             {t('Homiy kontent')}
