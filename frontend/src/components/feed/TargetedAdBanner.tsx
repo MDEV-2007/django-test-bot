@@ -104,68 +104,63 @@ export default function TargetedAdBanner({
       <div
         ref={bannerRef}
         className={cn(
-          'ps-gold-card relative isolate w-full overflow-hidden rounded-card p-5 text-[#2A1A00] sm:p-6 md:p-7',
+          'relative w-full rounded-[30px] bg-[linear-gradient(150deg,#F7D36B_0%,rgba(247,211,107,0.18)_32%,rgba(255,255,255,0.08)_68%,#D69A1E_100%)] p-[1.5px] text-white shadow-[0_28px_50px_-28px_rgba(22,22,29,0.85)]',
           className
         )}
       >
-        {/* Dekor: yaltiroq chiziq, oq doira, punktir halqa */}
-        <span aria-hidden className="ps-gold-shine pointer-events-none absolute inset-0 -z-10" />
-        <span aria-hidden className="pointer-events-none absolute -right-14 -top-16 -z-10 size-48 rounded-full bg-white/30" />
-        <span aria-hidden className="pointer-events-none absolute -right-2 -top-4 -z-10 size-20 rounded-full border-2 border-dashed border-[#2A1A00]/25" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 left-1/3 -z-10 size-40 rounded-full bg-[var(--ps-coral)]/15" />
+        <div className="relative isolate overflow-hidden rounded-[28.5px] bg-[#16161D] p-5 sm:p-6">
+          <span aria-hidden className="ps-gold-shine pointer-events-none absolute inset-0 -z-10 opacity-15" />
+          <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-[#F7D36B]/30 blur-3xl" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-64 rounded-full bg-[#6A55D6]/40 blur-3xl" />
 
-        <div className="relative space-y-4">
           {/* Yuqori belgilar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-[#2A1A00]/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]">
-                {offer.sponsored_label || 'Reklama'}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-ink-solid)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFD36B]">
-                <Sparkles className="size-3" />
-                {offer.badge_text || 'Homiylik taklifi'}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/55 px-3 py-1 text-xs font-bold">
-                <Building2 className="size-3.5 shrink-0" />
-                {offer.center_name}
-              </span>
-            </div>
-            <span className="hidden items-center gap-1 text-[12px] font-semibold text-[#2A1A00]/65 sm:inline-flex">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full border border-[#F7D36B]/40 bg-[#F7D36B]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F7D36B]">
+              {offer.sponsored_label || 'Reklama'}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-white/55">
               <ShieldCheck className="size-3.5" />
               Homiy kontent
             </span>
           </div>
 
-          {/* Sarlavha va tavsif */}
-          <div className="space-y-2">
-            <h3 className="text-[24px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
-              {offer.title}
-            </h3>
-            <p className="max-w-2xl text-[13px] leading-relaxed text-[#2A1A00]/75 sm:text-sm">
-              {offer.description}
-            </p>
+          {/* Markaz */}
+          <div className="mt-4 flex items-center gap-3.5">
+            <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#F7D36B] text-[#16161D] ring-2 ring-[#F7D36B] ring-offset-2 ring-offset-[#16161D]">
+              {offer.center_logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={offer.center_logo} alt="" className="size-full object-cover" />
+              ) : (
+                <Building2 className="size-6" />
+              )}
+            </span>
+            <span className="min-w-0 text-[15px] font-bold leading-tight">{offer.center_name}</span>
           </div>
 
-          {/* Pastki qator: afzalliklar + CTA */}
-          <div className="flex flex-col justify-between gap-3 border-t border-[#2A1A00]/12 pt-4 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-3 py-1">🎁 1-dars bepul</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ps-coral)] px-3 py-1 text-white">🏷️ 20% chegirma</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleOpenModal}
-              className="group inline-flex min-h-12 w-full shrink-0 cursor-pointer items-center justify-between gap-3 rounded-full bg-[var(--ps-ink-solid)] py-1.5 pl-5 pr-1.5 text-[13px] font-bold text-[var(--ps-on-ink)] shadow-[0_14px_28px_-14px_rgba(8,8,8,0.8)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto sm:text-sm"
-            >
-              <span className="flex items-center gap-2">
-                <PhoneCall className="size-4 shrink-0 text-[#FFD36B]" />
-                <span>{(offer.cta_text || "1-bosishda ro'yxatdan o'tish (1-dars BEPUL)").replace(/^[📞\s]+/, '').trim()}</span>
-              </span>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] transition-transform group-hover:-rotate-45">
-                <ChevronRight className="size-4" />
-              </span>
-            </button>
-          </div>
+          <h3 className="mt-4 text-[22px] font-bold leading-tight tracking-[-0.03em] sm:text-[26px] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
+            {offer.title}
+          </h3>
+          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-white/65">{offer.description}</p>
+          {offer.badge_text && (
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-white/8 px-3 py-1.5 text-[11.5px] font-bold text-[#F7D36B] ring-1 ring-inset ring-white/10">
+              <Sparkles className="size-3.5 shrink-0" />
+              {offer.badge_text}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleOpenModal}
+            className="group mt-4 flex min-h-13 w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-[linear-gradient(135deg,#FFF0BE,#F7D36B_45%,#DDA224)] py-1.5 pl-5 pr-1.5 text-[13.5px] font-extrabold text-[#16161D] shadow-[0_16px_30px_-16px_rgba(247,211,107,0.9)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+          >
+            <span className="flex min-w-0 items-center gap-2 text-left">
+              <PhoneCall className="size-4 shrink-0" />
+              <span>{(offer.cta_text || "1-bosishda ro'yxatdan o'tish (1-dars BEPUL)").replace(/^[📞\s]+/, '').trim()}</span>
+            </span>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#16161D] text-[#F7D36B] transition-transform group-hover:-rotate-45">
+              <ChevronRight className="size-4" />
+            </span>
+          </button>
         </div>
       </div>
 

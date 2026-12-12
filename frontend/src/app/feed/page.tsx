@@ -973,11 +973,19 @@ export default function CommunityFeedPage() {
                           user.username.toLowerCase() === post.author.username.toLowerCase())))
                 );
 
+                // Reklama 2-post ustida — post turidan qat'i nazar.
+                const adSlot = idx === 1 && targetedOffer && (
+                  <div className="mb-4">
+                    <TargetedAdBanner offer={targetedOffer} />
+                  </div>
+                );
+
                 // Agar SOS interaktiv savoli bo'lsa
                 if (post.post_type === 'sos_question' && post.poll_data) {
                   return (
                     <Reveal key={post.id} delay={idx * 0.03}>
                       {idx === 3 && <InlineLeaders />}
+                      {adSlot}
                       <SosQuestionCard
                         postId={post.id}
                         author={post.author}
@@ -998,11 +1006,7 @@ export default function CommunityFeedPage() {
                 return (
                   <Reveal key={post.id} delay={idx * 0.03}>
                     {idx === 3 && <InlineLeaders />}
-                    {idx === 1 && targetedOffer && (
-                      <div className="mb-4">
-                        <TargetedAdBanner offer={targetedOffer} weakTopics="Qadimgi Rim, Ochiq savollar" />
-                      </div>
-                    )}
+                    {adSlot}
                     <article data-tour="feed-post" className="ios-card overflow-hidden rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
                       {/* 1. Author Header */}
                       <div className="flex items-start justify-between gap-3">

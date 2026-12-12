@@ -213,91 +213,90 @@ export default function SmartB2BSuggestionCard() {
 
   return (
     <>
-      <div ref={cardRef} className="relative isolate overflow-hidden rounded-card bg-[var(--ps-on-ink)] p-5 text-[var(--ps-ink-solid)] shadow-[0_1px_2px_rgba(40,20,60,0.05),0_18px_40px_-26px_rgba(60,30,110,0.45)] sm:p-6 dark:bg-[#16161D] dark:text-[#F2F0FA]">
-        {/* Dekor: apelsin burchak + punktir halqa */}
-        <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-32 rounded-full bg-[var(--ps-orange)] opacity-90" />
-        <span aria-hidden className="absolute -right-2 -top-2 -z-10 size-16 rounded-full border-2 border-dashed border-[var(--ps-on-ink)]/80" />
-        <span aria-hidden className="absolute -bottom-12 -left-10 -z-10 size-32 rounded-full bg-[var(--ps-purple)] opacity-15" />
+      <div ref={cardRef} className="relative rounded-[30px] bg-[linear-gradient(150deg,#F7D36B_0%,rgba(247,211,107,0.18)_32%,rgba(255,255,255,0.08)_68%,#D69A1E_100%)] p-[1.5px] text-white shadow-[0_28px_50px_-28px_rgba(22,22,29,0.85)]">
+        <div className="relative isolate overflow-hidden rounded-[28.5px] bg-[#16161D] p-5">
+          {/* Dekor: oltin va binafsha shu'la */}
+          <span aria-hidden className="absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-[#F7D36B]/30 blur-3xl" />
+          <span aria-hidden className="absolute -bottom-20 -left-16 -z-10 size-48 rounded-full bg-[#6A55D6]/40 blur-3xl" />
 
-        <span className="inline-flex items-center rounded-full bg-[var(--ps-ink-solid)]/6 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6A6878] dark:bg-white/10 dark:text-white/70">
-          {t('Reklama')}
-        </span>
-
-        {/* AI tavsiyasi — faqat haqiqiy test natijasi bo'lsa */}
-        {diagnosis && (
-          <div className="mt-4 space-y-1.5 rounded-tile bg-[#F2F0FA] p-3.5 dark:bg-white/8">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A5A00] dark:text-[var(--ps-orange)]">
-              <Sparkles className="size-3.5" />
-              <span>{t('AI tavsiyasi: zaif mavzu')}</span>
-            </div>
-            <p className="text-[12px] leading-relaxed text-[#6A6878] dark:text-white/70">
-              {t('Siz')} <strong className="text-[var(--ps-ink-solid)] dark:text-white">&quot;{t(diagnosis.weakest_topic)}&quot;</strong> {t('mavzusida')}{' '}
-              <span className="rounded-full bg-[var(--ps-coral)] px-1.5 py-0.5 font-bold text-white">{diagnosis.mastery_percentage}%</span>{' '}
-              {t("natija ko'rsatmoqdasiz.")} {t("Bu mavzuni ustoz bilan yopish uchun quyidagi o'quv markaz tavsiya etiladi.")}
-            </p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full border border-[#F7D36B]/40 bg-[#F7D36B]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F7D36B]">
+              {t('Reklama')}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-white/55">
+              <GraduationCap className="size-3.5" />
+              {t('Homiy kontent')}
+            </span>
           </div>
-        )}
 
-        {/* O'quv markaz */}
-        <div className="mt-4 flex items-start gap-3.5">
-          <Avatar className="size-14 shrink-0 rounded-tile ring-2 ring-[var(--ps-orange)] ring-offset-2 ring-offset-[var(--ps-on-ink)] dark:ring-offset-[#16161D]">
-            <AvatarImage src={campaign.logo} alt={campaign.center_name} className="object-cover" />
-            <AvatarFallback className="rounded-tile bg-[var(--ps-orange)] font-bold text-[var(--ps-ink-solid)]">
-              {campaign.center_name.slice(0, 2)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 space-y-1.5">
-            <h3 className="line-clamp-2 text-[19px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
-              {campaign.center_name}
-            </h3>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ps-ink-solid)]">
-                🎁 {t('1-dars bepul')}
-              </span>
+          {/* O'quv markaz */}
+          <div className="mt-4 flex items-center gap-3.5">
+            <Avatar className="size-16 shrink-0 rounded-2xl ring-2 ring-[#F7D36B] ring-offset-2 ring-offset-[#16161D]">
+              <AvatarImage src={campaign.logo} alt={campaign.center_name} className="object-cover" />
+              <AvatarFallback className="rounded-2xl bg-[#F7D36B] font-bold text-[#16161D]">
+                {campaign.center_name.slice(0, 2)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <h3 className="line-clamp-2 text-[19px] font-bold leading-tight tracking-[-0.03em] [font-family:var(--font-grotesk),var(--font-sans),sans-serif]">
+                {campaign.center_name}
+              </h3>
               {campaign.target_region && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F0FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#6A6878] dark:bg-white/10 dark:text-white/70">
+                <span className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/60">
                   <MapPin className="size-3" />
                   {t(campaign.target_region)}
                 </span>
               )}
             </div>
           </div>
-        </div>
-        <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#6A6878] dark:text-white/70">{campaign.title}</p>
+          <p className="mt-3.5 line-clamp-2 text-[13.5px] font-semibold leading-relaxed text-white/85">{campaign.title}</p>
+          {campaign.offer_badge && (
+            <span className="mt-3 inline-flex rounded-2xl bg-white/8 px-3 py-1.5 text-[11.5px] font-bold text-[#F7D36B] ring-1 ring-inset ring-white/10">
+              🎁 {t(campaign.offer_badge)}
+            </span>
+          )}
 
-        {isDone ? (
-          <div className="mt-4 flex items-start gap-2 rounded-tile bg-[var(--ps-green)] px-4 py-3 text-[13px] font-bold text-white">
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
-            <span>
-              {submitState === 'submitted'
-                ? t(doneMessage || "Arizangiz qabul qilindi! Markaz siz bilan bog'lanadi.")
-                : t("Arizangiz allaqachon yuborilgan — markaz siz bilan bog'lanadi.")}
-            </span>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={handleOpenConsent}
-            className="group mt-4 flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-[var(--ps-orange)] pl-4 pr-1.5 text-[13px] font-bold text-[var(--ps-ink-solid)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <PhoneCall className="size-4 shrink-0" />
-              <span className="truncate">{t('Bepul darsga yozilish')}</span>
-            </span>
-            <span className="flex shrink-0 items-center gap-1.5">
-              <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)] transition-transform group-hover:-rotate-45">
+          {/* AI tavsiyasi — faqat haqiqiy test natijasi bo'lsa */}
+          {diagnosis && (
+            <div className="mt-3.5 space-y-1.5 rounded-2xl bg-white/6 p-3.5 ring-1 ring-inset ring-white/10">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F7D36B]">
+                <Sparkles className="size-3.5" />
+                <span>{t('AI tavsiyasi: zaif mavzu')}</span>
+              </div>
+              <p className="text-[12px] leading-relaxed text-white/70">
+                {t('Siz')} <strong className="text-white">&quot;{t(diagnosis.weakest_topic)}&quot;</strong> {t('mavzusida')}{' '}
+                <span className="rounded-full bg-[#E8684A] px-1.5 py-0.5 font-bold text-white">{diagnosis.mastery_percentage}%</span>{' '}
+                {t("natija ko'rsatmoqdasiz.")} {t("Bu mavzuni ustoz bilan yopish uchun quyidagi o'quv markaz tavsiya etiladi.")}
+              </p>
+            </div>
+          )}
+
+          {isDone ? (
+            <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#0F9D7A] px-4 py-3 text-[13px] font-bold text-white">
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+              <span>
+                {submitState === 'submitted'
+                  ? t(doneMessage || "Arizangiz qabul qilindi! Markaz siz bilan bog'lanadi.")
+                  : t("Arizangiz allaqachon yuborilgan — markaz siz bilan bog'lanadi.")}
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleOpenConsent}
+              className="group mt-4 flex h-13 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-[linear-gradient(135deg,#FFF0BE,#F7D36B_45%,#DDA224)] pl-4 pr-1.5 text-[13.5px] font-extrabold text-[#16161D] shadow-[0_16px_30px_-16px_rgba(247,211,107,0.9)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <PhoneCall className="size-4 shrink-0" />
+                <span className="truncate">{t('Bepul darsga yozilish')}</span>
+              </span>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#16161D] text-[#F7D36B] transition-transform group-hover:-rotate-45">
                 <ArrowRight className="size-4" />
               </span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-[var(--ps-ink-solid)]/8 pt-3 text-[11px] text-[#8E8C9C] dark:border-white/10 dark:text-white/50">
-          <span className="flex items-center gap-1">
-            <GraduationCap className="size-3.5 text-[var(--ps-coral)]" />
-            {t('Homiy kontent')}
-          </span>
-          <Link href="/feed" className="flex items-center gap-0.5 font-semibold hover:text-[var(--ps-ink-solid)] dark:hover:text-white">
+          <Link href="/feed" className="mt-4 flex items-center justify-end gap-0.5 border-t border-white/10 pt-3 text-[11px] font-semibold text-white/50 hover:text-white">
             {t('Hamjamiyat lentasi')} <ArrowRight className="size-3" />
           </Link>
         </div>
