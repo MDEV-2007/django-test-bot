@@ -91,42 +91,42 @@ export default function MilliySertifikatLandingPage() {
       <LandingNav />
 
       {/* HERO SECTION */}
-      <section className="relative mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24">
-        <div className="text-center space-y-6 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-800">
-            <Award className="size-4 text-amber-600" />
+      <section className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="space-y-5 rounded-[32px] bg-butter p-6 sm:p-10">
+          <div className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white">
+            <Award className="size-4" />
             <span>Rasch Modeli & Ochiq Savollar Algoritmi</span>
           </div>
 
-          <h1 className="text-3xl font-bold sm:text-5xl md:text-6xl text-slate-900 leading-tight tracking-tight">
+          <h1 className="ps-display max-w-3xl text-[2rem] sm:text-[2.75rem]">
             Milliy Sertifikat Testlari —{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-emerald-600 bg-clip-text text-transparent">
+            <span>
               Rasch Modeli va AI Tahlili
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
             Tarix, Ona tili va Matematika fanlaridan 45 talik to&apos;liq rasmiy formatdagi sinovlar. 
             Yopiq va yozma (ochiq) savollar, esse tahlili hamda BMB mezonlari bo&apos;yicha prognoz sertifikat darajangizni aniqlang.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Button asChild size="lg" className="h-13 px-8 rounded-2xl bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 text-white font-bold text-base shadow-lg shadow-amber-600/20 gap-2 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+            <Button asChild size="lg" className="h-13 px-8 rounded-full bg-ink text-white font-bold text-base gap-2 w-full sm:w-auto hover:bg-ink">
               <Link href="/register">
                 <Play className="size-5 fill-white" /> Milliy Sertifikat Testini Boshlash
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="h-13 px-7 rounded-2xl border-slate-300 bg-white hover:bg-slate-50 font-bold text-slate-800 w-full sm:w-auto">
+            <Button asChild variant="outline" size="lg" className="h-13 px-7 rounded-full border-0 bg-[var(--surface-card)] font-bold w-full sm:w-auto">
               <a href={BOT_URL} target="_blank" rel="noopener noreferrer">
                 Telegram Botda Sinash 🤖
               </a>
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 pt-4 text-xs font-bold text-slate-500">
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-emerald-600" /> Rasmiy 45 talik BMB formati</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-emerald-600" /> Ochiq yozma savollar AI tekshiruvi</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-emerald-600" /> Rasch A+, A, B darajalar hisobi</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-bold text-[var(--text-secondary)]">
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4" /> Rasmiy 45 talik BMB formati</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4" /> Ochiq yozma savollar AI tekshiruvi</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="size-4" /> Rasch A+, A, B darajalar hisobi</span>
           </div>
         </div>
       </section>

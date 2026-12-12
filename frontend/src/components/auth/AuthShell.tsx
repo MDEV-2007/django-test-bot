@@ -7,14 +7,6 @@ import { BrandMark } from '@/components/BrandMark';
 import { ChevronLeft, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { dur, easeOut } from '@/lib/motion';
 
-/* Har bir afzallik — o'z rangidagi doira (pastel palitra) */
-const POINT_TONES = [
-  'bg-[var(--ps-purple)] text-white',
-  'bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]',
-  'bg-[var(--ps-green)] text-white',
-  'bg-[var(--ps-coral)] text-white',
-];
-
 /* Kirish / ro'yxatdan o'tish qobig'i — dashboard bilan bir xil "Pastel Studio" uslubi */
 export default function AuthShell({
   title,
@@ -41,58 +33,32 @@ export default function AuthShell({
         </span>
       </header>
 
-      <div className="mx-auto my-auto grid w-full max-w-6xl items-center gap-10 py-6 lg:grid-cols-12 lg:gap-14">
-        {/* Chap ustun — brend kompozitsiyasi (desktop) */}
+      <div className="mx-auto my-auto grid w-full max-w-6xl items-center gap-8 py-6 lg:grid-cols-12">
+        {/* Chap ustun — brend paneli (desktop) */}
         <motion.div
-          className="hidden lg:col-span-6 lg:block"
+          className="hidden flex-col items-center gap-6 self-stretch rounded-[32px] bg-lilac p-8 lg:col-span-7 lg:flex"
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: dur.slow, ease: easeOut }}
         >
-          <span className="ps-chip">
-            <BrandMark size={22} rounded="rounded-full" />
-            <span data-no-translit>Ilm<span className="text-[var(--ps-purple)]">Ildizi</span></span>
-            <span className="text-[var(--text-muted)]">· Milliy sertifikat va DTM 2026</span>
+          <span className="flex items-center gap-2.5 self-start text-xl font-bold">
+            <BrandMark size={44} rounded="rounded-full" />
+            <span data-no-translit>Ilm<span className="text-teal-ink">Ildizi</span></span>
           </span>
-
-          <h2 className="ps-display mt-6 text-[52px] xl:text-[64px]">
-            Bitta hisob.
-            <br />
-            Barcha{' '}
-            <span className="relative inline-block text-[var(--ps-purple)]">
-              imtihonlar
-              <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">
-                <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-              </svg>
-            </span>
-            <span className="text-[var(--ps-coral)]">.</span>
-          </h2>
-          <p className="mt-7 max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            DTM ball bashorati, Milliy sertifikat diagnostikasi, 1v1 bilim arenasi va 24/7 AI mentor — barchasi shaxsiy kabinetingizda.
-          </p>
-
-          <div className="mt-8 grid grid-cols-[auto_1fr] items-center gap-6">
-            {/* Ildizbek maskoti doirada (dashboard bilan bir xil) */}
-            <div className="relative size-40 xl:size-44">
-              <div aria-hidden className="absolute inset-0 rounded-full bg-[var(--ps-orange)]" />
-              <div aria-hidden className="absolute -bottom-1 -left-3 size-14 rounded-tr-full bg-[var(--ps-purple)]" />
-              <div className="absolute inset-[9%] overflow-hidden rounded-full border-[5px] border-[var(--ps-on-ink)] bg-[var(--ps-sky)]">
-                <Image src="/images/ildizbek/hero.webp" alt="Ildizbek — IlmIldizi maskoti" fill sizes="176px" className="object-contain object-bottom px-[8%] pt-[10%]" />
-              </div>
-            </div>
-            {/* Afzalliklar */}
-            <ul className="space-y-2.5">
-              {points.map((p, i) => {
-                const Icon = p.icon;
-                return (
-                  <li key={p.text} className="flex items-center gap-3 rounded-full bg-[var(--ps-paper)] py-1.5 pl-1.5 pr-4 shadow-[var(--ds-panel-shadow)]">
-                    <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${POINT_TONES[i % POINT_TONES.length]}`}>
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="text-[13px] font-semibold leading-snug">{p.text}</span>
-                  </li>
-                );
-              })}
+          <div className="relative my-auto size-56 overflow-hidden rounded-full bg-white/50 xl:size-64 dark:bg-white/10">
+            <Image src="/images/ildizbek/hero.webp" alt="Ildizbek — IlmIldizi maskoti" fill sizes="256px" className="object-contain object-bottom px-[8%] pt-[10%]" />
+          </div>
+          <div className="w-full">
+            <h2 className="ps-display text-[2.5rem]">Bilim ildizdan o&apos;sadi.</h2>
+            <ul className="mt-4 space-y-2">
+              {points.map((p) => (
+                <li key={p.text} className="flex items-center gap-3 text-[13px] font-semibold leading-snug">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                    <p.icon className="size-4" />
+                  </span>
+                  {p.text}
+                </li>
+              ))}
             </ul>
           </div>
         </motion.div>
@@ -102,7 +68,7 @@ export default function AuthShell({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: dur.slow, ease: easeOut, delay: 0.05 }}
-          className="mx-auto w-full max-w-[460px] lg:col-span-6"
+          className="mx-auto w-full max-w-[460px] lg:col-span-5"
         >
           <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
             <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full bg-[var(--ps-purple)] opacity-15" />
