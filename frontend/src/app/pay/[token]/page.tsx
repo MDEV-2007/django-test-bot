@@ -74,11 +74,11 @@ export default function ParentPayPage() {
       <div className="mx-auto max-w-md space-y-5">
         <div className="text-center">
           <p className="text-sm font-semibold text-[var(--brand-text)]">IlmIldizi</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">Farzandingiz uchun to&apos;lov</h1>
+          <h1 className="mt-1 ps-display text-[2rem]">Farzandingiz uchun to&apos;lov</h1>
         </div>
 
         {loadError && (
-          <div className="rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] p-5 text-sm text-[var(--danger-text)]">
+          <div className="rounded-3xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] p-5 text-sm text-[var(--danger-text)]">
             {loadError}
           </div>
         )}
@@ -90,7 +90,7 @@ export default function ParentPayPage() {
         )}
 
         {info && done && (
-          <div className="space-y-3 rounded-2xl border border-[var(--brand-border)] bg-card p-6 text-center">
+          <div className="space-y-3 rounded-3xl border border-[var(--brand-border)] bg-card p-6 text-center">
             <CheckCircle2 className="mx-auto size-10 text-[var(--brand-text)]" />
             <h2 className="text-lg font-bold text-foreground">Chek qabul qilindi</h2>
             <p className="text-sm text-muted-foreground">
@@ -101,7 +101,7 @@ export default function ParentPayPage() {
 
         {info && !done && (
           <>
-            <section className="space-y-1 rounded-2xl border border-border bg-card p-5">
+            <section className="space-y-1 rounded-3xl border border-border bg-card p-5">
               <p className="text-sm text-muted-foreground">O&apos;quvchi</p>
               <p className="text-lg font-bold text-foreground">{info.student_name}</p>
               <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
@@ -110,9 +110,9 @@ export default function ParentPayPage() {
               </div>
             </section>
 
-            <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+            <section className="space-y-3 rounded-3xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold text-foreground">1. Shu kartaga o&apos;tkazing</h2>
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--surface-input)] p-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-input)] p-4">
                 <div>
                   <p className="text-lg font-bold tabular-nums tracking-wide text-foreground">{info.card_number}</p>
                   <p className="text-sm text-muted-foreground">{info.card_holder}</p>
@@ -128,9 +128,9 @@ export default function ParentPayPage() {
               </div>
             </section>
 
-            <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+            <section className="space-y-3 rounded-3xl border border-border bg-card p-5">
               <h2 className="text-sm font-semibold text-foreground">2. Chek skrinshotini yuklang</h2>
-              <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border p-4 text-center text-sm text-muted-foreground hover:bg-[var(--surface-hover)]">
+              <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-border p-4 text-center text-sm text-muted-foreground hover:bg-[var(--surface-hover)]">
                 <Upload className="size-5" />
                 <span>{file ? file.name : 'Rasm tanlash (JPG yoki PNG)'}</span>
                 <input
@@ -146,7 +146,7 @@ export default function ParentPayPage() {
                   value={receiptId}
                   onChange={(e) => setReceiptId(e.target.value)}
                   placeholder="Masalan: 1234567890"
-                  className="min-h-11 w-full rounded-xl border border-border bg-card px-3"
+                  className="min-h-11 w-full rounded-2xl border border-border bg-card px-3"
                 />
               </label>
               {error && <p className="text-sm text-[var(--danger-text)]">{error}</p>}
@@ -154,7 +154,7 @@ export default function ParentPayPage() {
                 type="button"
                 onClick={submit}
                 disabled={submitting || receiptId.trim().length < 4}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-semibold text-[var(--on-brand)] hover:bg-[var(--brand-hover)] disabled:opacity-60"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-bold text-white disabled:opacity-60"
               >
                 {submitting && <Loader2 className="size-4 animate-spin" />}
                 Chekni yuborish
