@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
+import FaqList from '@/components/landing/FaqList';
 import PublicCta from '@/components/landing/PublicCta';
 import { AEO_FAQ_ITEMS, type FaqItem } from '@/lib/faq-data';
 
@@ -56,19 +57,9 @@ export default function FaqPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LandingNav />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <h1 className="ps-display text-[2rem] leading-tight sm:text-[2.75rem]">IlmIldizi haqida savol-javoblar</h1>
+        <h1 className="ps-display font-bold text-[2rem] leading-tight sm:text-[2.75rem]">IlmIldizi haqida savol-javoblar</h1>
         <p className="mt-3 text-slate-600">DTM, Milliy sertifikat va CEFR tayyorgarligi bo&apos;yicha eng ko&apos;p beriladigan savollar.</p>
-        <div className="mt-6 space-y-2">
-          {items.map((f, i) => (
-            <details key={f.q} open={i === 0} className="group rounded-3xl bg-white p-5 open:bg-lilac">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <span aria-hidden className="text-2xl leading-none group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed">{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <FaqList items={items} />
         <PublicCta title="Bugun bitta test — imtihonda grant va kontrakt farqi." note="Ro'yxatdan o'tish bepul." src="seo_faq" />
         <p className="mt-10 text-sm text-slate-500">
           Batafsil: <Link href="/dtm-test" className="underline">DTM testlar</Link> ·{' '}

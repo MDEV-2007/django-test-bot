@@ -22,7 +22,7 @@ export default async function SubjectsIndexPage() {
     <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <LandingNav />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <h1 className="ps-display text-[2rem] leading-tight sm:text-[2.75rem]">Fanlar bo&apos;yicha onlayn testlar</h1>
+        <h1 className="ps-display font-bold text-[2rem] leading-tight sm:text-[2.75rem]">Fanlar bo&apos;yicha onlayn testlar</h1>
         <p className="mt-3 text-slate-600">
           DTM, Milliy sertifikat va CEFR formatidagi testlar. Har bir fan sahifasida namunaviy savollar, to&apos;g&apos;ri
           javoblar va izohlar bor.

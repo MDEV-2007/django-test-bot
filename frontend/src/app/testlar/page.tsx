@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
+import FilterList from '@/components/landing/FilterList';
 import PublicCta from '@/components/landing/PublicCta';
 import { loadPublicTestSets, SITE_URL } from '@/lib/publicTopics';
 
@@ -27,7 +28,7 @@ export default async function TestSetsIndexPage() {
     <div className="min-h-screen bg-[#F2F0FA] text-[#17161D] antialiased">
       <LandingNav />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <h1 className="ps-display text-[2rem] leading-tight sm:text-[2.75rem]">Bepul namunaviy testlar</h1>
+        <h1 className="ps-display font-bold text-[2rem] leading-tight sm:text-[2.75rem]">Bepul namunaviy testlar</h1>
         <p className="mt-3 text-slate-600">
           Milliy sertifikat, DTM va CEFR formatidagi testlar. Har bir sahifada namunaviy savollar va javoblar; to&apos;liq
           testni vaqt bilan yechish — ro&apos;yxatdan o&apos;tgach bepul.
@@ -35,21 +36,12 @@ export default async function TestSetsIndexPage() {
         {sets.length === 0 ? (
           <p className="mt-10 text-slate-500">Testlar hozircha yuklanmadi. Birozdan keyin qayta urinib ko&apos;ring.</p>
         ) : (
-          Object.entries(bySubject).map(([subject, items]) => (
-            <section key={subject} className="mt-4 rounded-[28px] bg-white p-4 sm:p-5">
-              <h2 className="inline-block rounded-full bg-lilac px-3 py-1 text-xs font-bold">{subject}</h2>
-              <ul className="mt-2 divide-y divide-[#ECEAF4]">
-                {items.map((t) => (
-                  <li key={t.slug}>
-                    <Link href={`/testlar/${t.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium">{t.title}</span>
-                      <span className="shrink-0 text-xs text-slate-500">{t.question_count} savol</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
+          <FilterList
+            groups={Object.entries(bySubject).map(([label, items]) => ({
+              label,
+              items: items.map((t) => ({ href: `/testlar/${t.slug}`, title: t.title, count: t.question_count })),
+            }))}
+          />
         )}
         <p className="mt-10 text-sm text-slate-500">
           Fanlar bo&apos;yicha: <Link href="/fanlar" className="underline">barcha fanlar</Link> ·{' '}

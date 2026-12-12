@@ -88,7 +88,7 @@ export default async function SubjectPage({ params }: Props) {
         <nav className="text-sm text-slate-500">
           <Link href="/fanlar" className="hover:underline">Fanlar</Link> · {subject.name}
         </nav>
-        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{subject.name} testlari onlayn: DTM va Milliy sertifikat</h1>
+        <h1 className="ps-display font-bold mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{subject.name} testlari onlayn: DTM va Milliy sertifikat</h1>
         <p className="mt-3 text-slate-600">
           {subject.name} fanidan {subject.question_count} ta ochiq mashq savoli. Quyida namunaviy savollar, to&apos;g&apos;ri
           javoblar va izohlar.

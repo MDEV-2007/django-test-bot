@@ -66,7 +66,7 @@ export default async function TestSetPage({ params }: Props) {
           <Link href="/testlar" className="hover:underline">Testlar</Link>
           {ts.subject_slug && (<> · <Link href={`/fanlar/${ts.subject_slug}`} className="hover:underline">{ts.subject}</Link></>)}
         </nav>
-        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{ts.title}</h1>
+        <h1 className="ps-display font-bold mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{ts.title}</h1>
         <p className="mt-3 text-slate-600">
           {ts.question_count} ta savol · {ts.duration_minutes} daqiqa. Quyida {ts.questions.length} ta namunaviy savol javobi
           bilan; to&apos;liq testni vaqt bilan yechib, natija va xatolar tahlilini oling.

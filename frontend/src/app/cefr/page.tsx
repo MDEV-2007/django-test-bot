@@ -66,7 +66,7 @@ export default function CefrPage() {
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <section className="rounded-[32px] bg-[#FCE7A8] p-6 sm:p-8">
           <span className="inline-block rounded-full bg-[#17161D] px-3 py-1 text-xs font-bold text-white">CEFR Multi-Level</span>
-          <h1 className="ps-display mt-4 text-[2rem] leading-tight sm:text-[2.75rem]">CEFR mock test online: Listening, Reading, Writing</h1>
+          <h1 className="ps-display font-bold mt-4 text-[2rem] leading-tight sm:text-[2.75rem]">CEFR mock test online: Listening, Reading, Writing</h1>
           <p className="mt-3 text-sm leading-relaxed">
             Ingliz tili bo&apos;yicha CEFR imtihoni formatidagi mock testlarni onlayn yeching, xatolaringiz izohini
             o&apos;qing va taxminiy darajangizni bilib oling.

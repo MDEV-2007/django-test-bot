@@ -57,7 +57,7 @@ export default async function TopicPage({ params }: Props) {
         <nav className="text-sm text-slate-500">
           <Link href="/mavzular" className="hover:underline">Mavzular</Link> · {topic.subject}
         </nav>
-        <h1 className="ps-display mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{topic.title}: test savollari va javoblar</h1>
+        <h1 className="ps-display font-bold mt-2 text-[2rem] leading-tight sm:text-[2.75rem]">{topic.title}: test savollari va javoblar</h1>
         {topic.description && <p className="mt-3 text-slate-600">{plainText(topic.description, 600)}</p>}
 
         {topic.facts.length > 0 && (
