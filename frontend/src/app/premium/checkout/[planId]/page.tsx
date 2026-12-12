@@ -208,7 +208,7 @@ function CheckoutPageInner() {
           className="flex w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-bold text-white disabled:cursor-default disabled:opacity-50"
         >
           <span>{submitting ? 'Yuborilmoqda...' : 'Tasdiqlashga yuborish'}</span>
-          <span className="flex size-11 items-center justify-center rounded-full bg-lilac text-[#17161D]"><ArrowRight className="size-4" /></span>
+          <span className="flex size-11 items-center justify-center rounded-full bg-[#DCD5FB] text-[#17161D]"><ArrowRight className="size-4" /></span>
         </button>
       </main>
     </>

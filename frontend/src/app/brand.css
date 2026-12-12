@@ -363,3 +363,11 @@ html:root[data-surface='student'] .theme-pastel .ps-dash-hero { padding: 1.5rem;
 
 /* CEFR imtihoni paytida pastki menyu chalg'itmaydi. */
 html:root[data-surface='student']:has(.ilm-exam) .ilm-mobile-tabbar { display: none; }
+
+/* Siyoh fon ustidagi rangli yozuvlar qorong'i rejimda ham och qoladi. */
+.dark .text-lilac { color: #DCD5FB; }
+.dark .text-butter { color: #FCE7A8; }
+
+/* Qorong'i fonda siyoh rangli tugma yo'qolib ketadi: tanlangan holat ham ko'rinsin. */
+html.dark[data-surface='student'] :is(.page-shell, .page-shell-narrow, .ps-scope) :is(button, a).bg-ink { background-color: #F2F0FA; color: #16161D; }
+html.dark[data-surface='student'] :is(.page-shell, .page-shell-narrow, .ps-scope) :is(button, a).bg-ink > .text-white { color: #16161D; }

@@ -323,7 +323,7 @@ export default function DtmTestLandingPage() {
             IlmIldizi bilan har kuni 15 daqiqa test yeching, o&apos;z zaif mavzularingizni yo&apos;qoting va imtihonda 100% ishonch bilan qatnashing.
           </p>
           <div className="pt-2">
-            <Button asChild size="lg" className="h-12 w-full rounded-full bg-lilac px-8 text-base font-bold text-[#17161D] hover:bg-lilac/90 sm:w-auto">
+            <Button asChild size="lg" className="h-12 w-full rounded-full bg-[#DCD5FB] px-8 text-base font-bold text-[#17161D] hover:bg-[#DCD5FB]/90 sm:w-auto">
               <Link href="/register">
                 Bepul Boshlash 🚀
               </Link>

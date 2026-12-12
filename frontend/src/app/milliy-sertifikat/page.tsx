@@ -289,7 +289,7 @@ export default function MilliySertifikatLandingPage() {
             Haqiqiy imtihon muhitini sezib ko&apos;ring. Rasch modeli hisobi bilan imtihonga to&apos;liq tayyor holda kiring.
           </p>
           <div className="pt-2">
-            <Button asChild size="lg" className="h-12 w-full rounded-full bg-lilac px-8 text-base font-bold text-[#17161D] hover:bg-lilac/90 sm:w-auto">
+            <Button asChild size="lg" className="h-12 w-full rounded-full bg-[#DCD5FB] px-8 text-base font-bold text-[#17161D] hover:bg-[#DCD5FB]/90 sm:w-auto">
               <Link href="/register">
                 Sinov Testini Yechish 🎯
               </Link>
