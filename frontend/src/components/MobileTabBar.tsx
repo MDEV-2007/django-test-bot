@@ -8,32 +8,15 @@ import { useFeatureFlags } from '@/lib/features';
 import { prefetchApi } from '@/lib/api-cache';
 import { tgHaptic } from '@/lib/telegram';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/hooks/useTheme';
 import { useTransliterate } from '@/lib/transliterate';
 import { activeStudentSection, studentSection, type StudentSectionId } from '@/lib/student-nav';
-import PremiumIcon, { type PremiumIconTone } from '@/components/ui/premium-icon';
 
-/* Mobil tartib: Sinovlar o'rtada. Bo'limlarning o'zi (yo'l, ikonka, rang, faollik qoidasi)
+/* Mobil tartib: Sinovlar ikkinchi. Bo'limlarning o'zi (yo'l, ikonka, faollik qoidasi)
    `lib/student-nav` dan keladi — Sidebar bilan bir manba. */
-const TAB_ORDER: StudentSectionId[] = ['dashboard', 'study', 'tests', 'feed', 'profile'];
+const TAB_ORDER: StudentSectionId[] = ['dashboard', 'tests', 'study', 'feed', 'profile'];
 
-/* Faol tab chizig'i va halosi uchun ikonka toniga mos rang. */
-const TONE_HEX: Partial<Record<PremiumIconTone, string>> = {
-  sky: '#0B8A78',
-  amber: '#F2B632',
-  purple: '#2B5F9E',
-  rose: '#E2664A',
-};
-const FALLBACK_HEX = '#0B8A78';
-
-interface MobileTabBarProps {
-  theme?: 'dark' | 'light';
-}
-
-export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
+export default function MobileTabBar() {
   const pathname = usePathname();
-  const { isDark: systemIsDark } = useTheme();
-  const isDark = propTheme !== undefined ? propTheme === 'dark' : systemIsDark;
   const { isEnabled, refresh } = useFeatureFlags();
   const { t } = useTransliterate();
 
@@ -50,20 +33,15 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
   const activeId = current === 'premium' ? 'profile' : current;
 
   return (
-    <div className="ilm-mobile-tabbar pointer-events-none fixed inset-x-0 bottom-2.5 z-40 flex select-none justify-center px-2.5 pb-[env(safe-area-inset-bottom,0px)] sm:px-5 lg:hidden">
+    <div className="ilm-mobile-tabbar pointer-events-none fixed inset-x-0 bottom-3 z-40 flex select-none justify-center px-[18px] pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
       <nav
         data-tour="nav-menu"
-        aria-label="Mobil navigatsiya"
-        className={cn(
-          'ilm-mobile-tabbar pointer-events-auto flex w-full max-w-[400px] items-center justify-between gap-1 rounded-full p-1.5 backdrop-blur-xl',
-          isDark
-            ? 'border border-white/[0.08] bg-[#0F2A2C]/92 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.75)]'
-            : 'border border-black/[0.05] bg-[var(--ps-on-ink)]/92 shadow-[0_18px_40px_-18px_rgba(12,59,58,0.55)]'
-        )}
+        aria-label={t('Asosiy menyu')}
+        className="pointer-events-auto flex h-[68px] w-full max-w-[420px] items-center justify-between rounded-full bg-ink px-2.5 shadow-[0_18px_40px_-18px_rgba(22,22,29,0.6)] dark:ring-1 dark:ring-white/10"
       >
         {tabs.map((tab) => {
           const active = tab.id === activeId;
-          const hex = TONE_HEX[tab.tone] || FALLBACK_HEX;
+          const Icon = tab.icon;
           const label = t(tab.label);
 
           return (
@@ -73,41 +51,22 @@ export default function MobileTabBar({ theme: propTheme }: MobileTabBarProps) {
               onClick={() => tgHaptic('select')}
               onTouchStart={() => tab.api && prefetchApi(tab.api)}
               aria-label={label}
-              title={label}
               aria-current={active ? 'page' : undefined}
-              className="group relative flex h-14 min-w-0 flex-1 items-center justify-center rounded-full transition-transform active:scale-90"
+              className={cn(
+                'relative flex h-[52px] items-center justify-center gap-2 rounded-full transition-transform active:scale-95',
+                active ? 'px-4 text-ink' : 'w-12 text-[#B9B7C6]'
+              )}
             >
-              {/* Faol tab: pastda ikonka rangidagi chiziq (tablar orasida sirpanadi) */}
               {active && (
                 <motion.span
-                  layoutId="ps-mobile-tab-dot"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  layoutId="ilm-tab-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   aria-hidden
-                  className="pointer-events-none absolute -bottom-[4px] left-1/2 z-10 -ml-[8px] h-[3px] w-[16px] rounded-full"
-                  style={{ backgroundColor: hex }}
+                  className="absolute inset-0 rounded-full bg-[#DCD5FB]"
                 />
               )}
-              <span
-                className={cn(
-                  'relative z-10 flex transition-all duration-300',
-                  active ? 'scale-105' : 'opacity-75 saturate-[0.8] group-hover:opacity-100 group-hover:saturate-100'
-                )}
-              >
-                {/* Faol ikonka atrofidagi halo — ikonka bilan bir konteynerda, aniq markazda turadi */}
-                {active && (
-                  <motion.span
-                    layoutId="ps-mobile-tab-halo"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    aria-hidden
-                    className="pointer-events-none absolute -inset-[5px] rounded-[15px]"
-                    style={{
-                      backgroundColor: `${hex}${isDark ? '33' : '22'}`,
-                      boxShadow: `inset 0 0 0 1.5px ${hex}66, 0 8px 18px -8px ${hex}aa`,
-                    }}
-                  />
-                )}
-                <PremiumIcon icon={tab.icon} tone={tab.tone} size="md" solid />
-              </span>
+              <Icon className="relative size-[22px] shrink-0" strokeWidth={active ? 2.2 : 2} />
+              {active && <span className="relative whitespace-nowrap text-sm font-bold">{label}</span>}
             </Link>
           );
         })}

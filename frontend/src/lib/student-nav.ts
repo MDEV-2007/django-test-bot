@@ -1,4 +1,4 @@
-import { Brain, Crown, Flame, Landmark, LayoutDashboard, User, type LucideIcon } from 'lucide-react';
+import { BookOpen, Crown, FileText, House, User, Users, type LucideIcon } from 'lucide-react';
 import type { PremiumIconTone } from '@/components/ui/premium-icon';
 
 /* Student navigatsiyasining yagona manbai. Sidebar (desktop) va MobileTabBar shu ro'yxatdan
@@ -23,22 +23,22 @@ export type StudentSection = {
 
 export const STUDENT_SECTIONS: StudentSection[] = [
   {
-    id: 'dashboard', href: '/dashboard', label: 'Bosh sahifa', icon: LayoutDashboard, tone: 'sky',
+    id: 'dashboard', href: '/dashboard', label: 'Bosh sahifa', icon: House, tone: 'sky',
     // Statistika Bosh sahifa bo'limi ichida (sahifa tepasidagi tab'lar orqali).
     prefixes: ['/dashboard', '/progress', '/analytics'], api: '/api/dashboard/home/',
   },
   {
-    id: 'tests', href: '/tests', label: 'Sinovlar', icon: Landmark, tone: 'purple', badge: 'BMB',
+    id: 'tests', href: '/tests', label: 'Sinovlar', icon: FileText, tone: 'purple', badge: 'BMB',
     prefixes: ['/tests', '/sprint', '/dtm-test', '/milliy-sertifikat', '/onboarding'], featureKey: 'tests',
   },
   {
-    id: 'study', href: '/study', label: "O'rganish", icon: Brain, tone: 'amber',
+    id: 'study', href: '/study', label: "O'rganish", icon: BookOpen, tone: 'amber',
     // Xatolar daftari /tests/* ostida, lekin O'rganish bo'limiga tegishli.
     prefixes: ['/study', '/learning', '/library', '/mentor', '/flashcards', '/games', '/tests/revision', '/tests/mistakes'],
     featureKey: 'learning',
   },
   {
-    id: 'feed', href: '/feed', label: 'Hamjamiyat', icon: Flame, tone: 'rose',
+    id: 'feed', href: '/feed', label: 'Hamjamiyat', icon: Users, tone: 'rose',
     // Arena va reyting Hamjamiyat bo'limi ichida (CommunityTabs).
     prefixes: ['/feed', '/reels', '/battles', '/leaderboard'], api: '/api/learning/feed/',
   },

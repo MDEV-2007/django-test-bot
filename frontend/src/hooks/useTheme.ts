@@ -26,13 +26,13 @@ export function applyDomTheme(next: AppTheme) {
     const wa = (window as any).Telegram?.WebApp;
     if (wa) {
       if (next === 'dark') {
-        wa.setHeaderColor?.('#000000');
-        wa.setBackgroundColor?.('#000000');
-        wa.setBottomBarColor?.('#000000');
+        wa.setHeaderColor?.('#101015');
+        wa.setBackgroundColor?.('#101015');
+        wa.setBottomBarColor?.('#101015');
       } else {
-        wa.setHeaderColor?.('#F2F2F7');
-        wa.setBackgroundColor?.('#F2F2F7');
-        wa.setBottomBarColor?.('#F2F2F7');
+        wa.setHeaderColor?.('#F2F0FA');
+        wa.setBackgroundColor?.('#F2F0FA');
+        wa.setBottomBarColor?.('#F2F0FA');
       }
     }
   } catch {}

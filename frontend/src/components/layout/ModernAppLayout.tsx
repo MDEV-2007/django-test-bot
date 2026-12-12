@@ -8,7 +8,6 @@ import MobileTabBar from '@/components/MobileTabBar';
 import StreakModal from '@/components/student/StreakModal';
 import CosmeticTheme from '@/components/student/CosmeticTheme';
 import CommandPalette from '@/components/CommandPalette';
-import { useAuthStore } from '@/lib/auth-store';
 
 interface ModernAppLayoutProps {
   children: React.ReactNode;
@@ -28,19 +27,15 @@ export default function ModernAppLayout({
   user,
   unreadCount = 0,
   onNotificationsClick,
-  onLogout,
   variant = 'default',
   buddyRequest,
 }: ModernAppLayoutProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [buddyModalOpen, setBuddyModalOpen] = useState(false);
 
   useEffect(() => {
     if (buddyRequest) setBuddyModalOpen(true);
   }, [buddyRequest]);
-  const { logout } = useAuthStore();
-  const handleLogout = onLogout || logout;
 
   return (
     <div
@@ -52,22 +47,15 @@ export default function ModernAppLayout({
     >
       <CosmeticTheme />
 
-      {/* Minimalist Sidebar (Desktop fixed + Mobile drawer) */}
-      <Sidebar
-        mobileOpen={mobileMenuOpen}
-        onMobileClose={() => setMobileMenuOpen(false)}
-        user={user}
-        onLogout={handleLogout}
-      />
+      <Sidebar user={user} />
 
       <div className="relative flex min-h-[var(--tg-viewport,100dvh)]">
         {/* Main Content Column with safe-area bottom spacing for MobileTabBar */}
-        <div className="flex flex-1 flex-col min-w-0 lg:pl-72 xl:pr-[26rem] 2xl:pr-[30rem] pb-32 sm:pb-28 md:pb-12">
+        <div className="flex flex-1 flex-col min-w-0 lg:pl-[17.75rem] pb-28 lg:pb-6">
           {/* Topbar */}
           <ModernTopbar
             // Header to'liq kenglikda (sidebar ostidan o'tadi), kontent esa sidebar'dan keyin boshlanadi.
-            className="lg:-ml-72 lg:w-[calc(100%+18rem)] xl:-mr-[26rem] xl:w-[calc(100%+44rem)] 2xl:-mr-[30rem] 2xl:w-[calc(100%+48rem)] lg:pl-[calc(18rem+1.75rem)]!"
-            onMenuClick={() => setMobileMenuOpen(true)}
+            className="lg:-ml-[17.75rem] lg:w-[calc(100%+17.75rem)] lg:pl-[19.25rem]!"
             user={user}
             unreadCount={unreadCount}
             onNotificationsClick={onNotificationsClick}
@@ -78,14 +66,14 @@ export default function ModernAppLayout({
           />
 
           {/* Page Main Content Area */}
-          <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 py-4 sm:p-6 lg:p-8 xl:max-w-none xl:px-5 space-y-5 sm:space-y-6 min-w-0">
+          <main className="flex-1 w-full max-w-7xl mx-auto px-[18px] pt-1 pb-4 sm:px-6 space-y-4 lg:space-y-6 min-w-0 xl:max-w-[1180px] xl:mx-0">
             {children}
           </main>
         </div>
       </div>
 
       {/* Floating Mobile Tab Bar on Phones (hidden when mobile drawer is open) */}
-      {!mobileMenuOpen && <MobileTabBar />}
+      <MobileTabBar />
 
       {/* Command Palette */}
       <CommandPalette />

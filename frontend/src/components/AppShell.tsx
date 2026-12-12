@@ -27,7 +27,6 @@ export default function AppShell({
   const pathname = usePathname();
   const isImmersiveMobile = hideTopbarOnMobile || Boolean(pathname?.startsWith('/reels'));
   const { user, access } = useAuthStore();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(cachedUnreadCount);
 
@@ -71,18 +70,14 @@ export default function AppShell({
     <>
       <CosmeticTheme />
 
-      <Sidebar
-        mobileOpen={mobileMenuOpen}
-        onMobileClose={() => setMobileMenuOpen(false)}
-      />
+      <Sidebar />
 
       <ModernTopbar
         className={cn(
           // Header to'liq kenglikda, sidebar (z-40) uning ustida turadi; kontent sidebar'dan keyin boshlanadi.
-          'ilm-topbar lg:pl-[calc(18rem+1.75rem)]!',
+          'ilm-topbar lg:pl-[19.25rem]!',
           isImmersiveMobile ? 'hidden lg:flex' : 'flex'
         )}
-        onMenuClick={() => setMobileMenuOpen(true)}
         user={user}
         unreadCount={unreadCount}
         onStreakClick={() => {
@@ -101,7 +96,7 @@ export default function AppShell({
         }
       />
 
-      {!mobileMenuOpen && <MobileTabBar />}
+      <MobileTabBar />
       {user && <CommandPalette />}
       {user && (
         <StreakModal

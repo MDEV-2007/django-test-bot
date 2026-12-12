@@ -20,7 +20,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-BRAND_BG = (59, 130, 246)      # logoning ko'k rangi — og-image foni uchun
+BRAND_BG = (15, 157, 126)      # brend teal rangi — og-image foni uchun
 
 
 def main(source_path):

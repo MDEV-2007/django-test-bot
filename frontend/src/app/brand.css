@@ -1,0 +1,331 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   IlmIldizi brand (2026) — the single source of colour, type and shape for the
+   student side. Scoped to html:root[data-surface='student'] (set by the ilm-theme
+   script and SurfaceAttr), so /panel, /teacher and /ads-manager keep their look.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Raw brand colours. Usable everywhere: bg-lilac, text-ink, border-teal … */
+:root {
+  --ink: #16161D;
+  --teal: #0F9D7E;
+  --mint: #CFEFE3;
+  --lilac: #DCD5FB;
+  --butter: #FCE7A8;
+  --peach: #FBD5C6;
+  --coral: #E8664A;
+  --gold: #E0A81B;
+  --fog: #F2F0FA;
+  --soft: #EDEBF4;
+
+  /* Readable accent text; flips in dark mode. */
+  --teal-ink: #0A6653;
+  --indigo-ink: #3A2C99;
+  --gold-ink: #6B5310;
+  --coral-ink: #B23A1E;
+}
+.dark, :root[data-theme='dark'] {
+  --mint: #1E4436;
+  --lilac: #332D5E;
+  --butter: #4A3D17;
+  --peach: #4E2B22;
+  --soft: #262630;
+  --teal-ink: #7FD0B6;
+  --indigo-ink: #C3B8FA;
+  --gold-ink: #F0C44E;
+  --coral-ink: #F7A48E;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-teal-brand: var(--teal);
+  --color-mint: var(--mint);
+  --color-lilac: var(--lilac);
+  --color-butter: var(--butter);
+  --color-peach: var(--peach);
+  --color-coral: var(--coral);
+  --color-gold: var(--gold);
+  --color-soft: var(--soft);
+  --color-teal-ink: var(--teal-ink);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-gold-ink: var(--gold-ink);
+  --color-coral-ink: var(--coral-ink);
+}
+
+/* ── Semantic tokens ─────────────────────────────────────────────────────── */
+html:root[data-surface='student'] {
+  --bg-page: #F2F0FA;
+  --surface-bg: var(--bg-page);
+  --surface-card: #FFFFFF;
+  --surface-card-soft: #FFFFFF;
+  --surface-card-medium: #FFFFFF;
+  --surface-card-strong: #FFFFFF;
+  --surface-input: #EDEBF4;
+  --surface-hover: rgba(22, 22, 29, 0.05);
+  --surface-hover-strong: rgba(22, 22, 29, 0.09);
+
+  --text-primary: #16161D;
+  --text-secondary: #3F3A5C;
+  --text-muted: #6A6878;
+  --text-subtitle: #6A6878;
+  --text-faint: #8E8C9C;
+
+  --border-soft: rgba(22, 22, 29, 0.06);
+  --border-card: rgba(22, 22, 29, 0.08);
+  --border-strong: rgba(22, 22, 29, 0.18);
+
+  --brand: #0F9D7E;
+  --brand-hover: #0C8169;
+  --brand-soft: rgba(15, 157, 126, 0.14);
+  --brand-border: rgba(15, 157, 126, 0.34);
+  --brand-text: var(--teal-ink);
+  --on-brand: #FFFFFF;
+
+  --reward: #FCE7A8;
+  --reward-hover: #F8DA86;
+  --reward-soft: #FCE7A8;
+  --reward-border: transparent;
+  --reward-text: #6B5310;
+  --on-reward: #16161D;
+
+  --success: #0F9D7E;
+  --success-soft: rgba(15, 157, 126, 0.14);
+  --success-text: var(--teal-ink);
+  --danger: #E8664A;
+  --danger-soft: rgba(232, 102, 74, 0.14);
+  --danger-text: var(--coral-ink);
+  --warning: #E0A81B;
+  --warning-soft: rgba(224, 168, 27, 0.18);
+  --warning-text: var(--gold-ink);
+
+  --tone-streak: #E0A81B;
+  --tone-streak-text: var(--gold-ink);
+  --tone-streak-soft: #FCE7A8;
+  --tone-lesson: #6A55D6;
+  --tone-lesson-text: var(--indigo-ink);
+  --tone-lesson-soft: rgba(106, 85, 214, 0.12);
+  --tone-ai: #6A55D6;
+  --tone-ai-text: var(--indigo-ink);
+  --tone-ai-soft: rgba(106, 85, 214, 0.12);
+
+  --shadow-card: none;
+  --shadow-float: 0 18px 44px -20px rgba(22, 22, 29, 0.35);
+
+  /* Buttons are ink; teal is progress and brand. */
+  --primary: #16161D;
+  --primary-foreground: #FFFFFF;
+  --ring: rgba(106, 85, 214, 0.55);
+
+  --ds-subtle: #EDEBF4;
+  --ds-track: #E4E2EE;
+  --ds-panel-border: transparent;
+  --ds-panel-shadow: none;
+
+  --font-voice: var(--font-grotesk);
+}
+
+html:root[data-surface='student'].dark,
+html:root[data-surface='student'].dark body,
+html:root[data-surface='student'][data-theme='dark'] {
+  --bg-page: #101015;
+  --surface-card: #1B1B23;
+  --surface-card-soft: #1B1B23;
+  --surface-card-medium: #23232D;
+  --surface-card-strong: #23232D;
+  --surface-input: #262630;
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-hover-strong: rgba(255, 255, 255, 0.11);
+
+  --text-primary: #F2F0FA;
+  --text-secondary: #D9D6E6;
+  --text-muted: #A9A7B8;
+  --text-subtitle: #A9A7B8;
+  --text-faint: #807E90;
+
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-card: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  --reward-soft: #4A3D17;
+  --reward-text: #F0C44E;
+  --tone-streak-soft: #4A3D17;
+
+  --primary: #DCD5FB;
+  --primary-foreground: #16161D;
+
+  --ds-subtle: #262630;
+  --ds-track: #2F2F3B;
+}
+
+/* ── Tailwind palette → brand. Every existing `emerald-500`, `sky-100`, `rose-600`
+   on student pages lands on a brand colour without touching the markup. ── */
+html:root[data-surface='student'] {
+  --teal-50: #EAF7F2; --teal-100: #CFEFE3; --teal-200: #B5E4D3; --teal-300: #7FD0B6; --teal-400: #35B697;
+  --teal-500: #0F9D7E; --teal-600: #0C8169; --teal-700: #0A6653; --teal-800: #2F5446; --teal-900: #123B30; --teal-950: #0A231D;
+
+  --color-emerald-50: var(--teal-50); --color-emerald-100: var(--teal-100); --color-emerald-200: var(--teal-200); --color-emerald-300: var(--teal-300); --color-emerald-400: var(--teal-400); --color-emerald-500: var(--teal-500); --color-emerald-600: var(--teal-600); --color-emerald-700: var(--teal-700); --color-emerald-800: var(--teal-800); --color-emerald-900: var(--teal-900); --color-emerald-950: var(--teal-950);
+  --color-green-50: var(--teal-50); --color-green-100: var(--teal-100); --color-green-200: var(--teal-200); --color-green-300: var(--teal-300); --color-green-400: var(--teal-400); --color-green-500: var(--teal-500); --color-green-600: var(--teal-600); --color-green-700: var(--teal-700); --color-green-800: var(--teal-800); --color-green-900: var(--teal-900); --color-green-950: var(--teal-950);
+  --color-teal-50: var(--teal-50); --color-teal-100: var(--teal-100); --color-teal-200: var(--teal-200); --color-teal-300: var(--teal-300); --color-teal-400: var(--teal-400); --color-teal-500: var(--teal-500); --color-teal-600: var(--teal-600); --color-teal-700: var(--teal-700); --color-teal-800: var(--teal-800); --color-teal-900: var(--teal-900); --color-teal-950: var(--teal-950);
+  --color-cyan-50: var(--teal-50); --color-cyan-100: var(--teal-100); --color-cyan-200: var(--teal-200); --color-cyan-300: var(--teal-300); --color-cyan-400: var(--teal-400); --color-cyan-500: var(--teal-500); --color-cyan-600: var(--teal-600); --color-cyan-700: var(--teal-700); --color-cyan-800: var(--teal-800); --color-cyan-900: var(--teal-900); --color-cyan-950: var(--teal-950);
+
+  --violet-50: #F2F0FA; --violet-100: #EDE9FE; --violet-200: #DCD5FB; --violet-300: #B8ABF7; --violet-400: #8E7CE8;
+  --violet-500: #6A55D6; --violet-600: #4B3BB0; --violet-700: #3A2C99; --violet-800: #2E2377; --violet-900: #221B55; --violet-950: #16123A;
+
+  --color-sky-50: var(--violet-50); --color-sky-100: var(--violet-100); --color-sky-200: var(--violet-200); --color-sky-300: var(--violet-300); --color-sky-400: var(--violet-400); --color-sky-500: var(--violet-500); --color-sky-600: var(--violet-600); --color-sky-700: var(--violet-700); --color-sky-800: var(--violet-800); --color-sky-900: var(--violet-900); --color-sky-950: var(--violet-950);
+  --color-blue-50: var(--violet-50); --color-blue-100: var(--violet-100); --color-blue-200: var(--violet-200); --color-blue-300: var(--violet-300); --color-blue-400: var(--violet-400); --color-blue-500: var(--violet-500); --color-blue-600: var(--violet-600); --color-blue-700: var(--violet-700); --color-blue-800: var(--violet-800); --color-blue-900: var(--violet-900); --color-blue-950: var(--violet-950);
+  --color-indigo-50: var(--violet-50); --color-indigo-100: var(--violet-100); --color-indigo-200: var(--violet-200); --color-indigo-300: var(--violet-300); --color-indigo-400: var(--violet-400); --color-indigo-500: var(--violet-500); --color-indigo-600: var(--violet-600); --color-indigo-700: var(--violet-700); --color-indigo-800: var(--violet-800); --color-indigo-900: var(--violet-900); --color-indigo-950: var(--violet-950);
+  --color-violet-50: var(--violet-50); --color-violet-100: var(--violet-100); --color-violet-200: var(--violet-200); --color-violet-300: var(--violet-300); --color-violet-400: var(--violet-400); --color-violet-500: var(--violet-500); --color-violet-600: var(--violet-600); --color-violet-700: var(--violet-700); --color-violet-800: var(--violet-800); --color-violet-900: var(--violet-900); --color-violet-950: var(--violet-950);
+  --color-purple-50: var(--violet-50); --color-purple-100: var(--violet-100); --color-purple-200: var(--violet-200); --color-purple-300: var(--violet-300); --color-purple-400: var(--violet-400); --color-purple-500: var(--violet-500); --color-purple-600: var(--violet-600); --color-purple-700: var(--violet-700); --color-purple-800: var(--violet-800); --color-purple-900: var(--violet-900); --color-purple-950: var(--violet-950);
+  --color-fuchsia-50: var(--violet-50); --color-fuchsia-100: var(--violet-100); --color-fuchsia-200: var(--violet-200); --color-fuchsia-300: var(--violet-300); --color-fuchsia-400: var(--violet-400); --color-fuchsia-500: var(--violet-500); --color-fuchsia-600: var(--violet-600); --color-fuchsia-700: var(--violet-700); --color-fuchsia-800: var(--violet-800); --color-fuchsia-900: var(--violet-900); --color-fuchsia-950: var(--violet-950);
+
+  --gold-50: #FFF6D9; --gold-100: #FCE7A8; --gold-200: #F8DA86; --gold-300: #F0C44E; --gold-400: #E0A81B;
+  --gold-500: #E0A81B; --gold-600: #B98A12; --gold-700: #8A6710; --gold-800: #6B5310; --gold-900: #4A390B; --gold-950: #2C2206;
+
+  --color-amber-50: var(--gold-50); --color-amber-100: var(--gold-100); --color-amber-200: var(--gold-200); --color-amber-300: var(--gold-300); --color-amber-400: var(--gold-400); --color-amber-500: var(--gold-500); --color-amber-600: var(--gold-600); --color-amber-700: var(--gold-700); --color-amber-800: var(--gold-800); --color-amber-900: var(--gold-900); --color-amber-950: var(--gold-950);
+  --color-yellow-50: var(--gold-50); --color-yellow-100: var(--gold-100); --color-yellow-200: var(--gold-200); --color-yellow-300: var(--gold-300); --color-yellow-400: var(--gold-400); --color-yellow-500: var(--gold-500); --color-yellow-600: var(--gold-600); --color-yellow-700: var(--gold-700); --color-yellow-800: var(--gold-800); --color-yellow-900: var(--gold-900); --color-yellow-950: var(--gold-950);
+  --color-orange-50: var(--gold-50); --color-orange-100: var(--gold-100); --color-orange-200: var(--gold-200); --color-orange-300: var(--gold-300); --color-orange-400: var(--gold-400); --color-orange-500: var(--gold-500); --color-orange-600: var(--gold-600); --color-orange-700: var(--gold-700); --color-orange-800: var(--gold-800); --color-orange-900: var(--gold-900); --color-orange-950: var(--gold-950);
+
+  --coral-50: #FFF1EB; --coral-100: #FDE3DC; --coral-200: #FBD5C6; --coral-300: #F7C2AE; --coral-400: #F08A6E;
+  --coral-500: #E8664A; --coral-600: #CE4D31; --coral-700: #B23A1E; --coral-800: #8C3A28; --coral-900: #6B3A2B; --coral-950: #3B1D14;
+
+  --color-rose-50: var(--coral-50); --color-rose-100: var(--coral-100); --color-rose-200: var(--coral-200); --color-rose-300: var(--coral-300); --color-rose-400: var(--coral-400); --color-rose-500: var(--coral-500); --color-rose-600: var(--coral-600); --color-rose-700: var(--coral-700); --color-rose-800: var(--coral-800); --color-rose-900: var(--coral-900); --color-rose-950: var(--coral-950);
+  --color-red-50: var(--coral-50); --color-red-100: var(--coral-100); --color-red-200: var(--coral-200); --color-red-300: var(--coral-300); --color-red-400: var(--coral-400); --color-red-500: var(--coral-500); --color-red-600: var(--coral-600); --color-red-700: var(--coral-700); --color-red-800: var(--coral-800); --color-red-900: var(--coral-900); --color-red-950: var(--coral-950);
+  --color-pink-50: var(--coral-50); --color-pink-100: var(--coral-100); --color-pink-200: var(--coral-200); --color-pink-300: var(--coral-300); --color-pink-400: var(--coral-400); --color-pink-500: var(--coral-500); --color-pink-600: var(--coral-600); --color-pink-700: var(--coral-700); --color-pink-800: var(--coral-800); --color-pink-900: var(--coral-900); --color-pink-950: var(--coral-950);
+
+  --neutral-50: #F7F6FC; --neutral-100: #EDEBF4; --neutral-200: #E4E2EE; --neutral-300: #D9D6E6; --neutral-400: #B9B7C6;
+  --neutral-500: #8E8C9C; --neutral-600: #6A6878; --neutral-700: #3F3A5C; --neutral-800: #2B2A3A; --neutral-900: #1B1B23; --neutral-950: #16161D;
+
+  --color-slate-50: var(--neutral-50); --color-slate-100: var(--neutral-100); --color-slate-200: var(--neutral-200); --color-slate-300: var(--neutral-300); --color-slate-400: var(--neutral-400); --color-slate-500: var(--neutral-500); --color-slate-600: var(--neutral-600); --color-slate-700: var(--neutral-700); --color-slate-800: var(--neutral-800); --color-slate-900: var(--neutral-900); --color-slate-950: var(--neutral-950);
+  --color-gray-50: var(--neutral-50); --color-gray-100: var(--neutral-100); --color-gray-200: var(--neutral-200); --color-gray-300: var(--neutral-300); --color-gray-400: var(--neutral-400); --color-gray-500: var(--neutral-500); --color-gray-600: var(--neutral-600); --color-gray-700: var(--neutral-700); --color-gray-800: var(--neutral-800); --color-gray-900: var(--neutral-900); --color-gray-950: var(--neutral-950);
+  --color-zinc-50: var(--neutral-50); --color-zinc-100: var(--neutral-100); --color-zinc-200: var(--neutral-200); --color-zinc-300: var(--neutral-300); --color-zinc-400: var(--neutral-400); --color-zinc-500: var(--neutral-500); --color-zinc-600: var(--neutral-600); --color-zinc-700: var(--neutral-700); --color-zinc-800: var(--neutral-800); --color-zinc-900: var(--neutral-900); --color-zinc-950: var(--neutral-950);
+  --color-neutral-50: var(--neutral-50); --color-neutral-100: var(--neutral-100); --color-neutral-200: var(--neutral-200); --color-neutral-300: var(--neutral-300); --color-neutral-400: var(--neutral-400); --color-neutral-500: var(--neutral-500); --color-neutral-600: var(--neutral-600); --color-neutral-700: var(--neutral-700); --color-neutral-800: var(--neutral-800); --color-neutral-900: var(--neutral-900); --color-neutral-950: var(--neutral-950);
+}
+
+/* ── Existing pastel layer (`.theme-pastel` / `.ps-*`) re-pointed at the brand ── */
+html:root[data-surface='student'] :is(.theme-pastel, .ps-shell) {
+  --ps-ink: #16161D;
+  --ps-paper: #FFFFFF;
+  --ps-cream: #EDEBF4;
+  --ps-neutral: #EDEBF4;
+  --ps-purple: #0F9D7E;
+  --ps-orange: #E0A81B;
+  --ps-coral: #E8664A;
+  --ps-green: #0F9D7E;
+  --ps-green-deep: #0A6653;
+  --ps-blue: #B8ABF7;
+  --ps-lilac: var(--lilac);
+  --ps-lavender: var(--lilac);
+  --ps-sky: var(--lilac);
+  --ps-gold-deep: #B98A12;
+  --ps-ink-solid: #16161D;
+  --ps-on-ink: #FFFFFF;
+  --ps-bg: var(--bg-page);
+
+  --bg-page: inherit;
+  --surface-bg: transparent;
+  --surface-card: var(--ps-paper);
+  --surface-card-soft: var(--ps-paper);
+  --surface-card-medium: var(--ps-paper);
+  --surface-card-strong: var(--ps-paper);
+  --surface-input: var(--soft);
+  --surface-hover: rgba(22, 22, 29, 0.05);
+  --surface-hover-strong: rgba(22, 22, 29, 0.09);
+  --text-primary: #16161D;
+  --text-secondary: #3F3A5C;
+  --text-muted: #6A6878;
+  --text-subtitle: #6A6878;
+  --text-faint: #8E8C9C;
+  --border-soft: rgba(22, 22, 29, 0.06);
+  --border-card: rgba(22, 22, 29, 0.08);
+  --border-strong: rgba(22, 22, 29, 0.18);
+  --brand: #0F9D7E;
+  --brand-hover: #0C8169;
+  --brand-soft: rgba(15, 157, 126, 0.14);
+  --brand-border: rgba(15, 157, 126, 0.34);
+  --brand-text: var(--teal-ink);
+  --reward: #FCE7A8;
+  --reward-hover: #F8DA86;
+  --reward-soft: #FCE7A8;
+  --reward-text: var(--gold-ink);
+  --on-reward: #16161D;
+  --danger: #E8664A;
+  --danger-soft: rgba(232, 102, 74, 0.14);
+  --danger-text: var(--coral-ink);
+  --ds-subtle: var(--soft);
+  --ds-track: #E4E2EE;
+  --ds-panel-border: transparent;
+  --ds-panel-shadow: none;
+  --popover: var(--ps-paper);
+  --primary: #16161D;
+  --primary-foreground: #FFFFFF;
+  --ring: rgba(106, 85, 214, 0.55);
+  --sidebar: var(--ps-paper);
+  color: var(--text-primary);
+}
+html:root[data-surface='student'].dark :is(.theme-pastel, .ps-shell),
+html:root[data-surface='student'][data-theme='dark'] :is(.theme-pastel, .ps-shell) {
+  --ps-ink: #F2F0FA;
+  --ps-paper: #1B1B23;
+  --ps-cream: #262630;
+  --ps-neutral: #262630;
+  --ps-ink-solid: #000000;
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-hover-strong: rgba(255, 255, 255, 0.11);
+  --text-primary: #F2F0FA;
+  --text-secondary: #D9D6E6;
+  --text-muted: #A9A7B8;
+  --text-subtitle: #A9A7B8;
+  --text-faint: #807E90;
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-card: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --reward-soft: #4A3D17;
+  --ds-track: #2F2F3B;
+  --ds-panel-shadow: none;
+  --primary: #DCD5FB;
+  --primary-foreground: #16161D;
+}
+
+html:root[data-surface='student'] .theme-pastel { background: var(--bg-page); }
+html:root[data-surface='student'] body,
+html:root[data-surface='student'] body:has(.theme-pastel) { background: var(--bg-page) !important; }
+
+/* ── Shapes: flat, rounded, pill ─────────────────────────────────────────── */
+html:root[data-surface='student'] :is(.ps-card, [data-slot='card'], .ds-panel, .page-shell .bg-card) {
+  border-color: transparent;
+  border-radius: 28px;
+  box-shadow: none;
+}
+html:root[data-surface='student'] :is(.font-heading, .ps-display, .ps-num, h1, h2) {
+  font-family: var(--font-grotesk), var(--font-sans), sans-serif;
+}
+html:root[data-surface='student'] :is(.ps-display, h1) { letter-spacing: -0.03em; line-height: 1.08; }
+html:root[data-surface='student'] .ps-eyebrow { letter-spacing: 0.08em; }
+html:root[data-surface='student'] [data-slot='button'] { border-radius: 999px; }
+html:root[data-surface='student'] :is([data-slot='input'], [data-slot='select-trigger'], [data-slot='textarea']) {
+  border-radius: 16px;
+  border-color: transparent;
+  background: var(--surface-card);
+}
+html:root[data-surface='student'] [role='dialog'] { border-radius: 28px; }
+
+/* ── Topbar: transparent, white pills ────────────────────────────────────── */
+html:root[data-surface='student'] .ds-topbar {
+  height: auto;
+  min-height: 4.75rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-block: 0.875rem;
+  padding-inline: 1rem;
+}
+html:root[data-surface='student'] .ds-topbar[data-scrolled='true'] {
+  background: color-mix(in oklab, var(--bg-page) 86%, transparent);
+  backdrop-filter: blur(16px);
+}
+@media (min-width: 640px) { html:root[data-surface='student'] .ds-topbar { padding-inline: 1.5rem; } }
+
+/* ── Mobile tab bar ──────────────────────────────────────────────────────── */
+html:root[data-surface='student'].dark .ilm-mobile-tabbar > nav { background: #23232D; }
+
+/* Option letter chips and selected answers follow the brand lilac. */
+html:root[data-surface='student'] ::selection { background: var(--lilac); }

@@ -1,18 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import ProfileRail from '@/components/ProfileRail';
 
-/* Mobil profil = desktopdagi o'ng ustun bilan bir xil kontent (bitta manba).
-   Batafsil tahlil Statistika sahifasida. Desktopda profil o'ng ustunda turadi. */
+/* Profil mazmuni ProfileRail ichida; batafsil tahlil Statistika sahifasida. */
 export default function ProfilePage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (window.matchMedia('(min-width: 1280px)').matches) router.replace('/dashboard');
-  }, [router]);
 
   return (
     <div className="theme-pastel min-h-screen w-full">
