@@ -98,7 +98,7 @@ export default function MilliySertifikatLandingPage() {
             <span>Rasch Modeli & Ochiq Savollar Algoritmi</span>
           </div>
 
-          <h1 className="ps-display max-w-3xl text-[2rem] sm:text-[2.75rem]">
+          <h1 className="ps-display font-bold max-w-3xl text-[2rem] sm:text-[2.75rem]">
             Milliy Sertifikat Testlari —{' '}
             <span>
               Rasch Modeli va AI Tahlili
@@ -132,7 +132,7 @@ export default function MilliySertifikatLandingPage() {
       </section>
 
       {/* SERTIFIKAT DARAJALARI VA IMTIYOZLAR */}
-      <section className="py-14 bg-white border-y border-slate-200">
+      <section className="py-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
             <Badge variant="outline" className="border-amber-500/40 text-amber-700 bg-amber-50 text-[12px] font-bold uppercase">
@@ -144,34 +144,20 @@ export default function MilliySertifikatLandingPage() {
             <p className="text-sm text-slate-500">Qaysi daraja abituriyentga qancha imtiyoz beradi?</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {GRADES.map((g, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl border-2 border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:shadow-xl hover:border-amber-500/50 transition-all text-center"
-              >
-                <div>
-                  <div className={`size-14 mx-auto rounded-2xl bg-gradient-to-tr ${g.color} text-white font-bold text-2xl flex items-center justify-center shadow-md`}>
-                    {g.grade}
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-slate-900">{g.pct}</h3>
-                  <p className="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg p-2 mt-2">
-                    {g.perk}
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-slate-100">
-                  <Button asChild size="sm" variant="outline" className="w-full text-xs font-bold">
-                    <Link href="/register">Ushbu darajani olish</Link>
-                  </Button>
-                </div>
-              </div>
+              <Link key={g.grade} href="/register" className={`rounded-3xl p-4 ${['bg-ink text-white', 'bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach', 'bg-white'][idx % 6]}`}>
+                <span className="ps-num block text-[28px] leading-none">{g.grade}</span>
+                <h3 className="mt-3 text-[13px] font-bold leading-snug">{g.pct}</h3>
+                <p className="mt-0.5 text-xs opacity-75">{g.perk}</p>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
       {/* MILLIY SERTIFIKAT O'ZIGA XOSLIGI */}
-      <section className="py-16 mx-auto max-w-5xl px-4 sm:px-6">
+      <section className="py-8 mx-auto max-w-5xl px-4 sm:px-6">
         <div className="text-center space-y-2 mb-12">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
             Nega IlmIldizi — Milliy Sertifikat uchun №1 Platforma?
@@ -179,7 +165,7 @@ export default function MilliySertifikatLandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+          <div className="rounded-3xl bg-white p-6 space-y-3">
             <span className="text-2xl p-2.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 inline-block font-bold">
               📊
             </span>
@@ -189,7 +175,7 @@ export default function MilliySertifikatLandingPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+          <div className="rounded-3xl bg-white p-6 space-y-3">
             <span className="text-2xl p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 inline-block font-bold">
               ✍️
             </span>
@@ -199,7 +185,7 @@ export default function MilliySertifikatLandingPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+          <div className="rounded-3xl bg-white p-6 space-y-3">
             <span className="text-2xl p-2.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 inline-block font-bold">
               📜
             </span>
@@ -212,10 +198,10 @@ export default function MilliySertifikatLandingPage() {
       </section>
 
       {/* AEO & SEO SEMANTIK EKOTIZIM: TARIX, CEFR, CLASSROOM, BOT */}
-      <section aria-label="Milliy Sertifikat Ekotizimi va Fanlar" className="py-16 bg-slate-50 border-t border-slate-200">
+      <section aria-label="Milliy Sertifikat Ekotizimi va Fanlar" className="py-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
-            <Badge className="bg-amber-500 text-slate-950 text-[12px] font-bold uppercase">
+            <Badge className="bg-butter text-[#17161D] text-[12px] font-bold uppercase">
               Rasch Modeli &amp; Fanlar
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
@@ -227,7 +213,7 @@ export default function MilliySertifikatLandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🏛️</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">Tarix Fani Milliy Sertifikati</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -235,7 +221,7 @@ export default function MilliySertifikatLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🇬🇧</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">CEFR Ingliz Tili va Writing</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -243,7 +229,7 @@ export default function MilliySertifikatLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🏫</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">O&apos;quv Markazlari &amp; Classroom</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -251,7 +237,7 @@ export default function MilliySertifikatLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🤖</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">@ilmildiziuz_bot va AI Ustoz</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -263,7 +249,7 @@ export default function MilliySertifikatLandingPage() {
       </section>
 
       {/* FAQ SECTION */}
-      <section className="py-16 bg-white border-t border-slate-200">
+      <section className="py-8">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
             <Badge variant="outline" className="border-slate-300 text-slate-700 text-[12px] font-bold uppercase">
@@ -276,7 +262,7 @@ export default function MilliySertifikatLandingPage() {
 
           <div className="space-y-4">
             {FAQ_ITEMS.map((item, idx) => (
-              <div key={idx} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+              <div key={idx} className="rounded-3xl bg-white p-5">
                 <h3 className="text-base font-bold text-slate-900 flex items-start gap-2.5">
                   <HelpCircle className="size-5 text-amber-600 shrink-0 mt-0.5" />
                   <span>{item.q}</span>
@@ -291,8 +277,8 @@ export default function MilliySertifikatLandingPage() {
       </section>
 
       {/* FOOTER CTA */}
-      <section className="py-16 bg-gradient-to-br from-slate-900 via-amber-950 to-slate-900 text-white text-center px-4">
-        <div className="max-w-2xl mx-auto space-y-5">
+      <section className="px-4 pb-10 pt-4">
+        <div className="mx-auto max-w-2xl space-y-5 rounded-[32px] bg-ink px-5 py-9 text-center text-white">
           <Badge className="bg-amber-400 text-slate-950 font-bold uppercase text-xs">
             A+ Darajaga Tayyormisiz?
           </Badge>
@@ -303,7 +289,7 @@ export default function MilliySertifikatLandingPage() {
             Haqiqiy imtihon muhitini sezib ko&apos;ring. Rasch modeli hisobi bilan imtihonga to&apos;liq tayyor holda kiring.
           </p>
           <div className="pt-2">
-            <Button asChild size="lg" className="h-12 px-8 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-base shadow-lg shadow-amber-400/20">
+            <Button asChild size="lg" className="h-12 w-full rounded-full bg-lilac px-8 text-base font-bold text-[#17161D] hover:bg-lilac/90 sm:w-auto">
               <Link href="/register">
                 Sinov Testini Yechish 🎯
               </Link>
@@ -311,7 +297,7 @@ export default function MilliySertifikatLandingPage() {
           </div>
           <p className="pt-2 text-sm text-slate-400">
             DTM (BMB) imtihoniga ham tayyorlanyapsizmi?{' '}
-            <Link href="/dtm-test" className="font-semibold text-amber-300 underline-offset-4 hover:underline">
+            <Link href="/dtm-test" className="font-semibold text-white underline underline-offset-4 hover:underline">
               DTM test yechish
             </Link>
           </p>

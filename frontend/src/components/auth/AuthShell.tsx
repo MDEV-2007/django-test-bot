@@ -4,7 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { BrandMark } from '@/components/BrandMark';
-import { ChevronLeft, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
+import ScriptToggle from '@/components/ScriptToggle';
 import { dur, easeOut } from '@/lib/motion';
 
 /* Kirish / ro'yxatdan o'tish qobig'i — dashboard bilan bir xil "Pastel Studio" uslubi */
@@ -25,11 +26,12 @@ export default function AuthShell({
     <div className="theme-pastel relative flex min-h-[100svh] flex-1 flex-col justify-between overflow-x-clip p-4 sm:p-6">
       {/* Yuqori qator */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 py-2">
-        <Link href="/" className="ps-chip transition-transform hover:-translate-x-0.5">
-          <ChevronLeft className="size-4" /> Bosh sahifa
+        <Link href="/" aria-label="Bosh sahifa" className="flex items-center gap-2.5 text-lg font-bold">
+          <BrandMark size={40} rounded="rounded-full" />
+          <span data-no-translit>Ilm<span className="text-teal-ink">Ildizi</span></span>
         </Link>
-        <span className="ps-chip">
-          <ShieldCheck className="size-3.5 text-[var(--ps-green)]" /> IlmIldizi ID · xavfsiz kirish
+        <span className="rounded-full bg-[var(--surface-card)] px-3 py-1.5">
+          <ScriptToggle />
         </span>
       </header>
 
@@ -41,10 +43,6 @@ export default function AuthShell({
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: dur.slow, ease: easeOut }}
         >
-          <span className="flex items-center gap-2.5 self-start text-xl font-bold">
-            <BrandMark size={44} rounded="rounded-full" />
-            <span data-no-translit>Ilm<span className="text-teal-ink">Ildizi</span></span>
-          </span>
           <div className="relative my-auto size-56 overflow-hidden rounded-full bg-white/50 xl:size-64 dark:bg-white/10">
             <Image src="/images/ildizbek/hero.webp" alt="Ildizbek — IlmIldizi maskoti" fill sizes="256px" className="object-contain object-bottom px-[8%] pt-[10%]" />
           </div>
@@ -70,16 +68,23 @@ export default function AuthShell({
           transition={{ duration: dur.slow, ease: easeOut, delay: 0.05 }}
           className="mx-auto w-full max-w-[460px] lg:col-span-5"
         >
-          <div className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-8">
-            <div aria-hidden className="pointer-events-none absolute -right-14 -top-14 size-40 rounded-full bg-[var(--ps-purple)] opacity-15" />
-            <div className="relative mb-6">
-              <span className="inline-flex size-14 items-center justify-center rounded-tile bg-[var(--ps-neutral)] ring-4 ring-[var(--ps-lilac)]">
-                <BrandMark size={40} rounded="rounded-tile" />
-              </span>
-              <h1 className="ps-display mt-5 text-[32px] sm:text-[38px]">{title}</h1>
+          {/* Mobil: maketdagi lilac salomlashuv kartasi */}
+          <div className="relative mb-4 flex min-h-40 overflow-hidden rounded-[32px] bg-lilac lg:hidden">
+            <div className="relative z-10 flex-1 p-5">
+              <h1 className="ps-display text-[1.75rem] font-bold leading-tight">{title}</h1>
+              <p className="mt-2 text-[13px]">{description}</p>
+            </div>
+            <div className="relative mr-3 mt-4 w-32 shrink-0 self-end overflow-hidden rounded-t-full bg-white/40 dark:bg-white/10">
+              <Image src="/images/ildizbek/hero.webp" alt="" width={256} height={256} className="h-32 w-full object-contain object-bottom" />
+            </div>
+          </div>
+
+          <div className="lg:rounded-[32px] lg:bg-[var(--surface-card)] lg:p-8">
+            <div className="mb-6 hidden lg:block">
+              <h1 className="ps-display text-[32px] font-bold">{title}</h1>
               <p className="mt-2 text-[14px] text-[var(--text-muted)]">{description}</p>
             </div>
-            <div className="relative">{children}</div>
+            {children}
           </div>
 
           {footer && (

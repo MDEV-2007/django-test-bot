@@ -251,7 +251,7 @@ export default function WeeklyLeaderboardSection() {
               </div>
 
               <div className="mt-5 flex items-center gap-3 pt-3.5 border-t border-black/[0.06]">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[var(--ps-purple)] to-[var(--ps-purple)] text-white font-bold text-sm shadow-2xs">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white font-bold text-sm shadow-2xs">
                   {review.avatarLetter}
                 </div>
                 <div className="min-w-0">

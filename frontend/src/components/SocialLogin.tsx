@@ -118,6 +118,17 @@ export default function SocialLogin({ refCode, onSuccess }: { refCode?: string; 
         </div>
       )}
       <div ref={googleBtnRef} className="flex justify-center overflow-hidden rounded-full" />
+      {!showTelegram && (
+        // Oddiy brauzerda initData yo'q: Mini App botda ochiladi va o'zi kiritadi.
+        <a
+          href="https://t.me/ilmildiziuz_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#2AABEE] text-[15px] font-bold text-white"
+        >
+          <Send className="h-4 w-4" /> Telegram bot orqali kirish
+        </a>
+      )}
       {showTelegram && (
         <button
           type="button"

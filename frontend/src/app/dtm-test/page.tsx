@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   FileCheck2, CheckCircle2, ArrowRight, Sparkles, BookOpen, Clock,
-  Award, ShieldCheck, HelpCircle, ChevronRight, Sprout, BarChart3,
+  Award, ShieldCheck, HelpCircle, Sprout, BarChart3,
   Flame, Target, Star, Play
 } from 'lucide-react';
 import LandingNav from '@/components/landing/LandingNav';
@@ -99,7 +99,7 @@ export default function DtmTestLandingPage() {
             <span>DTM / BMB 2026 Yangi Standarti Bo&apos;yicha Testlar</span>
           </div>
 
-          <h1 className="ps-display max-w-3xl text-[2rem] sm:text-[2.75rem]">
+          <h1 className="ps-display font-bold max-w-3xl text-[2rem] sm:text-[2.75rem]">
             DTM Test Yechish Onlayn —{' '}
             <span>
               Bepul Mock Imtihonlar
@@ -133,7 +133,7 @@ export default function DtmTestLandingPage() {
       </section>
 
       {/* DTM FANLARI KATALOGI */}
-      <section className="py-12 bg-white border-y border-slate-200">
+      <section className="py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
             <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 bg-emerald-50 text-[12px] font-bold uppercase">
@@ -145,34 +145,20 @@ export default function DtmTestLandingPage() {
             <p className="text-sm text-slate-500">O&apos;zingizga kerakli fanni tanlang va sinovni boshlang.</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {DTM_SUBJECTS.map((s, idx) => (
-              <div
-                key={idx}
-                className="group relative rounded-2xl border border-slate-200 bg-slate-50/50 p-5 hover:bg-white hover:border-emerald-500/40 hover:shadow-lg transition-all"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="text-3xl p-2 rounded-xl bg-white border border-slate-100 shadow-xs">{s.icon}</span>
-                  <Badge variant="secondary" className="text-[12px] font-bold">{s.badge}</Badge>
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  {s.name}
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 font-medium">{s.count}</p>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                    Testni yechish <ChevronRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
-                  </span>
-                  <Link href="/register" className="absolute inset-0" aria-label={s.name} />
-                </div>
-              </div>
+              <Link key={s.name} href="/register" className={`rounded-3xl p-4 ${['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach', 'bg-white', 'bg-white'][idx % 6]}`}>
+                <span className="inline-block rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-bold">{s.badge}</span>
+                <h3 className="mt-3 text-[15px] font-bold leading-snug">{s.name}</h3>
+                <p className="mt-0.5 text-xs">{s.count}</p>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
       {/* DTM IMTIHON STRUKTURASI */}
-      <section className="py-16 mx-auto max-w-5xl px-4 sm:px-6">
+      <section className="py-8 mx-auto max-w-5xl px-4 sm:px-6">
         <div className="text-center space-y-2 mb-10">
           <Badge className="bg-slate-900 text-white text-[12px] font-bold uppercase">
             Ballar Tasimoti
@@ -183,7 +169,7 @@ export default function DtmTestLandingPage() {
           <p className="text-sm text-slate-500">Har bir savol uchun ajratilgan ballar shkalasi.</p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-3xl bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">
@@ -246,7 +232,7 @@ export default function DtmTestLandingPage() {
       </section>
 
       {/* AEO & SEO SEMANTIK EKOTIZIM: TARIX, CEFR, CLASSROOM, BOT */}
-      <section aria-label="DTM Tayyorgarlik va Fanlar Ekotizimi" className="py-16 bg-slate-50 border-t border-slate-200">
+      <section aria-label="DTM Tayyorgarlik va Fanlar Ekotizimi" className="py-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
             <Badge className="bg-emerald-600 text-white text-[12px] font-bold uppercase">
@@ -261,7 +247,7 @@ export default function DtmTestLandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4 gap-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🏛️</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">Tarix Fani va Interaktiv Xaritalar</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -269,7 +255,7 @@ export default function DtmTestLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🇬🇧</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">CEFR Ingliz Tili va Writing</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -277,7 +263,7 @@ export default function DtmTestLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🏫</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">O&apos;quv Markazlari va Classroom</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -285,7 +271,7 @@ export default function DtmTestLandingPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl bg-white p-5">
               <span className="text-3xl">🤖</span>
               <h3 className="mt-3 text-base font-bold text-slate-900">@ilmildiziuz_bot va AI Ustoz</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
@@ -297,7 +283,7 @@ export default function DtmTestLandingPage() {
       </section>
 
       {/* FAQ SECTION */}
-      <section className="py-16 bg-white border-t border-slate-200">
+      <section className="py-8">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="text-center space-y-2 mb-10">
             <Badge variant="outline" className="border-slate-300 text-slate-700 text-[12px] font-bold uppercase">
@@ -310,7 +296,7 @@ export default function DtmTestLandingPage() {
 
           <div className="space-y-4">
             {FAQ_ITEMS.map((item, idx) => (
-              <div key={idx} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/50">
+              <div key={idx} className="rounded-3xl bg-white p-5">
                 <h3 className="text-base font-bold text-slate-900 flex items-start gap-2.5">
                   <HelpCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span>{item.q}</span>
@@ -325,9 +311,9 @@ export default function DtmTestLandingPage() {
       </section>
 
       {/* FOOTER CTA */}
-      <section className="py-16 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white text-center px-4">
-        <div className="max-w-2xl mx-auto space-y-5">
-          <Badge className="bg-emerald-500 text-slate-950 font-bold uppercase text-xs">
+      <section className="px-4 pb-10 pt-4">
+        <div className="mx-auto max-w-2xl space-y-5 rounded-[32px] bg-ink px-5 py-9 text-center text-white">
+          <Badge className="bg-butter text-[#17161D] font-bold uppercase text-xs">
             Kelajagingizni bugun quring
           </Badge>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
@@ -337,7 +323,7 @@ export default function DtmTestLandingPage() {
             IlmIldizi bilan har kuni 15 daqiqa test yeching, o&apos;z zaif mavzularingizni yo&apos;qoting va imtihonda 100% ishonch bilan qatnashing.
           </p>
           <div className="pt-2">
-            <Button asChild size="lg" className="h-12 px-8 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-emerald-500/20">
+            <Button asChild size="lg" className="h-12 w-full rounded-full bg-lilac px-8 text-base font-bold text-[#17161D] hover:bg-lilac/90 sm:w-auto">
               <Link href="/register">
                 Bepul Boshlash 🚀
               </Link>
@@ -345,7 +331,7 @@ export default function DtmTestLandingPage() {
           </div>
           <p className="pt-2 text-sm text-slate-400">
             Milliy sertifikatga ham tayyorlanyapsizmi?{' '}
-            <Link href="/milliy-sertifikat" className="font-semibold text-emerald-300 underline-offset-4 hover:underline">
+            <Link href="/milliy-sertifikat" className="font-semibold text-white underline underline-offset-4 hover:underline">
               Milliy sertifikat testlari
             </Link>
           </p>

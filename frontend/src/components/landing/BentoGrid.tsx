@@ -19,7 +19,7 @@ export default function BentoGrid() {
         </div>
         <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[var(--ps-ink)] sm:text-4xl md:text-5xl">
           Oddiy test emas,{' '}
-          <span className="bg-gradient-to-r from-[var(--ps-purple)] to-[var(--ps-green)] bg-clip-text text-transparent">
+          <span className="text-indigo-ink">
             natijani ildizidan o&apos;stiruvchi
           </span>{' '}
           texnologiya.
@@ -41,7 +41,7 @@ export default function BentoGrid() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-green)] to-[var(--ps-green-deep)] text-white shadow-[0_4px_12px_rgba(76,128,107,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-green)] text-white">
                   <ShieldCheck className="size-5.5" />
                 </span>
                 <div>
@@ -125,7 +125,7 @@ export default function BentoGrid() {
         <div className="group relative col-span-1 md:col-span-5 overflow-hidden rounded-3xl border border-black/[0.07] bg-white p-6 sm:p-8 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.08)] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-purple)] to-[var(--brand-text)] text-white shadow-[0_4px_12px_rgba(88,86,214,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                 <Bot className="size-5.5" />
               </span>
               <div>
@@ -151,7 +151,7 @@ export default function BentoGrid() {
               </div>
 
               <div className="flex gap-2 items-end">
-                <div className="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[var(--ps-purple)] to-[var(--ps-purple)] text-white text-[12px] font-bold">
+                <div className="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white text-[12px] font-bold">
                   AI
                 </div>
                 <div className="rounded-xl rounded-bl-[4px] bg-white border border-black/[0.06] p-3 text-xs text-[var(--ps-ink)] space-y-2 shadow-2xs">
@@ -181,7 +181,7 @@ export default function BentoGrid() {
         <div className="group relative col-span-1 md:col-span-5 overflow-hidden rounded-3xl border border-black/[0.07] bg-white p-6 sm:p-8 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.08)] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#B98A12] text-white shadow-[0_4px_12px_rgba(255,149,0,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-orange)] text-white">
                 <Swords className="size-5.5" />
               </span>
               <div>
@@ -263,7 +263,7 @@ export default function BentoGrid() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-purple)] to-[var(--brand-text)] text-white shadow-[0_4px_12px_rgba(118,89,199,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                   <Target className="size-5.5" />
                 </span>
                 <div>
@@ -336,7 +336,7 @@ export default function BentoGrid() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-coral)] to-[#B23A1E] text-white shadow-[0_4px_12px_rgba(255,45,85,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-coral)] text-white">
                   <Film className="size-5.5" />
                 </span>
                 <div>
@@ -416,7 +416,7 @@ export default function BentoGrid() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[#9B7FE0] to-[var(--ps-purple)] text-white shadow-[0_4px_12px_rgba(175,82,222,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#9B7FE0] text-white">
                   <Sparkles className="size-5.5" />
                 </span>
                 <div>
@@ -441,7 +441,7 @@ export default function BentoGrid() {
             <div className="mt-4 rounded-xl border border-black/[0.05] bg-[var(--ps-neutral)] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-9 rounded-full bg-gradient-to-b from-[var(--ps-purple)] to-[var(--ps-purple)] text-white flex items-center justify-center font-bold text-xs shadow-2xs">
+                  <div className="size-9 rounded-full bg-[var(--ps-purple)] text-white flex items-center justify-center font-bold text-xs shadow-2xs">
                     MS
                   </div>
                   <div>
@@ -493,7 +493,7 @@ export default function BentoGrid() {
         <div className="col-span-1 md:col-span-4 rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:-translate-y-0.5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-purple)] to-[var(--brand-text)] text-white shadow-[0_4px_12px_rgba(88,86,214,0.28)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-purple)] text-white">
                 <Layers className="size-5.5" />
               </span>
               <span className="rounded-full bg-[var(--ps-purple)]/10 px-2.5 py-0.5 text-[12px] font-bold text-[var(--ps-purple)]">
@@ -518,7 +518,7 @@ export default function BentoGrid() {
         <div className="col-span-1 md:col-span-4 rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:-translate-y-0.5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-orange)] to-[#B98A12] text-white shadow-[0_4px_12px_rgba(255,149,0,0.28)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-orange)] text-white">
                 <Library className="size-5.5" />
               </span>
               <span className="rounded-full bg-[var(--ps-orange)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#8A6710]">
@@ -543,7 +543,7 @@ export default function BentoGrid() {
         <div className="col-span-1 md:col-span-4 rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:-translate-y-0.5 transition-all">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-b from-[var(--ps-blue)] to-[#4B3BB0] text-white shadow-[0_4px_12px_rgba(48,176,199,0.28)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[var(--ps-blue)] text-white">
                 <Headphones className="size-5.5" />
               </span>
               <span className="rounded-full bg-[var(--ps-blue)]/12 px-2.5 py-0.5 text-[12px] font-bold text-[#4B3BB0]">

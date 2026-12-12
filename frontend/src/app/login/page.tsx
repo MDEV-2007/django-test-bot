@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AlertCircle, Lock, User, Target, Swords, Bot, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, Target, Swords, Bot, ArrowRight, Loader2 } from 'lucide-react';
 import { login, ApiError } from '@/lib/api-client';
 import SocialLogin from '@/components/SocialLogin';
 import AuthShell from '@/components/auth/AuthShell';
@@ -83,36 +83,29 @@ function LoginPageInner() {
 
         <SocialLogin onSuccess={handleSocialSuccess} />
 
-        <div className="relative flex items-center justify-center py-1">
-          <div className="h-px w-full bg-[var(--border-card)]" />
-          <span className="absolute bg-[var(--ps-paper)] px-3 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            yoki login orqali
-          </span>
+        <div className="flex items-center gap-3 text-[12px] text-[var(--text-muted)]">
+          <span className="h-px flex-1 bg-[var(--border-card)]" />
+          yoki login orqali
+          <span className="h-px flex-1 bg-[var(--border-card)]" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* iOS Settings Inset Grouped Input Table */}
           <div className="space-y-2.5">
-            <label htmlFor="username" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
-              <User className="size-4 shrink-0 text-[var(--text-muted)]" />
-              <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
-                Login
-              </span>
+            <label htmlFor="username" className="block space-y-1.5">
+              <span className="block text-[13px] font-bold">Login</span>
               <input
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="masalan: aziz_ilm"
                 autoComplete="username"
-                className="w-full bg-transparent text-[14px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:outline-none"
+                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
 
-            <label htmlFor="password" className="flex cursor-text items-center gap-3 rounded-full bg-[var(--ps-neutral)] px-4 py-3.5 ring-2 ring-transparent transition focus-within:bg-[var(--ps-paper)] focus-within:ring-[var(--ps-purple)]">
-              <Lock className="size-4 shrink-0 text-[var(--text-muted)]" />
-              <span className="w-20 shrink-0 text-[13px] font-bold text-foreground">
-                Parol
-              </span>
+            <label htmlFor="password" className="block space-y-1.5">
+              <span className="block text-[13px] font-bold">Parol</span>
               <input
                 id="password"
                 type="password"
@@ -120,7 +113,7 @@ function LoginPageInner() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete="current-password"
-                className="w-full bg-transparent text-[14px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:outline-none"
+                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
           </div>

@@ -148,7 +148,7 @@ export default function ProductWorkflow() {
         </div>
         <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[var(--ps-ink)] sm:text-4xl md:text-5xl">
           IlmIldizi qanday qilib{' '}
-          <span className="bg-gradient-to-r from-[var(--ps-purple)] via-[var(--ps-purple)] to-[var(--ps-green)] bg-clip-text text-transparent">
+          <span className="text-indigo-ink">
             xatoni ildizidan
           </span>{' '}
           yo&apos;qotadi?

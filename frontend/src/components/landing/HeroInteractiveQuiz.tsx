@@ -105,7 +105,7 @@ export default function HeroInteractiveQuiz() {
         {/* Apple Health-Style Live DTM Score Widget */}
         <div className="mt-4 flex items-center justify-between rounded-xl bg-[var(--ps-neutral)] px-4 py-3 border border-black/[0.04]">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-b from-[var(--ps-green)] to-[var(--ps-green-deep)] text-white shadow-xs">
+            <div className="flex size-8 items-center justify-center rounded-md bg-[var(--ps-green)] text-white shadow-xs">
               <TrendingUp className="size-4" />
             </div>
             <div>
@@ -208,7 +208,7 @@ export default function HeroInteractiveQuiz() {
             >
               <div className="flex items-center justify-between flex-wrap gap-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[var(--ps-ink)]">
-                  <span className="flex size-6 items-center justify-center rounded-sm bg-gradient-to-b from-[var(--ps-purple)] to-[var(--ps-purple)] text-white">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-[var(--ps-purple)] text-white">
                     <Sparkles className="size-3.5" />
                   </span>
                   <span>IlmIldizi Intelligence · AI Mentor</span>
@@ -234,7 +234,7 @@ export default function HeroInteractiveQuiz() {
 
                 <Link
                   href="/register"
-                  className="ios-spring inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] hover:bg-[var(--brand-text)] px-4 py-1.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(118,89,199,0.3)]"
+                  className="ios-spring inline-flex items-center gap-1.5 rounded-full bg-[var(--ps-purple)] hover:bg-[var(--brand-text)] px-4 py-1.5 text-xs font-semibold text-white"
                 >
                   <span>To&apos;liq testni yechish</span>
                   <ArrowRight className="size-3.5" />

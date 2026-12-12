@@ -108,7 +108,7 @@ export default function SubjectsShowcase() {
               {/* Top Row: iOS App Icon Squircle + Syllabus Pill */}
               <div className="flex items-center justify-between">
                 <span
-                  className={`flex size-13 items-center justify-center rounded-lg bg-gradient-to-b ${s.squircle} text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 group-hover:scale-105`}
+                  className={`flex size-13 items-center justify-center rounded-full bg-ink text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-transform duration-200 group-hover:scale-105`}
                 >
                   <s.icon className="size-6 stroke-[2.2]" />
                 </span>

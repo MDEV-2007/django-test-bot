@@ -52,7 +52,7 @@ export default function MobileStickyCta() {
 
               <Link
                 href="/register"
-                className="ios-spring flex items-center gap-1 rounded-full bg-[var(--ps-purple)] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(118,89,199,0.3)]"
+                className="ios-spring flex items-center gap-1 rounded-full bg-[var(--ps-purple)] px-4 py-2 text-xs font-semibold text-white"
               >
                 Boshlash <ArrowRight className="size-3.5" />
               </Link>
