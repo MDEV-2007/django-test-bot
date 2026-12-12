@@ -73,7 +73,7 @@ function LoginPageInner() {
         </>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-3.5">
         {error && (
           <div className="flex items-center gap-2.5 rounded-tile bg-[var(--ps-coral)] p-3.5 text-[13px] font-semibold text-white">
             <AlertCircle className="size-4 shrink-0" />
@@ -89,7 +89,7 @@ function LoginPageInner() {
           <span className="h-px flex-1 bg-[var(--border-card)]" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {/* iOS Settings Inset Grouped Input Table */}
           <div className="space-y-2.5">
             <label htmlFor="username" className="block space-y-1.5">
@@ -100,7 +100,7 @@ function LoginPageInner() {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="masalan: aziz_ilm"
                 autoComplete="username"
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
 
@@ -113,7 +113,7 @@ function LoginPageInner() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete="current-password"
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
           </div>

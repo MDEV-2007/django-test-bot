@@ -81,7 +81,7 @@ function RegisterPageInner() {
         </>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-3.5">
         {partner && (
           <div className="flex items-start gap-2.5 rounded-tile bg-[var(--surface-card)] p-3.5 text-[13px] leading-snug text-[var(--text-primary)]">
             <Users className="mt-0.5 size-4 shrink-0" />
@@ -113,9 +113,9 @@ function RegisterPageInner() {
           <span className="h-px flex-1 bg-[var(--border-card)]" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {/* iOS Settings Inset Grouped Form */}
-          <div className="space-y-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <label htmlFor="first_name" className="block space-y-1.5">
               <span className="block text-[13px] font-bold">Ism</span>
               <input
@@ -125,7 +125,7 @@ function RegisterPageInner() {
                 placeholder="Azizbek"
                 autoComplete="given-name"
                 required
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
 
@@ -138,11 +138,11 @@ function RegisterPageInner() {
                 placeholder="Qodirov"
                 autoComplete="family-name"
                 required
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
 
-            <label htmlFor="username" className="block space-y-1.5">
+            <label htmlFor="username" className="block space-y-1.5 sm:col-span-2">
               <span className="block text-[13px] font-bold">Login</span>
               <input
                 id="username"
@@ -151,11 +151,11 @@ function RegisterPageInner() {
                 placeholder="azizbek_dtm"
                 autoComplete="username"
                 required
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
 
-            <label htmlFor="password" className="block space-y-1.5">
+            <label htmlFor="password" className="block space-y-1.5 sm:col-span-2">
               <span className="block text-[13px] font-bold">Parol</span>
               <input
                 id="password"
@@ -165,7 +165,7 @@ function RegisterPageInner() {
                 placeholder="Kamida 8 belgi"
                 autoComplete="new-password"
                 required
-                className="h-14 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
+                className="h-12 w-full rounded-2xl border border-transparent bg-[var(--surface-card)] px-4 text-[15px] font-medium text-foreground placeholder:text-[var(--text-faint)] focus:border-[#6A55D6] focus:outline-none lg:bg-soft"
               />
             </label>
           </div>
