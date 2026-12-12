@@ -137,7 +137,7 @@ const SUBJECT_TILE_ICONS = [Sigma, Atom, FlaskConical, Dna, Landmark];
 
 /* Subject progress cards + "Continue learning" — all numbers are the student's real
    mastery from /api/analytics/ (correct ÷ answered per subject / topic). */
-function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loading: boolean }) {
+function StudyOverview({ data, loading, part }: { data?: MasteryResponse | null; loading: boolean; part: 'subjects' | 'topics' }) {
   const subjects = (data?.mastery?.subjects || []).slice(0, 4);
   const topics = [...(data?.mastery?.topics || [])]
     .filter((tp) => tp.answered > 0)
@@ -155,22 +155,22 @@ function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loadi
   }
 
   return (
-    <div className="space-y-4">
-      {subjects.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-2 min-[1792px]:grid-cols-4">
-          {subjects.map((s, i) => (
-            <Link key={s.id} href={`/learning`} className="ds-panel ds-panel-interactive p-3.5">
-              <IconTile icon={SUBJECT_TILE_ICONS[i % SUBJECT_TILE_ICONS.length]} tone={SUBJECT_TILE_TONES[i % SUBJECT_TILE_TONES.length]} size="sm" />
-              <p className="mt-3 text-[13px] font-bold text-foreground truncate">{s.name}</p>
-              <p className="text-[11px] text-muted-foreground">
-                {s.answered} ta javob · {s.mastery}% o&apos;zlashtirildi
-              </p>
-              <Bar value={s.mastery} className="mt-2.5" />
-            </Link>
-          ))}
-        </div>
-      )}
-
+    part === 'subjects' ? (
+      <div className="grid grid-cols-2 gap-2.5">
+        {subjects.map((x, i) => (
+          <Link key={x.id} href="/learning" className={cn('rounded-3xl p-4 transition-transform hover:-translate-y-0.5', ['bg-mint', 'bg-butter', 'bg-peach', 'bg-lilac'][i % 4])}>
+            <span className="flex items-start justify-between gap-2 text-sm font-bold">
+              <span className="truncate">{x.name}</span>
+              <span className="ps-num">{x.mastery}%</span>
+            </span>
+            <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white/70 dark:bg-white/10">
+              <span className="block h-full rounded-full bg-ink dark:bg-white" style={{ width: `${x.mastery}%` }} />
+            </span>
+            <span className="mt-2 block text-xs text-[var(--text-secondary)]">{x.answered} ta javob · o&apos;zlashtirildi</span>
+          </Link>
+        ))}
+      </div>
+    ) : (
       <Panel>
         <PanelLabel icon={Play} right={topics.length ? <Pill tone="brand">{topics.length} ta mavzu</Pill> : null}>
           O&apos;qishni davom ettirish
@@ -209,7 +209,7 @@ function StudyOverview({ data, loading }: { data?: MasteryResponse | null; loadi
           </div>
         )}
       </Panel>
-    </div>
+    )
   );
 }
 
@@ -703,13 +703,10 @@ export default function StudyRoomPage() {
           /* ODDIY REJIM: AI TAVSIYA, FOKUS MISSIYASI & STREAK            */
           /* ============================================================ */
           <>
-            {/* ── Hero ── */}
-            <section data-tour="study-hero" className="ps-dash-hero relative isolate">
+            <section data-tour="study-hero" className="flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="ps-chip">
-                    <span className="size-2 rounded-full bg-[var(--ps-green)]" /> Shaxsiy o&apos;quv studiyasi
-                  </span>
+                  <span className="ps-chip">O&apos;rganish</span>
                   <button type="button" onClick={() => startTour('study')} className="ps-chip cursor-pointer">
                     ? Qo&apos;llanma
                   </button>
@@ -719,31 +716,20 @@ export default function StudyRoomPage() {
                     </span>
                   )}
                 </div>
-                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
-                  O&apos;qish{' '}
-                  <span className="relative inline-block text-[var(--ps-purple)]">
-                    maydoni
-                    <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">
-                      <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                    </svg>
-                  </span>
-                  <span className="text-[var(--ps-coral)]">.</span>
-                </h1>
-                <p className="mt-7 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                <h1 className="ps-display mt-4">O&apos;qish maydoni</h1>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
                   60 soniyalik shpargalkalar, flashcards va xatolar ustida ishlash — barchasi bir joyda.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button type="button" onClick={() => setIsFullscreen(true)} className="ps-btn ps-btn-ink">
-                    <Maximize2 className="size-4" /> Zen rejim
-                    <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                  </button>
-                </div>
               </div>
-
+              <button type="button" onClick={() => setIsFullscreen(true)} className="ps-btn ps-btn-ink">
+                <Maximize2 className="size-4" /> Zen rejim
+              </button>
             </section>
 
+            <div className="grid items-start gap-5 xl:grid-cols-2">
+            <div className="min-w-0 space-y-4">
             {/* ── O'quv bo'limlari ── */}
-            <nav data-tour="study-nav" className="ds-seg flex w-full gap-1 overflow-x-auto no-scrollbar sm:w-fit">
+            <nav data-tour="study-nav" className="ds-seg flex w-full gap-1 overflow-x-auto no-scrollbar">
               {[
                 { href: '/study', label: 'Studiya', icon: Target, active: true, tour: 'study-nav-focus' },
                 { href: '/flashcards', label: 'Flashcards', icon: Layers, tour: 'study-nav-cards' },
@@ -755,7 +741,7 @@ export default function StudyRoomPage() {
                   href={tab.href}
                   data-tour={tab.tour}
                   data-active={tab.active ? 'true' : undefined}
-                  className="ds-seg-item inline-flex shrink-0 items-center gap-1.5 font-semibold"
+                  className="ds-seg-item inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 font-semibold"
                 >
                   <tab.icon className="size-3.5" />
                   {tab.label}
@@ -763,15 +749,26 @@ export default function StudyRoomPage() {
               ))}
             </nav>
 
+            <Link href="/mentor" className="flex items-center gap-3 rounded-[28px] bg-lilac p-4 transition-transform hover:-translate-y-0.5">
+              <Ildizbek mood="happy" size={64} className="shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold uppercase text-indigo-ink">AI mentor</span>
+                <span className="ps-display block text-base leading-snug">Ildizbek bilan bugungi rejani tuzing</span>
+              </span>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                <ArrowRight className="size-4" />
+              </span>
+            </Link>
+
             <div data-tour="study-overview">
-              <StudyOverview data={masteryData} loading={masteryLoading} />
+              <StudyOverview part="subjects" data={masteryData} loading={masteryLoading} />
             </div>
 
             {/* ── 4 ta o'rganish bo'limi ── */}
             <div data-tour="study-tabs" className="grid grid-cols-2 gap-3 sm:gap-4">
               {[
-                { id: 'cheatsheets', label: '60s shpargalkalar', badge: '60s', icon: Zap, tone: 'bg-[var(--ps-purple)] text-white' },
-                { id: 'focus', label: 'Fokus taymer', badge: 'Zen', icon: Headphones, tone: 'bg-[var(--ps-green)] text-white' },
+                { id: 'cheatsheets', label: '60s shpargalkalar', badge: '60s', icon: Zap, tone: 'bg-ink text-white' },
+                { id: 'focus', label: 'Fokus taymer', badge: 'Zen', icon: Headphones, tone: 'bg-lilac' },
               ].map((tab) => {
                 const active = activeTab === tab.id;
                 return (
@@ -784,31 +781,31 @@ export default function StudyRoomPage() {
                       soundFX.click();
                     }}
                     className={cn(
-                      'relative flex cursor-pointer flex-col items-start gap-3 overflow-hidden rounded-card p-4 text-left transition-transform hover:-translate-y-1 sm:p-5',
+                      'flex cursor-pointer flex-col items-start gap-3 rounded-3xl p-4 text-left transition-transform hover:-translate-y-0.5',
                       tab.tone,
-                      active && 'ps-mode-active',
+                      active && 'ring-2 ring-inset ring-teal-brand',
                     )}
                   >
-                    <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-white/15" />
-                    <span className="relative flex w-full items-center justify-between">
-                      <span className="inline-flex size-10 items-center justify-center rounded-full bg-black/15">
-                        <tab.icon className="size-5" />
-                      </span>
-                      <span className="rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold">{tab.badge}</span>
+                    <span className="flex w-full items-center justify-between">
+                      <tab.icon className="size-5" />
+                      <span className="text-[11px] font-bold opacity-70">{tab.badge}</span>
                     </span>
-                    <span className="ps-display relative text-[18px] sm:text-[21px]">{t(tab.label)}</span>
+                    <span className="ps-display text-base">{t(tab.label)}</span>
                   </button>
                 );
               })}
             </div>
+            </div>
+
+            <div className="min-w-0 space-y-5">
+              <StudyOverview part="topics" data={masteryData} loading={masteryLoading} />
 
             {/* ── 1-TAB: 60s shpargalkalar ── */}
             {activeTab === 'cheatsheets' && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="ps-eyebrow text-[var(--text-muted)]">Anti-darslik</p>
-                    <h2 className="ps-display mt-2 text-[28px] sm:text-[36px]">60 soniyalik <span className="text-[var(--ps-purple)]">shpargalkalar</span></h2>
+                    <h2 className="ps-display text-xl">60s shpargalkalar</h2>
                     <p className="mt-1 text-sm text-[var(--text-muted)]">Imtihonda tushadigan eng muhim faktlar va formulalar</p>
                   </div>
                   <div className="ds-seg flex max-w-full gap-1 overflow-x-auto no-scrollbar">
@@ -826,21 +823,20 @@ export default function StudyRoomPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto pb-1">
                   {[
                     { id: 1, title: studySubject === 'Tarix' ? "Qadimgi davlatlar va ilk sivilizatsiyalar" : `${studySubject}: Asosiy qoidalar va formulalar`, traps: "Inkor savollari va davrlar chalkashishi", bullets: 3, mins: 1 },
                     { id: 2, title: studySubject === 'Tarix' ? "Amir Temur va Temuriylar saltanati" : `${studySubject}: Imtihon qopqonlari`, traps: "Yillar va jang maydonlari nozik farqlari", bullets: 4, mins: 1 },
                     { id: 3, title: studySubject === 'Tarix' ? "O'zbek xonliklari va mustaqillik sari" : `${studySubject}: Test tahlili va formulalar`, traps: "Shaxslar va asarlar mualliflari", bullets: 3, mins: 1 },
                   ].map((topicItem, i) => (
-                    <div key={topicItem.id} className="ps-card ps-lift relative flex flex-col overflow-hidden p-5 sm:p-6">
-                      <div aria-hidden className={cn('absolute -right-10 -top-10 size-32 rounded-full opacity-20', ['bg-[var(--ps-purple)]', 'bg-[var(--ps-orange)]', 'bg-[var(--ps-green)]'][i % 3])} />
-                      <div className="relative flex items-center justify-between">
-                        <span className="rounded-full bg-[var(--ps-orange)] px-2.5 py-1 text-[11px] font-bold text-[var(--ps-ink-solid)]">⚡ 60s shpargalka</span>
-                        <span className="ps-num text-[30px] text-[var(--text-faint)] opacity-50">{String(i + 1).padStart(2, '0')}</span>
+                    <div key={topicItem.id} className={cn('flex w-64 shrink-0 snap-start flex-col rounded-3xl p-4', ['bg-lilac', 'bg-peach', 'bg-mint'][i % 3])}>
+                      <div className="flex items-center justify-between">
+                        <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-white">60s</span>
+                        <span className="ps-num text-xl opacity-30">{String(i + 1).padStart(2, '0')}</span>
                       </div>
-                      <h3 className="ps-display relative mt-4 line-clamp-2 text-[21px]">{topicItem.title}</h3>
-                      <p className="relative mt-2 rounded-2xl bg-[var(--ps-coral)]/12 px-3 py-2 text-[12px] font-semibold text-[var(--ps-coral)]">
-                        ⚠️ Qopqon: {topicItem.traps}
+                      <h3 className="ps-display mt-3 line-clamp-2 text-base leading-snug">{topicItem.title}</h3>
+                      <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                        <b>Qopqon:</b> {topicItem.traps}
                       </p>
                       <div className="relative mt-auto flex items-center gap-2 pt-5">
                         <button type="button" onClick={() => setSelectedCheatTopic(topicItem)} className="ps-btn ps-btn-ink flex-1 justify-between">
@@ -881,6 +877,9 @@ export default function StudyRoomPage() {
                 )}
               </div>
             )}
+
+            </div>
+            </div>
 
             {/* ── 4-TAB: FOKUS XONASI (Faqat 'focus' tab tanlanganda ko'rinadi) ── */}
             {activeTab === 'focus' && (
