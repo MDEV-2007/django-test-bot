@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ArrowRight,
   GraduationCap,
-  ShieldCheck,
   User,
   Phone,
   MapPin,
@@ -20,15 +19,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { tgHaptic } from '@/lib/telegram';
 import { soundFX } from '@/lib/soundFX';
 import { apiFetch } from '@/lib/api-client';
 import { trackAd, useAdImpression } from '@/lib/adTracking';
 import { useAuthStore } from '@/lib/auth-store';
+import AdDialogHead, { AD_CTA_CLASS, AD_DIALOG_CLASS, AD_FIELD_CLASS } from '@/components/ads/AdDialogHead';
 import { useTransliterate } from '@/lib/transliterate';
 import { toast } from 'sonner';
 
@@ -304,24 +301,19 @@ export default function SmartB2BSuggestionCard() {
 
       {/* ── 2-BOSQICHLI ROZILIK OYNASI ── */}
       <Dialog open={isConsentOpen} onOpenChange={(open) => !submitting && setIsConsentOpen(open)}>
-        <DialogContent className="ps-shell ps-dialog sm:max-w-md p-6">
-          <DialogHeader className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ps-orange)] text-[var(--ps-ink-solid)] text-xs font-bold w-fit">
-              <ShieldCheck className="size-3.5" />
-              <span>{t('Faqat sizning roziligingiz bilan')}</span>
-            </div>
-            <DialogTitle className="text-[22px] sm:text-[26px] font-bold leading-tight text-[var(--text-primary)]">
-              🎓 {campaign.center_name} — {t('Bepul sinov darsiga yozilish')}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[var(--text-muted)]">
-              {t("Ma'lumotlaringizni tekshiring. Ular faqat tasdiqlaganingizdan keyin yuboriladi.")}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className={AD_DIALOG_CLASS}>
+          <AdDialogHead
+            centerName={campaign.center_name}
+            logo={campaign.logo}
+            badge={campaign.offer_badge ? t(campaign.offer_badge) : undefined}
+            title={t('Bepul sinov darsiga yozilish')}
+            description={t("Ma'lumotlaringizni tekshiring. Ular faqat tasdiqlaganingizdan keyin yuboriladi.")}
+          />
 
-          <form onSubmit={handleConfirmLead} className="space-y-4 pt-2" noValidate>
+          <form onSubmit={handleConfirmLead} className="space-y-4 p-6" noValidate>
             <div className="space-y-1.5">
               <label htmlFor="b2b-full-name" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                <User className="size-3.5 text-[var(--ps-orange)]" />
+                <User className="size-3.5 text-[#6A55D6]" />
                 <span>{t('Ism-familiyangiz')}</span>
               </label>
               <Input
@@ -330,14 +322,14 @@ export default function SmartB2BSuggestionCard() {
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="masalan: Azizbek Karimov"
                 autoComplete="name"
-                className="h-11 rounded-full border-0 bg-[var(--ps-neutral)] px-4 text-sm text-[var(--text-primary)]"
+                className={AD_FIELD_CLASS}
                 required
               />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="b2b-phone" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                <Phone className="size-3.5 text-[var(--ps-orange)]" />
+                <Phone className="size-3.5 text-[#6A55D6]" />
                 <span>{t('Telefon raqamingiz')}</span>
               </label>
               <Input
@@ -353,7 +345,7 @@ export default function SmartB2BSuggestionCard() {
                 placeholder="+998 90 123 45 67"
                 aria-invalid={phoneError ? true : undefined}
                 aria-describedby={phoneError ? 'b2b-phone-error' : undefined}
-                className="h-11 rounded-full border-0 bg-[var(--ps-neutral)] px-4 text-sm font-mono text-[var(--text-primary)]"
+                className={`${AD_FIELD_CLASS} font-mono`}
                 required
               />
               {phoneError && (
@@ -376,7 +368,7 @@ export default function SmartB2BSuggestionCard() {
                     value={value}
                     checked={ageGroup === value}
                     onChange={() => setAgeGroup(value)}
-                    className="mt-0.5 size-4 accent-amber-500"
+                    className="mt-0.5 size-4 accent-[#6A55D6]"
                   />
                   <span>{label}</span>
                 </label>
@@ -392,14 +384,14 @@ export default function SmartB2BSuggestionCard() {
                 variant="outline"
                 onClick={() => setIsConsentOpen(false)}
                 disabled={submitting}
-                className="sm:flex-1 h-11 rounded-full border-[var(--border-strong)] bg-transparent text-[var(--text-primary)]"
+                className="sm:flex-1 h-13 rounded-full border-[var(--border-strong)] bg-transparent text-[var(--text-primary)]"
               >
                 {t('Bekor qilish')}
               </Button>
-              <Button
+              <button
                 type="submit"
                 disabled={submitting}
-                className="sm:flex-[1.4] min-h-11 h-auto py-2 whitespace-normal rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] hover:bg-black font-bold text-xs sm:text-sm dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]"
+                className={`${AD_CTA_CLASS} sm:flex-[1.4]`}
               >
                 {submitting ? (
                   <span className="flex items-center gap-2">
@@ -409,7 +401,7 @@ export default function SmartB2BSuggestionCard() {
                 ) : (
                   t('Tasdiqlash va yuborish')
                 )}
-              </Button>
+              </button>
             </div>
           </form>
         </DialogContent>

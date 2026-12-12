@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { PhoneCall, Sparkles, Building2, CheckCircle2, ChevronRight, X, Coins, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import AdDialogHead, { AD_CTA_CLASS, AD_DIALOG_CLASS, AD_FIELD_CLASS } from '@/components/ads/AdDialogHead';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { PhoneCall, Sparkles, Building2, CheckCircle2, ChevronRight, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { tgHaptic } from '@/lib/telegram';
 import { apiFetch } from '@/lib/api-client';
@@ -164,116 +163,53 @@ export default function TargetedAdBanner({
         </div>
       </div>
 
-      {/* 1-Click Lead Modal */}
-      <AnimatePresence>
-        {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 sm:p-6 shadow-2xl overflow-hidden"
-            >
-              <button
-                onClick={() => setModalOpen(false)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white"
-              >
-                <X className="size-4" />
+      <Dialog open={modalOpen} onOpenChange={(open) => !submitting && setModalOpen(open)}>
+        <DialogContent className={AD_DIALOG_CLASS}>
+          <AdDialogHead
+            centerName={offer.center_name}
+            logo={offer.center_logo}
+            badge={offer.badge_text}
+            title={submitted ? 'Arizangiz qabul qilindi! 🎉' : offer.title}
+            description={
+              submitted
+                ? `${offer.center_name} mutaxassisi tez orada siz bilan bog'lanadi.`
+                : "Tasdiqlasangiz, ismingiz, telefon raqamingiz va zaif mavzuingiz shu o'quv markazga yuboriladi va markaz siz bilan bog'lanadi. Ma'lumotlar faqat sizning roziligingiz bilan uzatiladi."
+            }
+          />
+          <div className="space-y-4 p-6">
+            {!submitted ? (
+              <>
+                <label className="block space-y-1.5">
+                  <span className="block text-xs font-bold text-[var(--text-secondary)]">Ismingiz</span>
+                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ismingizni kiriting" autoComplete="name" className={AD_FIELD_CLASS} />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="block text-xs font-bold text-[var(--text-secondary)]">Telefon raqamingiz</span>
+                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 90 123 45 67" type="tel" autoComplete="tel" className={cn(AD_FIELD_CLASS, 'font-mono')} />
+                </label>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl bg-[var(--ps-neutral)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={guardianConfirmed}
+                    onChange={(e) => setGuardianConfirmed(e.target.checked)}
+                    className="mt-0.5 size-4 accent-[#6A55D6]"
+                  />
+                  <span>Men 18 yoshdan kattaman yoki ota-onam (vasiyim) roziligi bor.</span>
+                </label>
+                <button type="button" onClick={handleSubmitLead} disabled={submitting} className={AD_CTA_CLASS}>
+                  <PhoneCall className="size-4" />
+                  {submitting ? 'Yuborilmoqda...' : 'Ariza topshirish'}
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setModalOpen(false)} className={AD_CTA_CLASS}>
+                <CheckCircle2 className="size-4" />
+                Tushundim
               </button>
-
-              {!submitted ? (
-                <>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="size-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                      <Building2 className="size-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-base font-bold text-white">{offer.center_name}</h4>
-                      <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[12px]">
-                        1-dars BEPUL • Rasmiy Hamkor
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-white mb-2 leading-tight">
-                    {offer.title}
-                  </h3>
-                  <p className="text-xs text-zinc-300 mb-5 leading-relaxed">
-                    Tasdiqlasangiz, ismingiz, telefon raqamingiz va zaif mavzuingiz shu o&apos;quv markazga yuboriladi va markaz siz bilan bog&apos;lanadi. Ma&apos;lumotlar faqat sizning roziligingiz bilan uzatiladi.
-                  </p>
-
-                  <div className="space-y-3.5 mb-6">
-                    <div>
-                      <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                        Ismingiz:
-                      </label>
-                      <Input
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Ismingizni kiriting"
-                        className="bg-zinc-800/80 border-white/10 text-white rounded-xl h-11"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-3 flex items-start gap-2 text-xs text-zinc-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={guardianConfirmed}
-                          onChange={(e) => setGuardianConfirmed(e.target.checked)}
-                          className="mt-0.5 size-4 accent-amber-500"
-                        />
-                        <span>Men 18 yoshdan kattaman yoki ota-onam (vasiyim) roziligi bor.</span>
-                      </label>
-                      <label className="text-xs font-semibold text-zinc-300 block mb-1">
-                        Telefon raqamingiz:
-                      </label>
-                      <Input
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+998 90 123 45 67"
-                        type="tel"
-                        className="bg-zinc-800/80 border-white/10 text-white font-mono rounded-xl h-11"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 mb-5 text-amber-300 text-xs">
-                    <Coins className="size-4 shrink-0 text-amber-400" />
-                    <span>Ro'yxatdan o'tganingiz uchun sizga darhol <b>+20 🪙 Ilm Tanga</b> sovg'a qilinadi!</span>
-                  </div>
-
-                  <Button
-                    onClick={handleSubmitLead}
-                    disabled={submitting}
-                    className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-bold rounded-2xl text-sm transition-transform active:scale-95"
-                  >
-                    {submitting ? "Yuborilmoqda..." : "📞 1-bosishda ariza topshirish"}
-                  </Button>
-                </>
-              ) : (
-                <div className="text-center py-6 space-y-4">
-                  <div className="size-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
-                    <CheckCircle2 className="size-8" />
-                  </div>
-                  <h3 className="text-xl font-bold text-white">
-                    Arizangiz qabul qilindi! 🎉
-                  </h3>
-                  <p className="text-sm text-zinc-300 max-w-sm mx-auto">
-                    <b>{offer.center_name}</b> mutaxassisi tez orada siz bilan bog'lanib, bepul dars va chegirmangizni taqdim etadi. Hisobingizga <b>+20 🪙 Ilm Tanga</b> qo'shildi!
-                  </p>
-                  <Button
-                    onClick={() => setModalOpen(false)}
-                    className="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-2xl h-11 mt-4"
-                  >
-                    Tushundim
-                  </Button>
-                </div>
-              )}
-            </motion.div>
+            )}
           </div>
-        )}
-      </AnimatePresence>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
