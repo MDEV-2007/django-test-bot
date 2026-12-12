@@ -82,10 +82,25 @@ export default function Sidebar({ user: propUser }: { user?: any }) {
             <ShieldCheck className="size-4" /> <span className="flex-1 truncate">Super Admin paneli</span> <ChevronRight className="size-3.5" />
           </Link>
         )}
-        <Link href="/premium" className="flex flex-col gap-2.5 rounded-[26px] bg-[#FCE7A8] p-4 text-ink">
-          <Crown className="size-6" strokeWidth={2.2} />
-          <span className="text-[15px] font-bold">{t(user?.is_premium ? 'PRO faol' : "PRO'ga o'tish")}</span>
-          <span className="text-xs text-[#6B5310]">{t(user?.is_premium ? 'Obuna tafsilotlari' : "Tariflarni ko'rish")}</span>
+        <Link href="/premium" className="group relative flex flex-col gap-3 overflow-hidden rounded-[26px] bg-[linear-gradient(145deg,#FFF4CC_0%,#F7D36B_42%,#D69A1E_100%)] p-4 text-[#16161D] shadow-[0_16px_34px_-16px_rgba(224,168,27,0.75),inset_0_1px_0_rgba(255,255,255,0.75)] transition-transform hover:-translate-y-0.5">
+          {/* Ustidan o'tadigan yaltirash */}
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/45 blur-md transition-transform duration-700 group-hover:translate-x-[520%] motion-reduce:hidden" />
+          <span className="relative flex items-center justify-between [@media(max-height:820px)]:hidden">
+            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-[#16161D] text-[#F7D36B] shadow-[0_8px_16px_-8px_rgba(22,22,29,0.7)]">
+              <Crown className="size-5" strokeWidth={2.2} />
+            </span>
+            <span className="rounded-full bg-white/60 px-2.5 py-1 text-[10px] font-black tracking-[0.14em]">PRO</span>
+          </span>
+          <span className="relative flex flex-col gap-1">
+            <span className="text-[16px] font-extrabold leading-tight">{t(user?.is_premium ? 'PRO faol' : "PRO'ga o'tish")}</span>
+            <span className="text-[11.5px] font-semibold leading-snug text-[#4A390B] [@media(max-height:820px)]:hidden">{t('AI Mentor, Stress zali va AI esse tekshiruvi')}</span>
+          </span>
+          <span className="relative flex items-center justify-between rounded-full bg-[#16161D] py-1.5 pl-4 pr-1.5 text-[12.5px] font-bold text-white">
+            {t(user?.is_premium ? 'Obuna tafsilotlari' : "Tariflarni ko'rish")}
+            <span className="inline-flex size-7 items-center justify-center rounded-full bg-[#F7D36B] text-[#16161D] transition-transform group-hover:translate-x-0.5">
+              <ChevronRight className="size-4" />
+            </span>
+          </span>
         </Link>
       </div>
     </aside>
