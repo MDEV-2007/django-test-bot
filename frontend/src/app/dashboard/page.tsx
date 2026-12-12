@@ -20,7 +20,6 @@ const HOME_TOUR: TourStep[] = [
   { target: 'nav-menu', title: 'Asosiy menyu', body: "Sayt bo'limlari shu yerda: Sinovlar (testlar), O'rganish va Hamjamiyat (Arena va reyting ham shu yerda). Istalgan paytda shu yerdan o'tasiz." },
   { target: 'home-tests', title: 'Test turini tanlang', body: "Boshlash uchun shu yerdan test turini tanlang: to'liq imtihon, 3 daqiqalik tezkor test, imtihon mashqi yoki kunlik musobaqa." },
   { target: 'home-trend', title: 'Natijalaringiz grafigi', body: "Oxirgi 10 ta testingiz balli chiziq bo'lib chiziladi. O'sayotganingizni shu yerdan kuzatasiz." },
-  { target: 'profile-rail', title: 'Sizning profilingiz', body: "Ism, daraja va XP shu yerda. Pastroqda seriya, kunlik marafon, postlaringiz va buyumlaringiz bor. Profilni tahrirlash ham shu yerda." },
   { target: 'home-tasks', title: 'Kunlik vazifalar', body: "Har kuni 3 ta vazifa beriladi. Bajarsangiz qo'shimcha XP olasiz va seriyangiz uzilmaydi." },
   { target: 'home-upcoming', title: 'Kelayotgan mock testlar', body: "Respublika miqyosidagi jonli mock testlar jadvali. Ro'yxatdan o'ting va barcha o'quvchilar bilan birga topshiring." },
 ];
@@ -30,7 +29,6 @@ import { useFeatureFlags } from '@/lib/features';
 import { TUTOR_FLAG } from '@/lib/tutor';
 import NotificationsPanel from '@/components/NotificationsPanel';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { greeting } from '@/components/design/kit';
@@ -160,19 +158,15 @@ const ONE_SHOT_PARAMS = ['buddy', 'open_buddy', 'open_chest', 'notifications'];
 
 function DashboardSkeleton() {
   return (
-    <div className="theme-pastel min-h-screen p-4 sm:p-8 lg:pl-72">
-      <div className="mx-auto max-w-[1180px] xl:max-w-none space-y-5">
-        <div className="space-y-3">
-          <Skeleton className="h-7 w-40 rounded-full bg-white/40" />
-          <Skeleton className="h-14 w-3/5 rounded-3xl bg-white/40" />
-          <Skeleton className="h-11 w-64 rounded-full bg-white/40" />
+    <div className="theme-pastel min-h-screen p-[18px] sm:p-6 lg:pl-[19.25rem]">
+      <div className="grid max-w-[1180px] gap-4 pt-20 lg:gap-6 xl:grid-cols-2">
+        <div className="space-y-4">
+          <Skeleton className="h-64 rounded-[32px] bg-card" />
+          <Skeleton className="h-56 rounded-3xl bg-card" />
         </div>
-        <Skeleton className="h-64 rounded-card bg-white/40" />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-12">
-          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-4" />
-          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
-          <Skeleton className="h-48 rounded-card bg-white/40 lg:col-span-3" />
-          <Skeleton className="col-span-2 h-48 rounded-card bg-white/40 lg:col-span-2" />
+        <div className="space-y-4">
+          <Skeleton className="h-48 rounded-[28px] bg-card" />
+          <Skeleton className="h-64 rounded-[28px] bg-card" />
         </div>
       </div>
     </div>
@@ -197,8 +191,6 @@ export default function DashboardPage() {
   const [chestStatus, setChestStatus] = useState<DailyChestStatus | null>(null);
   const [buddyRequest, setBuddyRequest] = useState<{ code?: string } | null>(null);
   const [startingMistakesTest, setStartingMistakesTest] = useState(false);
-  // Mobilda birinchi ekranda faqat salom + bitta asosiy qadam (audit UX-01); qolgani shu tugma ortida.
-  const [showMore, setShowMore] = useState(false);
   // Tavsiya natijasi bir marta yuboriladi (backend ham faqat birinchisini saqlaydi).
   const feedbackSent = useRef<number | null>(null);
 
@@ -351,103 +343,69 @@ export default function DashboardPage() {
       <Celebration level={p.level || 1} streak={p.streak || 0} completedAttempts={recentAttempts.length} />
       <GuidedTour id="home" steps={HOME_TOUR} />
 
-      <div className="mx-auto w-full max-w-[1180px] xl:max-w-none space-y-5 sm:space-y-6 overflow-x-clip">
+      <div className="mx-auto w-full max-w-[1180px] space-y-4 overflow-x-clip lg:space-y-6">
         <HomeTabs active="dashboard" className="w-full sm:w-auto" />
-        {/* 1. Compact greeting + CTA */}
-        <PastelHero
-          greeting={greeting()}
-          firstName={firstName}
-          level={p.level}
-          isPremium={p.is_premium}
-          heroLine={heroLine}
-          isNewUser={isNewUser}
-          dtmScore={p.estimated_dtm_score}
-          answeredToday={data.answered_today}
-          elo={p.elo_rating}
-        />
 
-        {/* 2. Asosiy qadam: Next Best Action (u har yuklanishda "ko'rsatildi" deb yoziladi) */}
-        <InView>
-          <NextSteps
-            items={recommendations}
-            busy={startingMistakesTest}
-            lastAttempt={recentAttempts[0] ?? null}
-          />
-        </InView>
+        {/* xl+: ikki ustun; undan kichikda bitta ustun, tartib o'zgarmaydi */}
+        <div className="grid grid-cols-1 items-start gap-4 lg:gap-6 xl:grid-cols-2">
+          <div className="min-w-0 space-y-4 lg:space-y-6">
+            <PastelHero
+              greeting={greeting()}
+              firstName={firstName}
+              level={p.level}
+              isPremium={p.is_premium}
+              heroLine={heroLine}
+              isNewUser={isNewUser}
+              dtmScore={p.estimated_dtm_score}
+              answeredToday={data.answered_today}
+              elo={p.elo_rating}
+            />
 
-        {chestStatus?.can_claim && (
-          <InView>
-            <ChestReadyBanner onOpenChest={() => setChestModalOpen(true)} />
-          </InView>
-        )}
+            {chestStatus?.can_claim && <ChestReadyBanner onOpenChest={() => setChestModalOpen(true)} />}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setShowMore((v) => !v)}
-          aria-expanded={showMore}
-          aria-controls="dashboard-more"
-          className="h-11 w-full rounded-full xl:hidden"
-        >
-          {showMore ? "Kamroq ko'rsatish" : "Testlar, statistika va vazifalar"}
-        </Button>
+            <InView>
+              <StatBento
+                streak={p.streak}
+                freezeCount={data.freeze_count}
+                xp={p.xp}
+                coins={p.coins}
+                accuracy={stats?.accuracy}
+                totalTests={stats?.total_tests}
+                avgScore={stats?.avg_score}
+                rank={data.my_rank ?? lbData?.my_rank}
+              />
+            </InView>
 
-        <div id="dashboard-more" className={cn(showMore ? 'block' : 'hidden', 'space-y-5 sm:space-y-6 xl:block')}>
-        {/* 3. Barcha test turlari */}
-        <InView>
-          <TestModes />
-        </InView>
+            {/* Next Best Action (u har yuklanishda "ko'rsatildi" deb yoziladi) */}
+            <InView>
+              <NextSteps
+                items={recommendations}
+                busy={startingMistakesTest}
+                lastAttempt={recentAttempts[0] ?? null}
+              />
+            </InView>
 
-        {/* Ildiz AI: bugungi shaxsiy reja (feature flag bilan) */}
-        {tutorEnabled && (
-          <InView>
-            <DailyPlanCard />
-          </InView>
-        )}
+            <InView>
+              <TestModes />
+            </InView>
+          </div>
 
-        {/* Desktopda (xl+) bular o'ng profil ustunida */}
-        <div className="space-y-5 sm:space-y-6 xl:hidden">
-        {/* 3. Ko'rsatkichlar */}
-        <StatBento
-          streak={p.streak}
-          freezeCount={data.freeze_count}
-          xp={p.xp}
-          coins={p.coins}
-          accuracy={stats?.accuracy}
-          totalTests={stats?.total_tests}
-          avgScore={stats?.avg_score}
-          rank={data.my_rank ?? lbData?.my_rank}
-        />
-
-        {/* 4. Kunlik vazifalar + yaqin mock testlar */}
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 xl:hidden">
-          <InView className="lg:col-span-7">
-            <MissionsCard missions={missions} />
-          </InView>
-          <InView className="lg:col-span-5" delay={0.08}>
-            <UpcomingCard mocks={data.upcoming_mocks || []} />
-          </InView>
-        </div>
-        </div>
-
-        <InView>
-          <ScoreTrendCard recent={stats?.recent} />
-        </InView>
-
-        {/* 5. Bugungi marafon + hudud */}
-        <InView className="space-y-5 sm:space-y-6 xl:hidden">
-          <MagneticLoopCard userName={firstName} userStreak={p.streak} />
-        </InView>
-
-        {/* Desktopda (xl+) vazifalar va mock testlar eng pastda */}
-        <div className="hidden grid-cols-12 gap-5 xl:grid">
-          <InView className="col-span-7">
-            <MissionsCard missions={missions} />
-          </InView>
-          <InView className="col-span-5" delay={0.08}>
-            <UpcomingCard mocks={data.upcoming_mocks || []} />
-          </InView>
-        </div>
+          <div className="min-w-0 space-y-4 lg:space-y-6">
+            {/* Ildiz AI: bugungi shaxsiy reja (feature flag bilan) */}
+            {tutorEnabled && <DailyPlanCard />}
+            <InView>
+              <ScoreTrendCard recent={stats?.recent} />
+            </InView>
+            <InView>
+              <MissionsCard missions={missions} />
+            </InView>
+            <InView>
+              <UpcomingCard mocks={data.upcoming_mocks || []} />
+            </InView>
+            <InView>
+              <MagneticLoopCard userName={firstName} userStreak={p.streak} />
+            </InView>
+          </div>
         </div>
       </div>
 
