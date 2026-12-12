@@ -348,3 +348,8 @@ html:root[data-surface='student'] .theme-pastel .ps-dash-hero { background: var(
 /* ui/ primitives are shared with the staff panels, so their iOS blue is repainted for students only. */
 html:root[data-surface='student'] .bg-\[\#007AFF\] { background-color: #6A55D6; }
 html:root[data-surface='student'] .theme-pastel .ps-dash-hero { padding: 1.5rem; }
+
+/* While solving a test the runner's own prev/next bar owns the bottom of a phone screen. */
+@media (max-width: 639px) {
+  html:root[data-surface='student']:has(.exam-bottom-bar) .ilm-mobile-tabbar { display: none; }
+}
