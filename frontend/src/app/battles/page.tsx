@@ -60,6 +60,12 @@ type Mode = 'idle' | 'ai' | 'live-searching' | 'live' | 'result' | 'ghost';
 type OnlineUser = { id: number; name: string; avatar: string; elo: number };
 type IncomingChallenge = { battle_id: number; from: { name: string; id?: number } };
 
+const chip = (active: boolean) =>
+  cn(
+    'shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-colors',
+    active ? 'bg-ink text-white' : 'bg-[var(--surface-card)] text-[var(--text-primary)]',
+  );
+
 export default function BattlesPage() {
   const { user, access } = useAuthStore();
   const { isEnabled } = useFeatureFlags();
@@ -421,189 +427,138 @@ export default function BattlesPage() {
         {mode === 'idle' && (
           <div className="space-y-6">
             <GuidedTour id="arena" steps={ARENA_TOUR} />
-            {/* ── Hero ── */}
-            <section className="ps-dash-hero relative isolate">
-              <div className="min-w-0" data-tour="arena-hero">
-                <span className="ps-chip">
-                  <Swords className="size-3.5 text-[var(--ps-coral)]" /> Raqobatli o&apos;rganish
-                </span>
-                <button type="button" onClick={() => startTour('arena')} className="ps-chip ml-2 cursor-pointer">
-                  ? Qo&apos;llanma
-                </button>
-                <h1 className="ps-display mt-4 text-[38px] sm:text-[52px] xl:text-[60px]">
-                  <span className="relative inline-block text-[var(--ps-coral)]">
-                    Arena
-                    <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-[var(--ps-orange)] sm:-bottom-3 sm:h-4">
-                      <path className="ps-draw" d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                    </svg>
-                  </span>
-                  <span className="text-[var(--ps-purple)]">.</span>
-                </h1>
-                <p className="mt-7 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                  Tengdoshlaringizga qarshi chiqing, ligada ko&apos;tariling va bilimingizni jonli bellashuvda isbotlang.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    data-tour="arena-live"
-                    onClick={() => {
-                      soundFX.click();
-                      tgHaptic('medium');
-                      startLiveMatch();
-                    }}
-                    className="ps-btn ps-btn-ink"
-                  >
-                    <Swords className="size-4 text-[var(--ps-orange)]" /> Jonli raqib topish
-                    <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                  </button>
-                </div>
-              </div>
-            </section>
+            <div data-tour="arena-hero" className="flex flex-wrap items-center justify-between gap-2">
+              <h1 className="ps-display">Arena</h1>
+              <button type="button" onClick={() => startTour('arena')} className="ps-chip cursor-pointer">
+                ? Qo&apos;llanma
+              </button>
+            </div>
 
-            {/* ── Statistika bento ── */}
-            {arena && (() => {
-              const rk = getRankInfo(arena.elo_rating);
-              const decided = arena.wins + arena.losses + arena.draws;
-              const winRate = decided ? Math.round((arena.wins / decided) * 100) : 0;
-              return (
-                <div data-tour="arena-elo" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
-                  <div className="ps-ink col-span-2 relative overflow-hidden rounded-card p-6 lg:col-span-6">
-                    <span aria-hidden className="absolute -right-10 -top-10 size-36 rounded-full bg-[var(--ps-purple)] opacity-50" />
-                    <p className="ps-eyebrow relative text-white/60">Joriy unvon</p>
-                    <p className="ps-display relative mt-2 text-[32px] sm:text-[40px]">{rk.title}</p>
-                    <p className="relative mt-2 text-[13px] text-white/70">
-                      {rk.nextTitle ? (
-                        <>
-                          <b className="text-[var(--ps-orange)]">{rk.pointsNeeded} ELO</b> qoldi — {rk.nextTitle} unvoniga ko&apos;tarilish uchun g&apos;alabalarni davom ettiring.
-                        </>
-                      ) : (
-                        "Siz eng yuqori unvondasiz — o'rningizni himoya qiling!"
-                      )}
-                    </p>
-                    <div className="relative mt-4">
-                      <div className="mb-1.5 flex justify-between text-[11px] tabular-nums text-white/55">
-                        <span>{arena.elo_rating} ELO</span>
-                        {rk.nextElo && <span>{rk.nextElo} ELO</span>}
+            <div className="grid items-start gap-5 xl:grid-cols-2">
+            <div className="min-w-0 space-y-4">
+            <div data-tour="arena-elo" className="rounded-[32px] bg-ink p-5 text-white">
+              {arena && (() => {
+                const rk = getRankInfo(arena.elo_rating);
+                const decided = arena.wins + arena.losses + arena.draws;
+                const winRate = decided ? Math.round((arena.wins / decided) * 100) : 0;
+                return (
+                  <>
+                    <div className="flex items-end justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase text-butter">Joriy unvon</p>
+                        <p className="ps-display text-[28px] text-white">{rk.title}</p>
                       </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-white/12">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[var(--ps-orange)] to-[var(--ps-coral)]" style={{ width: `${rk.progressPercent}%` }} />
-                      </div>
+                      <p className="ps-num text-xl text-lilac">{arena.elo_rating} ELO</p>
                     </div>
-                  </div>
-                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-green)] p-5 text-white lg:col-span-2">
-                    <Trophy className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{arena.wins}</p>
-                    <p className="text-[12px] font-semibold text-white/75">G&apos;alaba</p>
-                  </div>
-                  <div className="relative overflow-hidden rounded-card bg-[var(--ps-orange)] p-5 text-[var(--ps-ink-solid)] lg:col-span-2">
-                    <Target className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{winRate}%</p>
-                    <p className="text-[12px] font-semibold text-black/65">G&apos;alaba ulushi</p>
-                  </div>
-                  <div className="col-span-2 relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-5 text-white lg:col-span-2">
-                    <Flame className="size-5" />
-                    <p className="ps-num mt-4 text-[44px]">{arena.total_battles}</p>
-                    <p className="text-[12px] font-semibold text-white/75">Janglar</p>
-                  </div>
-                </div>
-              );
-            })()}
+                    <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/15">
+                      <div className="h-full rounded-full bg-lilac" style={{ width: `${rk.progressPercent}%` }} />
+                    </div>
+                    <p className="mt-2 text-xs text-white/70">
+                      {rk.nextTitle
+                        ? `${rk.nextTitle} unvonigacha ${rk.pointsNeeded} ELO qoldi`
+                        : "Siz eng yuqori unvondasiz — o'rningizni himoya qiling!"}
+                    </p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {[
+                        { value: arena.wins, label: "g'alaba" },
+                        { value: `${winRate}%`, label: 'ulush' },
+                        { value: arena.total_battles, label: 'jang' },
+                      ].map((x) => (
+                        <div key={x.label} className="rounded-3xl bg-white/10 px-1 py-2.5 text-center">
+                          <p className="ps-num text-xl">{x.value}</p>
+                          <p className="text-xs text-white/70">{x.label}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                );
+              })()}
+              <button
+                type="button"
+                data-tour="arena-live"
+                onClick={() => {
+                  soundFX.click();
+                  tgHaptic('medium');
+                  startLiveMatch();
+                }}
+                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-lilac py-3.5 text-sm font-bold text-[var(--text-primary)] transition-transform hover:-translate-y-0.5"
+              >
+                <Swords className="size-4" /> Jonli raqib topish
+              </button>
+            </div>
 
-            {/* ── Fan filtri ── */}
             {arena && (arena.subjects || []).length > 0 && (
-              <div data-tour="arena-subjects" className="ds-seg flex max-w-full gap-1 overflow-x-auto no-scrollbar sm:w-fit">
-                {(arena.subjects || []).map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    data-active={selectedSubject === s.slug ? 'true' : undefined}
-                    onClick={() => selectSubject(s.slug)}
-                    className="ds-seg-item shrink-0 cursor-pointer font-semibold"
-                  >
-                    {s.name}
+              <div data-tour="arena-subjects" className="no-scrollbar flex gap-2 overflow-x-auto">
+                {(arena.subjects || []).map((x) => (
+                  <button key={x.id} type="button" onClick={() => selectSubject(x.slug)} className={chip(selectedSubject === x.slug)}>
+                    {x.name}
                   </button>
                 ))}
               </div>
             )}
 
-            {/* ── Duel turlari: bitta joyda, takrorsiz ── */}
-            <section data-tour="arena-modes" className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="ps-eyebrow text-[var(--text-muted)]">1v1 duel</p>
-                  <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">Duel <span className="text-[var(--ps-coral)]">turini tanlang</span></h2>
-                </div>
-                <div data-tour="arena-stake" className="flex flex-wrap items-center gap-2">
-                  <span className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-muted)]">
-                    <Coins className="size-4 text-amber-500" /> Tikish:
-                  </span>
-                  {[0, 25, 50, 100].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        soundFX.click();
-                        setSelectedStake(st);
-                      }}
-                      title="G'olib tikilgan tangani 2 baravar oladi"
-                      className={cn(
-                        'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all',
-                        selectedStake === st
-                          ? 'bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] shadow-md dark:bg-[var(--ps-on-ink)] dark:text-[var(--ps-ink-solid)]'
-                          : 'bg-[var(--ps-neutral)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      )}
-                    >
-                      {st === 0 ? 'Bepul' : `${st} 🪙`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-2 min-[1792px]:grid-cols-4">
-                {[
-                  { onClick: startLiveMatch, icon: Swords, title: 'Jonli raqib', desc: "Onlayn o'quvchi bilan real vaqtda bellashing va ELO to'plang.", cta: 'Raqib topish', tone: 'bg-[var(--ps-coral)]', tour: undefined },
-                  { onClick: () => setMode('ghost'), icon: Zap, title: 'Tezkor duel', desc: "Kutish yo'q: boshqa o'quvchining oldingi o'yini (Ghost) bilan bellashing.", cta: 'Boshlash', tone: 'bg-[var(--ps-orange)]', tour: 'arena-ghost' },
-                  { onClick: () => startAiBattle(), icon: Bot, title: 'AI bilan mashq', desc: "Xavfsiz mashq: AI bilan tezkor savollarda kuchingizni sinang.", cta: 'Boshlash', tone: 'bg-[var(--ps-purple)]', tour: undefined },
-                  { onClick: inviteFriend, icon: Share2, title: "Do'stni chorlash", desc: "Sinfdoshingizga Telegram orqali duel havolasini yuboring.", cta: 'Ulashish', tone: 'bg-[var(--ps-green)]', tour: undefined, copy: true },
-                ].map((c) => (
-                  <div
-                    key={c.title}
-                    role="button"
-                    tabIndex={0}
-                    data-tour={c.tour}
-                    onClick={() => {
-                      soundFX.click();
-                      tgHaptic('medium');
-                      c.onClick();
-                    }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') c.onClick(); }}
-                    className="ps-card ps-lift tactile-btn group relative flex cursor-pointer flex-col overflow-hidden p-5"
-                  >
-                    <span aria-hidden className={cn('absolute -right-10 -top-10 size-28 rounded-full opacity-25', c.tone)} />
-                    <span className={cn('relative inline-flex size-12 items-center justify-center rounded-2xl', c.tone, c.tone.includes('orange') ? 'text-[var(--ps-ink-solid)]' : 'text-white')}>
-                      <c.icon className="size-6" />
+            <div data-tour="arena-stake" className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1.5 text-[13px] font-bold">
+                <Coins className="size-4 text-gold-ink" /> Tikish:
+              </span>
+              {[0, 25, 50, 100].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => {
+                    soundFX.click();
+                    setSelectedStake(st);
+                  }}
+                  title="G'olib tikilgan tangani 2 baravar oladi"
+                  className={chip(selectedStake === st)}
+                >
+                  {st === 0 ? 'Bepul' : `${st} tanga`}
+                </button>
+              ))}
+            </div>
+            </div>
+
+            <div className="min-w-0 space-y-3">
+            <section data-tour="arena-modes" className="grid grid-cols-2 gap-2.5">
+              {[
+                { onClick: startLiveMatch, icon: Swords, title: 'Jonli raqib', desc: "Onlayn o'quvchi bilan real vaqtda", tone: 'bg-lilac', tour: undefined },
+                { onClick: () => setMode('ghost'), icon: Zap, title: 'Tezkor duel', desc: "Ghost: oldingi o'yin bilan", tone: 'bg-mint', tour: 'arena-ghost' },
+                { onClick: () => startAiBattle(), icon: Bot, title: 'AI bilan mashq', desc: 'Xavfsiz, tezkor savollar', tone: 'bg-butter', tour: undefined },
+                { onClick: inviteFriend, icon: Share2, title: "Do'stni chorlash", desc: 'Telegram havolasi orqali', tone: 'bg-peach', tour: undefined, copy: true },
+              ].map((c) => (
+                <div
+                  key={c.title}
+                  role="button"
+                  tabIndex={0}
+                  data-tour={c.tour}
+                  onClick={() => {
+                    soundFX.click();
+                    tgHaptic('medium');
+                    c.onClick();
+                  }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') c.onClick(); }}
+                  className={cn('flex min-h-36 cursor-pointer flex-col rounded-3xl p-4 transition-transform hover:-translate-y-0.5', c.tone)}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-ink text-white">
+                      <c.icon className="size-5" />
                     </span>
-                    <h3 className="ps-display relative mt-4 text-[22px]">{c.title}</h3>
-                    <p className="relative mt-1.5 text-[13px] leading-relaxed text-[var(--text-muted)]">{c.desc}</p>
-                    <div className="relative mt-auto flex items-center gap-2 pt-5">
-                      <span className="ps-btn ps-btn-ink !min-h-11 flex-1 justify-between">
-                        {c.cta}
-                        <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                      </span>
-                      {c.copy && (
-                        <button
-                          type="button"
-                          onClick={copyInviteLink}
-                          title="Nusxa olish"
-                          aria-label="Havoladan nusxa olish"
-                          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ps-neutral)] text-[var(--text-primary)] transition-transform hover:-translate-y-0.5"
-                        >
-                          <Copy className="size-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    {c.copy && (
+                      <button
+                        type="button"
+                        onClick={copyInviteLink}
+                        title="Nusxa olish"
+                        aria-label="Havoladan nusxa olish"
+                        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/70 dark:bg-white/10"
+                      >
+                        <Copy className="size-4" />
+                      </button>
+                    )}
+                  </span>
+                  <span className="ps-display mt-auto pt-4 text-base leading-tight">{c.title}</span>
+                  <span className="mt-1 text-xs text-[var(--text-secondary)]">{c.desc}</span>
+                </div>
+              ))}
             </section>
 
             {onlineUsers.length > 0 && (
@@ -655,54 +610,42 @@ export default function BattlesPage() {
                 tgHaptic('medium');
                 setShowClassBattle(true);
               }}
-              className="ps-card ps-lift flex w-full cursor-pointer flex-wrap items-center justify-between gap-4 !rounded-card p-5 text-left"
+              className="ps-card flex w-full cursor-pointer items-center gap-3 p-4 text-left"
             >
-              <span className="flex items-center gap-4">
-                <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--ps-orange)] text-[var(--ps-ink-solid)]">
-                  <Users className="size-6" />
-                </span>
-                <span>
-                  <span className="block text-[16px] font-bold">Sinf jangi</span>
-                  <span className="block text-[13px] text-[var(--text-muted)]">Ustozingiz bergan 6 xonali PIN bilan sinf jangiga qo&apos;shiling.</span>
-                </span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-soft">
+                <Users className="size-5" />
               </span>
-              <span className="ps-btn ps-btn-ink !min-h-11">PIN kiritish <ArrowRight className="size-4" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">Sinf jangi</span>
+                <span className="block text-xs text-[var(--text-muted)]">Ustoz bergan 6 xonali PIN bilan</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-ink px-3 py-2 text-xs font-bold text-white">PIN kiritish</span>
             </button>
 
-            {/* Mini-o'yinlar */}
-            <div data-tour="arena-games" className="space-y-4">
-              <div>
-                <p className="ps-eyebrow text-[var(--text-muted)]">Mini-o&apos;yinlar</p>
-                <h2 className="ps-display mt-2 text-[28px] sm:text-[34px]">Intellektual <span className="text-[var(--ps-green)]">o&apos;yinlar</span></h2>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">Xaritalar, tarixiy shaxslar va xronologiya bo&apos;yicha maxsus sinovlar</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-tour="arena-games" className="space-y-3">
+              <h2 className="ps-display pt-2 text-xl">Intellektual o&apos;yinlar</h2>
+              <div className="ps-card divide-y divide-[var(--border-card)] px-4">
                 {[
-                  { href: '/games/map', icon: MapPin, badge: 'Xarita', title: "Xarita topshirig'i", desc: 'Tarixiy xaritalardan qadimiy hudud, shahar va davlatlarni aniqlang.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-blue)] text-[var(--ps-ink-solid)]', dark: false },
-                  { href: '/games/character', icon: UserCheck, badge: 'Tarixiy shaxs', title: 'Tarixiy shaxslar', desc: 'Tarixiy shaxslar hayoti va faoliyatini savollarda oching.', reward: '+25 XP • +10 tanga', tone: 'bg-[var(--ps-purple)] text-white', dark: true },
-                  { href: '/games/timeline', icon: History, badge: 'Xronologiya', title: "Vaqt o'qi (Timeline)", desc: "Voqealar ketma-ketligini xronologik tartibda to'g'ri joylashtiring.", reward: '+30 XP • +15 tanga', tone: 'bg-[var(--ps-green)] text-white', dark: true },
+                  { href: '/games/map', icon: MapPin, title: "Xarita topshirig'i", reward: '+25 XP · +10 tanga', tone: 'bg-mint' },
+                  { href: '/games/character', icon: UserCheck, title: 'Tarixiy shaxslar', reward: '+25 XP · +10 tanga', tone: 'bg-lilac' },
+                  { href: '/games/timeline', icon: History, title: "Vaqt o'qi", reward: '+30 XP · +15 tanga', tone: 'bg-butter' },
                 ].map((g) => (
-                  <Link key={g.href} href={g.href} className={cn('group relative flex flex-col justify-between gap-6 overflow-hidden rounded-card p-6 transition-transform hover:-translate-y-1', g.tone)}>
-                    <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/15" />
-                    <span className="relative flex items-center justify-between">
-                      <span className="inline-flex size-12 items-center justify-center rounded-full bg-black/15">
-                        <g.icon className="size-6" />
-                      </span>
-                      <span className="rounded-full bg-black/15 px-2.5 py-1 text-[11px] font-bold">{g.badge}</span>
+                  <Link key={g.href} href={g.href} className="flex items-center gap-3 py-3">
+                    <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl', g.tone)}>
+                      <g.icon className="size-5" />
                     </span>
-                    <span className="relative">
-                      <span className="ps-display block text-[24px]">{g.title}</span>
-                      <span className={cn('mt-1.5 block text-[12px] leading-relaxed', g.dark ? 'text-white/75' : 'text-black/65')}>{g.desc}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold">{g.title}</span>
+                      <span className="block text-xs text-[var(--text-muted)]">{g.reward}</span>
                     </span>
-                    <span className="relative flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold">{g.reward}</span>
-                      <span className="flex size-10 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-on-ink)] transition-transform group-hover:-rotate-45">
-                        <ArrowRight className="size-4" />
-                      </span>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                      <ArrowRight className="size-4" />
                     </span>
                   </Link>
                 ))}
               </div>
+            </div>
+            </div>
             </div>
           </div>
         )}
