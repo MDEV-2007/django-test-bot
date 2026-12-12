@@ -19,7 +19,6 @@ const MAIN = STUDENT_SECTIONS.filter((s) => s.id !== 'premium');
 const EXTRA: NavItem[] = [
   { id: 'progress', href: '/progress', label: 'Statistika', icon: BarChart3 },
   { id: 'shop', href: '/shop', label: "Do'kon", icon: Gift },
-  { id: 'premium', href: '/premium', label: 'Premium', icon: Crown },
 ];
 
 /** Desktop (lg+) suzuvchi to'q menyu. Mobilda uning o'rnini MobileTabBar bosadi. */
@@ -91,7 +90,7 @@ export default function Sidebar({ user: propUser }: { user?: any }) {
             <ShieldCheck className="size-4" /> <span className="flex-1 truncate">Super Admin paneli</span> <ChevronRight className="size-3.5" />
           </Link>
         )}
-        <Link href="/premium" className="group relative flex flex-col gap-3 overflow-hidden rounded-[26px] bg-[linear-gradient(145deg,#FFF4CC_0%,#F7D36B_42%,#D69A1E_100%)] p-4 text-[#16161D] shadow-[0_16px_34px_-16px_rgba(224,168,27,0.75),inset_0_1px_0_rgba(255,255,255,0.75)] transition-transform hover:-translate-y-0.5">
+        <Link href="/premium" aria-current={pathname.startsWith('/premium') ? 'page' : undefined} className="group relative flex flex-col gap-3 overflow-hidden rounded-[26px] bg-[linear-gradient(145deg,#FFF4CC_0%,#F7D36B_42%,#D69A1E_100%)] p-4 text-[#16161D] shadow-[0_16px_34px_-16px_rgba(224,168,27,0.75),inset_0_1px_0_rgba(255,255,255,0.75)] transition-transform hover:-translate-y-0.5">
           {/* Ustidan o'tadigan yaltirash */}
           <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/45 blur-md transition-transform duration-700 group-hover:translate-x-[520%] motion-reduce:hidden" />
           <span className="relative flex items-center justify-between [@media(max-height:820px)]:hidden">
