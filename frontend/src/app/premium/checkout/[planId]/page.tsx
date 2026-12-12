@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, Upload, CreditCard, Copy, Check, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, Copy, Check, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch, apiUpload } from '@/lib/api-client';
 import { trackEvent } from '@/lib/analytics';
@@ -17,6 +17,21 @@ type CheckoutInfo = {
   card_number: string;
   card_holder: string;
 };
+
+// Faqat ko'rsatma matni uchun: to'lov qaysi ilovadan bo'lmasin, chek bir xil tekshiriladi.
+const METHODS = ['Click', 'Payme', 'Uzum Bank', 'Bank ilovasi'];
+
+function Step({ n, title, active, children }: { n: number; title: string; active?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${active ? 'bg-ink text-white' : 'bg-soft'}`}>{n}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">{title}</span>
+        <span className="block text-xs text-[var(--text-muted)]">{children}</span>
+      </span>
+    </li>
+  );
+}
 
 export default function CheckoutPage() {
   return (
@@ -37,6 +52,7 @@ function CheckoutPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [method, setMethod] = useState(METHODS[0]);
 
   // Voronka: to'lov sahifasi ochildi.
   useEffect(() => {
@@ -121,33 +137,36 @@ function CheckoutPageInner() {
           )}
         </div>
 
-        {/* Apple Wallet Style Bank Card */}
-        <div className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white">
-                    <div className="relative flex items-center justify-between">
-            <span className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-white/60">
-              <CreditCard className="size-4 text-butter" /> Qabul qiluvchi karta
-            </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] font-semibold text-white/80">
-              Uzcard / Humo
-            </span>
-          </div>
-
-          <div className="relative mt-6 flex items-center justify-between gap-3">
-            <p className="font-mono text-[20px] sm:text-[24px] font-bold tracking-wider text-white">
-              {info.card_number}
-            </p>
+        <h2 className="text-[15px] font-bold">To&apos;lov usuli</h2>
+        <div className="!mt-3 flex gap-2 overflow-x-auto no-scrollbar">
+          {METHODS.map((m) => (
             <button
+              key={m}
               type="button"
-              onClick={copyCard}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-all active:scale-95 cursor-pointer"
+              aria-pressed={method === m}
+              onClick={() => setMethod(m)}
+              className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold ${method === m ? 'bg-ink text-white' : 'bg-[var(--surface-card)]'}`}
             >
-              {copied ? <Check className="size-3.5 text-mint" /> : <Copy className="size-3.5" />}
-              <span>{copied ? 'Nusxalandi' : 'Nusxalash'}</span>
+              {m}
             </button>
-          </div>
-
-          <p className="relative mt-3 text-[13px] font-medium text-white/70">{info.card_holder}</p>
+          ))}
         </div>
+
+        <ol className="space-y-4 rounded-[28px] bg-[var(--surface-card)] p-4">
+          <Step n={1} title="Kartaga o'tkazing" active>
+            <span className="block">{method} orqali shu kartaga (Uzcard / Humo):</span>
+            <span className="mt-1.5 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[17px] font-bold tracking-wide text-[var(--text-primary)]">{info.card_number}</span>
+              <button type="button" onClick={copyCard} className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-xs font-bold text-[var(--text-primary)]">
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? 'Nusxalandi' : 'Nusxalash'}
+              </button>
+            </span>
+            <span className="mt-1 block">{info.card_holder}</span>
+          </Step>
+          <Step n={2} title="Chek skrinshotini yuklang">Summa va sana ko&apos;rinib tursin</Step>
+          <Step n={3} title="Moderator tasdiqlaydi">Shundan so&apos;ng darhol faollashadi</Step>
+        </ol>
 
         {error && (
           <div className="rounded-3xl bg-peach p-4 text-[13px] font-semibold text-coral-ink">
@@ -155,59 +174,42 @@ function CheckoutPageInner() {
           </div>
         )}
 
-        {/* Receipt Upload Card */}
-        <div className="ps-card space-y-4 p-5">
-          <div>
-            <h3 className="text-[15px] font-bold text-foreground">To&apos;lov chekini biriktiring</h3>
-            <p className="text-[12.5px] text-[var(--text-muted)] mt-0.5">
-              Click, Payme yoki bank ilovasidan to&apos;lov skrinshotini yuklang
-            </p>
-          </div>
-
-          <label
-            htmlFor="screenshot"
-            className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/[0.1] dark:border-white/[0.12] bg-[var(--surface-card)] p-6 text-center cursor-pointer hover:border-[var(--text-primary)] transition-colors"
-          >
-            <div className="flex size-11 items-center justify-center rounded-full bg-lilac text-indigo-ink">
-              <Upload className="size-5" />
-            </div>
-            <span className="text-[13.5px] font-semibold text-foreground">
-              {file ? file.name : 'Skrinshotni tanlash uchun bosing'}
-            </span>
-            <span className="text-[11.5px] text-[var(--text-muted)]">PNG, JPG yoki WebP formatda</span>
-            <input
-              id="screenshot"
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-          </label>
-          <label className="mt-3 block space-y-1.5">
-            <span className="text-[13px] font-semibold text-foreground">Chek (tranzaksiya) raqami</span>
-            <input
-              value={receiptId}
-              onChange={(e) => setReceiptId(e.target.value)}
-              placeholder="Masalan: 1234567890"
-              className="h-11 w-full rounded-xl border border-border bg-card px-3 text-[14px]"
-            />
-            <span className="block text-[11.5px] text-[var(--text-muted)]">Bank ilovasidagi to&apos;lov chekida ko&apos;rsatilgan raqam. Bir chek faqat bir marta qabul qilinadi.</span>
-          </label>
-        </div>
+        <label
+          htmlFor="screenshot"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-[28px] border-2 border-dashed border-lilac bg-[var(--surface-card)] p-6 text-center"
+        >
+          <span className="flex size-12 items-center justify-center rounded-full bg-soft text-indigo-ink">
+            <ImageIcon className="size-5" />
+          </span>
+          <span className="max-w-full truncate text-sm font-bold">{file ? file.name : 'Chek skrinshotini yuklash'}</span>
+          <span className="text-xs text-[var(--text-muted)]">PNG, JPG yoki WebP</span>
+          <input
+            id="screenshot"
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
+          />
+        </label>
+        <label className="block space-y-1.5 rounded-[28px] bg-[var(--surface-card)] p-4">
+          <span className="text-[13px] font-bold">Chek (tranzaksiya) raqami</span>
+          <input
+            value={receiptId}
+            onChange={(e) => setReceiptId(e.target.value)}
+            placeholder="Masalan: 1234567890"
+            className="h-11 w-full rounded-full border border-border bg-card px-4 text-[14px]"
+          />
+          <span className="block text-[11.5px] text-[var(--text-muted)]">Bank ilovasidagi chekda ko&apos;rsatilgan raqam. Bir chek faqat bir marta qabul qilinadi.</span>
+        </label>
 
         <button
           onClick={submit}
           disabled={submitting || receiptId.trim().length < 4}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+          className="flex w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-bold text-white disabled:cursor-default disabled:opacity-50"
         >
-          <Upload className="size-4" />
-          <span>{submitting ? 'Yuborilmoqda...' : "To'lov chekini tasdiqlashga yuborish"}</span>
+          <span>{submitting ? 'Yuborilmoqda...' : 'Tasdiqlashga yuborish'}</span>
+          <span className="flex size-11 items-center justify-center rounded-full bg-lilac text-[#17161D]"><ArrowRight className="size-4" /></span>
         </button>
-
-        <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-[var(--text-muted)]">
-          <ShieldCheck className="size-4 text-mint" />
-          <span>Moderator chekni tekshirgach, obunangiz darhol faollashadi</span>
-        </p>
       </main>
     </>
   );

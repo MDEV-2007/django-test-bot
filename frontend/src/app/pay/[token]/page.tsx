@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { BrandMark } from '@/components/BrandMark';
-import { Copy, Check, Upload, ShieldCheck, CheckCircle2, Loader2 } from 'lucide-react';
+import { Copy, Check, Upload, ShieldCheck, CheckCircle2, Loader2, ArrowRight } from 'lucide-react';
 
 type ParentCheckout = {
   student_name: string;
@@ -28,6 +28,7 @@ export default function ParentPayPage() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     fetch(endpoint)
@@ -102,7 +103,28 @@ export default function ParentPayPage() {
           </div>
         )}
 
-        {info && !done && (
+        {info && !done && !started && (
+          <>
+            <section className="rounded-[32px] bg-card p-5">
+              <span className="inline-block rounded-full bg-soft px-2.5 py-1 text-[11px] font-bold text-indigo-ink">Telegram bot orqali yuborilgan havola</span>
+              <h2 className="ps-display mt-4 text-2xl font-bold">To&apos;lovni yakunlang</h2>
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-3xl bg-mint p-4">
+                <div>
+                  <p className="text-sm font-bold">{info.plan.name}</p>
+                  <p className="text-xs">{info.student_name} uchun · {info.plan.duration_days} kun</p>
+                </div>
+                <p className="ps-num text-2xl">{price} <span className="text-sm">so&apos;m</span></p>
+              </div>
+              <p className="mt-4 text-[13px] text-muted-foreground">To&apos;lovdan keyin chekni shu sahifada yuklang.</p>
+            </section>
+            <button type="button" onClick={() => setStarted(true)} className="flex w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-bold text-white">
+              <span>Davom etish</span>
+              <span className="flex size-11 items-center justify-center rounded-full bg-lilac text-[#17161D]"><ArrowRight className="size-4" /></span>
+            </button>
+          </>
+        )}
+
+        {info && !done && started && (
           <>
             <section className="rounded-[32px] bg-card p-5">
               <p className="text-sm text-muted-foreground">O&apos;quvchi: <strong className="text-foreground">{info.student_name}</strong></p>

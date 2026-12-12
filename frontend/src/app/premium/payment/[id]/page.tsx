@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, XCircle, Clock, ChevronLeft } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, ChevronLeft, Check } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 import AppShell from '@/components/AppShell';
@@ -82,6 +82,7 @@ export default function PaymentStatusPage() {
             ['Reja', payment.plan_name],
             ['Summa', `${Number(payment.amount).toLocaleString()} so'm`],
             ['Sana', new Date(payment.created_at).toLocaleString('uz-UZ')],
+            ['To\'lov raqami', `#${id}`],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 py-3">
               <dt className="text-[var(--text-muted)]">{k}</dt>
@@ -90,11 +91,26 @@ export default function PaymentStatusPage() {
           ))}
         </dl>
 
-        {payment.status !== 'pending' && (
-          <Link href="/premium/payments" className="flex h-12 w-full items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
-            To&apos;lovlarim ro&apos;yxati
-          </Link>
-        )}
+        <div className="ps-card p-4">
+          <h2 className="text-[15px] font-bold">Holatlar</h2>
+          <ol className="mt-3 space-y-3 text-[13px]">
+            {[
+              ['Chek yuborildi', 'bg-teal-brand text-white'],
+              [payment.status === 'rejected' ? 'Moderator rad etdi' : payment.status === 'approved' ? 'Moderator tasdiqladi' : 'Moderator tekshirmoqda',
+                payment.status === 'rejected' ? 'bg-coral text-white' : payment.status === 'approved' ? 'bg-teal-brand text-white' : 'bg-gold text-white'],
+              [payment.status === 'approved' ? 'Kirish ochildi' : 'Kirish ochiladi', payment.status === 'approved' ? 'bg-teal-brand text-white' : 'bg-soft'],
+            ].map(([label, tone]) => (
+              <li key={label} className="flex items-center gap-2.5">
+                <span className={`flex size-6 items-center justify-center rounded-full ${tone}`}><Check className="size-3 stroke-[3]" /></span>
+                {label}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <Link href="/premium/payments" className="flex h-12 w-full items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
+          To&apos;lovlarim ro&apos;yxati
+        </Link>
       </main>
     </div>
   );

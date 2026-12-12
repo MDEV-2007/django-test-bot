@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Crown, CheckCircle2, ArrowRight, Lock, Receipt,
+  Crown, CheckCircle2, Check, ArrowRight, Lock, Receipt,
   ShieldCheck, Zap, Sparkles, HelpCircle,
   Award, Users, XCircle
 } from 'lucide-react';
@@ -79,7 +79,6 @@ export default function PremiumPage() {
   const router = useRouter();
   const { access, authReady } = useAuthStore();
   const [data, setData] = useState<PlansData | null>(null);
-  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
 
   // Voronka: tariflar sahifasi ochildi (faqat kirgan foydalanuvchi uchun, bir marta).
   useEffect(() => {
@@ -93,11 +92,7 @@ export default function PremiumPage() {
     }
     if (!access) return;
     apiFetch<PlansData>('/api/premium/plans/')
-      .then((d) => {
-        setData(d);
-        const recommended = d.plans.find((p) => p.duration_days === 180);
-        setSelectedPlanId((prev) => prev ?? recommended?.id ?? d.plans[0]?.id ?? null);
-      })
+      .then(setData)
       .catch((e) => toast.error(e instanceof Error ? e.message : 'Yuklashda xatolik yuz berdi'));
   }, [authReady, access, router]);
 
@@ -221,238 +216,122 @@ export default function PremiumPage() {
           )}
 
           {/* 4. Tariflar */}
-          <section id="tariflar" className="scroll-mt-24 space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-3 px-1">
-              <div>
-                <h2 className="ps-display text-2xl">Tarifni tanlang</h2>
-              </div>
-              <span className="ps-chip">
-                <ShieldCheck className="size-3.5 text-[var(--ps-green)]" /> Kartaga o&apos;tkazma · chek orqali tasdiqlanadi
-              </span>
-            </div>
-
+          <section id="tariflar" className="scroll-mt-24 space-y-3">
+            <h2 className="ps-display px-1 text-2xl">Tarifni tanlang</h2>
             {!data && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1792px]:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-[440px] w-full rounded-hero" />
-                ))}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 w-full rounded-3xl" />)}
               </div>
             )}
-
-            <div className={cn('grid grid-cols-1 items-stretch gap-4', planGridCols)}>
-              {data?.plans.map((p, planIdx) => {
-                const isSelected = selectedPlanId === p.id;
+            <div className={cn('grid grid-cols-1 items-stretch gap-3', planGridCols)}>
+              {data?.plans.map((p, i) => {
                 const active = isPlanActive(p);
-                const mConfig = cardStyle(p, data.plans);
-                const isSingleTestPlan = p.plan_type === 'mock_test' || p.duration_days === 0;
-
+                const style = cardStyle(p, data.plans);
+                const single = p.plan_type === 'mock_test' || p.duration_days === 0;
+                const badge = active ? 'Sizda faol' : style.discountPercent;
+                const body = (
+                  <>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold">{p.name}</span>
+                      {badge && (
+                        <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', active ? 'bg-[var(--surface-card)] text-teal-ink' : 'bg-ink text-white')}>{badge}</span>
+                      )}
+                    </span>
+                    <span className="flex items-baseline gap-1">
+                      <span className="ps-num text-[30px] leading-none">{Number(p.price).toLocaleString()}</span>
+                      <span className="text-xs">so&apos;m / {single ? '1 test' : `${p.duration_days} kun`}</span>
+                    </span>
+                    <span className="text-xs leading-relaxed opacity-80">{style.perMonthText || p.description}</span>
+                  </>
+                );
+                const cls = cn('flex flex-col gap-2 rounded-3xl p-4 text-left', ['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach'][i % 4]);
+                if (active) return <div key={p.id} className={cls}>{body}</div>;
                 return (
-                  <div
-                    key={p.id}
-                    onClick={() => setSelectedPlanId(p.id)}
-                    className={cn(
-                      'flex cursor-pointer flex-col justify-between rounded-3xl p-5 transition-transform hover:-translate-y-0.5',
-                      ['bg-lilac', 'bg-mint', 'bg-butter', 'bg-peach'][planIdx % 4],
-                      isSelected && 'ring-2 ring-[var(--text-primary)]'
-                    )}
-                  >
-                    <div className="relative space-y-4">
-                      {/* Yorliqlar */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            'rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider',
-                            'bg-white/70 dark:bg-white/10'
-                          )}
-                        >
-                          {mConfig.ribbon}
-                        </span>
-                        {mConfig.discountPercent && (
-                          <span className="rounded-full bg-ink px-2.5 py-1 font-mono text-[12px] font-bold text-white">
-                            {mConfig.discountPercent}
-                          </span>
-                        )}
-                      </div>
-
-                      <div>
-                        <h3 className="text-[15px] font-bold">{p.name}</h3>
-                        <p className={'mt-1 text-xs leading-relaxed text-[var(--text-secondary)]'}>{p.description}</p>
-                      </div>
-
-                      {/* Narx */}
-                      <div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="ps-num text-[32px] leading-none">{Number(p.price).toLocaleString()}</span>
-                          <span className={'text-xs text-[var(--text-secondary)]'}>
-                            so&apos;m{p.duration_days > 0 ? ` / ${p.duration_days} kun` : ' (1 ta test)'}
-                          </span>
-                        </div>
-                        {mConfig.perMonthText && (
-                          <p className={'mt-2 inline-block rounded-full bg-white/70 px-3 py-1 text-xs font-bold dark:bg-white/10'}>
-                            {mConfig.perMonthText}
-                          </p>
-                        )}
-                      </div>
-
-                      {isSingleTestPlan && (
-                        <p className="rounded-2xl bg-white/70 p-3 text-xs font-semibold leading-snug dark:bg-white/10">
-                          <strong>Eslatma:</strong> bu tarif faqat siz tanlagan 1 ta mock imtihonni ochadi.
-                        </p>
-                      )}
-
-                      <div className={'h-px w-full bg-black/10 dark:bg-white/10'} />
-
-                      {/* Imkoniyatlar */}
-                      <ul className="space-y-2.5 text-[13px]">
-                        {p.features.map((f, i) => {
-                          const isNegative = f.toLowerCase().includes('kirmaydi') || f.toLowerCase().includes('emas');
-                          return (
-                            <li key={i} className="flex items-start gap-2.5">
-                              <span
-                                className={cn(
-                                  'mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-full',
-                                  isNegative ? 'bg-white/70 dark:bg-white/10' : 'bg-ink text-white'
-                                )}
-                              >
-                                {isNegative ? <XCircle className="size-3 opacity-50" /> : <CheckCircle2 className="size-3" />}
-                              </span>
-                              <span className={cn('leading-snug', isNegative ? 'line-through opacity-45' : 'font-semibold')}>{f}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-
-                    {/* Tugma */}
-                    <div className="relative mt-6 pt-2">
-                      {active ? (
-                        <button disabled className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-white/70 text-[13.5px] font-bold text-teal-ink dark:bg-white/10">
-                          <CheckCircle2 className="size-4" /> Sizda faol
-                        </button>
-                      ) : isSingleTestPlan ? (
-                        <div className="space-y-2">
-                          <Link href="/tests" className="ps-btn ps-btn-ghost w-full">
-                            Test tanlab ochish <ArrowRight className="size-4" />
-                          </Link>
-                          <p className="text-center text-[12px] text-[var(--text-muted)]">
-                            Yoki{' '}
-                            <Link href={`/premium/checkout/${p.id}`} className="font-bold text-[var(--ps-purple)] hover:underline">
-                              to&apos;g&apos;ridan-to&apos;g&apos;ri to&apos;lash
-                            </Link>
-                          </p>
-                        </div>
-                      ) : (
-                        <Link
-                          href={`/premium/checkout/${p.id}`}
-                          className={cn('ps-btn w-full', isSelected ? 'ps-btn-ink' : 'ps-btn-ghost')}
-                        >
-                          Obunani boshlash
-                          <span className="ps-btn-arrow"><ArrowRight className="size-4" /></span>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
+                  <Link key={p.id} href={single ? '/tests' : `/premium/checkout/${p.id}`} className={cn(cls, 'transition-transform hover:-translate-y-0.5')}>
+                    {body}
+                  </Link>
                 );
               })}
             </div>
           </section>
 
-          {/* 5. Taqqoslash — faqat backend narxlaridan */}
-          {singlePlan && (proMaxPlan || monthlyPro) && (
-          <section className="ps-card relative overflow-hidden !rounded-hero p-6 sm:p-9">
-            <span aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-[var(--ps-purple)] opacity-10" />
-            <div className="relative mx-auto max-w-2xl text-center">
-              <span className="ps-chip"><Sparkles className="size-3.5 text-[var(--ps-purple)]" /> Taqqoslash</span>
-              <h2 className="ps-display mt-4 text-[28px] sm:text-[38px]">Qaysi tarif sizga mos?</h2>
-              <p className="mt-2 text-[13.5px] text-[var(--text-muted)]">Narxlar to&apos;g&apos;ridan-to&apos;g&apos;ri tariflar ro&apos;yxatidan olinadi</p>
-            </div>
-            <div className="relative mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2 md:items-end">
-              <div className="relative overflow-hidden rounded-card bg-[var(--ps-neutral)] p-6">
-                <p className="text-[11.5px] font-black uppercase tracking-wider text-[var(--text-muted)]">Alohida 1 ta test</p>
-                <p className="ps-num mt-2 text-[30px] leading-none">{Number(singlePlan.price).toLocaleString('uz-UZ')}</p>
-                <p className="mt-1 text-[12px] font-semibold text-[var(--text-muted)]">so&apos;m · har bir imtihon uchun</p>
-                <ul className="mt-4 space-y-2 border-t border-[var(--border-card)] pt-4 text-[12.5px] text-[var(--text-secondary)]">
-                  <li>• Faqat tanlangan 1 ta test ochiladi</li>
-                  <li>• Kamdan-kam imtihon topshiradiganlar uchun</li>
-                  <li>• AI Mentor imtiyozlari kirmaydi</li>
-                </ul>
-              </div>
-              {proMaxPlan ? (
-                <div className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
-                  <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{proMaxPlan.name}</p>
-                  <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(proMaxPlan.price).toLocaleString('uz-UZ')}</p>
-                  <p className="relative mt-1 text-[12px] font-semibold text-white/80">
-                    so&apos;m / {proMaxPlan.duration_days} kun
-                    {proMaxPlan.monthly_mock_credits
-                      ? ` · har bir Mock ≈ ${Math.round(Number(proMaxPlan.price) / proMaxPlan.monthly_mock_credits).toLocaleString('uz-UZ')} so'm`
-                      : ''}
-                  </p>
-                  <ul className="relative mt-4 space-y-2 border-t border-white/20 pt-4 text-[12.5px] font-semibold">
-                    {proMaxPlan.features.slice(0, 4).map((t) => (
-                      <li key={t} className="flex items-center gap-2">
-                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/25"><CheckCircle2 className="size-3" /></span>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : monthlyPro && (
-                <div className="relative overflow-hidden rounded-card bg-[var(--ps-purple)] p-6 text-white md:-translate-y-3">
-                  <p className="relative text-[11.5px] font-black uppercase tracking-wider text-white/75">{monthlyPro.name}</p>
-                  <p className="ps-num relative mt-2 text-[30px] leading-none">{Number(monthlyPro.price).toLocaleString('uz-UZ')}</p>
-                  <p className="relative mt-1 text-[12px] font-semibold text-white/80">so&apos;m / {monthlyPro.duration_days} kun · mock testlar kirmaydi</p>
-                  <ul className="relative mt-4 space-y-2 border-t border-white/20 pt-4 text-[12.5px] font-semibold">
-                    {monthlyPro.features.slice(0, 4).map((t) => (
-                      <li key={t} className="flex items-center gap-2">
-                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/25"><CheckCircle2 className="size-3" /></span>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </section>
+          {/* 5. Imkoniyatlar — backend ro'yxatidan */}
+          {[monthlyPro, proMaxPlan].map((plan) => plan && plan.features.length > 0 && (
+            <section key={plan.id} className="rounded-[28px] bg-[var(--surface-card)] p-5">
+              <h2 className="text-base font-bold">{plan.name} tarifiga nimalar kiradi</h2>
+              <ul className="mt-3 space-y-2.5 text-[13px] leading-relaxed">
+                {plan.features.map((f) => {
+                  const no = f.toLowerCase().includes('kirmaydi') || f.toLowerCase().includes('emas');
+                  return (
+                    <li key={f} className="flex gap-2.5">
+                      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full', no ? 'bg-soft' : 'bg-ink text-white')}>
+                        {no ? <XCircle className="size-3" /> : <Check className="size-3 stroke-[3]" />}
+                      </span>
+                      <span className={no ? 'opacity-60' : ''}>{f}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+
+          {/* 6. Taqqoslash — narxlar backenddan */}
+          {singlePlan && monthlyPro && (
+            <section className="rounded-[28px] bg-[var(--surface-card)] p-5">
+              <h2 className="text-base font-bold">Taqqoslash</h2>
+              <table className="mt-2 w-full text-center text-xs">
+                <thead>
+                  <tr className="font-bold">
+                    <th />
+                    <th className="py-3">1 ta test</th>
+                    <th className="py-3">PRO oylik</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['Narx', Number(singlePlan.price).toLocaleString('uz-UZ'), Number(monthlyPro.price).toLocaleString('uz-UZ')],
+                    ['Mock testlar', '1 ta', 'kirmaydi'],
+                    ['AI Mentor', '—', 'kengaytirilgan'],
+                    ['Stress zali', '—', 'cheksiz'],
+                    ['Esse tekshiruvi', '—', 'bor'],
+                  ].map(([label, one, pro]) => (
+                    <tr key={label} className="border-t border-[var(--border-card)]">
+                      <th scope="row" className="py-3 text-left font-medium">{label}</th>
+                      <td>{one}</td>
+                      <td>{pro}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
           )}
 
-          {/* 6. FAQ */}
-          <section className="grid gap-4 lg:grid-cols-[1fr_1.6fr] xl:grid-cols-1 2xl:grid-cols-[1fr_1.6fr]">
-            <div className="relative overflow-hidden rounded-hero bg-[var(--ps-orange)] p-6 text-[var(--ps-ink-solid)] sm:p-8">
-              <span aria-hidden className="absolute -bottom-10 -right-10 size-40 rounded-full bg-white/25" />
-              <span className="relative inline-flex size-12 items-center justify-center rounded-full bg-[var(--ps-ink-solid)] text-[var(--ps-orange)]">
-                <HelpCircle className="size-6" />
-              </span>
-              <h3 className="ps-display relative mt-5 text-[30px] sm:text-[36px]">Ko&apos;p beriladigan savollar</h3>
-              <p className="relative mt-2 text-[13.5px] font-semibold opacity-75">To&apos;lov va obunalar bo&apos;yicha ma&apos;lumot</p>
-            </div>
-
-            <div className="ps-card space-y-2.5 !rounded-hero p-4 sm:p-5">
-              {[
-                {
-                  q: "To'lov qilgandan keyin obuna qachon faollashadi?",
-                  a: "To'lov chekini (skrinshot) yuklaganingizdan so'ng moderatorlarimiz uni tekshiradi va tasdiqlangan zahoti hisobingiz faollashadi. Holatni «To'lovlar tarixi» bo'limida ko'rasiz.",
-                },
-                {
-                  q: "Bir martalik test bilan PRO obunaning farqi nimada?",
-                  a: "Bir martalik to'lov faqat siz tanlagan 1 ta mock imtihonni ochadi. PRO obuna mock testlarni ochmaydi — u kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvini beradi."
-                    + (proMaxPlan ? ` PRO MAX esa PRO imkoniyatlari bilan birga har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihonni beradi (ishlatilmagan kredit keyingi oyga o'tmaydi).` : ''),
-                },
-                {
-                  q: "Qanday usulda to'lov qilish mumkin?",
-                  a: "Click, Payme, Uzum Bank yoki istalgan bank ilovasi (Uzcard / Humo) orqali ko'rsatilgan kartaga o'tkazib, chek skrinshotini yuklashingiz kifoya.",
-                },
-              ].map((faq, i) => (
-                <div key={i} className="flex gap-3.5 rounded-card bg-[var(--ps-neutral)] p-4 sm:p-5">
-                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--ps-purple)] font-mono text-[13px] font-black text-white">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="text-[14.5px] font-bold text-[var(--text-primary)]">{faq.q}</p>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">{faq.a}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* 7. FAQ */}
+          <section className="rounded-[28px] bg-[var(--surface-card)] px-5 py-2">
+            {[
+              {
+                q: 'Obuna qachon faollashadi?',
+                a: "Chek skrinshotini yuklaganingizdan so'ng moderator tekshiradi va tasdiqlangan zahoti hisobingiz faollashadi. Holatni «To'lovlar tarixi» bo'limida ko'rasiz.",
+              },
+              {
+                q: 'Bir martalik test va PRO farqi?',
+                a: "Bir martalik to'lov faqat siz tanlagan 1 ta mock imtihonni ochadi. PRO obuna mock testlarni ochmaydi — u kengaytirilgan AI Mentor, cheksiz Stress zali va AI esse tekshiruvini beradi."
+                  + (proMaxPlan ? ` PRO MAX esa PRO imkoniyatlari bilan birga har oy ${proMaxPlan.monthly_mock_credits || 0} ta standart Mock imtihonni beradi (ishlatilmagan kredit keyingi oyga o'tmaydi).` : ''),
+              },
+              {
+                q: "Qanday to'layman?",
+                a: "Click, Payme, Uzum Bank yoki istalgan bank ilovasi (Uzcard / Humo) orqali ko'rsatilgan kartaga o'tkazib, chek skrinshotini yuklaysiz.",
+              },
+            ].map((faq, i) => (
+              <details key={faq.q} open={i === 0} className="group border-b border-[var(--border-card)] py-3 last:border-0">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">
+                  {faq.q}
+                  <span aria-hidden className="text-xl leading-none group-open:hidden">+</span>
+                  <span aria-hidden className="hidden text-xl leading-none group-open:inline">&minus;</span>
+                </summary>
+                <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">{faq.a}</p>
+              </details>
+            ))}
           </section>
         </div>
       </main>
